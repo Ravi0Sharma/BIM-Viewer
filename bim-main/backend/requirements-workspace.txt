@@ -1,0 +1,15 @@
+# Isolated workspace runtime. Legacy requirements.txt remains untouched.
+fastapi==0.159.1
+uvicorn==0.54.0
+SQLAlchemy==2.1.6
+psycopg[binary]==3.3.6
+pydantic==2.14.1
+python-multipart==0.0.32
+python-dotenv==1.2.4
+pymupdf==2.0
+openai==3.36.1
+ifcopenshell==0.9.0.post1
+boto3==1.43.117
+# Verification
+httpx==0.28.1
+pytest==9.1.1
