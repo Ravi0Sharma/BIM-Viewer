@@ -303,6 +303,27 @@ Dokumentationskontroll: 550 lokala länkmål utan saknade filer, `git diff --che
 Oberoende slutreview godkänd. `building-overview.spec.ts`: fyra godkända fall (stabil körning 3/3 och slutligt uppladdningsfall 1/1), utan oväntade API-/filanrop eller pageerrors. Fjärde fallet verifierar generiskt tomt typval och gruppstyrd Ritning/Plan 1. Desktop och 390 px visuellt granskade. Verklig DigitalHub läsande: fyra BIM-filer, noll registrerade ritningar/övriga underlag och samtliga fyra faktiska titlar matchade Workspace. Alla mutationer och initial modellhämtning blockerade; översikt/filter gav noll extra filanrop. Detta är metadata-/UI-bevis, inte verklig geometriverifiering. Inga blockerare kvar i granskad App/översikt/bibliotek/dialoger.
 
 
+## D-080 — Gångläge
+
+23 oktober 2026. [Beteende](frontend.md#gångläge-d-080), [beslut](decisions.md#implementerat-gångläge), [ursprunglig plan/T18](walk-mode-plan.md). Ingen ny backendroute, schemamigrering eller dependency. Förstapersonsknappen har blivit startval → golvbekräftelse → egen gångcontroller, touchdocka och modellplan från samma geometri.
+
+| Kontroll | Faktiskt resultat |
+| --- | --- |
+| Enhetstester | 33 tester i sju filer godkända vid sista körningen. Gångproven täcker 30/60/120 FPS, diagonal hastighet, fast Y, lång frame, stor koordinat, golvnormal/klass, karttransform och kopierade kameravektorer. |
+| Typkontroll och produktionsbygge | Godkända efter gångändringarna. Samtidiga appändringar gav tillfälliga typfel i BuildingOverview-kontrakt/testfixturer; senaste fulla typkontroll är åter godkänd. Bygget har fortsatt stora xeokit-chunks och ignorerade use-client-direktiv från beroenden. |
+| Isolerad WebGL | Sex gångprov godkända: intern snapshot-fault via putImageData och lyckad återhämtning, synliga väggtoppar i kartbild, blickdrag tillbaka till start utan ankare, tappad keyup/fokus, monterad inaktiv flik, snittåtergång/källkamera och tvåfingerstyrning/layout. Separat prov med 320 px hög modellvy är också godkänt: placeringskort och åtgärder ryms, nytt snitt under placering återaktiveras efter gång och kartan pausar touch i låg vy. Totalt sju isolerade gångprov godkända. |
+| Befintlig viewport/källa | Åtta av tio prov godkända. Två PDF-prov nådde först inte dokumentet eftersom biblioteksnamnet ändrats samtidigt; stabil titel används nu. Sista återkörningen stoppades före PDF-flödet av modellförberedelsen: 0 modeller/0 objekt inom 45 sekunder i båda fallen. Detta är kvarstående timeout, inte ett godkänt PDF-prov; orsaken är inte isolerad. Dessa två är inte godkända genom gångleveransen. |
+| DigitalHub, läsande | Faktisk arkitektur, 1 013 objekt: exakt vald yta, golvbekräftelse, 1,65 m gånghöjd, modellplan med synlig rumsindelning och positionspil samt fast höjd under gång godkända. Skärmbild granskad lokalt. |
+| Sixty5 | Slutligt läsande prov nådde inte färdig staging av arkitekturens 16 760 objekt inom 240 sekunder; den gamla fungerande scenen låg kvar och ingen gångstart/karta på Sixty5 kunde godkännas. Detta inträffade före gångstart. Ingen generell prestandaförbättring av den stora importen påstås. Första harnessförsöket serialiserade ett manifest på 106 848 706 JSON-tecken genom CDP och stängde Chrome. Testet hämtar nu manifest inne i browsern, som appen; inga produktdata förenklas eller ersätts av demo. |
+
+Skrivande äldre E2E kördes mot separat SQLite/server på port 8018 med AI av. Den vanliga arbetsytan användes bara för läsande realmodellprov. Nya [walk-mode.spec.ts](../bim-main/frontend/tests/e2e/walk-mode.spec.ts) använder [browserharness](../bim-main/frontend/tests/e2e/walkHarness.tsx) via Vite, inga produktdiagnostik-hookar eller sparade användardata. Kör dem mot en Vite-server, inte enbart statisk dist. Verkliga prov är uttryckligen gated med WORKSPACE_WALK_REAL=1 och förutsätter de importerade lokala originalen.
+
+Tidigare omtag: första sandboxstarten av Chrome tilläts inte; senare isolerade browserkörningar kördes med särskild processåtkomst. Delade standardmappar för Playwright-traces gav ENOENT vid parallella körningar; egna /private/tmp-mappar används nu. En felaktig ASI i realtestharnessen och klick på en överlagrad snittdocka rättades i testet. Automatisk godkännandegranskning kunde tillfälligt inte slutföras på grund av en användningsgräns; återupptagen körning efter användarens fortsätt-besked godkändes.
+
+Oberoende reviewer granskade plan och kod. Fynd om IFC-golvklass, kapade väggtoppar, pointer-ID/rörelsehistorik, tappad capture, joystickpekare, snitt skapat under placering och kort placeringsvy rättades. Slutreview: inga kvarvarande materiella kodfel. Review ersätter inte ovanstående körresultat.
+
+Gränser: fast world-höjd, passage genom väggar, ingen trapp-/ramp-/golvfysik eller PDF→modell-inpassning. Modellplanen är höjdfiltrerad topdown med väggtoppar, inte ett exakt snitt med nybildade snittytor. Ingen generell prestandagaranti eller full T18-acceptans för alla discipliner, DPR, avbrott och modellgenerationer påstås. Backendfullsvit, live-AI, containerdrift och fysisk iPad har inte körts av denna ändring.
+
 ## D-082 — Chatt i byggnadsöversikten
 
 23 oktober 2026. Samma ChatPanel och breddreglage används i båda vyerna. Arbetsflikar/problemformulär hålls monterade i dold `workspace-workarea`; modellinput är inaktiv i översikten. Källöppning visar arbetsytan med befintlig exakt revision/generation.
@@ -399,3 +420,17 @@ Docker/Compose-bygge, full PostgreSQL-testsuite mot separat testdatabas, live-S3
 23 oktober 2026: `npm run typecheck`, `npm test` (38/38) och `npm run build` godkända. Bygget rapporterar ignorerade paketdirektiv (`use client`) och chunk över 500 kB. Befintliga `tests/e2e/building-overview.spec.ts`: 7/7 godkända med mockat API och stubbad visare, inklusive 1512/960/390/320 px. Första försöket stoppades före appstart av Chrome-launch/SIGABRT i sandboxen; omkörning med tillåten browserstart godkänd.
 
 Skärmbilder på 1512 och 320 px granskade: vänstra Arbetsyta-texten borta, avdelare mellan vyknapparna och orange kant på vald Byggnadsöversikt. Samma `aria-pressed`-regel gäller Arbetsyta. Proven verifierar layout och befintliga vybyten, inte verklig WebGL/PDF-rendering. Backendtester och full skrivande E2E-svit kördes inte för denna markup-/CSS-ändring. Beslut och krav: [D-095](decisions.md#toppfältets-vyval), [spårning](traceability.md#toppfältets-vyval-d-095).
+
+## D-094 — Trappor och golvföljning
+
+23 oktober 2026. [Beteende](frontend.md#trappor-och-golvföljning-d-094), [beslut](decisions.md#gå-i-trappor-och-följa-golv), [kravspårning](traceability.md#trappor-och-golvföljning-d-094). Ersätter endast D-080:s fasta gånghöjd.
+
+| Kontroll | Faktiskt resultat |
+| --- | --- |
+| Enhetstester | 38 tester i åtta filer godkända. Fem nya ground.test.ts-prov täcker tio steg upp/ned vid 30/60/120 FPS, ramper, uppåtnormal, höga risers med golv under, dolt/saknat stöd, stora fall samt bounds-index vid stor koordinat. |
+| Typkontroll och build | npm run typecheck och npm run build godkända. Befintliga Vite-varningar om use client och stora paket kvarstår. |
+| Gånglägets browserregression | walk-mode.spec.ts: åtta godkända, två uttryckligt gated realmodellprov överhoppade. Riktig WebGL med syntetiska modeller; upp/ned för tio triangulerade trappsteg, ögonhöjd 1,65 m, kartans annan-höjd-status och inga problemankare. Även befintlig snapshot/felåterställning, fokus/key-up, dold flik, källkamera, snitt, två fingrar och låg layout godkända. |
+| Review | Oberoende reviewer godkände slutkoden. Downward-only-fel med hög trappkant och golv under åtgärdat med horisontellt triangelprov och regression för 0,5/2,5 m hinder. |
+| Diff | git diff --check godkänd. |
+
+Browserproven använder Vite-harness utan skrivning till arbetsytans backend. Skärmbilden av den syntetiska övre avsatsen granskad; kartan visar startvåningen med tydlig annan-höjd-text. Detta är funktionella syntetiska prov, inte godkännande av verkliga kundtrappor eller stora modellers gångprestanda. Stora kandidatmesh kan ge många triangelprov. Ingen generell kroppskollision eller gravitation. Backendprov/full PDF-svit och gated DigitalHub/Sixty5 kördes inte om för denna frontendändring.

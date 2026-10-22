@@ -9,6 +9,7 @@ export type ModelLocation = {
   camera?: CameraState; visibleModelVersionIds?: string[]
   filters?: { levelId?: string; hiddenObjectIds?: string[]; sectionPlanes?: { pos: number[]; dir: number[] }[]; projection?: string }
 }
+export type ModelViewTarget = Omit<ModelLocation, 'point'> & { point?: Point3 }
 export type DrawingAnnotation = {
   id: string; page: number; kind: 'rectangle' | 'freehand' | 'comment' | 'count'
   geometry: { points: Point2[] }; text?: string; color?: string; entityRevision?: number
@@ -62,8 +63,9 @@ export type ModelManifest = {
 }
 export type ModelSource = { id: string; name: string; discipline?: string; manifestUrl?: string; artifactUrl?: string; manifest?: ModelManifest }
 export type ModelViewportProps = {
+  active?: boolean
   models: ModelSource[]; issues?: ModelIssue[]; selectedIssueId?: string | null; levelId?: string | null
-  restoreLocation?: ModelLocation | null
+  restoreLocation?: ModelViewTarget | null
   onClearLevelFilter?: () => void
   onLoadedVersionsChange?: (versionIds: string[]) => void
   onObjectSelected?: (object: { versionId: string; objectId: string; indexGenerationId?: string; name?: string } | null) => void

@@ -80,6 +80,10 @@ PDF-workern paketeras från samma installerade `pdfjs-dist` i [pdf.ts](../bim-ma
 
 Xeokit-SDK:s licensvillkor och distribution måste bedömas för den valda installationen; en fungerande teknisk integration är inte ett licensbesked. Nuvarande import använder IfcOpenShell och `mesh-json`, inte xeoIFC eller xeokit-convert. XKT-loader finns, men API accepterar för närvarande IFC-uppladdning.
 
+## Gångberoenden, D-080
+
+[Walk mode-planen](walk-mode-plan.md) genomförs med App:s aktivstatus → ViewportHost/ModelViewport → `useWalkNavigation` → kamera. Exakt triangelträff/normal + golvbekräftelse och modellversion/generation/våningsidentitet styr startytan. Samma scen → `planImage` höjdfiltrerade topdown → cache med en bild + world↔karttransform → `WalkMap`/SVG-pil. Planbild och kamera-/snitt-/synlighets-/canvasåterställning verifieras tillsammans med frysta problemplatser. Inga nya paket, routes, scheman eller extra WebGL-visare. Xeokits StoreyViewsPlugin är referens; dess MetaModel-hierarki behövs inte av manifestadaptern. Egen projektion och explicit snapshot undviker lokala SDK-mementots ofullständiga projektionsåterställning. PDF→modell-inpassning och fysisk gångbarhet är senare separata beroenden. Chattens faktiskt laddade revisionsurval ändras inte av gång/karta. [Aktuellt beteende](frontend.md#gångläge-d-080), [prov](verification.md#d-080--gångläge).
+
 ## Backend: separat pinnad runtime
 
 [requirements-workspace.txt](../bim-main/backend/requirements-workspace.txt) pinnar direktberoenden. Det är inte en komplett hashbaserad transitiv lockfil. [Dockerfile](../bim-main/Dockerfile) använder Python 3.12 och systembiblioteken `libgomp1`/`libgl1` för modellkedjan.
@@ -179,3 +183,8 @@ BuildingOverview → PlanPageEditor → api → main/plan_pages → Entity/Entit
 PyMuPDFs befintliga OCR-API → Tesseract `swe+eng` → generationsbundna chunks/sidmetadata → gemensam sökning/API/klientens OCR-märkning. Lokalt hämtar `setup_ocr.py` hash- och revisionslåsta officiella språkdata; Docker installerar Tesseract/språkpaket. Inga nya Python-dependencies. [Konfiguration](ocr.md).
 
 IFC-original/hash → gemensam strikt parser → IfcOpenShells redan installerade triangulering/BVH och Numpy → fryst analysrapport → granskningsförslag → exakta modellkällor. `model_analysis_jobs` och worker/processing delar befintliga timeout-/lease-/publiceringsregler. Frontendens ReviewDialog/ModelAnalysisResults använder samma Job/Proposal-API; inga nya tabeller eller externa analystjänster. Backupens databassnapshot bevarar rapport/provenance och befintliga modellgenerationer. [Kedja och begränsningar](model-analysis.md).
+
+
+## Trappstöd, D-094
+
+ModelViewport:s laddade revisioner/geometriereferenser → ground.ts bounds-index vid gångstart → synlighetskontroll och exakt triangelstöd → useWalkNavigation:s delsteg → kamera 1,65 m över ytan. Indexet rensas vid exit/scenbyte. Inga geometriarrayer kopieras; stora enskilda mesh kan fortsatt kosta många triangelprov. Gången ändrar inte chatturval/problemankare. WalkMap bevarar startvåningen och döljer pil på annan höjd. [Beteende och gränser](frontend.md#trappor-och-golvföljning-d-094).

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import * as api from '../api'
-import type { Issue, IssueLocation, Model, ModelLocation, ObjectSelection, WorkspaceDocument, WorkspaceTab } from '../types'
+import type { Issue, IssueLocation, Model, ModelViewTarget, ObjectSelection, WorkspaceDocument, WorkspaceTab } from '../types'
 import { modelVersion } from '../types'
 import { CompareViewport } from './CompareViewport'
 import { ModelViewport } from './ModelViewport'
@@ -8,8 +8,9 @@ import { PdfViewport } from './PdfViewport'
 import type { AnnotationDraft, Calibration, DrawingAnnotation, Measurement, ModelManifest, PdfPageMetadata, RevisionAlignment } from './types'
 
 type Props = {
+  active?: boolean
   tab: WorkspaceTab; documents: WorkspaceDocument[]; models: Model[]; issues: Issue[]; selectedIssueId: string | null
-  visibleModelIds: string[]; levelId: string; restoreLocation: ModelLocation | null
+  visibleModelIds: string[]; levelId: string; restoreLocation: ModelViewTarget | null
   onClearLevelFilter: () => void
   onLoadedVersionsChange?: (versionIds: string[]) => void
   onObjectSelected?: (object: ObjectSelection | null) => void
@@ -32,7 +33,7 @@ export function ViewportHost(props: Props) {
   if (props.tab.kind === 'compare') return <CompareHost {...props} tab={props.tab} />
   const savedVersions = props.restoreLocation ? [props.restoreLocation.modelVersionId, ...(props.restoreLocation.visibleModelVersionIds ?? [])] : []
   const generationId = props.restoreLocation?.indexGenerationId
-  return <ModelViewport models={props.models.filter(model => props.visibleModelIds.includes(model.id)).flatMap(model => {
+  return <ModelViewport active={props.active} models={props.models.filter(model => props.visibleModelIds.includes(model.id)).flatMap(model => {
     const version = model.versions.find(item => savedVersions.includes(item.id)) ?? modelVersion(model)
     const pinned = (version?.id === props.restoreLocation?.modelVersionId ? generationId : undefined) ?? version?.indexGenerationId ?? undefined
     return version?.status === 'ready' ? [{ id: version.id, name: model.name || model.title || 'Modell', discipline: model.discipline, manifestUrl: api.modelManifestUrl(version.id, pinned), artifactUrl: pinned ? api.modelArtifactUrl(version.id, pinned) : undefined, manifest: pinned ? undefined : version.manifest as ModelManifest | undefined }] : []

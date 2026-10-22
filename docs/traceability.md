@@ -53,7 +53,7 @@ D-071 identifierade en brist i R2.1/R2.2: ärenden kan ingå i scope utan att n�
 | R2.3 | Visa version även efter dokumentuppdateringar. | Implementerat | A:s historik/källor bevaras efter B och omindexering. | W1/W2 | T01/T02/T11 |
 | R2.4 | AI skapar modell och placerar rapportfel. | Avgränsat prov; delvis | Kalibrerat schematiskt segment-/höjdförslag med lokal eller visionmetod; källbundna rapportfel. Automatisk säker felplacering saknas: Ej placerad tills användaren anger plats. | W1/W4 | T13/T14 |
 | R2.5 | Granska/korrigera AI-modeller och felplaceringar. | Implementerat för pilotförslag | Review, korrigera beskrivning/plats, höjd/segment, 3D-preview, avvisa/godkänn exakt revision. Kundkvalitet ej bedömd. | W1/W2/W4 | T13/T14 |
-| R3.1 | Förstapersonsvy i 3D. | Implementerat | Fokusavgränsad xeokit-navigation; chattskrivning rör inte kameran. | W3 | T06 |
+| R3.1 | Förstapersonsvy i 3D. | Implementerat; representativa gränser kvar | D-080/D-094: exakt ytträff + golvbekräftelse, golv-/trappstöd, egen inputcontroller, touch och modellplan. Fokus-/flikbyte och saknat stöd stoppar; ingen generell kroppskollision/gravitation. | W2/W3 | T06/T18, se körprotokoll |
 | R3.2 | Problem på vald plats/objekt. | Implementerat | PDF-punkt eller exakt modelltriangel/GUID inom modellrevision. | W1/W2/W3 | T06/T07 |
 | R3.3 | Beskrivning och bild-/dokumentbilagor. | Implementerat | Uppladdade blobbar och dokumentversionsreferenser med retry-idempotens. | W1/W2 | T07 |
 | R3.4 | Spara position/kameravy för återgång. | Implementerat | Fryst modellrevision/punkt/kamera/filter och separat platsbild; PDF-sida/punkt. | W1/W2/W3 | T07 |
@@ -212,6 +212,14 @@ P1/P2, R2.1–R2.3/R4.2/RAG1/T02/T11/T17: användarens begäran om kontextstyrt 
 
 Verifiering: test_issue_chat.py provar automatik via både HTTP-sök och sparat chattsvar, lokal formulering, objekt och tomt urval. chat-context.spec.ts och object-evidence.spec.ts provar borttagna reglage, automatiskt objekt, frysta utkast, explicit filurval och revisionskällor. issue-chat-live.spec.ts provar två underlag och sparad historisk källa i isolerad databas. Faktiskt körresultat i [protokollet](verification.md#d-075--automatisk-chattkontext). Generell språkförståelse, semantisk faktagranskning och visuell röranalys återstår.
 
+## Gångläge och T18, D-080
+
+R3.1:s [walk mode-plan](walk-mode-plan.md) genomförs enligt [aktuellt frontendbeteende](frontend.md#gångläge-d-080). R1.3 berör modellplan/våningsval; R3.2/R3.4/R4.3 och T06/T07 bevarar exakta ankare, frysta bilder och kameraåtergång. Gång-/kartkontroller skapar inte problemplats eller byter objekturval genom navigation.
+
+**T18 har körda delprov, inte fullständigt godkännande av alla kombinationer.** [W18-01–08](walk-mode-plan.md#föreslagen-verifiering-t18) är ursprunglig acceptanskatalog. [walk.test.ts](../bim-main/frontend/src/workspace/viewports/walk.test.ts), [walk-mode.spec.ts](../bim-main/frontend/tests/e2e/walk-mode.spec.ts) och [protokollet](verification.md#d-080--gångläge) redovisar faktiskt provad rörelse, golvvalidator, tappad keyup, flikpaus, exit/källkamera, två fingrar, låg layout och snapshotåterställning efter internt fel. Verklig modellkontroll skiljs från syntetiska regressioner; full fysisk gångbarhet och prestandagarantier ingår inte.
+
+Kodrelationer: W2:s App → aktivstatus via ViewportHost → W3:s ModelViewport/controller; W3:s exakt ytträff och laddade version/generation/våning → startyta/planbild. Inga nya paket, API-/databaskontrakt. PDF→modell-inpassning, kollision, trappor och golvfysik ingår inte. Oberoende reviewer har granskat både plan och kod; runtimebevis finns separat i protokollet.
+
 ## Föreslagen byggnadsöversikt och T19, D-078
 
 R1.1–R1.3/P1–P3/R4.2 samt regressionsskydd för R2.2–R2.3/R3.2–R3.4/R5.2 preciseras i [byggnadsöversiktens plan](building-overview-plan.md). Användarens referens styr gruppering per byggnad: BIM-filer, registrerade ritningar och övriga underlag, med sanningsenlig våningskoppling/revision/status. Modell förblir startvy. Ingen ny projektmapphierarki eller verifierad planritnings-/IFC-mappning påstås finnas.
@@ -242,3 +250,6 @@ Riktade motor-, jobb-, PDF-/generations- och browserprov finns i [slutprotokolle
 
 
 RAG1/R2.1–R2.3/T02/T11/T17: D-083:s semantiska index är nu aktiverat för DigitalHubs fyra befintliga modellrevisioner. Kontrollerat produktantal från original och levande sök-API: 13 677 med källimit 1. Exakta tidigare generationer och mesh bevaras. [Körbevis](verification.md#d-093--digitalhub-index). Det godkänner inte övriga äldre modellindex eller generella geometriska bedömningar.
+## Trappor och golvföljning, D-094
+
+R3.1/R1.3: verkligt synligt triangelstöd håller ögonhöjden vid gång upp/ned för trappor och på ramper. Höjd-/lutningsgränser, saknat stöd och dold avsats stoppar gång. R3.2/R3.4: navigation skapar inga problemankare; kartan märker annan höjd utan att byta startvåningsbild. ground.test.ts och walk-mode.spec.ts verifierar syntetiska trappor, hinder och oförändrade ankare. Detta godkänner inte verkliga kundtrappor, generell kroppskollision eller stora modellers gångprestanda. [Beslut](decisions.md#gå-i-trappor-och-följa-golv), [beteende](frontend.md#trappor-och-golvföljning-d-094), [körprotokoll](verification.md#d-094--trappor-och-golvföljning).

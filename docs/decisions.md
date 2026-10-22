@@ -458,6 +458,9 @@ D-061–D-063 bevarar planeringsbesluten. B0/B1 är därefter implementerade enl
 - Ersätter: genomför D-078:s första etapp. Säker sidbunden planritningsklassning och gemensam IFC-våningsmappning är fortsatt senare kontraktsarbete. Ingen full T19-acceptans påstås utan motsvarande prov.
 - Ersatt delvis av D-082: arbetsytan döljs fortsatt, medan samma chatt och breddreglage förblir synliga.
 
+## Implementerat gångläge
+
+**D-080 — Bygg gångläge med en inputägare och en återanvänd modellplan.**
 
 - Datum/status: 23 oktober 2026, implementerat; slutlig verifiering redovisas i [protokollet](verification.md#d-080--gångläge). Källa: användarens ”kör på implementera” efter [D-077:s plan](walk-mode-plan.md) och oberoende reviewer.
 - Val/skäl: egen liten controller äger WASD/pilar, blickdrag och touch under gång. SDK styr orbit/placering. Publika bubblande keyup-event släpper registrerade SDK-tangenter/modifierare före avstängning; enbart active=false rensar inte SDK:s interna kartor. Rörelsen normaliseras i world XZ med deltatid/tak och fast Y. Ingen SDK-patch eller ny dependency.
@@ -467,6 +470,7 @@ D-061–D-063 bevarar planeringsbesluten. B0/B1 är därefter implementerade enl
 - Kod/beroenden: ModelViewport, ViewportHost, App:s aktivstatus, picking samt walk/useWalkNavigation/planImage/WalkControls/WalkMap och viewport-CSS. Inget API-, schema- eller backendbyte. Faktiskt laddade modellrevisioner fortsätter styra chattens källurval.
 - Krav/verifiering: R1.3/R3.1/R3.2/R3.4/R4.3 och T06/T07/T18; fokuserade matematik-/browserprov och läsande verkliga modellprov beskrivs i verifieringen. Reviewerns konkreta fynd och rättningar redovisas där; källgranskning ensam är inget runtimebevis.
 - Ersätter: genomför D-077:s grund, med höjdfiltrerad modellöversikt i stället för kapade väggtoppar och explicit golvbekräftelse när IFC-underlaget inte ger golvklass. Planens övriga avgränsningar består.
+
 ## Tydligt underlag och ofullständiga chattsvar
 
 **D-081 — Visa vad chatten använder och skilj täckning från avslutat svar.**
@@ -556,6 +560,18 @@ Ersätter: D-… eller inget; uppdatera gamla posten med Ersatt av
 - Konsekvens/beroenden: fyra nya ready-generationer i lokal PostgreSQL med samma filversioner, meshvägar och meshhashar. Tidigare generationer, original och geometri bevaras. Befintlig chatt behåller gamla källor; omladdat underlag använder nya indexet. Inget schema-, paket- eller kodbyte behövdes.
 - Krav/verifiering: RAG1/R2.1–R2.3/T02/T11/T17. 13 677 produkter kontrollerade mot IFC-original, totalt även med limit=1. Levande sökendpoint returnerar samma antal; inga AI-anrop. [Uppdatering](../bim-data/reports/digitalhub-index-update.json), [kontroll](../bim-data/reports/digitalhub-index-verification.json), [körprotokoll](verification.md#d-093--digitalhub-index).
 - Ersätter: endast DigitalHubs äldre manifest som aktuellt sökunderlag; D-083:s historik och avgränsningar består. Andra befintliga modeller omindexerades inte.
+## Gå i trappor och följa golv
+
+**D-094 — Följ verkliga stödytor vid gång i trappor.**
+
+- Status/datum: implementerat 23 oktober 2026. Källa: användarens önskemål att kunna gå uppför trapporna efter D-080. Oberoende reviewer granskade kontrakt och kod.
+- Val/skäl: behåll 1,65 m ögonhöjd över synligt triangulerat stöd i stället för fast world Y. Slab/Covering/Stair/StairFlight/Ramp/RampFlight och det uttryckligen bekräftade startobjektet kan ge stöd. Höjd tas aldrig från IFC Elevation. Högst 28 cm upp, 35 cm ned och 45 graders stödlutning; rörelsen delas i högst 4 cm för att inte hoppa över vanliga trappsteg.
+- Hinder: exakt horisontellt triangelprov över maximal steghöjd hindrar passage genom höga trappkanter till golvet under. Downward-provet avvisar även för höga ovansidor inom ögonhöjd. Saknat/dolt golv och stora fall stoppar rörelsen med synlig hjälp. Detta är punktbaserad golv-/stegkontroll, inte generell kroppskollision, gravitation eller fysisk säkerhetsverifiering.
+- Beroenden: ModelViewport bygger ett bounds-index vid gångstart på befintliga geometriereferenser. 2 m celler och separat lista för objekt över 4096 celler begränsar indexstorleken. useWalkNavigation → ground → picking delar exakt triangelmatematik; inga nya paket, API, schema, IFC-importer eller geometrikopior. Dolda objekt/våningar används inte; visa fler våningar för en dold avsats.
+- Karta: fortsatt cachad startvåning. Vid mer än 0,5 m höjdskillnad döljs pilen och annan höjd visas; ingen ny kartbild per frame, automatisk våningsmappning eller problemplats skapas.
+- Krav/prov: preciserar R3.1/R1.3 och bevarar R3.2/R3.4. T18:s trappdel enligt [körprotokollet](verification.md#d-094--trappor-och-golvföljning). Syntetisk trappa/avsats och ramper är körda; verkliga kundtrappor och stora modellers gångprestanda är inte godkända genom dessa prov.
+- Ersätter: D-080:s fasta gånghöjd och avsaknad av trapp-/golvföljning. Dess övriga input-, kamera-, ankar- och fysikavgränsningar består.
+
 ## Toppfältets vyval
 
 **D-095 — En Arbetsyta-knapp, avdelare mellan vyer och orange valkant.**

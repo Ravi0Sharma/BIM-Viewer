@@ -49,6 +49,13 @@ test('xeokit renders, picks an exact surface, clips and leaves chat keyboard alo
     expect(position[axis]).toBeLessThanOrEqual(Math.max(...coordinates) + .012)
   }
   await page.getByRole('button', { name: 'Gå i modellen', exact: true }).click()
+  await expect(page.getByRole('region', { name: 'Välj startplats', exact: true })).toBeVisible()
+  for (const [x, y] of [[.55, .7], [.55, .8], [.4, .75], [.65, .7]]) {
+    await canvas.click({ position: { x: bounds!.width * x, y: bounds!.height * y } })
+    if (await page.getByRole('checkbox', { name: 'Jag bekräftar att ytan är ett golv', exact: true }).isVisible()) break
+  }
+  await page.getByRole('checkbox', { name: 'Jag bekräftar att ytan är ett golv', exact: true }).check()
+  await page.getByRole('button', { name: 'Starta här', exact: true }).click()
   await canvas.focus()
   const beforeWalk = await canvas.evaluate(element => element.toDataURL('image/png'))
   await canvas.press('w', { delay: 150 })
@@ -58,6 +65,7 @@ test('xeokit renders, picks an exact surface, clips and leaves chat keyboard alo
   await chat.pressSequentially('wasd')
   expect(await canvas.screenshot()).toEqual(before)
   await expect(chat).toHaveValue('wasd')
+  await page.getByRole('button', { name: 'Avsluta', exact: true }).click()
   await page.getByRole('button', { name: 'Snitt', exact: true }).click()
   await expect(page.getByRole('slider', { name: 'Snittposition' })).toBeVisible()
   await page.getByRole('button', { name: 'Dölj', exact: true }).click()
@@ -72,7 +80,7 @@ test('PDF annotations persist through undo/redo and calibrated measurements use 
   const document = workspace.documents[0]; const versionId = document.currentVersionId
   const annotations = async () => (await request.get(`/api/v1/document-versions/${versionId}/pages/1/annotations`)).json()
   const measurements = async () => (await request.get(`/api/v1/document-versions/${versionId}/pages/1/measurements`)).json()
-  await page.getByRole('button', { name: /Exempelrapport.*A · DEMO/ }).click()
+  await page.getByRole('button', { name: /^Exempelrapport/ }).click()
   await expect(page.locator('.wb-pdf .react-pdf__Page__canvas')).toBeVisible()
   await page.getByRole('button', { name: 'Rektangel', exact: true }).click()
   await draw(page, 100, 120, 200, 220)
@@ -179,7 +187,7 @@ test('revision overlay saves manual transforms and reference-point alignment and
   await expect.poll(async () => (await (await request.get(`/api/v1/buildings/${workspace.building.id}/workspace`)).json()).documents[0].currentVersionId).toBe(overlayId)
   await page.reload()
   const open = async () => {
-    await page.getByRole('button', { name: /Exempelrapport.*B/ }).click()
+    await page.getByRole('complementary', { name: 'Projektbibliotek' }).getByRole('button', { name: /^Exempelrapport/ }).click()
     await page.getByRole('button', { name: 'Jämför', exact: true }).click()
     const dialog = page.getByRole('dialog'); await dialog.getByLabel('Basrevision').selectOption(baseId); await dialog.getByLabel('Överlagring').selectOption(overlayId)
     await dialog.getByRole('button', { name: 'Öppna jämförelse', exact: true }).click()
