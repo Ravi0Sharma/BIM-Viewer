@@ -12,6 +12,9 @@ import math
 from pathlib import Path
 from typing import Any
 
+from .ifc_parser import open_ifc
+from .model_index import build_ifc_index
+
 IDENTITY = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]
 SOURCE_TO_VIEWER = [1, 0, 0, 0, 0, 0, -1, 0, 0, 1, 0, 0, 0, 0, 0, 1]
 
@@ -86,7 +89,7 @@ def convert_model(source_path: str | Path, output_dir: str | Path) -> dict:
     source = Path(source_path)
     if not source.is_file():
         raise FileNotFoundError(source)
-    model = ifcopenshell.open(str(source))
+    model, source_provenance = open_ifc(source)
     settings = ifcopenshell.geom.settings()
     # Local geometry lets the iterator reuse repeated IFC representations.
     # Apply each instance's metre-based placement below, then rotate Y-up once.
@@ -153,8 +156,13 @@ def convert_model(source_path: str | Path, output_dir: str | Path) -> dict:
                 warnings.append(f"{product.GlobalId} ({product.is_a()}): Ingen läsbar triangulerad 3D-geometri från IFC-iteratorn.")
     if model.schema != "IFC2X3" and model.by_type("IfcMapConversion"):
         warnings.append("IFC MapConversion finns. Ingen CRS-projektion har applicerats; gemensam IFC engineering frame används.")
-    return _write(output_dir, objects, levels, warnings, sourceSchema=model.schema,
-                  sourceLengthUnitToMetres=unit_scale, converter="ifcopenshell-iterator-mesh-v2")
+    index = build_ifc_index(model)
+    manifest = _write(output_dir, objects, levels, warnings, sourceSchema=model.schema,
+                      sourceLengthUnitToMetres=unit_scale, converter="ifcopenshell-iterator-mesh-v2",
+                      sourceProvenance=source_provenance)
+    # Semantic data belongs to the immutable generation manifest, not the large
+    # geometry download. Products without geometry remain searchable here.
+    return {**manifest, "semanticIndex": index}
 
 
 def create_demo_model(output_dir: str | Path) -> dict:
