@@ -1,0 +1,27 @@
+# Kollisions- och röranalys, D-092
+
+Aktuell implementation: **Granska underlag → Kollisioner och rör i IFC**. Välj färdiga IFC-revisioner och tolerans i mm, starta och tryck Uppdatera när jobbet avslutats. Resultat visar antal, täckning, begränsningar och rörmätningar. Fynd blir granskningsförslag; de registreras som problem först vid Godkänn.
+
+## Underlag och beräkning
+
+[API](../bim-main/backend/workspace/main.py) fryser filversion och modellgeneration vid köläggning. [Jobbhanteraren](../bim-main/backend/workspace/model_analysis_jobs.py) hämtar hashkontrollerade IFC-original och samma generations GUID-urval. [Analysen](../bim-main/backend/workspace/model_analysis.py) kör i den befintliga tidsbegränsade barnprocessen. Resultat publiceras endast med giltig lease/claim-token och validerade objektkällor. Avbrutna eller felande jobb publicerar inga förslag.
+
+IfcOpenShells triangle-BVH testar triangulerade kroppar med `clash_intersection_many`, standardtolerans 0,002 m och trianguleringens linjära avvikelse 0,001 m. Överlappande bounding boxes räknas inte som kollisionsbevis. Motorns protrusion/pierce redovisas som geometriska skärningar; collision är en separat osäker ytträff, särskilt för öppna skal. Toleransen kan inte garanteras för sådana ytor. [Motorns dokumentation](https://docs.ifcopenshell.org/ifcopenshell-python/geometry_tree.html).
+
+Placering och enhetskonvertering följer IFC-motorn. Rapportpunkter är meter i visningssystemet `(x,z,-y)`. Modeller antas dela engineering-koordinater; CRS/MapConversion och disciplinpassning löses inte automatiskt. Fysiska IfcElement ingår; rumvolymer, öppningar och virtuella element undantas. Avsiktliga anslutningar, överlapp mellan skikt och exporter av samma byggnadsdel kan ge träffar som behöver avvisas.
+
+Rör kräver `IfcPipeSegment`/`IfcPipeFitting` eller generisk IFC2X3-instans med en uttrycklig rörtyp. En rak Axis-polyline eller två placerade IFC-portar ger absolut geometrisk lutning. Portkorda är inte automatiskt verklig centrumlinjelängd. Flödesriktning, minsta föreskrivna fall, dimensionering och hydraulik förblir okända. Deklarerade portkopplingar vars ursprung ligger isär blir granskningsfynd; portar utan kopplingsmetadata räknas som täckningsuppgift, aldrig som bevis för fysisk frånkoppling.
+
+## Källor, gränser och lagring
+
+Varje fynd har båda objektens `documentId/versionId/indexGenerationId/objectId`. Källklick öppnar exakta generationer genom befintlig modellöppning. Mätpunkter blir inte automatiska problemankare: `location=null` tills användaren valt en verifierad modellträff. En senare omkonvertering ändrar inte analysens källor.
+
+Högst 20 modeller, 20 000 geometriska objekt och 2 000 000 trianglar analyseras per jobb; högst 100 fynd och 100 rörmätningar returneras. Räknare och separata avkortningsflaggor visar bortfall. Saknad geometri, dubblett-GUID eller objekt utanför visningsgenerationen gör täckningen ofullständig. `complete` avser denna geometriska täckning, inte fullständig IFC-semantik, korrekt samordning eller felfri byggnad.
+
+Rapporten sparas i `Job.result.analysis`, förslagen i befintliga Entity-poster. Backupens databassnapshot bevarar dem och deras historiska modellgenerationer. Ingen ny databastabell, Python-dependency eller extern AI-tjänst tillkommer. Arbetsfiler under `analysis/<job>/<claim>` är tillfälliga; beständig rapport innehåller inte lokala originalvägar.
+
+Chatten ser fortsatt inte den öppna 3D-vyn och startar inte denna analys automatiskt. Godkända förslag blir sökbara som sparade problem. Ett rapporterat geometriskt fynd är inte ett automatiskt verifierat projekteringsfel.
+
+## Verifiering
+
+[Geometritester](../bim-main/backend/tests/test_model_analysis.py) provar motorns positiva/negativa fall, enheter, placeringar, IFC-portar och begränsningar. [Jobbtester](../bim-main/backend/tests/test_model_analysis_jobs.py) provar fryst generation, godkännande, scope, parametrar, cancel och felaktiga källor. [Browserprov](../bim-main/frontend/tests/e2e/model-analysis.spec.ts) provar formulär, täckning och exakt källöppning med simulerat API. Faktiska körresultat och verkliga modeller redovisas i [protokollet](verification.md#d-090d-092--ocr-dental-och-modellanalys).
