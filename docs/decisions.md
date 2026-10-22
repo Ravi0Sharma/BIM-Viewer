@@ -448,6 +448,21 @@ D-061–D-063 bevarar planeringsbesluten. B0/B1 är därefter implementerade enl
 - Kod/beroenden: App och workspace-CSS; samma ChatPanel, BuildingOverview, EvidenceDialog och visare. Inga nya paket, API-routes, databasmigreringar eller modellscener. [Frontend](frontend.md#chatt-i-byggnadsöversikten-d-082), [beroenden](dependencies.md#chatt-i-byggnadsöversikten-d-082).
 - Krav/verifiering: R1.1–R1.3/R2.1–R2.3/R4.2/P1–P3 samt riktade T19/T02/T07/T17; [spårning](traceability.md#chatt-i-byggnadsöversikten-d-082). Inga tidigare öppna acceptansfall godkänns genom detta beslut.
 - Ersätter: D-078/D-079:s krav att gömma chatten tillsammans med arbetsytan. Övriga öppnings-, urvals- och livscykelregler består.
+## D-090 — Lokal OCR med generationsbunden textkälla
+
+
+- Datum/status: 23 oktober 2026; implementerat. Parserdiagnos, full konvertering och appimport av tre separata exporter verifierade. Källa: samma användaruppdrag som D-090 och byggnadens [publicerade buildingSMART-källor](https://github.com/buildingsmart-community/Community-Sample-Test-Files/tree/7ddf57a201f88a0c213d5322b02ed15e94a60a40/IFC%202.3.0.1%20%28IFC%202x3%29/Medical-Dental%20Clinic).
+- Val/skäl: originalets SHA stämmer men 655 360 NUL-byte ersätter STEP-innehåll från offset 7 340 032. Att strippa blocket eller acceptera partiellt parserresultat skulle uppfinna fullständighet. Originalet sparas oförändrat; separata Electrical/HVAC/Plumbing-exporter från samma Dental-källa får egna identiteter, hashvärden och revisioner.
+- Konsekvens: `ifc_parser.open_ifc` ger korruptionsdiagnos och parser-/hashprovenance; konvertering och geometrisk analys använder samma öppningsväg. `recover_dental_mep.py` låser upstream-commit, filstorlekar och SHA, kontrollerar metadata/enheter/provgeometri samt kan köra full meshkonvertering. Ingen generell automatisk geometri-reparation införs.
+- Krav/prov: R1.2/R1.4/T05; [verifiering](verification.md#d-090d-092--ocr-dental-och-modellanalys). Annan export betyder inte identisk IFC-Bench-revision. Gemensamma koordinater är inte ensamt visuell eller geodetisk samordningsverifiering.
+- Ersätter: parserblockeringen kringgås med separata belagda underlag; D-053:s korrupta original blir inte godkänt.
+
+- Datum/status: 23 oktober 2026; implementerat med riktade motor-/jobbtester, verklig körning och browserprov redovisas i protokollet. Källa: samma användaruppdrag som D-090.
+- Val/skäl: återanvänd analysis-jobs, IfcOpenShell triangle-BVH och befintliga förslag. Geometriska skärningar, osäkra ytträffar, deklarerade portkopplingar och mätbar rörlutning separeras så metadata/AABB inte påstås vara fysisk feldiagnos. Ingen ny analysmotor eller AI-tjänst behövs.
+- Konsekvens/relationer: ReviewDialog → frysta versioner/generationer → beständig kö/barnprocess → validerade modellkällor → Job.result.analysis och förslag → användarens granskning/godkännande → sparat problem. Källklick öppnar exakt generation; mätpunkter blir aldrig automatiska problemankare. Backup bevarar rapporten i databasen och tidigare modellgenerationer.
+- Gränser: gemensamma engineering-koordinater antas; ingen automatisk CRS-inpassning. Avsiktliga skärningar kräver granskning. Begränsningar för objekt/trianglar/fynd, saknad geometri och ofullständiga portdata redovisas. Flödesriktning, föreskrivet fall och hydraulisk funktion verifieras inte. Chatten startar inte analysen automatiskt.
+- Kod/krav/prov: [modellanalys](model-analysis.md), R1.4/R2.4/R2.5/P3/R4.2/T05/T13/T17. Motorfall och jobsäkerhet provas separat från faktiskt kundunderlag; [slutresultat](verification.md#d-090d-092--ocr-dental-och-modellanalys).
+- Ersätter: generell avsaknad av separat kollisions-/röranalys. Tidigare chattbegränsning om att öppna 3D-vyn inte skickas består.
 ## Mall för nästa beslut
 
 

@@ -7,7 +7,7 @@ RUN npm run typecheck && npm run build
 
 FROM python:3.12-slim
 WORKDIR /app/backend
-RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 libgl1 \
+RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 libgl1 tesseract-ocr tesseract-ocr-swe tesseract-ocr-eng \
     && rm -rf /var/lib/apt/lists/*
 COPY backend/requirements-workspace.txt ./requirements-workspace.txt
 RUN pip install --no-cache-dir -r requirements-workspace.txt

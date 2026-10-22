@@ -32,7 +32,7 @@ För sökning och föreslagna BIM-RAG-ändringar, se även [analysens kodinvente
 
 **Modellkällor och schema:** både chatt och problem accepterar generationsbundna modellkällor. Manifest/artefakt och nya modellplatser binder generation, även vid omkonvertering av samma filversion. Äldre modellcitation utan generation öppnar sparat utdrag/original med okänd konverteringsgeneration. Schema 1 kräver explicit uppgradering; backup inkluderar historiska generationer och snapshotbilagor. [Uppgraderingsordning](development.md#uppgradering-till-schema-2).
 
-**Sökurval och samtal:** objektref begränsar till valt objekt och uttryckliga länkar. Anteckningar har eget linked/project-urval; endast projektscope inkluderar Ej placerade. Explicit tom fillista breddas aldrig. Tidigare assistentutdrag skickas inte in i nytt AI-svar eftersom deras källor/nummer kan tillhöra ett annat scope. Tidigare användarfrågor och full läsbar historik bevaras. PDF utan text och filbilagor blir inte sökbara genom anteckningssökningen.
+**Sökurval och samtal:** objektref begränsar till valt objekt och uttryckliga länkar. Anteckningar har eget linked/project-urval; endast projektscope inkluderar Ej placerade. Explicit tom fillista breddas aldrig. Tidigare assistentutdrag skickas inte in i nytt AI-svar eftersom deras källor/nummer kan tillhöra ett annat scope. Tidigare användarfrågor och full läsbar historik bevaras. Filbilagor indexeras inte genom anteckningssökningen. Textsaknade PDF-sidor kan OCR-indexeras separat enligt D-090.
 
 **Chatturval:** Aktiv flik, öppna flikar och allt projektinnehåll är olika urval. Ett påbörjat utkast behåller exakta revisioner vid flikbyte. Manuellt val styr tills användaren återväljer automatik; tomt eget urval får inte tyst bli hela projektet. Modellkällklick rensar tidigare geometriskt platsval/bild och visar källans exakta modellrevision. Källans bounds-centrum är ingen ny verifierad ytträff för ett problem.
 
@@ -40,7 +40,7 @@ Aktuellt för den nya arbetsytan. Äldre `backend/main.py` har fortfarande filna
 
 | Fälla | Konsekvens och hantering |
 | --- | --- |
-| Källutdrag är inte ett AI-svar. | Lokalt standardläge är lexikalt och märks Källutdrag. Semantisk sökning, OCR och skannad ritningsförståelse är inte verifierade. |
+| Källutdrag är inte ett AI-svar. | Lokalt standardläge är lexikalt och märks Källutdrag. OCR-text finns enligt D-090, men mått, tabellrelationer och skannad ritningsförståelse är inte verifierade. |
 | Chatten ser inte den öppna 3D-vyn. | AI-chatten får textfrågan och frysta källutdrag, ingen skärmbild eller modellgeometri. Rörantal/objektmetadata bevisar inte kollision, lutning eller felkoppling; sådana fel kräver eget underlag/analys. |
 | Filstatus, indexstatus och aktuell revision är skilda. | En felaktig ny fil kan finnas som misslyckad revision samtidigt som tidigare färdig version fortsätter vara aktuell. Retry återanvänder källversion men skapar ny generation. |
 | Omindexering får inte radera gamla chunks. | Sparade citations binder generation/chunk/version/sida. Behåll gamla generationer och blobbar vid städning/backup. |

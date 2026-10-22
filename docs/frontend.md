@@ -145,3 +145,8 @@ Vid byggnadsbyte visas arkitekturmodeller (disciplin A) först, annars första m
 
 
 D-057 placerar alla modellproblem i en rullbar högerspalt. Gemensam trådform går från pricken upp en kort sträcka och böjer till kortets nederkant. Alla trådar ligger nu över canvasen och förblir sammanhängande. Ett öppet detaljkort ersätter sin bubbla; övriga kort hamnar nedanför. På smal vy visas detaljkortet ensamt tills det stängs. Objektlistan till vänster kräver ingen sidoflytt av problemen.
+## OCR-källor och modellanalys, D-090/D-092
+
+Dokumentkällor med `textSource:ocr` märks OCR i gemensamma `sourceLabel`. Chattens sparade täckning visar OCR-sidor och kända OCR-luckor; texten behöver kontrolleras mot originalet. [Extraktionskontrakt](ocr.md).
+
+Granska underlag har alternativet **Kollisioner och rör i IFC**. Typbyte tömmer filurvalet så PDF-val inte följer in i modellanalys. Färdiga IFC-revisioner väljs uttryckligen; tolerans anges i mm och skickas i meter. Uppdatera hämtar både förslag och jobbstatus. `ModelAnalysisResults` visar antal, fullständighet/avkortning, källmodeller, begränsningar och rörmätningar. Fynd granskas genom befintliga korrigera/avvisa/godkänn-knappar. Källklick använder exakt generation och skapar inget problemankare. [Metod och praktisk användning](model-analysis.md).

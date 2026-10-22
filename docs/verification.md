@@ -258,3 +258,43 @@ En första riktad körning hade två äldre förväntningar som nu ändrats uttr
 **Slutkontroll:** 395 lokala dokumentlänkar/ankare godkända och D-072 definieras en gång. Samtidigt tillkomna Git-importbeslut bevarades. Isolerade testservern 8014 stoppad; vanliga API/worker på 8000 lämnas igång med rättningen.
 
 23 oktober 2026. Första etappen av D-078 är implementerad; inga backendkontrakt eller databasscheman har ändrats. Tre agenter delade komponentbygge, bibliotek/dialoger och oberoende browsergranskning; App och dokumentation integrerades separat.
+## D-090–D-092 — OCR, Dental och modellanalys
+
+Kört 23 oktober 2026. Tre agenter byggde OCR, parser/källdata och geometri parallellt; integratören kopplade kö/API/UI, omindexering/import och slutprov. Andra samtidiga arbetsändringar har bevarats.
+
+### Kodprov
+
+- Backend: `TESSDATA_PREFIX=…/bim-main/.runtime/tessdata .venv/bin/python -m pytest -q tests` — **186 passerade**, inga överhoppade, 109,06 s. Native SWIG/PyMuPDF-deprecationsvarningar kvar. Detta inkluderar OCR med faktisk motor, strikt parser, modellanalys, scope/cancel/publicering, befintliga koordinater/historik/backup samt övriga aktuella tester. [Körlogg](../bim-data/reports/gaps-backend-tests.log).
+- Riktad modellanalys: **11 motortester** med verkliga syntetiska IFC-kroppar. Positiv skärning, negativ AABB-överlappning utan faktisk kollision, mm/m, stor placering, flera filer med samma STEP-ID/GUID, geometri-/resultatgränser och portar/lutning.
+- Kö/API: **12 tester** för exakta generationer efter reindex, granskning/godkännande, ogiltigt scope/parametrar, avbruten publicering och felaktiga källor.
+- Datakit: **8 scriptregressioner** godkända; befintlig ResourceWarning för en ostängd manifestläsning kvar. **657 lokala dokumentationslänkar** kontrollerade utan saknade mål; `git diff --check` godkänd.
+- Frontend: **32 Vitest-tester i 7 filer**, typkontroll och produktionsbygge godkända. Befintliga `use client`-/chunkstorleksvarningar kvar.
+- Browser: modellanalysens formulär, tömt urval vid typbyte, mm→m, täckning/avkortning, rörmätning, 390 px och källöppning i exakt generation passerade i isolerat API-fixturprov. Desktopbild visuellt granskad. Inledande Chrome-start i sandbox avvisades och senare skärmbildsanrop nådde timeout under samtidig browserlast; slutprovet utan blockerande bildtagning passerade; sista körningen tog 8,9 s. Ingen visuell federation av nya Dental-discipliner påstås.
+
+Två första fullsvitsfel i modellchatt sammanföll med parallella B2-ändringar; slutlig fullsvit ovan passerade. Testsiffrorna avser filerna vid körningen, inte en separat Git-commit.
+
+### Verkliga PDF-original och appindex
+
+[Extraktionsrapport](../bim-data/reports/pdf-ocr.json): 16/16 textsaknade sidor i Malung och fyra SKR-filer gav OCR-text, 27 textblock. Samtliga fem originalhashar oförändrade. Malung tog 92,75 s; SKR 6,69–34,89 s per fil. Läsfel/radordning finns; ingen transkriberad kvalitetsmätning eller verifiering av OCR-mått har gjorts.
+
+[Appbevis](../bim-data/reports/data-gaps-workspace.json): fem befintliga versioner omindexerade via API/kö. Alla jobb succeeded; sidlistor och sökning visar OCR-provenance, 16 OCR-sidor och noll textsaknade sidor. VITSIPPAN ger träff i varje SKR-fil; VENTILATION ger träff i Malung. Källorna binder faktiska versioner, generationer och fysiska sidor. Malungs missvisande titel OCR saknas har korrigerats efter färdig extraktion.
+
+### Dental: bytekorruption och separata källexporter
+
+[Rapport](../bim-data/reports/dental-mep-recovery.json): 655 360 NUL-byte i det ursprungliga hashverifierade MEP-originalet, mellan byteoffset 7 340 032 och 7 995 391. Originalet är oförändrat och fortsatt underkänt. El/HVAC/Plumbing hämtades som oförändrade exporter från buildingSMART-commit `7ddf57a201f88a0c213d5322b02ed15e94a60a40`, med verifierad storlek/SHA och CC BY 4.0-attribution.
+
+Full konvertering gav **2 384 elobjekt, 3 967 ventilationsobjekt och 6 587 VS-objekt**, utan konverteringsvarningar. IFC2X3-enheter är meter respektive millimeter och appliceras i world-geometri. Stickprovsbounds jämfördes med befintlig A/K; visuell/geodetisk samordning och as-built-kvalitet är inte verifierade. Utgivaren beskriver installationsmodellerna som simulerade konsultmodeller för exempelprojektet.
+
+Tre egna modellversioner är färdigimporterade till befintlig Dental-byggnad; originalens versionshashar matchar källorna. [Modell-/versions-/jobb-ID, bounds och parserproveniens](../bim-data/reports/data-gaps-workspace.json). Det innebär 35 importerade original i samma 19 arbetsytor; den äldre D-060-rapporten med 32 original är historik.
+
+### Verklig DigitalHub-analys genom appens jobbflöde
+
+[Jobbrapport](../bim-data/reports/model-analysis-digitalhub.json): arkitektur + VS, 2 mm tolerans. **1 715 analyserade objekt, 1 728 592 trianglar, 504 mätbara rörsegment av 915 rör-/fittingobjekt**. Motorn gav 840 geometriska skärningar, 31 osäkra ytträffar och en avvikelse mellan deklarerat kopplade portursprung. Detta är observationer, inte 872 verifierade byggfel. Avsiktliga anslutningar/överlapp måste granskas.
+
+Täckningen är uttryckligen ofullständig: åtta fysiska arkitekturobjekt saknas i visningsgenerationen. Fyndlista och rörmätlista är avkortade till 100; totala räknare och flaggor bevaras. 1 025 portrelationer kontrollerades. Flödesriktning, föreskrivet fall, hydraulik och CRS-inpassning är inte verifierade.
+
+Appjobbet succeeded och publicerade **100 pending-förslag**, inga godkända problem eller automatiska problemankare. Källorna binder båda objekten och rätt generation. En ny databasbackup i lokal runtime togs före ändringarna; PostgreSQL-arkivets innehållsförteckning validerades. Denna backup har inte provåterställts till en separat PostgreSQL-databas; de ordinarie återställningstesterna ingår i fullsviten. Original och tidigare generationer bevarades. [Slutlig integritetskontroll](../bim-data/reports/data-gaps-integrity.json) godkände åtta originalhashar, tre mesh-hashar, samtliga fem ursprungliga PDF-generationer och att alla 100 förslag är pending/utan automatisk plats.
+
+### Ej körda prov
+
+Docker/Compose-bygge, full PostgreSQL-testsuite mot separat testdatabas, live-S3, OCR-kvalitetsfacit, visuell federation av Dental, alla 872 DigitalHub-fynd mot projekteringsfacit, full hydraulisk analys och A/B-utvärdering är inte körda. Inga externa AI-anrop behövdes för denna leverans.

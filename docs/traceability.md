@@ -96,7 +96,7 @@ Användarens precisering den 22 oktober 2026 tillför följande sökbehov utöve
 | RAG3 | Förstå hur information om objekt/problem utvecklats. | Delvis: revisionsjournal och läs-API bevarar kända förändringar framåt. Tidslinje/revisionsdiff saknas; förlorad äldre historik förblir okänd. | B0 genomfört, B3 återstår; T17/N02/N04/N07 |
 | RAG4 | Söka PDF-ritningar och viktiga filer med källstöd. | Delvis: PDF-text och PDF-kommentarer; textsaknade sidor och oindexerat bilageinnehåll visas i söktäckning. OCR/nya format återstår. | B1 genomfört, B4 återstår; T17/N06/N07 |
 
-**T17 har körda B0/B1-delprov**, inte fullständigt godkännande av B2–B5. [test_search_evidence.py](../bim-main/backend/tests/test_search_evidence.py), [test_workspace_history.py](../bim-main/backend/tests/test_workspace_history.py) och [test_model_generations.py](../bim-main/backend/tests/test_model_generations.py) täcker antecknings-/objektscope, fryst källa, generation/omindexering, delete/409/retry/race, PDF-kommentar/textstatus samt schema1→2/backup/restore. Fullt revisionspar/N04, IFC-semantik/enheter/antal/N05 och OCR/N06 återstår. Tester enligt [utvecklingsguiden](development.md#verifiering); exakta slutresultat och browserbevis i verifieringen.
+**T17 har körda B0/B1-delprov**, inte fullständigt godkännande av B2–B5. [test_search_evidence.py](../bim-main/backend/tests/test_search_evidence.py), [test_workspace_history.py](../bim-main/backend/tests/test_workspace_history.py) och [test_model_generations.py](../bim-main/backend/tests/test_model_generations.py) täcker antecknings-/objektscope, fryst källa, generation/omindexering, delete/409/retry/race, PDF-kommentar/textstatus samt schema1→2/backup/restore. Fullt revisionspar/N04, IFC-semantik/enheter/antal/N05 återstår utanför B0/B1; OCR/N06 har senare D-090-prov. Tester enligt [utvecklingsguiden](development.md#verifiering); exakta slutresultat och browserbevis i verifieringen.
 
 T15:s befintliga 338 frågor täcker inte detta historikbehov. Lägg separat märkt scenario-set; behandla syntetiska ändringspar som regression och begär representativa källpar för verklig kvalitet. [A/B-protokollet](../bim-data/docs/ab-test.md) korrigeras till dagens D-059-baslinje; inga A/B-svar eller kvalitetsmått har körts genom denna planering.
 
@@ -194,3 +194,13 @@ R1.1–R1.3/P1–P3/R4.2 samt regressionsskydd för R2.2–R2.3/R3.2–R3.4/R5.2
 W1:s befintliga Workspace → W2:s föreslagna BuildingOverview och delade biblioteksrader → App:s exakta öppning → W3:s befintliga visare. Översiktsnavigation måste bevara utkast och fryst chattkontext, pausa dold input och skydda byggnadsbyte mot sena svar. Aktivstatus/inputstopp delas med D-077; befintlig arbetskod för flikstatus måste utökas och provas för översiktsytan. Inga nya paket/API/schema föreslås för första leveransen.
 
 **T19/O19-01–08 är föreslagna, inte körda:** behållare/grupper, sökning/våning, A/B-status/indexfel, exakt öppning, bevarat arbete/input, byggnadsbyte/uppladdning, tillgänglighet/responsivitet samt resurser/verkliga data. [Acceptans och byggpaket O0–O4](building-overview-plan.md#föreslagen-verifiering-t19). Planeringsleveransen ändrar ingen funktionsstatus i kravmatrisen; dokumentationskontroll och agentreview är inte appacceptans.
+
+## OCR, Dental och modellanalys, D-090–D-092
+
+| Krav/prov | Aktuell förändring | Kod och gräns |
+| --- | --- | --- |
+| R2.1–R2.3/RAG4/T02/T17/N06 | Lokal OCR på textsaknade sidor, oförändrat original, fysiskt sidnummer och bevarade generationer. | pdf_extract/worker/search/main + OCR-märkning i källor. OCR-språkfel, tabellrelationer, blandade bild/text-sidor och bilageindex kvar. |
+| R1.2/R1.4/T05 | Dental får separata källbelagda E/V/VS-exporter, strikt parserdiagnos och hashprovenance. | ifc_parser/model_conversion och recover_dental_mep/apply_data_gaps. Korrupt original förblir underkänt; annan export är inte samma revision. |
+| R1.4/R2.4/R2.5/P3/R4.2/T05/T13/T17 | IFC-kroppsskärning, osäkra ytträffar, portavvikelser och explicit geometrisk rörlutning via frysta analysjobb. | model_analysis/model_analysis_jobs/ReviewDialog/ModelAnalysisResults. Granskningsförslag; ingen automatisk fysisk feldiagnos, CRS-inpassning eller hydraulik. |
+
+Riktade motor-, jobb-, PDF-/generations- och browserprov finns i [slutprotokollet](verification.md#d-090d-092--ocr-dental-och-modellanalys). Verkliga underlag särredovisas från syntetiska tester. Detta godkänner inte full skannad ritningsförståelse, samtliga projekt/discipliner eller full B2–B5.

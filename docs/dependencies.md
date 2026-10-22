@@ -152,3 +152,8 @@ Stora återanvända IFC-representationer kräver iteratorns geometricache, inte 
 
 
 D-057 återanvänder en gemensam thread-funktion för alla modelltrådar. Högerspaltens DOM-mått och öppna Kommentar-kortets nederkant är mål; kortutvidgning kräver ny layoutberäkning. Alla modelltrådar ligger över canvasen, under pins/kort. Detta ersätter D-054:s bakre trådlager.
+## OCR, parserdiagnos och modellanalys, D-090–D-092
+
+PyMuPDFs befintliga OCR-API → Tesseract `swe+eng` → generationsbundna chunks/sidmetadata → gemensam sökning/API/klientens OCR-märkning. Lokalt hämtar `setup_ocr.py` hash- och revisionslåsta officiella språkdata; Docker installerar Tesseract/språkpaket. Inga nya Python-dependencies. [Konfiguration](ocr.md).
+
+IFC-original/hash → gemensam strikt parser → IfcOpenShells redan installerade triangulering/BVH och Numpy → fryst analysrapport → granskningsförslag → exakta modellkällor. `model_analysis_jobs` och worker/processing delar befintliga timeout-/lease-/publiceringsregler. Frontendens ReviewDialog/ModelAnalysisResults använder samma Job/Proposal-API; inga nya tabeller eller externa analystjänster. Backupens databassnapshot bevarar rapport/provenance och befintliga modellgenerationer. [Kedja och begränsningar](model-analysis.md).

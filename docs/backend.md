@@ -42,7 +42,7 @@ Misslyckad databascommit efter en redan lyckad blobpublicering kan lämna en oan
 
 Flödet är uppladdning → oföränderlig filversion → `pdf-index`-jobb → verklig sidvis PyMuPDF-extraktion → sidmetadata och chunks → ny indexgeneration → atomisk publicering.
 
-Varje verklig PDF-sida får egen metadata, även en tom eller skannad sida. Text delas i fönster om högst 1 400 tecken med steg 1 200. Tom text ger `textStatus: no-text`. **OCR finns inte.** Skannat innehåll blir därför inte sökbart utan ett separat OCR-steg.
+Varje verklig PDF-sida får egen metadata, även en tom eller skannad sida. Text delas i fönster om högst 1 400 tecken med steg 1 200. Tom text ger `textStatus: no-text`. D-090 OCR-tolkar textsaknade sidor lokalt. `textSource` skiljer native text från OCR, och extraktionsmetadata sparas i `Generation.config.pages`; [beteende, gränser och drift](ocr.md).
 
 En ny bearbetning skapar nya generationer och chunk-ID:n. Tidigare generationer och chunks raderas inte. Historiska chattkällor fortsätter peka på den generation och de filbyte som valdes när svaret startade. Rapportanalys sparar också sitt generationsscope när jobbet köläggs.
 

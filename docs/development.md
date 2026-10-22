@@ -62,7 +62,7 @@ cd bim-main/backend
 
 API och separat worker läser `bim-main/.env` vid start. Processmiljön har företräde; `.env` fyller endast värden som saknas. Ändrad `.env` kräver omstart av berörda processer. För AI-chatt behövs både `WORKSPACE_AI_MODE=openai` och `OPENAI_API_KEY`; en nyckel ensam ändrar inte standardläget. `GET /api/v1/capabilities` visar valt `aiMode`, men bevisar inte fungerande leverantörsanrop. Se [D-069:s körstatus](verification.md#d-069--ai-läge-från-konfiguration-22-oktober-2026).
 
-Inga legacy LlamaParse-/embeddingnycklar behövs för den nya lokala indexeringen. PyMuPDF extraherar text per verklig sida; skannade sidor utan text märks och får inte uppfunnen text. Automatisk OCR ingår inte.
+Inga legacy LlamaParse-/embeddingnycklar behövs för den nya lokala indexeringen. PyMuPDF extraherar text per verklig sida; skannade sidor utan text märks och får inte uppfunnen text. D-090 aktiverar lokal OCR på helt textsaknade sidor när språkdata finns; se [installation och gränser](ocr.md).
 
 ## Containerpaketering
 
@@ -151,3 +151,17 @@ PERSIST_DIR=/private/tmp/bim-issue-test DATABASE_URL=sqlite:////private/tmp/bim-
 ```
 
 Bygg frontend först. Från frontend: `WORKSPACE_E2E_URL=http://127.0.0.1:8014 npx playwright test tests/e2e/issue-chat-live.spec.ts`. Listvägen anropar ingen AI, även i openai-läge. Backendens `tests/test_issue_chat.py` provar providerfel med fake-klient. PostgreSQL-fullsvit kräver fortsatt separat databas med namn som slutar `_test`; testfixturerna raderar dess workspace-tabeller. [Körresultat](verification.md#d-072--ärendechatt-och-källkontroll-22-oktober-2026).
+## Åtgärdade underlagsluckor, D-090–D-092
+
+Installera/verifiera språkdata enligt [OCR-guiden](ocr.md). Den vanliga lokala profilen tar därefter `TESSDATA_PREFIX` från runtime-katalogen om ingen extern variabel satts. Starta om API/worker; befintliga PDF-index kräver omindexering.
+
+```sh
+bim-main/backend/.venv/bin/python bim-data/scripts/setup_ocr.py --offline
+bim-main/backend/.venv/bin/python bim-data/scripts/recover_dental_mep.py --download --convert
+bim-main/backend/.venv/bin/python bim-data/scripts/apply_data_gaps.py --apply
+bim-main/backend/.venv/bin/python bim-data/scripts/apply_data_gaps.py
+```
+
+Ta databasbackup först. Apply-scriptet gäller den befintliga lokala importprofilen, kontrollerar originalhashar, bevarar äldre generationer och återanvänder registrerade jobb/modellhashar. Utan `--apply` läser det status och uppdaterar lokal rapport. Dental-exporter får egna modellidentiteter; korrupta IFC-Bench MEP förblir bevarad och underkänd. Scriptet godkänner inga förslag.
+
+Kollisioner/rör startas i Granska underlag, eller via `analysis-jobs` med `type:model-analysis`. Samma worker, lease/cancel och `WORKSPACE_JOB_TIMEOUT_SECONDS` gäller. Stora modeller kan ge ofullständig täckning eller timeout; använd rapportens räknare. [Användning](model-analysis.md), [verifieringsresultat](verification.md#d-090d-092--ocr-dental-och-modellanalys).
