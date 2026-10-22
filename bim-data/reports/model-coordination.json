@@ -1,0 +1,2105 @@
+{
+  "digital_hub": [
+    {
+      "relative_path": "raw/ifc-bench/9ba471a3e38b353a81a1dc9ecb4aa56d2ce0a7fa/projects/digital_hub/arc.ifc",
+      "schema": "IFC4",
+      "length_unit_to_metres": 1.0,
+      "storeys": [
+        {
+          "global_id": "1OVsTAdVr0zxMeLRn9FNo$",
+          "type": "IfcBuildingStorey",
+          "name": "B01_OKRD",
+          "description": null,
+          "elevation_source_units": -3.37,
+          "elevation_metres": -3.37
+        },
+        {
+          "global_id": "1OVsTAdVr0zxMeLRn9FNzI",
+          "type": "IfcBuildingStorey",
+          "name": "E00_OKRD",
+          "description": null,
+          "elevation_source_units": -0.15,
+          "elevation_metres": -0.15
+        },
+        {
+          "global_id": "1OVsTAdVr0zxMeLRn9FNmI",
+          "type": "IfcBuildingStorey",
+          "name": "E01_OKRD",
+          "description": null,
+          "elevation_source_units": 3.75,
+          "elevation_metres": 3.75
+        }
+      ],
+      "placement_origins_bounds_metres": {
+        "min": [
+          -15.92959385619235,
+          -10.161388397560211,
+          -3.671159637451172
+        ],
+        "max": [
+          140.07040614381106,
+          28.302922061357588,
+          8.21
+        ]
+      },
+      "sample_geometry_bounds_metres": {
+        "min": [
+          6.692999999999043,
+          -1.8165332916124992,
+          -3.67
+        ],
+        "max": [
+          126.02499999999984,
+          26.98000000000062,
+          8.270000000000001
+        ]
+      },
+      "coordinate_contexts": [
+        {
+          "context_type": "Model",
+          "world_coordinate_system": "#111=IfcAxis2Placement3D(#6,$,$)",
+          "true_north": "#112=IfcDirection((6.12303176911189E-17,1.))"
+        }
+      ],
+      "map_conversions": [
+        {
+          "SourceCRS": {
+            "ContextIdentifier": null,
+            "ContextType": "Model",
+            "CoordinateSpaceDimension": 3,
+            "Precision": 1e-05,
+            "WorldCoordinateSystem": {
+              "Location": {
+                "Coordinates": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "id": 6,
+                "type": "IfcCartesianPoint"
+              },
+              "Axis": null,
+              "RefDirection": null,
+              "id": 111,
+              "type": "IfcAxis2Placement3D"
+            },
+            "TrueNorth": {
+              "DirectionRatios": [
+                6.12303176911189e-17,
+                1.0
+              ],
+              "id": 112,
+              "type": "IfcDirection"
+            },
+            "id": 114,
+            "type": "IfcGeometricRepresentationContext"
+          },
+          "TargetCRS": {
+            "Name": "EPSG:3857",
+            "Description": null,
+            "GeodeticDatum": null,
+            "VerticalDatum": null,
+            "MapProjection": null,
+            "MapZone": null,
+            "MapUnit": null,
+            "id": 123,
+            "type": "IfcProjectedCRS"
+          },
+          "Eastings": 0.0,
+          "Northings": 0.0,
+          "OrthogonalHeight": 0.0,
+          "XAxisAbscissa": 1.0,
+          "XAxisOrdinate": 6.12303176911189e-17,
+          "Scale": null,
+          "id": 125,
+          "type": "IfcMapConversion"
+        }
+      ],
+      "alignment_status": "numeric_sample_only_not_verified"
+    },
+    {
+      "relative_path": "raw/ifc-bench/9ba471a3e38b353a81a1dc9ecb4aa56d2ce0a7fa/projects/digital_hub/heating.ifc",
+      "schema": "IFC4",
+      "length_unit_to_metres": 0.001,
+      "storeys": [
+        {
+          "global_id": "1kcIN18Hz2eOa6YRtSAegy",
+          "type": "IfcBuildingStorey",
+          "name": "B01_OKRD",
+          "description": null,
+          "elevation_source_units": -3370.0,
+          "elevation_metres": -3.37
+        },
+        {
+          "global_id": "1kcIN18Hz2eOa6YRtSAehG",
+          "type": "IfcBuildingStorey",
+          "name": "E00_OKRD",
+          "description": null,
+          "elevation_source_units": -150.0,
+          "elevation_metres": -0.15
+        },
+        {
+          "global_id": "1kcIN18Hz2eOa6YRtSAhK8",
+          "type": "IfcBuildingStorey",
+          "name": "E01_OKRD",
+          "description": null,
+          "elevation_source_units": 3750.0,
+          "elevation_metres": 3.75
+        }
+      ],
+      "placement_origins_bounds_metres": {
+        "min": [
+          0.0,
+          0.0,
+          -13.30564527223593
+        ],
+        "max": [
+          69.79595470506693,
+          34.189534126054504,
+          4.0
+        ]
+      },
+      "sample_geometry_bounds_metres": {
+        "min": [
+          7.19395470506711,
+          7.184340492038984,
+          -2.331
+        ],
+        "max": [
+          69.67463462378976,
+          26.398534126054003,
+          4.6
+        ]
+      },
+      "coordinate_contexts": [
+        {
+          "context_type": "Model",
+          "world_coordinate_system": "#111=IfcAxis2Placement3D(#6,$,$)",
+          "true_north": "#112=IfcDirection((6.12303176911189E-17,1.))"
+        }
+      ],
+      "map_conversions": [
+        {
+          "SourceCRS": {
+            "ContextIdentifier": null,
+            "ContextType": "Model",
+            "CoordinateSpaceDimension": 3,
+            "Precision": 0.01,
+            "WorldCoordinateSystem": {
+              "Location": {
+                "Coordinates": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "id": 6,
+                "type": "IfcCartesianPoint"
+              },
+              "Axis": null,
+              "RefDirection": null,
+              "id": 111,
+              "type": "IfcAxis2Placement3D"
+            },
+            "TrueNorth": {
+              "DirectionRatios": [
+                6.12303176911189e-17,
+                1.0
+              ],
+              "id": 112,
+              "type": "IfcDirection"
+            },
+            "id": 114,
+            "type": "IfcGeometricRepresentationContext"
+          },
+          "TargetCRS": {
+            "Name": "EPSG:3857",
+            "Description": null,
+            "GeodeticDatum": null,
+            "VerticalDatum": null,
+            "MapProjection": null,
+            "MapZone": null,
+            "MapUnit": null,
+            "id": 123,
+            "type": "IfcProjectedCRS"
+          },
+          "Eastings": 0.0,
+          "Northings": 0.0,
+          "OrthogonalHeight": 0.0,
+          "XAxisAbscissa": 1.0,
+          "XAxisOrdinate": 6.12303176911189e-17,
+          "Scale": null,
+          "id": 125,
+          "type": "IfcMapConversion"
+        }
+      ],
+      "alignment_status": "numeric_sample_only_not_verified"
+    },
+    {
+      "relative_path": "raw/ifc-bench/9ba471a3e38b353a81a1dc9ecb4aa56d2ce0a7fa/projects/digital_hub/plumbing.ifc",
+      "schema": "IFC4",
+      "length_unit_to_metres": 0.001,
+      "storeys": [
+        {
+          "global_id": "1kcIN18Hz2eOa6YRtSAegy",
+          "type": "IfcBuildingStorey",
+          "name": "B01_OKRD",
+          "description": null,
+          "elevation_source_units": -3370.0,
+          "elevation_metres": -3.37
+        },
+        {
+          "global_id": "1kcIN18Hz2eOa6YRtSAehG",
+          "type": "IfcBuildingStorey",
+          "name": "E00_OKRD",
+          "description": null,
+          "elevation_source_units": -150.0,
+          "elevation_metres": -0.15
+        },
+        {
+          "global_id": "1kcIN18Hz2eOa6YRtSAhK8",
+          "type": "IfcBuildingStorey",
+          "name": "E01_OKRD",
+          "description": null,
+          "elevation_source_units": 3750.0,
+          "elevation_metres": 3.75
+        }
+      ],
+      "placement_origins_bounds_metres": {
+        "min": [
+          0.0,
+          0.0,
+          -3.37
+        ],
+        "max": [
+          56.5948498675152,
+          26.089507381492073,
+          8.32874583341333
+        ]
+      },
+      "sample_geometry_bounds_metres": {
+        "min": [
+          13.655216298211283,
+          16.01427105862182,
+          -0.8657306887159553
+        ],
+        "max": [
+          55.8260514226722,
+          22.281153662473958,
+          4.663199999999986
+        ]
+      },
+      "coordinate_contexts": [
+        {
+          "context_type": "Model",
+          "world_coordinate_system": "#111=IfcAxis2Placement3D(#6,$,$)",
+          "true_north": "#112=IfcDirection((6.12303176911189E-17,1.))"
+        }
+      ],
+      "map_conversions": [
+        {
+          "SourceCRS": {
+            "ContextIdentifier": null,
+            "ContextType": "Model",
+            "CoordinateSpaceDimension": 3,
+            "Precision": 0.01,
+            "WorldCoordinateSystem": {
+              "Location": {
+                "Coordinates": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "id": 6,
+                "type": "IfcCartesianPoint"
+              },
+              "Axis": null,
+              "RefDirection": null,
+              "id": 111,
+              "type": "IfcAxis2Placement3D"
+            },
+            "TrueNorth": {
+              "DirectionRatios": [
+                6.12303176911189e-17,
+                1.0
+              ],
+              "id": 112,
+              "type": "IfcDirection"
+            },
+            "id": 114,
+            "type": "IfcGeometricRepresentationContext"
+          },
+          "TargetCRS": {
+            "Name": "EPSG:3857",
+            "Description": null,
+            "GeodeticDatum": null,
+            "VerticalDatum": null,
+            "MapProjection": null,
+            "MapZone": null,
+            "MapUnit": null,
+            "id": 123,
+            "type": "IfcProjectedCRS"
+          },
+          "Eastings": 0.0,
+          "Northings": 0.0,
+          "OrthogonalHeight": 0.0,
+          "XAxisAbscissa": 1.0,
+          "XAxisOrdinate": 6.12303176911189e-17,
+          "Scale": null,
+          "id": 125,
+          "type": "IfcMapConversion"
+        }
+      ],
+      "alignment_status": "numeric_sample_only_not_verified"
+    },
+    {
+      "relative_path": "raw/ifc-bench/9ba471a3e38b353a81a1dc9ecb4aa56d2ce0a7fa/projects/digital_hub/ventilation.ifc",
+      "schema": "IFC4",
+      "length_unit_to_metres": 0.001,
+      "storeys": [
+        {
+          "global_id": "1kcIN18Hz2eOa6YRtSAegy",
+          "type": "IfcBuildingStorey",
+          "name": "B01_OKRD",
+          "description": null,
+          "elevation_source_units": -3370.0,
+          "elevation_metres": -3.37
+        },
+        {
+          "global_id": "1kcIN18Hz2eOa6YRtSAehG",
+          "type": "IfcBuildingStorey",
+          "name": "E00_OKRD",
+          "description": null,
+          "elevation_source_units": -150.0,
+          "elevation_metres": -0.15
+        },
+        {
+          "global_id": "1kcIN18Hz2eOa6YRtSAhK8",
+          "type": "IfcBuildingStorey",
+          "name": "E01_OKRD",
+          "description": null,
+          "elevation_source_units": 3750.0,
+          "elevation_metres": 3.75
+        }
+      ],
+      "placement_origins_bounds_metres": {
+        "min": [
+          0.0,
+          0.0,
+          -3.37
+        ],
+        "max": [
+          69.61245470506701,
+          26.2925341260542,
+          7.98
+        ]
+      },
+      "sample_geometry_bounds_metres": {
+        "min": [
+          7.518837450285576,
+          7.167534126054406,
+          -3.2700028163512354
+        ],
+        "max": [
+          68.55995470506697,
+          26.3949809868716,
+          7.320000000000001
+        ]
+      },
+      "coordinate_contexts": [
+        {
+          "context_type": "Model",
+          "world_coordinate_system": "#111=IfcAxis2Placement3D(#6,$,$)",
+          "true_north": "#112=IfcDirection((6.12303176911189E-17,1.))"
+        }
+      ],
+      "map_conversions": [
+        {
+          "SourceCRS": {
+            "ContextIdentifier": null,
+            "ContextType": "Model",
+            "CoordinateSpaceDimension": 3,
+            "Precision": 0.01,
+            "WorldCoordinateSystem": {
+              "Location": {
+                "Coordinates": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "id": 6,
+                "type": "IfcCartesianPoint"
+              },
+              "Axis": null,
+              "RefDirection": null,
+              "id": 111,
+              "type": "IfcAxis2Placement3D"
+            },
+            "TrueNorth": {
+              "DirectionRatios": [
+                6.12303176911189e-17,
+                1.0
+              ],
+              "id": 112,
+              "type": "IfcDirection"
+            },
+            "id": 114,
+            "type": "IfcGeometricRepresentationContext"
+          },
+          "TargetCRS": {
+            "Name": "EPSG:3857",
+            "Description": null,
+            "GeodeticDatum": null,
+            "VerticalDatum": null,
+            "MapProjection": null,
+            "MapZone": null,
+            "MapUnit": null,
+            "id": 123,
+            "type": "IfcProjectedCRS"
+          },
+          "Eastings": 0.0,
+          "Northings": 0.0,
+          "OrthogonalHeight": 0.0,
+          "XAxisAbscissa": 1.0,
+          "XAxisOrdinate": 6.12303176911189e-17,
+          "Scale": null,
+          "id": 125,
+          "type": "IfcMapConversion"
+        }
+      ],
+      "alignment_status": "numeric_sample_only_not_verified"
+    }
+  ],
+  "sixty5": [
+    {
+      "relative_path": "raw/ifc-bench/9ba471a3e38b353a81a1dc9ecb4aa56d2ce0a7fa/projects/sixty5/arc.ifc",
+      "schema": "IFC2X3",
+      "length_unit_to_metres": 0.001,
+      "storeys": [
+        {
+          "global_id": "1Q6PG1Po9C5hoyWBnJmRby",
+          "type": "IfcBuildingStorey",
+          "name": "-1 fundering",
+          "description": null,
+          "elevation_source_units": -1000.0,
+          "elevation_metres": -1.0
+        },
+        {
+          "global_id": "2SWZMQPyD9pfT9q87pgXa1",
+          "type": "IfcBuildingStorey",
+          "name": "00 begane grond",
+          "description": null,
+          "elevation_source_units": 0.0,
+          "elevation_metres": 0.0
+        },
+        {
+          "global_id": "0u4wgLe6n0ABVaiXyikbkA",
+          "type": "IfcBuildingStorey",
+          "name": "01 eerste verdieping",
+          "description": null,
+          "elevation_source_units": 4500.0,
+          "elevation_metres": 4.5
+        },
+        {
+          "global_id": "307n3TCIz9hwF7YTCVDVsP",
+          "type": "IfcBuildingStorey",
+          "name": "02 tweede verdieping",
+          "description": null,
+          "elevation_source_units": 7700.0,
+          "elevation_metres": 7.7
+        },
+        {
+          "global_id": "0zjWJra9z4fQlSJ10tge$a",
+          "type": "IfcBuildingStorey",
+          "name": "03 derde verdieping",
+          "description": null,
+          "elevation_source_units": 10900.0,
+          "elevation_metres": 10.9
+        },
+        {
+          "global_id": "3tU3PHBYX2FulznCzWnaqw",
+          "type": "IfcBuildingStorey",
+          "name": "04 vierde verdieping",
+          "description": null,
+          "elevation_source_units": 14100.0,
+          "elevation_metres": 14.1
+        },
+        {
+          "global_id": "0FAgW5JBf8yh84MWZluIhE",
+          "type": "IfcBuildingStorey",
+          "name": "05 vijfde verdieping",
+          "description": null,
+          "elevation_source_units": 17300.0,
+          "elevation_metres": 17.3
+        },
+        {
+          "global_id": "10C66Zk2TBSv$mTEWDOTcP",
+          "type": "IfcBuildingStorey",
+          "name": "06 zesde verdieping",
+          "description": null,
+          "elevation_source_units": 20500.0,
+          "elevation_metres": 20.5
+        },
+        {
+          "global_id": "0bqaH1kgnAaeRUmz$CtCrB",
+          "type": "IfcBuildingStorey",
+          "name": "07 zevende verdieping",
+          "description": null,
+          "elevation_source_units": 23700.0,
+          "elevation_metres": 23.7
+        },
+        {
+          "global_id": "2s9xCgUaHE48cgifg4mXwW",
+          "type": "IfcBuildingStorey",
+          "name": "08 achtste verdieping",
+          "description": null,
+          "elevation_source_units": 26900.0,
+          "elevation_metres": 26.900000000000002
+        },
+        {
+          "global_id": "1ZGKxNufj5qBHf_KZ_g5UM",
+          "type": "IfcBuildingStorey",
+          "name": "09 negende verdieping",
+          "description": null,
+          "elevation_source_units": 30100.0,
+          "elevation_metres": 30.1
+        },
+        {
+          "global_id": "04BChrHpv5tgAHMOp1j7mS",
+          "type": "IfcBuildingStorey",
+          "name": "10 tiende verdieping",
+          "description": null,
+          "elevation_source_units": 33300.0,
+          "elevation_metres": 33.3
+        },
+        {
+          "global_id": "1DO4ljIuv5Bws$kW$f3Y5B",
+          "type": "IfcBuildingStorey",
+          "name": "11 elfde verdieping",
+          "description": null,
+          "elevation_source_units": 36500.0,
+          "elevation_metres": 36.5
+        },
+        {
+          "global_id": "3DK$LJA39EHP3mUJLmjn7_",
+          "type": "IfcBuildingStorey",
+          "name": "12 twaalfde verdieping",
+          "description": null,
+          "elevation_source_units": 39700.0,
+          "elevation_metres": 39.7
+        },
+        {
+          "global_id": "2Ae8cRrqf6yerLfkTHGNsa",
+          "type": "IfcBuildingStorey",
+          "name": "13 dertiende verdieping",
+          "description": null,
+          "elevation_source_units": 42900.0,
+          "elevation_metres": 42.9
+        },
+        {
+          "global_id": "2duxTcnAX2VBsS_xAp6Aax",
+          "type": "IfcBuildingStorey",
+          "name": "14 veertiende verdieping",
+          "description": null,
+          "elevation_source_units": 46100.0,
+          "elevation_metres": 46.1
+        },
+        {
+          "global_id": "2dP2zJEqD5XPTEWRxUG$Wl",
+          "type": "IfcBuildingStorey",
+          "name": "15 vijftiende verdieping",
+          "description": null,
+          "elevation_source_units": 49300.0,
+          "elevation_metres": 49.300000000000004
+        },
+        {
+          "global_id": "0wPqxf9KX0nPDjgzD8mXwD",
+          "type": "IfcBuildingStorey",
+          "name": "16 zestiende verdieping",
+          "description": null,
+          "elevation_source_units": 52500.0,
+          "elevation_metres": 52.5
+        },
+        {
+          "global_id": "0Mbi31A29C29ciopYqfeUs",
+          "type": "IfcBuildingStorey",
+          "name": "17 dak",
+          "description": null,
+          "elevation_source_units": 55700.0,
+          "elevation_metres": 55.7
+        }
+      ],
+      "placement_origins_bounds_metres": {
+        "min": [
+          -33.6464818732,
+          -29.7459242977,
+          -54.008831889599996
+        ],
+        "max": [
+          69.2335180406,
+          106.0,
+          83.1425995989
+        ]
+      },
+      "sample_geometry_bounds_metres": {
+        "min": [
+          9.669862988487765,
+          9.905064342399996,
+          -0.064118349753492
+        ],
+        "max": [
+          32.025,
+          55.47499999996,
+          55.58999999995
+        ]
+      },
+      "coordinate_contexts": [
+        {
+          "context_type": "Model",
+          "world_coordinate_system": "#59=IfcAxis2Placement3D(#57,#55,#51)",
+          "true_north": "#60=IfcDirection((0.,1.))"
+        },
+        {
+          "context_type": "Plan",
+          "world_coordinate_system": "#242=IfcAxis2Placement3D(#240,#238,#236)",
+          "true_north": "#243=IfcDirection((0.,1.))"
+        }
+      ],
+      "map_conversions": [],
+      "alignment_status": "numeric_sample_only_not_verified"
+    },
+    {
+      "relative_path": "raw/ifc-bench/9ba471a3e38b353a81a1dc9ecb4aa56d2ce0a7fa/projects/sixty5/electrical.ifc",
+      "schema": "IFC2X3",
+      "length_unit_to_metres": 0.001,
+      "storeys": [
+        {
+          "global_id": "0H5fkjlFb099o63490pral",
+          "type": "IfcBuildingStorey",
+          "name": "-1 Fundering",
+          "description": null,
+          "elevation_source_units": -3500.0,
+          "elevation_metres": -3.5
+        },
+        {
+          "global_id": "0H5fkjlFb099o63490prWS",
+          "type": "IfcBuildingStorey",
+          "name": "00 begane grond",
+          "description": null,
+          "elevation_source_units": -5.41433564649196e-13,
+          "elevation_metres": -5.41433564649196e-16
+        },
+        {
+          "global_id": "0H5fkjlFb099o63490prb1",
+          "type": "IfcBuildingStorey",
+          "name": "01 eerste verdieping",
+          "description": null,
+          "elevation_source_units": 4500.00000000004,
+          "elevation_metres": 4.50000000000004
+        },
+        {
+          "global_id": "0H5fkjlFb099o63490pqMr",
+          "type": "IfcBuildingStorey",
+          "name": "02 tweede verdieping",
+          "description": null,
+          "elevation_source_units": 7700.0,
+          "elevation_metres": 7.7
+        },
+        {
+          "global_id": "0H5fkjlFb099o63490prb0",
+          "type": "IfcBuildingStorey",
+          "name": "03 derde verdieping",
+          "description": null,
+          "elevation_source_units": 10900.0,
+          "elevation_metres": 10.9
+        },
+        {
+          "global_id": "0H5fkjlFb099o63490prb3",
+          "type": "IfcBuildingStorey",
+          "name": "04 vierde verdieping",
+          "description": null,
+          "elevation_source_units": 14100.0,
+          "elevation_metres": 14.1
+        },
+        {
+          "global_id": "0H5fkjlFb099o63490prb2",
+          "type": "IfcBuildingStorey",
+          "name": "05 vijfde verdieping",
+          "description": null,
+          "elevation_source_units": 17300.0,
+          "elevation_metres": 17.3
+        },
+        {
+          "global_id": "0H5fkjlFb099o63490prb5",
+          "type": "IfcBuildingStorey",
+          "name": "06 zesde verdieping",
+          "description": null,
+          "elevation_source_units": 20500.0,
+          "elevation_metres": 20.5
+        },
+        {
+          "global_id": "0H5fkjlFb099o63490prb4",
+          "type": "IfcBuildingStorey",
+          "name": "07 zevende verdieping",
+          "description": null,
+          "elevation_source_units": 23700.0,
+          "elevation_metres": 23.7
+        },
+        {
+          "global_id": "0H5fkjlFb099o63490prb7",
+          "type": "IfcBuildingStorey",
+          "name": "08 achtste verdieping",
+          "description": null,
+          "elevation_source_units": 26900.0,
+          "elevation_metres": 26.900000000000002
+        },
+        {
+          "global_id": "0H5fkjlFb099o63490prb6",
+          "type": "IfcBuildingStorey",
+          "name": "09 negende verdieping",
+          "description": null,
+          "elevation_source_units": 30100.0000000003,
+          "elevation_metres": 30.1000000000003
+        },
+        {
+          "global_id": "0H5fkjlFb099o63490prb9",
+          "type": "IfcBuildingStorey",
+          "name": "10 tiende verdieping",
+          "description": null,
+          "elevation_source_units": 33300.0000000003,
+          "elevation_metres": 33.300000000000296
+        },
+        {
+          "global_id": "0H5fkjlFb099o63490prb8",
+          "type": "IfcBuildingStorey",
+          "name": "11 elfde verdieping",
+          "description": null,
+          "elevation_source_units": 36500.0000000003,
+          "elevation_metres": 36.5000000000003
+        },
+        {
+          "global_id": "0H5fkjlFb099o63490prbB",
+          "type": "IfcBuildingStorey",
+          "name": "12 twaalfde verdieping",
+          "description": null,
+          "elevation_source_units": 39700.0000000003,
+          "elevation_metres": 39.7000000000003
+        },
+        {
+          "global_id": "0H5fkjlFb099o63490prbA",
+          "type": "IfcBuildingStorey",
+          "name": "13 dertiende verdieping",
+          "description": null,
+          "elevation_source_units": 42900.0000000003,
+          "elevation_metres": 42.9000000000003
+        },
+        {
+          "global_id": "0H5fkjlFb099o63490prbD",
+          "type": "IfcBuildingStorey",
+          "name": "14 veertiende verdieping",
+          "description": null,
+          "elevation_source_units": 46100.0000000003,
+          "elevation_metres": 46.1000000000003
+        },
+        {
+          "global_id": "0H5fkjlFb099o63490prbC",
+          "type": "IfcBuildingStorey",
+          "name": "15 vijftiende verdieping",
+          "description": null,
+          "elevation_source_units": 49300.0000000027,
+          "elevation_metres": 49.3000000000027
+        },
+        {
+          "global_id": "0H5fkjlFb099o63490prbF",
+          "type": "IfcBuildingStorey",
+          "name": "16 zestiende verdieping",
+          "description": null,
+          "elevation_source_units": 52500.0000000003,
+          "elevation_metres": 52.5000000000003
+        },
+        {
+          "global_id": "0H5fkjlFb099o63490prbE",
+          "type": "IfcBuildingStorey",
+          "name": "17 zeventiende verdieping",
+          "description": null,
+          "elevation_source_units": 55700.0000000003,
+          "elevation_metres": 55.7000000000003
+        }
+      ],
+      "placement_origins_bounds_metres": {
+        "min": [
+          -1.01789510154049e-12,
+          -1.0663534055765901e-12,
+          -3.5
+        ],
+        "max": [
+          32.2100417075802,
+          55.710041709712,
+          56.1
+        ]
+      },
+      "sample_geometry_bounds_metres": {
+        "min": [
+          -0.5000000000010179,
+          -0.5000000000010664,
+          -0.5
+        ],
+        "max": [
+          31.5316174173189,
+          55.21859761728799,
+          45.849999999999795
+        ]
+      },
+      "coordinate_contexts": [
+        {
+          "context_type": "Model",
+          "world_coordinate_system": "#94=IfcAxis2Placement3D(#6,$,$)",
+          "true_north": "#95=IfcDirection((6.12303176911189E-17,1.))"
+        }
+      ],
+      "map_conversions": [],
+      "alignment_status": "numeric_sample_only_not_verified"
+    },
+    {
+      "relative_path": "raw/ifc-bench/9ba471a3e38b353a81a1dc9ecb4aa56d2ce0a7fa/projects/sixty5/facade.ifc",
+      "schema": "IFC2X3",
+      "length_unit_to_metres": 0.001,
+      "storeys": [
+        {
+          "global_id": "2SWZMQPyD9pfT9q87pgXa1",
+          "type": "IfcBuildingStorey",
+          "name": "00 begane grond",
+          "description": null,
+          "elevation_source_units": 0.0,
+          "elevation_metres": 0.0
+        },
+        {
+          "global_id": "0u4wgLe6n0ABVaiXyikbkA",
+          "type": "IfcBuildingStorey",
+          "name": "01 eerste verdieping",
+          "description": null,
+          "elevation_source_units": 4500.0,
+          "elevation_metres": 4.5
+        },
+        {
+          "global_id": "307n3TCIz9hwF7YTCVDVsP",
+          "type": "IfcBuildingStorey",
+          "name": "02 tweede verdieping",
+          "description": null,
+          "elevation_source_units": 7700.0,
+          "elevation_metres": 7.7
+        },
+        {
+          "global_id": "0zjWJra9z4fQlSJ10tge$a",
+          "type": "IfcBuildingStorey",
+          "name": "03 derde verdieping",
+          "description": null,
+          "elevation_source_units": 10900.0,
+          "elevation_metres": 10.9
+        },
+        {
+          "global_id": "3tU3PHBYX2FulznCzWnaqw",
+          "type": "IfcBuildingStorey",
+          "name": "04 vierde verdieping",
+          "description": null,
+          "elevation_source_units": 14100.0,
+          "elevation_metres": 14.1
+        },
+        {
+          "global_id": "0FAgW5JBf8yh84MWZluIhE",
+          "type": "IfcBuildingStorey",
+          "name": "05 vijfde verdieping",
+          "description": null,
+          "elevation_source_units": 17300.0,
+          "elevation_metres": 17.3
+        },
+        {
+          "global_id": "10C66Zk2TBSv$mTEWDOTcP",
+          "type": "IfcBuildingStorey",
+          "name": "06 zesde verdieping",
+          "description": null,
+          "elevation_source_units": 20500.0,
+          "elevation_metres": 20.5
+        },
+        {
+          "global_id": "0bqaH1kgnAaeRUmz$CtCrB",
+          "type": "IfcBuildingStorey",
+          "name": "07 zevende verdieping",
+          "description": null,
+          "elevation_source_units": 23700.0,
+          "elevation_metres": 23.7
+        },
+        {
+          "global_id": "2s9xCgUaHE48cgifg4mXwW",
+          "type": "IfcBuildingStorey",
+          "name": "08 achtste verdieping",
+          "description": null,
+          "elevation_source_units": 26900.0,
+          "elevation_metres": 26.900000000000002
+        },
+        {
+          "global_id": "1ZGKxNufj5qBHf_KZ_g5UM",
+          "type": "IfcBuildingStorey",
+          "name": "09 negende verdieping",
+          "description": null,
+          "elevation_source_units": 30100.0,
+          "elevation_metres": 30.1
+        },
+        {
+          "global_id": "04BChrHpv5tgAHMOp1j7mS",
+          "type": "IfcBuildingStorey",
+          "name": "10 tiende verdieping",
+          "description": null,
+          "elevation_source_units": 33300.0,
+          "elevation_metres": 33.3
+        },
+        {
+          "global_id": "1DO4ljIuv5Bws$kW$f3Y5B",
+          "type": "IfcBuildingStorey",
+          "name": "11 elfde verdieping",
+          "description": null,
+          "elevation_source_units": 36500.0,
+          "elevation_metres": 36.5
+        },
+        {
+          "global_id": "3DK$LJA39EHP3mUJLmjn7_",
+          "type": "IfcBuildingStorey",
+          "name": "12 twaalfde verdieping",
+          "description": null,
+          "elevation_source_units": 39700.0,
+          "elevation_metres": 39.7
+        },
+        {
+          "global_id": "2Ae8cRrqf6yerLfkTHGNsa",
+          "type": "IfcBuildingStorey",
+          "name": "13 dertiende verdieping",
+          "description": null,
+          "elevation_source_units": 42900.0,
+          "elevation_metres": 42.9
+        },
+        {
+          "global_id": "2duxTcnAX2VBsS_xAp6Aax",
+          "type": "IfcBuildingStorey",
+          "name": "14 veertiende verdieping",
+          "description": null,
+          "elevation_source_units": 46100.0,
+          "elevation_metres": 46.1
+        },
+        {
+          "global_id": "2dP2zJEqD5XPTEWRxUG$Wl",
+          "type": "IfcBuildingStorey",
+          "name": "15 vijftiende verdieping",
+          "description": null,
+          "elevation_source_units": 49300.0,
+          "elevation_metres": 49.300000000000004
+        },
+        {
+          "global_id": "0wPqxf9KX0nPDjgzD8mXwD",
+          "type": "IfcBuildingStorey",
+          "name": "16 zestiende verdieping",
+          "description": null,
+          "elevation_source_units": 52500.0,
+          "elevation_metres": 52.5
+        },
+        {
+          "global_id": "0Mbi31A29C29ciopYqfeUs",
+          "type": "IfcBuildingStorey",
+          "name": "17 dak",
+          "description": null,
+          "elevation_source_units": 55700.0,
+          "elevation_metres": 55.7
+        }
+      ],
+      "placement_origins_bounds_metres": {
+        "min": [
+          -33.6464818732,
+          0.0,
+          -54.008831889599996
+        ],
+        "max": [
+          62.2312594727,
+          97.19407735280001,
+          83.1425995989
+        ]
+      },
+      "sample_geometry_bounds_metres": {
+        "min": [
+          9.66995829248,
+          9.669997758900003,
+          4.09
+        ],
+        "max": [
+          32.2100343901,
+          55.71000004977,
+          56.64200000000001
+        ]
+      },
+      "coordinate_contexts": [
+        {
+          "context_type": "Model",
+          "world_coordinate_system": "#59=IfcAxis2Placement3D(#57,#55,#51)",
+          "true_north": "#60=IfcDirection((0.,1.))"
+        },
+        {
+          "context_type": "Plan",
+          "world_coordinate_system": "#331=IfcAxis2Placement3D(#329,#327,#325)",
+          "true_north": "#332=IfcDirection((0.,1.))"
+        }
+      ],
+      "map_conversions": [],
+      "alignment_status": "numeric_sample_only_not_verified"
+    },
+    {
+      "relative_path": "raw/ifc-bench/9ba471a3e38b353a81a1dc9ecb4aa56d2ce0a7fa/projects/sixty5/kitchen.ifc",
+      "schema": "IFC2X3",
+      "length_unit_to_metres": 0.001,
+      "storeys": [
+        {
+          "global_id": "2LnYMqm2v5nhdln68k6IrM",
+          "type": "IfcBuildingStorey",
+          "name": "00 begane grond",
+          "description": null,
+          "elevation_source_units": 0.0,
+          "elevation_metres": 0.0
+        },
+        {
+          "global_id": "3YenhaDMn52eJBVwMk1zpU",
+          "type": "IfcBuildingStorey",
+          "name": "01 eerste verdieping",
+          "description": null,
+          "elevation_source_units": 4500.0,
+          "elevation_metres": 4.5
+        },
+        {
+          "global_id": "0Jmms6GzP6KeOpuVFCSCsa",
+          "type": "IfcBuildingStorey",
+          "name": "02 tweede verdieping",
+          "description": null,
+          "elevation_source_units": 7700.0,
+          "elevation_metres": 7.7
+        },
+        {
+          "global_id": "1TDOpZ$RPDzh$yBIf6kIUF",
+          "type": "IfcBuildingStorey",
+          "name": "03 derde verdieping",
+          "description": null,
+          "elevation_source_units": 10900.0,
+          "elevation_metres": 10.9
+        },
+        {
+          "global_id": "28r2zj4Jr3P9esf0dAd5aj",
+          "type": "IfcBuildingStorey",
+          "name": "04 vierde verdieping",
+          "description": null,
+          "elevation_source_units": 14100.0,
+          "elevation_metres": 14.1
+        },
+        {
+          "global_id": "0DCM4Rq7vAFvp5Tft0KZ7N",
+          "type": "IfcBuildingStorey",
+          "name": "05 vijfde verdieping",
+          "description": null,
+          "elevation_source_units": 17300.0,
+          "elevation_metres": 17.3
+        },
+        {
+          "global_id": "3EVTr5r092gPMn3SzYtgqI",
+          "type": "IfcBuildingStorey",
+          "name": "06 zesde verdieping",
+          "description": null,
+          "elevation_source_units": 20500.0,
+          "elevation_metres": 20.5
+        },
+        {
+          "global_id": "1Tu2$sInP7K9hg42rV7AyD",
+          "type": "IfcBuildingStorey",
+          "name": "07 zevende verdieping",
+          "description": null,
+          "elevation_source_units": 23700.0,
+          "elevation_metres": 23.7
+        },
+        {
+          "global_id": "2v$_ZvvlP78xJo8WyXnxKq",
+          "type": "IfcBuildingStorey",
+          "name": "08 achtste verdieping",
+          "description": null,
+          "elevation_source_units": 26900.0,
+          "elevation_metres": 26.900000000000002
+        },
+        {
+          "global_id": "2U_BDZjJr2khwRd8IrmyJX",
+          "type": "IfcBuildingStorey",
+          "name": "09 negende verdieping",
+          "description": null,
+          "elevation_source_units": 30100.0,
+          "elevation_metres": 30.1
+        },
+        {
+          "global_id": "20pCEEnCfCQugb1bdhyWwc",
+          "type": "IfcBuildingStorey",
+          "name": "10 tiende verdieping",
+          "description": null,
+          "elevation_source_units": 33300.0,
+          "elevation_metres": 33.3
+        },
+        {
+          "global_id": "023epPEmbD8unCIUc2riht",
+          "type": "IfcBuildingStorey",
+          "name": "11 elfde verdieping",
+          "description": null,
+          "elevation_source_units": 36500.0,
+          "elevation_metres": 36.5
+        },
+        {
+          "global_id": "0CHkv0$oT9QRunzfJc8LxY",
+          "type": "IfcBuildingStorey",
+          "name": "12 twaalfde verdieping",
+          "description": null,
+          "elevation_source_units": 39700.0,
+          "elevation_metres": 39.7
+        },
+        {
+          "global_id": "3sxFisY_XE1BfwGYZczyo7",
+          "type": "IfcBuildingStorey",
+          "name": "13 dertiende verdieping",
+          "description": null,
+          "elevation_source_units": 42900.0,
+          "elevation_metres": 42.9
+        },
+        {
+          "global_id": "1eFaRkBPrDnRm$qeVHOqsV",
+          "type": "IfcBuildingStorey",
+          "name": " 14  veertiende verdieping",
+          "description": null,
+          "elevation_source_units": 46100.0,
+          "elevation_metres": 46.1
+        },
+        {
+          "global_id": "3c2ZHo8QXFuv9iFZlEFQmP",
+          "type": "IfcBuildingStorey",
+          "name": "15 vijftiende verdieping",
+          "description": null,
+          "elevation_source_units": 49300.0,
+          "elevation_metres": 49.300000000000004
+        }
+      ],
+      "placement_origins_bounds_metres": {
+        "min": [
+          -2.0,
+          0.0,
+          0.0
+        ],
+        "max": [
+          31.7600185756,
+          55.205,
+          51.657000000000004
+        ]
+      },
+      "sample_geometry_bounds_metres": {
+        "min": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "max": [
+          28.1399999478,
+          55.1649899267,
+          47.24
+        ]
+      },
+      "coordinate_contexts": [
+        {
+          "context_type": "Model",
+          "world_coordinate_system": "#39=IfcAxis2Placement3D(#37,#35,#31)",
+          "true_north": "#40=IfcDirection((1.,0.))"
+        },
+        {
+          "context_type": "Plan",
+          "world_coordinate_system": "#3319=IfcAxis2Placement3D(#3317,#3315,#3313)",
+          "true_north": "#3320=IfcDirection((1.,0.))"
+        }
+      ],
+      "map_conversions": [],
+      "alignment_status": "numeric_sample_only_not_verified"
+    },
+    {
+      "relative_path": "raw/ifc-bench/9ba471a3e38b353a81a1dc9ecb4aa56d2ce0a7fa/projects/sixty5/plumbing.ifc",
+      "schema": "IFC2X3",
+      "length_unit_to_metres": 0.001,
+      "storeys": [
+        {
+          "global_id": "3tKhb5FXP1GPFyoXhADK6G",
+          "type": "IfcBuildingStorey",
+          "name": "-1 kelder",
+          "description": null,
+          "elevation_source_units": -3500.0,
+          "elevation_metres": -3.5
+        },
+        {
+          "global_id": "3tKhb5FXP1GPFyoXhADK2Z",
+          "type": "IfcBuildingStorey",
+          "name": "00 begane grond",
+          "description": null,
+          "elevation_source_units": -5.41433564649196e-13,
+          "elevation_metres": -5.41433564649196e-16
+        },
+        {
+          "global_id": "3tKhb5FXP1GPFyoXhADK7_",
+          "type": "IfcBuildingStorey",
+          "name": "01 eerste verdieping",
+          "description": null,
+          "elevation_source_units": 4500.00000000004,
+          "elevation_metres": 4.50000000000004
+        },
+        {
+          "global_id": "2QBA4qV$T0SfrKkZUCK_Yi",
+          "type": "IfcBuildingStorey",
+          "name": "02 tweede verdieping",
+          "description": null,
+          "elevation_source_units": 7700.0,
+          "elevation_metres": 7.7
+        },
+        {
+          "global_id": "3tKhb5FXP1GPFyoXhADK7$",
+          "type": "IfcBuildingStorey",
+          "name": "03 derde verdieping",
+          "description": null,
+          "elevation_source_units": 10900.0,
+          "elevation_metres": 10.9
+        },
+        {
+          "global_id": "3tKhb5FXP1GPFyoXhADK7y",
+          "type": "IfcBuildingStorey",
+          "name": "04 vierde verdieping",
+          "description": null,
+          "elevation_source_units": 14100.0,
+          "elevation_metres": 14.1
+        },
+        {
+          "global_id": "3tKhb5FXP1GPFyoXhADK7z",
+          "type": "IfcBuildingStorey",
+          "name": "05 vijfde verdieping",
+          "description": null,
+          "elevation_source_units": 17300.0,
+          "elevation_metres": 17.3
+        },
+        {
+          "global_id": "3tKhb5FXP1GPFyoXhADK7w",
+          "type": "IfcBuildingStorey",
+          "name": "06 zesde verdieping",
+          "description": null,
+          "elevation_source_units": 20500.0,
+          "elevation_metres": 20.5
+        },
+        {
+          "global_id": "3tKhb5FXP1GPFyoXhADK7x",
+          "type": "IfcBuildingStorey",
+          "name": "07 zevende verdieping",
+          "description": null,
+          "elevation_source_units": 23700.0,
+          "elevation_metres": 23.7
+        },
+        {
+          "global_id": "3tKhb5FXP1GPFyoXhADK7u",
+          "type": "IfcBuildingStorey",
+          "name": "08 achtste verdieping",
+          "description": null,
+          "elevation_source_units": 26900.0,
+          "elevation_metres": 26.900000000000002
+        },
+        {
+          "global_id": "3tKhb5FXP1GPFyoXhADK7v",
+          "type": "IfcBuildingStorey",
+          "name": "09 negende verdieping",
+          "description": null,
+          "elevation_source_units": 30100.0000000003,
+          "elevation_metres": 30.1000000000003
+        },
+        {
+          "global_id": "3tKhb5FXP1GPFyoXhADK7s",
+          "type": "IfcBuildingStorey",
+          "name": "10 tiende verdieping",
+          "description": null,
+          "elevation_source_units": 33300.0000000003,
+          "elevation_metres": 33.300000000000296
+        },
+        {
+          "global_id": "3tKhb5FXP1GPFyoXhADK7t",
+          "type": "IfcBuildingStorey",
+          "name": "11 elfde verdieping",
+          "description": null,
+          "elevation_source_units": 36500.0000000003,
+          "elevation_metres": 36.5000000000003
+        },
+        {
+          "global_id": "3tKhb5FXP1GPFyoXhADK7q",
+          "type": "IfcBuildingStorey",
+          "name": "12 twaalfde verdieping",
+          "description": null,
+          "elevation_source_units": 39700.0000000003,
+          "elevation_metres": 39.7000000000003
+        },
+        {
+          "global_id": "3tKhb5FXP1GPFyoXhADK7r",
+          "type": "IfcBuildingStorey",
+          "name": "13 dertiende verdieping",
+          "description": null,
+          "elevation_source_units": 42900.0000000003,
+          "elevation_metres": 42.9000000000003
+        },
+        {
+          "global_id": "3tKhb5FXP1GPFyoXhADK7o",
+          "type": "IfcBuildingStorey",
+          "name": "14 veertiende verdieping",
+          "description": null,
+          "elevation_source_units": 46100.0000000003,
+          "elevation_metres": 46.1000000000003
+        },
+        {
+          "global_id": "3tKhb5FXP1GPFyoXhADK7p",
+          "type": "IfcBuildingStorey",
+          "name": "15 vijftiende verdieping",
+          "description": null,
+          "elevation_source_units": 49300.0000000027,
+          "elevation_metres": 49.3000000000027
+        },
+        {
+          "global_id": "3tKhb5FXP1GPFyoXhADK7m",
+          "type": "IfcBuildingStorey",
+          "name": "16 zestiende verdieping",
+          "description": null,
+          "elevation_source_units": 52500.0000000003,
+          "elevation_metres": 52.5000000000003
+        },
+        {
+          "global_id": "3tKhb5FXP1GPFyoXhADK7n",
+          "type": "IfcBuildingStorey",
+          "name": "17 zeventiende verdieping",
+          "description": null,
+          "elevation_source_units": 55700.0000000003,
+          "elevation_metres": 55.7000000000003
+        }
+      ],
+      "placement_origins_bounds_metres": {
+        "min": [
+          -1.01789510154049e-12,
+          -1.0663534055765901e-12,
+          -3.5
+        ],
+        "max": [
+          33.1899778581326,
+          56.19,
+          55.955
+        ]
+      },
+      "sample_geometry_bounds_metres": {
+        "min": [
+          -0.5000000000010179,
+          -0.5000000000010664,
+          -0.5
+        ],
+        "max": [
+          25.395623330587092,
+          51.4714041170066,
+          45.90481772185245
+        ]
+      },
+      "coordinate_contexts": [
+        {
+          "context_type": "Model",
+          "world_coordinate_system": "#94=IfcAxis2Placement3D(#6,$,$)",
+          "true_north": "#95=IfcDirection((6.12303176911189E-17,1.))"
+        }
+      ],
+      "map_conversions": [],
+      "alignment_status": "numeric_sample_only_not_verified"
+    },
+    {
+      "relative_path": "raw/ifc-bench/9ba471a3e38b353a81a1dc9ecb4aa56d2ce0a7fa/projects/sixty5/str.ifc",
+      "schema": "IFC2X3",
+      "length_unit_to_metres": 0.001,
+      "storeys": [
+        {
+          "global_id": "02GkOQJZz4x9WAhoZkM67S",
+          "type": "IfcBuildingStorey",
+          "name": "00 begane grond",
+          "description": null,
+          "elevation_source_units": -5.41433564649196e-13,
+          "elevation_metres": -5.41433564649196e-16
+        },
+        {
+          "global_id": "02GkOQJZz4x9WAhoZkM67Z",
+          "type": "IfcBuildingStorey",
+          "name": "01 eerste verdieping",
+          "description": null,
+          "elevation_source_units": 4500.00000000004,
+          "elevation_metres": 4.50000000000004
+        },
+        {
+          "global_id": "02GkOQJZz4x9WAhoZkM67Y",
+          "type": "IfcBuildingStorey",
+          "name": "02 tweede verdieping",
+          "description": null,
+          "elevation_source_units": 7700.00000000004,
+          "elevation_metres": 7.70000000000004
+        },
+        {
+          "global_id": "02GkOQJZz4x9WAhoZkM67W",
+          "type": "IfcBuildingStorey",
+          "name": "03 derde verdieping",
+          "description": null,
+          "elevation_source_units": 10900.0,
+          "elevation_metres": 10.9
+        },
+        {
+          "global_id": "02GkOQJZz4x9WAhoZkM67a",
+          "type": "IfcBuildingStorey",
+          "name": "04 vierde verdieping",
+          "description": null,
+          "elevation_source_units": 14100.0,
+          "elevation_metres": 14.1
+        },
+        {
+          "global_id": "02GkOQJZz4x9WAhoZkM67h",
+          "type": "IfcBuildingStorey",
+          "name": "05 vijfde verdieping",
+          "description": null,
+          "elevation_source_units": 17300.0,
+          "elevation_metres": 17.3
+        },
+        {
+          "global_id": "02GkOQJZz4x9WAhoZkM67g",
+          "type": "IfcBuildingStorey",
+          "name": "06 zesde verdieping",
+          "description": null,
+          "elevation_source_units": 20500.0,
+          "elevation_metres": 20.5
+        },
+        {
+          "global_id": "02GkOQJZz4x9WAhoZkKFOr",
+          "type": "IfcBuildingStorey",
+          "name": "07 zevende verdieping",
+          "description": null,
+          "elevation_source_units": 23700.0,
+          "elevation_metres": 23.7
+        },
+        {
+          "global_id": "02GkOQJZz4x9WAhoZkKFOz",
+          "type": "IfcBuildingStorey",
+          "name": "08 achtste verdieping",
+          "description": null,
+          "elevation_source_units": 26900.0,
+          "elevation_metres": 26.900000000000002
+        },
+        {
+          "global_id": "02GkOQJZz4x9WAhoZkKFP9",
+          "type": "IfcBuildingStorey",
+          "name": "09 negende verdieping",
+          "description": null,
+          "elevation_source_units": 30100.0000000003,
+          "elevation_metres": 30.1000000000003
+        },
+        {
+          "global_id": "02GkOQJZz4x9WAhoZkKFPH",
+          "type": "IfcBuildingStorey",
+          "name": "10 tiende verdieping",
+          "description": null,
+          "elevation_source_units": 33300.0000000003,
+          "elevation_metres": 33.300000000000296
+        },
+        {
+          "global_id": "02GkOQJZz4x9WAhoZkKFPP",
+          "type": "IfcBuildingStorey",
+          "name": "11 elfde verdieping",
+          "description": null,
+          "elevation_source_units": 36500.0000000003,
+          "elevation_metres": 36.5000000000003
+        },
+        {
+          "global_id": "02GkOQJZz4x9WAhoZkKFPX",
+          "type": "IfcBuildingStorey",
+          "name": "12 twaalfde verdieping",
+          "description": null,
+          "elevation_source_units": 39700.0000000003,
+          "elevation_metres": 39.7000000000003
+        },
+        {
+          "global_id": "02GkOQJZz4x9WAhoZkKFPf",
+          "type": "IfcBuildingStorey",
+          "name": "13 dertiende verdieping",
+          "description": null,
+          "elevation_source_units": 42900.0000000003,
+          "elevation_metres": 42.9000000000003
+        },
+        {
+          "global_id": "02GkOQJZz4x9WAhoZkKFPt",
+          "type": "IfcBuildingStorey",
+          "name": "14 veertiende verdieping",
+          "description": null,
+          "elevation_source_units": 46100.0000000003,
+          "elevation_metres": 46.1000000000003
+        },
+        {
+          "global_id": "02GkOQJZz4x9WAhoZkKFP$",
+          "type": "IfcBuildingStorey",
+          "name": "15 vijftiende verdieping",
+          "description": null,
+          "elevation_source_units": 49300.0000000027,
+          "elevation_metres": 49.3000000000027
+        },
+        {
+          "global_id": "02GkOQJZz4x9WAhoZkKFU7",
+          "type": "IfcBuildingStorey",
+          "name": "16 zestiende verdieping",
+          "description": null,
+          "elevation_source_units": 52500.0000000003,
+          "elevation_metres": 52.5000000000003
+        },
+        {
+          "global_id": "02GkOQJZz4x9WAhoZkKFUF",
+          "type": "IfcBuildingStorey",
+          "name": "17 zeventiende verdieping",
+          "description": null,
+          "elevation_source_units": 55700.0000000003,
+          "elevation_metres": 55.7000000000003
+        },
+        {
+          "global_id": "02GkOQJZz4x9WAhoZkKFUN",
+          "type": "IfcBuildingStorey",
+          "name": "18 achttiende verdieping",
+          "description": null,
+          "elevation_source_units": 63000.0000000032,
+          "elevation_metres": 63.000000000003205
+        }
+      ],
+      "placement_origins_bounds_metres": {
+        "min": [
+          -1.01792894113828e-12,
+          0.0,
+          -1.4000000000000001
+        ],
+        "max": [
+          31.900000000000002,
+          55.435,
+          63.0
+        ]
+      },
+      "sample_geometry_bounds_metres": {
+        "min": [
+          9.69,
+          9.940000000000001,
+          -29.400000000000002
+        ],
+        "max": [
+          31.879999999999903,
+          54.81,
+          56.63999999999962
+        ]
+      },
+      "coordinate_contexts": [
+        {
+          "context_type": "Model",
+          "world_coordinate_system": "#95=IfcAxis2Placement3D(#6,$,$)",
+          "true_north": "#96=IfcDirection((6.12303176911189E-17,1.))"
+        }
+      ],
+      "map_conversions": [],
+      "alignment_status": "numeric_sample_only_not_verified"
+    },
+    {
+      "relative_path": "raw/ifc-bench/9ba471a3e38b353a81a1dc9ecb4aa56d2ce0a7fa/projects/sixty5/ventilation.ifc",
+      "schema": "IFC2X3",
+      "length_unit_to_metres": 0.001,
+      "storeys": [
+        {
+          "global_id": "0924Col190dhvidxahEzCJ",
+          "type": "IfcBuildingStorey",
+          "name": "-1 kelder",
+          "description": null,
+          "elevation_source_units": -3500.0,
+          "elevation_metres": -3.5
+        },
+        {
+          "global_id": "0924Col190dhvidxahEz8W",
+          "type": "IfcBuildingStorey",
+          "name": "00 begane grond",
+          "description": null,
+          "elevation_source_units": -5.41433564649196e-13,
+          "elevation_metres": -5.41433564649196e-16
+        },
+        {
+          "global_id": "0924Col190dhvidxahEzDz",
+          "type": "IfcBuildingStorey",
+          "name": "01 eerste verdieping",
+          "description": null,
+          "elevation_source_units": 4500.00000000004,
+          "elevation_metres": 4.50000000000004
+        },
+        {
+          "global_id": "0924Col190dhvidxahEy_9",
+          "type": "IfcBuildingStorey",
+          "name": "02 tweede verdieping",
+          "description": null,
+          "elevation_source_units": 7700.0,
+          "elevation_metres": 7.7
+        },
+        {
+          "global_id": "0924Col190dhvidxahEzDy",
+          "type": "IfcBuildingStorey",
+          "name": "03 derde verdieping",
+          "description": null,
+          "elevation_source_units": 10900.0,
+          "elevation_metres": 10.9
+        },
+        {
+          "global_id": "0924Col190dhvidxahEzD$",
+          "type": "IfcBuildingStorey",
+          "name": "04 vierde verdieping",
+          "description": null,
+          "elevation_source_units": 14100.0,
+          "elevation_metres": 14.1
+        },
+        {
+          "global_id": "0924Col190dhvidxahEzD_",
+          "type": "IfcBuildingStorey",
+          "name": "05 vijfde verdieping",
+          "description": null,
+          "elevation_source_units": 17300.0,
+          "elevation_metres": 17.3
+        },
+        {
+          "global_id": "0924Col190dhvidxahEzDv",
+          "type": "IfcBuildingStorey",
+          "name": "06 zesde verdieping",
+          "description": null,
+          "elevation_source_units": 20500.0,
+          "elevation_metres": 20.5
+        },
+        {
+          "global_id": "0924Col190dhvidxahEzDu",
+          "type": "IfcBuildingStorey",
+          "name": "07 zevende verdieping",
+          "description": null,
+          "elevation_source_units": 23700.0,
+          "elevation_metres": 23.7
+        },
+        {
+          "global_id": "0924Col190dhvidxahEzDx",
+          "type": "IfcBuildingStorey",
+          "name": "08 achtste verdieping",
+          "description": null,
+          "elevation_source_units": 26900.0,
+          "elevation_metres": 26.900000000000002
+        },
+        {
+          "global_id": "0924Col190dhvidxahEzDw",
+          "type": "IfcBuildingStorey",
+          "name": "09 negende verdieping",
+          "description": null,
+          "elevation_source_units": 30100.0000000003,
+          "elevation_metres": 30.1000000000003
+        },
+        {
+          "global_id": "0924Col190dhvidxahEzDr",
+          "type": "IfcBuildingStorey",
+          "name": "10 tiende verdieping",
+          "description": null,
+          "elevation_source_units": 33300.0000000003,
+          "elevation_metres": 33.300000000000296
+        },
+        {
+          "global_id": "0924Col190dhvidxahEzDq",
+          "type": "IfcBuildingStorey",
+          "name": "11 elfde verdieping",
+          "description": null,
+          "elevation_source_units": 36500.0000000003,
+          "elevation_metres": 36.5000000000003
+        },
+        {
+          "global_id": "0924Col190dhvidxahEzDt",
+          "type": "IfcBuildingStorey",
+          "name": "12 twaalfde verdieping",
+          "description": null,
+          "elevation_source_units": 39700.0000000003,
+          "elevation_metres": 39.7000000000003
+        },
+        {
+          "global_id": "0924Col190dhvidxahEzDs",
+          "type": "IfcBuildingStorey",
+          "name": "13 dertiende verdieping",
+          "description": null,
+          "elevation_source_units": 42900.0000000003,
+          "elevation_metres": 42.9000000000003
+        },
+        {
+          "global_id": "0924Col190dhvidxahEzDn",
+          "type": "IfcBuildingStorey",
+          "name": "14 veertiende verdieping",
+          "description": null,
+          "elevation_source_units": 46100.0000000003,
+          "elevation_metres": 46.1000000000003
+        },
+        {
+          "global_id": "0924Col190dhvidxahEzDm",
+          "type": "IfcBuildingStorey",
+          "name": "15 vijftiende verdieping",
+          "description": null,
+          "elevation_source_units": 49300.0000000027,
+          "elevation_metres": 49.3000000000027
+        },
+        {
+          "global_id": "0924Col190dhvidxahEzDp",
+          "type": "IfcBuildingStorey",
+          "name": "16 zestiende verdieping",
+          "description": null,
+          "elevation_source_units": 52500.0000000003,
+          "elevation_metres": 52.5000000000003
+        },
+        {
+          "global_id": "0924Col190dhvidxahEzDo",
+          "type": "IfcBuildingStorey",
+          "name": "17 zeventiende verdieping",
+          "description": null,
+          "elevation_source_units": 55700.0000000003,
+          "elevation_metres": 55.7000000000003
+        }
+      ],
+      "placement_origins_bounds_metres": {
+        "min": [
+          -1.01792999862571e-12,
+          0.0,
+          -3.5
+        ],
+        "max": [
+          28.3977116571786,
+          56.69,
+          55.93
+        ]
+      },
+      "sample_geometry_bounds_metres": {
+        "min": [
+          11.485877031800001,
+          16.208999762636,
+          1.5153638490568262
+        ],
+        "max": [
+          26.98912507938522,
+          54.485240128276104,
+          42.72275
+        ]
+      },
+      "coordinate_contexts": [
+        {
+          "context_type": "Model",
+          "world_coordinate_system": "#94=IfcAxis2Placement3D(#6,$,$)",
+          "true_north": "#95=IfcDirection((6.12303176911189E-17,1.))"
+        }
+      ],
+      "map_conversions": [],
+      "alignment_status": "numeric_sample_only_not_verified"
+    }
+  ],
+  "dental_clinic": [
+    {
+      "relative_path": "raw/ifc-bench/9ba471a3e38b353a81a1dc9ecb4aa56d2ce0a7fa/projects/dental_clinic/arc.ifc",
+      "schema": "IFC2X3",
+      "length_unit_to_metres": 1.0,
+      "storeys": [
+        {
+          "global_id": "3eM8WbY_59RR5TDWs3wwJP",
+          "type": "IfcBuildingStorey",
+          "name": "First Floor",
+          "description": null,
+          "elevation_source_units": -3.531500425424383e-13,
+          "elevation_metres": -3.531500425424383e-13
+        },
+        {
+          "global_id": "3eM8WbY_59RR5TDWs3wwJN",
+          "type": "IfcBuildingStorey",
+          "name": "Second Floor",
+          "description": null,
+          "elevation_source_units": 4.570000000004098,
+          "elevation_metres": 4.570000000004098
+        },
+        {
+          "global_id": "3eM8WbY_59RR5TDWs3wwJL",
+          "type": "IfcBuildingStorey",
+          "name": "Roof - Main",
+          "description": null,
+          "elevation_source_units": 9.25000000000408,
+          "elevation_metres": 9.25000000000408
+        },
+        {
+          "global_id": "3eM8WbY_59RR5TDWs3wwJR",
+          "type": "IfcBuildingStorey",
+          "name": "TOF Footing",
+          "description": null,
+          "elevation_source_units": -1.000000000000353,
+          "elevation_metres": -1.000000000000353
+        }
+      ],
+      "placement_origins_bounds_metres": {
+        "min": [
+          -52.1465000000007,
+          -9.554161741302584,
+          -1.219199999999996
+        ],
+        "max": [
+          0.3799999999994158,
+          56.5199999999992,
+          13.474948637351787
+        ]
+      },
+      "sample_geometry_bounds_metres": {
+        "min": [
+          -48.097999864721935,
+          5.919999999999213,
+          0.0
+        ],
+        "max": [
+          0.8467377049173623,
+          50.01843871025933,
+          12.11700000000408
+        ]
+      },
+      "coordinate_contexts": [
+        {
+          "context_type": "Model",
+          "world_coordinate_system": "#3=IfcAxis2Placement3D(#105,$,$)",
+          "true_north": "None"
+        },
+        {
+          "context_type": "Plan",
+          "world_coordinate_system": "#3=IfcAxis2Placement3D(#105,$,$)",
+          "true_north": "None"
+        }
+      ],
+      "map_conversions": [],
+      "alignment_status": "numeric_sample_only_not_verified"
+    },
+    {
+      "relative_path": "raw/ifc-bench/9ba471a3e38b353a81a1dc9ecb4aa56d2ce0a7fa/projects/dental_clinic/str.ifc",
+      "schema": "IFC2X3",
+      "length_unit_to_metres": 1.0,
+      "storeys": [
+        {
+          "global_id": "050AJY0PT2cvfLDNQne0nb",
+          "type": "IfcBuildingStorey",
+          "name": "Roof - Main",
+          "description": null,
+          "elevation_source_units": 9.25000000000408,
+          "elevation_metres": 9.25000000000408
+        },
+        {
+          "global_id": "050AJY0PT2cvfLDNQneXtu",
+          "type": "IfcBuildingStorey",
+          "name": "Second Floor",
+          "description": null,
+          "elevation_source_units": 4.570000000004098,
+          "elevation_metres": 4.570000000004098
+        },
+        {
+          "global_id": "050AJY0PT2cvfLDNQne17O",
+          "type": "IfcBuildingStorey",
+          "name": "TOF Footing",
+          "description": null,
+          "elevation_source_units": -1.000000000000353,
+          "elevation_metres": -1.000000000000353
+        },
+        {
+          "global_id": "050AJY0PT2cvfLDNQneXvv",
+          "type": "IfcBuildingStorey",
+          "name": "First Floor",
+          "description": null,
+          "elevation_source_units": -3.531500425424383e-13,
+          "elevation_metres": -3.531500425424383e-13
+        }
+      ],
+      "placement_origins_bounds_metres": {
+        "min": [
+          -52.59800000000071,
+          -19.2275030242587,
+          -2.215
+        ],
+        "max": [
+          2.284999999999981,
+          56.38799999999935,
+          12.606065095952662
+        ]
+      },
+      "sample_geometry_bounds_metres": {
+        "min": [
+          -52.10000000000002,
+          -9.004756921700704,
+          -1.3
+        ],
+        "max": [
+          2.360999999999971,
+          57.14000000000008,
+          11.963472145044229
+        ]
+      },
+      "coordinate_contexts": [
+        {
+          "context_type": "Model",
+          "world_coordinate_system": "#90=IfcAxis2Placement3D(#249,$,$)",
+          "true_north": "None"
+        },
+        {
+          "context_type": "Plan",
+          "world_coordinate_system": "#90=IfcAxis2Placement3D(#249,$,$)",
+          "true_north": "None"
+        }
+      ],
+      "map_conversions": [],
+      "alignment_status": "numeric_sample_only_not_verified"
+    }
+  ],
+  "duplex": [
+    {
+      "relative_path": "raw/ifc-bench/9ba471a3e38b353a81a1dc9ecb4aa56d2ce0a7fa/projects/duplex/arc.ifc",
+      "schema": "IFC2X3",
+      "length_unit_to_metres": 1.0,
+      "storeys": [
+        {
+          "global_id": "1xS3BCk291UvhgP2dvNMQJ",
+          "type": "IfcBuildingStorey",
+          "name": "Level 2",
+          "description": null,
+          "elevation_source_units": 3.100000000000378,
+          "elevation_metres": 3.100000000000378
+        },
+        {
+          "global_id": "1xS3BCk291UvhgP2dvNtSE",
+          "type": "IfcBuildingStorey",
+          "name": "Roof",
+          "description": null,
+          "elevation_source_units": 6.00000000000039,
+          "elevation_metres": 6.00000000000039
+        },
+        {
+          "global_id": "1xS3BCk291UvhgP2dvNMKI",
+          "type": "IfcBuildingStorey",
+          "name": "Level 1",
+          "description": null,
+          "elevation_source_units": 0.0,
+          "elevation_metres": 0.0
+        },
+        {
+          "global_id": "1xS3BCk291UvhgP2dvNsgp",
+          "type": "IfcBuildingStorey",
+          "name": "T/FDN",
+          "description": null,
+          "elevation_source_units": -1.25,
+          "elevation_metres": -1.25
+        }
+      ],
+      "placement_origins_bounds_metres": {
+        "min": [
+          0.0,
+          -22.18273399999998,
+          -1.25
+        ],
+        "max": [
+          8.799999999999974,
+          0.0,
+          6.000000000000208
+        ]
+      },
+      "sample_geometry_bounds_metres": {
+        "min": [
+          0.4169999999999927,
+          -18.041500000000006,
+          -1.55
+        ],
+        "max": [
+          9.041499999999989,
+          0.24149999999997362,
+          9.0
+        ]
+      },
+      "coordinate_contexts": [
+        {
+          "context_type": "Model",
+          "world_coordinate_system": "#4=IfcAxis2Placement3D(#93,$,$)",
+          "true_north": "None"
+        },
+        {
+          "context_type": "Plan",
+          "world_coordinate_system": "#4=IfcAxis2Placement3D(#93,$,$)",
+          "true_north": "None"
+        }
+      ],
+      "map_conversions": [],
+      "alignment_status": "numeric_sample_only_not_verified"
+    },
+    {
+      "relative_path": "raw/ifc-bench/9ba471a3e38b353a81a1dc9ecb4aa56d2ce0a7fa/projects/duplex/mep.ifc",
+      "schema": "IFC2X3",
+      "length_unit_to_metres": 1.0,
+      "storeys": [
+        {
+          "global_id": "0o8nNAbaT5OQLV8C9mNFXU",
+          "type": "IfcBuildingStorey",
+          "name": "Level 1",
+          "description": null,
+          "elevation_source_units": 0.0,
+          "elevation_metres": 0.0
+        },
+        {
+          "global_id": "0o8nNAbaT5OQLV8C9mLSZW",
+          "type": "IfcBuildingStorey",
+          "name": "Roof",
+          "description": null,
+          "elevation_source_units": 6.000000000000384,
+          "elevation_metres": 6.000000000000384
+        },
+        {
+          "global_id": "0o8nNAbaT5OQLV8C9mNFlV",
+          "type": "IfcBuildingStorey",
+          "name": "Level 2",
+          "description": null,
+          "elevation_source_units": 3.100000000000372,
+          "elevation_metres": 3.100000000000372
+        }
+      ],
+      "placement_origins_bounds_metres": {
+        "min": [
+          -0.3895120696234789,
+          -17.46985439028991,
+          -0.7528315396056975
+        ],
+        "max": [
+          8.436488306196786,
+          0.0,
+          6.520499999999825
+        ]
+      },
+      "sample_geometry_bounds_metres": {
+        "min": [
+          0.36510700404425833,
+          -17.43174170697519,
+          -0.6116150197570928
+        ],
+        "max": [
+          8.436975000000034,
+          -0.3237322973512315,
+          5.7000000000003705
+        ]
+      },
+      "coordinate_contexts": [
+        {
+          "context_type": "Model",
+          "world_coordinate_system": "#11=IfcAxis2Placement3D(#2263,$,$)",
+          "true_north": "None"
+        },
+        {
+          "context_type": "Plan",
+          "world_coordinate_system": "#11=IfcAxis2Placement3D(#2263,$,$)",
+          "true_north": "None"
+        }
+      ],
+      "map_conversions": [],
+      "alignment_status": "numeric_sample_only_not_verified"
+    }
+  ]
+}

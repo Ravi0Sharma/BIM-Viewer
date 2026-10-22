@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "restored_to": "/Users/rs/Desktop/bim/bim-main/.runtime/backups/before-real-data-20261022T135229Z/restore-verification",
+  "counts": {
+    "workspace_buildings": 50,
+    "workspace_schema_version": 1,
+    "workspace_documents": 83,
+    "workspace_entities": 122,
+    "workspace_jobs": 69,
+    "workspace_versions": 103,
+    "workspace_generations": 69,
+    "workspace_pages": 92,
+    "workspace_chunks": 92
+  },
+  "files": 119
+}

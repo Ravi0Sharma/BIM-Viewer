@@ -1,0 +1,17 @@
+{
+  "csv_rows": 11,
+  "mapped": 10,
+  "unresolved": [
+    {
+      "csv_designation": "Window s01 o06",
+      "file": "",
+      "global_id": "",
+      "status": "unresolved",
+      "differences": "Ingen exakt filnamnsmatchning; ingen automatisk ommappning"
+    }
+  ],
+  "ifc_without_exact_csv": [
+    "Window s02 o06"
+  ],
+  "note": "Window s01 o06 i CSV och Window s02 o06.ifc har olika ID. Samband antas inte. Materialskillnader och generiska namn bevaras."
+}

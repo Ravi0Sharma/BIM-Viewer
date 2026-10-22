@@ -1,0 +1,142 @@
+[
+  {
+    "file": "raw/se-ovk/2026-10-22/malung_salen_2017.pdf",
+    "page_index": 0,
+    "images": 1,
+    "vector_paths": 0,
+    "text_characters": 0
+  },
+  {
+    "file": "raw/se-ovk/2026-10-22/malung_salen_2017.pdf",
+    "page_index": 1,
+    "images": 1,
+    "vector_paths": 0,
+    "text_characters": 0
+  },
+  {
+    "file": "raw/se-ovk/2026-10-22/malung_salen_2017.pdf",
+    "page_index": 2,
+    "images": 1,
+    "vector_paths": 0,
+    "text_characters": 0
+  },
+  {
+    "file": "raw/se-ovk/2026-10-22/malung_salen_2017.pdf",
+    "page_index": 3,
+    "images": 1,
+    "vector_paths": 0,
+    "text_characters": 0
+  },
+  {
+    "file": "raw/se-ovk/2026-10-22/malung_salen_2017.pdf",
+    "page_index": 4,
+    "images": 1,
+    "vector_paths": 0,
+    "text_characters": 0
+  },
+  {
+    "file": "raw/se-ovk/2026-10-22/malung_salen_2017.pdf",
+    "page_index": 5,
+    "images": 1,
+    "vector_paths": 0,
+    "text_characters": 0
+  },
+  {
+    "file": "raw/se-ovk/2026-10-22/malung_salen_2017.pdf",
+    "page_index": 6,
+    "images": 1,
+    "vector_paths": 0,
+    "text_characters": 0
+  },
+  {
+    "file": "raw/se-ovk/2026-10-22/malung_salen_2017.pdf",
+    "page_index": 7,
+    "images": 1,
+    "vector_paths": 0,
+    "text_characters": 0
+  },
+  {
+    "file": "raw/se-ovk/2026-10-22/malung_salen_2017.pdf",
+    "page_index": 8,
+    "images": 1,
+    "vector_paths": 0,
+    "text_characters": 0
+  },
+  {
+    "file": "raw/se-ovk/2026-10-22/stenhamraskolan_hus_b_2020.pdf",
+    "page_index": 0,
+    "images": 3,
+    "vector_paths": 166,
+    "text_characters": 1165
+  },
+  {
+    "file": "raw/se-ovk/2026-10-22/stenhamraskolan_hus_b_2020.pdf",
+    "page_index": 1,
+    "images": 3,
+    "vector_paths": 206,
+    "text_characters": 1448
+  },
+  {
+    "file": "raw/se-ovk/2026-10-22/stenhamraskolan_hus_b_2020.pdf",
+    "page_index": 2,
+    "images": 3,
+    "vector_paths": 96,
+    "text_characters": 753
+  },
+  {
+    "file": "raw/se-ovk/2026-10-22/stenhamraskolan_hus_b_2020.pdf",
+    "page_index": 3,
+    "images": 2,
+    "vector_paths": 42,
+    "text_characters": 1711
+  },
+  {
+    "file": "raw/se-skr/2026-10-22/nybyggnad_fasad.pdf",
+    "page_index": 0,
+    "images": 0,
+    "vector_paths": 2152,
+    "text_characters": 0
+  },
+  {
+    "file": "raw/se-skr/2026-10-22/nybyggnad_fasad.pdf",
+    "page_index": 1,
+    "images": 0,
+    "vector_paths": 1460,
+    "text_characters": 0
+  },
+  {
+    "file": "raw/se-skr/2026-10-22/nybyggnad_plan.pdf",
+    "page_index": 0,
+    "images": 0,
+    "vector_paths": 4009,
+    "text_characters": 0
+  },
+  {
+    "file": "raw/se-skr/2026-10-22/nybyggnad_plan.pdf",
+    "page_index": 1,
+    "images": 0,
+    "vector_paths": 2371,
+    "text_characters": 0
+  },
+  {
+    "file": "raw/se-skr/2026-10-22/nybyggnad_sektion.pdf",
+    "page_index": 0,
+    "images": 0,
+    "vector_paths": 1240,
+    "text_characters": 0
+  },
+  {
+    "file": "raw/se-skr/2026-10-22/tillbyggnad_plan.pdf",
+    "page_index": 0,
+    "images": 0,
+    "vector_paths": 4155,
+    "text_characters": 0
+  },
+  {
+    "file": "raw/se-skr/2026-10-22/tillbyggnad_plan.pdf",
+    "page_index": 1,
+    "images": 0,
+    "vector_paths": 2491,
+    "text_characters": 0
+  }
+]

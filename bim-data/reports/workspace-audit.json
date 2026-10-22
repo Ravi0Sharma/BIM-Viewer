@@ -1,0 +1,558 @@
+{
+  "passed": true,
+  "checks": [
+    {
+      "check": "Gamla testbyggnader och demomodeller saknas",
+      "passed": true
+    },
+    {
+      "check": "Samtliga importversioner finns",
+      "passed": true
+    },
+    {
+      "check": "Alla originalhashar matchar",
+      "passed": true
+    },
+    {
+      "check": "Alla importer färdigbearbetade",
+      "passed": true
+    },
+    {
+      "check": "Alla färdiga modellartefakter matchar",
+      "passed": true
+    },
+    {
+      "check": "Lokalt källutdragsläge och demo avstängt",
+      "passed": true
+    },
+    {
+      "check": "Verklig återställningskopia provad",
+      "passed": true
+    }
+  ],
+  "buildings": [
+    {
+      "id": "44bfa66c-bc7f-42a4-bbbb-b95e39b37a93",
+      "name": "01 · DigitalHub — arkitektur, ventilation och VS",
+      "levels": []
+    },
+    {
+      "id": "b5f7509f-7454-4d42-80bd-ac7f9e382025",
+      "name": "02 · Duplex — liten referensmodell",
+      "levels": []
+    },
+    {
+      "id": "89e3e910-ea0f-47ff-bd33-6b3e3f62219c",
+      "name": "03 · SKR — nybyggnad, ritningsexempel",
+      "levels": []
+    },
+    {
+      "id": "a28abbdb-c724-4a2f-8aa2-78c59291a732",
+      "name": "04 · SKR — tillbyggnad, ritningsexempel",
+      "levels": []
+    },
+    {
+      "id": "011a6d7b-1623-4a59-80e2-9882ab122513",
+      "name": "05 · Stenhamraskolan — OVK 2020",
+      "levels": []
+    },
+    {
+      "id": "191a201f-c0cf-4e52-a667-b677eafdf67b",
+      "name": "06 · Malung-Sälen — OVK 2017, skannad",
+      "levels": []
+    },
+    {
+      "id": "628c4707-ee87-4ae0-8518-2e60ee683102",
+      "name": "07 · LTU — Window s01 o03 (enskild byggnadsdel)",
+      "levels": []
+    },
+    {
+      "id": "20eac41e-ec38-4c6c-92af-ecabf95c57fb",
+      "name": "07 · LTU — Window s01 o02 (enskild byggnadsdel)",
+      "levels": []
+    },
+    {
+      "id": "116ce5c5-0aad-4674-8d90-18179f831940",
+      "name": "07 · LTU — Window s01 o01 (enskild byggnadsdel)",
+      "levels": []
+    },
+    {
+      "id": "caf9546c-fa0b-4784-ba9d-b45b1ce31b40",
+      "name": "07 · LTU — Doorframe s02 o02 (enskild byggnadsdel)",
+      "levels": []
+    },
+    {
+      "id": "19aeef2d-aa03-46f1-843f-3be75d08dfb6",
+      "name": "07 · LTU — Window s02 o06 (enskild byggnadsdel)",
+      "levels": []
+    },
+    {
+      "id": "eedcf4a2-341f-489f-bf34-0201a4cb5994",
+      "name": "07 · LTU — Door s00 o02 (enskild byggnadsdel)",
+      "levels": []
+    },
+    {
+      "id": "368fdcdd-e380-48e1-8da6-3a1fdc609f2a",
+      "name": "07 · LTU — Door s00 o01 (enskild byggnadsdel)",
+      "levels": []
+    },
+    {
+      "id": "aa72e01d-6470-4c15-a4fd-a7440c11973b",
+      "name": "07 · LTU — Door s00 o03 (enskild byggnadsdel)",
+      "levels": []
+    },
+    {
+      "id": "90093263-dd73-4406-851d-33124b709371",
+      "name": "07 · LTU — Window s01 o05 (enskild byggnadsdel)",
+      "levels": []
+    },
+    {
+      "id": "13bd6a46-f81a-4bc6-9c8c-b60dd6db5f64",
+      "name": "07 · LTU — Door Leaf s02 o01 (enskild byggnadsdel)",
+      "levels": []
+    },
+    {
+      "id": "d4b719e4-884b-477a-aae5-9908ecdd01ec",
+      "name": "07 · LTU — Window s01 o04 (enskild byggnadsdel)",
+      "levels": []
+    },
+    {
+      "id": "493a51b9-2999-426c-adeb-c597c76cb216",
+      "name": "08 · Dental Clinic — rum och dörrar",
+      "levels": []
+    },
+    {
+      "id": "a588109c-92d5-4c83-a053-185e6b604e1d",
+      "name": "09 · Sixty5 — stort flerbostadsprojekt",
+      "levels": []
+    }
+  ],
+  "files": [
+    {
+      "version_id": "258beebe-0927-40bf-92e1-b2865bbc960c",
+      "title": "Dental Clinic — Arkitektur",
+      "status": "ready",
+      "index_status": "ready",
+      "kind": "model",
+      "original_hash_ok": true,
+      "artifact_hash_ok": true,
+      "rendered_objects": 3258,
+      "page_count": 0,
+      "warnings": []
+    },
+    {
+      "version_id": "655fde71-23ad-4501-bf17-fd1281219232",
+      "title": "Dental Clinic — Konstruktion",
+      "status": "ready",
+      "index_status": "ready",
+      "kind": "model",
+      "original_hash_ok": true,
+      "artifact_hash_ok": true,
+      "rendered_objects": 1085,
+      "page_count": 0,
+      "warnings": []
+    },
+    {
+      "version_id": "fa1d6d68-646c-4941-883e-6a7f91a5744d",
+      "title": "Digital Hub — Arkitektur",
+      "status": "ready",
+      "index_status": "ready",
+      "kind": "model",
+      "original_hash_ok": true,
+      "artifact_hash_ok": true,
+      "rendered_objects": 1013,
+      "page_count": 0,
+      "warnings": [
+        "IFC MapConversion finns. Ingen CRS-projektion har applicerats; gemensam IFC engineering frame används."
+      ]
+    },
+    {
+      "version_id": "0d09d08c-a2be-4c77-883b-9f2f076ffc7e",
+      "title": "Digital Hub — Vatten och avlopp",
+      "status": "ready",
+      "index_status": "ready",
+      "kind": "model",
+      "original_hash_ok": true,
+      "artifact_hash_ok": true,
+      "rendered_objects": 1034,
+      "page_count": 0,
+      "warnings": [
+        "IFC MapConversion finns. Ingen CRS-projektion har applicerats; gemensam IFC engineering frame används."
+      ]
+    },
+    {
+      "version_id": "85e65f6f-cd42-4fbe-9ccb-b979949880b9",
+      "title": "Digital Hub — Ventilation",
+      "status": "ready",
+      "index_status": "ready",
+      "kind": "model",
+      "original_hash_ok": true,
+      "artifact_hash_ok": true,
+      "rendered_objects": 1310,
+      "page_count": 0,
+      "warnings": [
+        "IFC MapConversion finns. Ingen CRS-projektion har applicerats; gemensam IFC engineering frame används."
+      ]
+    },
+    {
+      "version_id": "6b03a23d-35ef-44ad-b017-8a199d8be0c3",
+      "title": "Digital Hub — Värme",
+      "status": "ready",
+      "index_status": "ready",
+      "kind": "model",
+      "original_hash_ok": true,
+      "artifact_hash_ok": true,
+      "rendered_objects": 1795,
+      "page_count": 0,
+      "warnings": [
+        "IFC MapConversion finns. Ingen CRS-projektion har applicerats; gemensam IFC engineering frame används."
+      ]
+    },
+    {
+      "version_id": "1490a057-aec3-42ae-98ff-f6a7b88e4e69",
+      "title": "Door Leaf s02 o01",
+      "status": "ready",
+      "index_status": "ready",
+      "kind": "model",
+      "original_hash_ok": true,
+      "artifact_hash_ok": true,
+      "rendered_objects": 1,
+      "page_count": 0,
+      "warnings": []
+    },
+    {
+      "version_id": "05a6fb97-bda0-4288-9c0c-4016d1d1f5ba",
+      "title": "Door s00 o01",
+      "status": "ready",
+      "index_status": "ready",
+      "kind": "model",
+      "original_hash_ok": true,
+      "artifact_hash_ok": true,
+      "rendered_objects": 1,
+      "page_count": 0,
+      "warnings": []
+    },
+    {
+      "version_id": "227f3b86-f072-47a5-a8e6-0bd11582018c",
+      "title": "Door s00 o02",
+      "status": "ready",
+      "index_status": "ready",
+      "kind": "model",
+      "original_hash_ok": true,
+      "artifact_hash_ok": true,
+      "rendered_objects": 1,
+      "page_count": 0,
+      "warnings": []
+    },
+    {
+      "version_id": "3bfc38a9-3409-484f-9343-89b74bc0e025",
+      "title": "Door s00 o03",
+      "status": "ready",
+      "index_status": "ready",
+      "kind": "model",
+      "original_hash_ok": true,
+      "artifact_hash_ok": true,
+      "rendered_objects": 1,
+      "page_count": 0,
+      "warnings": []
+    },
+    {
+      "version_id": "6aa3c3bd-c364-4acf-a684-e3b6aa22c5cc",
+      "title": "Doorframe s02 o02",
+      "status": "ready",
+      "index_status": "ready",
+      "kind": "model",
+      "original_hash_ok": true,
+      "artifact_hash_ok": true,
+      "rendered_objects": 1,
+      "page_count": 0,
+      "warnings": []
+    },
+    {
+      "version_id": "3001c4bf-9a7c-4d24-ab14-682b86b73114",
+      "title": "Duplex — Arkitektur",
+      "status": "ready",
+      "index_status": "ready",
+      "kind": "model",
+      "original_hash_ok": true,
+      "artifact_hash_ok": true,
+      "rendered_objects": 286,
+      "page_count": 0,
+      "warnings": []
+    },
+    {
+      "version_id": "b3891c78-da31-448b-a6d9-d4152778d9ae",
+      "title": "Duplex — Installationer",
+      "status": "ready",
+      "index_status": "ready",
+      "kind": "model",
+      "original_hash_ok": true,
+      "artifact_hash_ok": true,
+      "rendered_objects": 968,
+      "page_count": 0,
+      "warnings": []
+    },
+    {
+      "version_id": "8b8dd60f-047e-457f-a0c6-557aa96e65d0",
+      "title": "Nybyggnad — entréplan och övre plan",
+      "status": "ready",
+      "index_status": "ready",
+      "kind": "drawing",
+      "original_hash_ok": true,
+      "artifact_hash_ok": null,
+      "rendered_objects": 0,
+      "page_count": 2,
+      "warnings": []
+    },
+    {
+      "version_id": "f41f6994-6750-41ea-93b6-2189f448fea0",
+      "title": "Nybyggnad — fasader",
+      "status": "ready",
+      "index_status": "ready",
+      "kind": "drawing",
+      "original_hash_ok": true,
+      "artifact_hash_ok": null,
+      "rendered_objects": 0,
+      "page_count": 2,
+      "warnings": []
+    },
+    {
+      "version_id": "f0b7bac5-7148-40c5-ba3e-db70b693f435",
+      "title": "Nybyggnad — sektion A–A",
+      "status": "ready",
+      "index_status": "ready",
+      "kind": "drawing",
+      "original_hash_ok": true,
+      "artifact_hash_ok": null,
+      "rendered_objects": 0,
+      "page_count": 1,
+      "warnings": []
+    },
+    {
+      "version_id": "7d2ec3d9-b58a-4f6e-be57-89955cc7967c",
+      "title": "OVK — Malung-Sälen, 2017 (skannad, OCR saknas)",
+      "status": "ready",
+      "index_status": "ready",
+      "kind": "report",
+      "original_hash_ok": true,
+      "artifact_hash_ok": null,
+      "rendered_objects": 0,
+      "page_count": 9,
+      "warnings": []
+    },
+    {
+      "version_id": "420bdf35-e587-4e4f-84ee-1e3d7d63d147",
+      "title": "OVK — Stenhamraskolan hus B, 2020",
+      "status": "ready",
+      "index_status": "ready",
+      "kind": "report",
+      "original_hash_ok": true,
+      "artifact_hash_ok": null,
+      "rendered_objects": 0,
+      "page_count": 4,
+      "warnings": []
+    },
+    {
+      "version_id": "b2bfab08-c3e2-4f1f-8799-d465b6a0be3a",
+      "title": "Sixty5 — Arkitektur",
+      "status": "ready",
+      "index_status": "ready",
+      "kind": "model",
+      "original_hash_ok": true,
+      "artifact_hash_ok": true,
+      "rendered_objects": 16760,
+      "page_count": 0,
+      "warnings": [
+        "07EdHFOLpUaDW716$p$XfM (IfcGrid): Failed to process shape. Product: #5931925=IfcGrid('07EdHFOLpUaDW716$p$XfM',#32,'Grid',$,$,#5931896,#5931922,(#5931903),(#5931903),$), representation: #5931917=IfcShapeRepresentation(#370949,'FootPrint','GeometricCurveSet',(#5931915))"
+      ]
+    },
+    {
+      "version_id": "16c857e0-976c-4047-a1da-752780e25b8b",
+      "title": "Sixty5 — El",
+      "status": "ready",
+      "index_status": "ready",
+      "kind": "model",
+      "original_hash_ok": true,
+      "artifact_hash_ok": true,
+      "rendered_objects": 19875,
+      "page_count": 0,
+      "warnings": []
+    },
+    {
+      "version_id": "0bbc49e7-4d81-4756-9feb-a3f667294611",
+      "title": "Sixty5 — Fasad",
+      "status": "ready",
+      "index_status": "ready",
+      "kind": "model",
+      "original_hash_ok": true,
+      "artifact_hash_ok": true,
+      "rendered_objects": 1055,
+      "page_count": 0,
+      "warnings": []
+    },
+    {
+      "version_id": "87760518-6c38-41cf-aec4-8f95a57e5fa2",
+      "title": "Sixty5 — Konstruktion",
+      "status": "ready",
+      "index_status": "ready",
+      "kind": "model",
+      "original_hash_ok": true,
+      "artifact_hash_ok": true,
+      "rendered_objects": 2647,
+      "page_count": 0,
+      "warnings": [
+        "3fhEisx7PD6f15NspL7NpG (IfcGrid): Failed to process shape. Product: #206813=IfcGrid('3fhEisx7PD6f15NspL7NpG',#42,$,$,$,#206812,#206810,(#206617,#206637,#206653,#206669),(#206685,#206701,#206717,#206733,#206749,#206765,#206781,#206797),$), representation: #206807=IfcShapeRepresentation(#105,'FootPrint','GeometricCurveSet',(#206622,#2",
+        "2vKeXJL3XA2A9sEbvQvaoM (IfcGrid): Failed to process shape. Product: #207028=IfcGrid('2vKeXJL3XA2A9sEbvQvaoM',#42,$,$,$,#207027,#207025,(#206837,#206853,#206869,#206885),(#206901,#206917,#206933,#206949,#206965,#206981,#206997,#207013),$), representation: #207023=IfcShapeRepresentation(#105,'FootPrint','GeometricCurveSet',(#206838,#2",
+        "1U5b154ZP8bAhNx1BL9Cuz (IfcGrid): Failed to process shape. Product: #207242=IfcGrid('1U5b154ZP8bAhNx1BL9Cuz',#42,$,$,$,#207241,#207239,(#207051,#207067,#207083,#207099),(#207115,#207131,#207147,#207163,#207179,#207195,#207211,#207227),$), representation: #207237=IfcShapeRepresentation(#105,'FootPrint','GeometricCurveSet',(#207052,#2",
+        "0itV89EJ1EmgAn1pyCkUMF (IfcGrid): Failed to process shape. Product: #207456=IfcGrid('0itV89EJ1EmgAn1pyCkUMF',#42,$,$,$,#207455,#207453,(#207265,#207281,#207297,#207313),(#207329,#207345,#207361,#207377,#207393,#207409,#207425,#207441),$), representation: #207451=IfcShapeRepresentation(#105,'FootPrint','GeometricCurveSet',(#207266,#2",
+        "09RbIGMQX7Cw2pL4aMvgc2 (IfcGrid): Failed to process shape. Product: #207670=IfcGrid('09RbIGMQX7Cw2pL4aMvgc2',#42,$,$,$,#207669,#207667,(#207479,#207495,#207511,#207527),(#207543,#207559,#207575,#207591,#207607,#207623,#207639,#207655),$), representation: #207665=IfcShapeRepresentation(#105,'FootPrint','GeometricCurveSet',(#207480,#2",
+        "2t5IoYBXD32RiStcPuCa1U (IfcGrid): Failed to process shape. Product: #207884=IfcGrid('2t5IoYBXD32RiStcPuCa1U',#42,$,$,$,#207883,#207881,(#207693,#207709,#207725,#207741),(#207757,#207773,#207789,#207805,#207821,#207837,#207853,#207869),$), representation: #207879=IfcShapeRepresentation(#105,'FootPrint','GeometricCurveSet',(#207694,#2",
+        "2s4YwsPkb639aSkWwCSJqQ (IfcGrid): Failed to process shape. Product: #208098=IfcGrid('2s4YwsPkb639aSkWwCSJqQ',#42,$,$,$,#208097,#208095,(#207907,#207923,#207939,#207955),(#207971,#207987,#208003,#208019,#208035,#208051,#208067,#208083),$), representation: #208093=IfcShapeRepresentation(#105,'FootPrint','GeometricCurveSet',(#207908,#2",
+        "39cJnGI3DCHQTWBCp5ZdoT (IfcGrid): Failed to process shape. Product: #208312=IfcGrid('39cJnGI3DCHQTWBCp5ZdoT',#42,$,$,$,#208311,#208309,(#208121,#208137,#208153,#208169),(#208185,#208201,#208217,#208233,#208249,#208265,#208281,#208297),$), representation: #208307=IfcShapeRepresentation(#105,'FootPrint','GeometricCurveSet',(#208122,#2",
+        "0mHcE_kC1CeBF63fnYcwi9 (IfcGrid): Failed to process shape. Product: #208526=IfcGrid('0mHcE_kC1CeBF63fnYcwi9',#42,$,$,$,#208525,#208523,(#208335,#208351,#208367,#208383),(#208399,#208415,#208431,#208447,#208463,#208479,#208495,#208511),$), representation: #208521=IfcShapeRepresentation(#105,'FootPrint','GeometricCurveSet',(#208336,#2",
+        "3foGNCoCn6redAUi8oaeqD (IfcGrid): Failed to process shape. Product: #208740=IfcGrid('3foGNCoCn6redAUi8oaeqD',#42,$,$,$,#208739,#208737,(#208549,#208565,#208581,#208597),(#208613,#208629,#208645,#208661,#208677,#208693,#208709,#208725),$), representation: #208735=IfcShapeRepresentation(#105,'FootPrint','GeometricCurveSet',(#208550,#2",
+        "1zTyqO99v5U9InUVr20qro (IfcGrid): Failed to process shape. Product: #208954=IfcGrid('1zTyqO99v5U9InUVr20qro',#42,$,$,$,#208953,#208951,(#208763,#208779,#208795,#208811),(#208827,#208843,#208859,#208875,#208891,#208907,#208923,#208939),$), representation: #208949=IfcShapeRepresentation(#105,'FootPrint','GeometricCurveSet',(#208764,#2",
+        "0aHOnyTo96phKLsdvVKwAu (IfcGrid): Failed to process shape. Product: #209168=IfcGrid('0aHOnyTo96phKLsdvVKwAu',#42,$,$,$,#209167,#209165,(#208977,#208993,#209009,#209025),(#209041,#209057,#209073,#209089,#209105,#209121,#209137,#209153),$), representation: #209163=IfcShapeRepresentation(#105,'FootPrint','GeometricCurveSet',(#208978,#2",
+        "3smhs89Ef9zQtfSWPi4O5M (IfcGrid): Failed to process shape. Product: #209382=IfcGrid('3smhs89Ef9zQtfSWPi4O5M',#42,$,$,$,#209381,#209379,(#209191,#209207,#209223,#209239),(#209255,#209271,#209287,#209303,#209319,#209335,#209351,#209367),$), representation: #209377=IfcShapeRepresentation(#105,'FootPrint','GeometricCurveSet',(#209192,#2",
+        "1q6WwgQzD7gPCh4Bocp3$T (IfcGrid): Failed to process shape. Product: #209596=IfcGrid('1q6WwgQzD7gPCh4Bocp3$T',#42,$,$,$,#209595,#209593,(#209405,#209421,#209437,#209453),(#209469,#209485,#209501,#209517,#209533,#209549,#209565,#209581),$), representation: #209591=IfcShapeRepresentation(#105,'FootPrint','GeometricCurveSet',(#209406,#2",
+        "2K$cFjVh5DnxMdsDhQ0f$z (IfcGrid): Failed to process shape. Product: #209810=IfcGrid('2K$cFjVh5DnxMdsDhQ0f$z',#42,$,$,$,#209809,#209807,(#209619,#209635,#209651,#209667),(#209683,#209699,#209715,#209731,#209747,#209763,#209779,#209795),$), representation: #209805=IfcShapeRepresentation(#105,'FootPrint','GeometricCurveSet',(#209620,#2",
+        "30rGjvghbAzQHxjM6r_nKn (IfcGrid): Failed to process shape. Product: #210024=IfcGrid('30rGjvghbAzQHxjM6r_nKn',#42,$,$,$,#210023,#210021,(#209833,#209849,#209865,#209881),(#209897,#209913,#209929,#209945,#209961,#209977,#209993,#210009),$), representation: #210019=IfcShapeRepresentation(#105,'FootPrint','GeometricCurveSet',(#209834,#2",
+        "2hMJP_NQL7$Owyml_ibw8u (IfcGrid): Failed to process shape. Product: #210238=IfcGrid('2hMJP_NQL7$Owyml_ibw8u',#42,$,$,$,#210237,#210235,(#210047,#210063,#210079,#210095),(#210111,#210127,#210143,#210159,#210175,#210191,#210207,#210223),$), representation: #210233=IfcShapeRepresentation(#105,'FootPrint','GeometricCurveSet',(#210048,#2",
+        "0S1c4Nw8jAmQoHEONmL6Ui (IfcGrid): Failed to process shape. Product: #210452=IfcGrid('0S1c4Nw8jAmQoHEONmL6Ui',#42,$,$,$,#210451,#210449,(#210261,#210277,#210293,#210309),(#210325,#210341,#210357,#210373,#210389,#210405,#210421,#210437),$), representation: #210447=IfcShapeRepresentation(#105,'FootPrint','GeometricCurveSet',(#210262,#2",
+        "2cUHP7q1HCmh1uu33xC7nP (IfcGrid): Failed to process shape. Product: #210666=IfcGrid('2cUHP7q1HCmh1uu33xC7nP',#42,$,$,$,#210665,#210663,(#210475,#210491,#210507,#210523),(#210539,#210555,#210571,#210587,#210603,#210619,#210635,#210651),$), representation: #210661=IfcShapeRepresentation(#105,'FootPrint','GeometricCurveSet',(#210476,#2"
+      ]
+    },
+    {
+      "version_id": "060b98af-4820-4e47-b461-2d6154c7e313",
+      "title": "Sixty5 — Kök",
+      "status": "ready",
+      "index_status": "ready",
+      "kind": "model",
+      "original_hash_ok": true,
+      "artifact_hash_ok": true,
+      "rendered_objects": 3099,
+      "page_count": 0,
+      "warnings": []
+    },
+    {
+      "version_id": "ae04ad56-4a12-49e4-94ff-0ead0d163f19",
+      "title": "Sixty5 — Rör/VS",
+      "status": "ready",
+      "index_status": "ready",
+      "kind": "model",
+      "original_hash_ok": true,
+      "artifact_hash_ok": true,
+      "rendered_objects": 22703,
+      "page_count": 0,
+      "warnings": []
+    },
+    {
+      "version_id": "2f45a902-3ba7-4d2f-b176-9f568e915e3b",
+      "title": "Sixty5 — Ventilation",
+      "status": "ready",
+      "index_status": "ready",
+      "kind": "model",
+      "original_hash_ok": true,
+      "artifact_hash_ok": true,
+      "rendered_objects": 12034,
+      "page_count": 0,
+      "warnings": []
+    },
+    {
+      "version_id": "732b7310-da68-4969-bfc6-6bd9bbc7ebef",
+      "title": "Tillbyggnad — entréplan och takterrass",
+      "status": "ready",
+      "index_status": "ready",
+      "kind": "drawing",
+      "original_hash_ok": true,
+      "artifact_hash_ok": null,
+      "rendered_objects": 0,
+      "page_count": 2,
+      "warnings": []
+    },
+    {
+      "version_id": "37956217-eb05-448b-af71-4f5c0d520d72",
+      "title": "Window s01 o01",
+      "status": "ready",
+      "index_status": "ready",
+      "kind": "model",
+      "original_hash_ok": true,
+      "artifact_hash_ok": true,
+      "rendered_objects": 1,
+      "page_count": 0,
+      "warnings": []
+    },
+    {
+      "version_id": "87afee95-71c1-46b2-bb8e-198fe7af5170",
+      "title": "Window s01 o02",
+      "status": "ready",
+      "index_status": "ready",
+      "kind": "model",
+      "original_hash_ok": true,
+      "artifact_hash_ok": true,
+      "rendered_objects": 1,
+      "page_count": 0,
+      "warnings": []
+    },
+    {
+      "version_id": "17249510-d08e-4315-b1fa-2b0b10019c10",
+      "title": "Window s01 o03",
+      "status": "ready",
+      "index_status": "ready",
+      "kind": "model",
+      "original_hash_ok": true,
+      "artifact_hash_ok": true,
+      "rendered_objects": 1,
+      "page_count": 0,
+      "warnings": []
+    },
+    {
+      "version_id": "1d59982b-0e4e-4af7-850c-c8396aea73f1",
+      "title": "Window s01 o04",
+      "status": "ready",
+      "index_status": "ready",
+      "kind": "model",
+      "original_hash_ok": true,
+      "artifact_hash_ok": true,
+      "rendered_objects": 1,
+      "page_count": 0,
+      "warnings": []
+    },
+    {
+      "version_id": "df1113b5-cb26-4909-9c0a-d90744f86b9b",
+      "title": "Window s01 o05",
+      "status": "ready",
+      "index_status": "ready",
+      "kind": "model",
+      "original_hash_ok": true,
+      "artifact_hash_ok": true,
+      "rendered_objects": 1,
+      "page_count": 0,
+      "warnings": []
+    },
+    {
+      "version_id": "9272b587-29bb-414e-98f6-f5343f26ace4",
+      "title": "Window s02 o06",
+      "status": "ready",
+      "index_status": "ready",
+      "kind": "model",
+      "original_hash_ok": true,
+      "artifact_hash_ok": true,
+      "rendered_objects": 1,
+      "page_count": 0,
+      "warnings": []
+    }
+  ],
+  "pdf_pages": 20,
+  "no_text_pages": 16,
+  "geometry_warnings": 24,
+  "capabilities": {
+    "aiMode": "sources",
+    "drawingToModel": true,
+    "reportAnalysis": "local-keyword-review",
+    "coordinateSpace": "pymupdf-unrotated-top-left-points",
+    "modelFormat": "mesh-json",
+    "devEndpoints": false
+  },
+  "note": "Ready och matchande hash är inte intyg om komplett geometri, samordning, OCR, mobilprestanda eller full BIM-sökning. D-059:s lexikala modellmetadataåtkomst verifieras separat."
+}

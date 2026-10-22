@@ -1,0 +1,1090 @@
+{
+  "base_url": "http://127.0.0.1:8000",
+  "buildings": {
+    "digital_hub": {
+      "id": "44bfa66c-bc7f-42a4-bbbb-b95e39b37a93",
+      "name": "01 · DigitalHub — arkitektur, ventilation och VS",
+      "levels": []
+    },
+    "duplex": {
+      "id": "b5f7509f-7454-4d42-80bd-ac7f9e382025",
+      "name": "02 · Duplex — liten referensmodell",
+      "levels": []
+    },
+    "skr-new": {
+      "id": "89e3e910-ea0f-47ff-bd33-6b3e3f62219c",
+      "name": "03 · SKR — nybyggnad, ritningsexempel",
+      "levels": []
+    },
+    "skr-extension": {
+      "id": "a28abbdb-c724-4a2f-8aa2-78c59291a732",
+      "name": "04 · SKR — tillbyggnad, ritningsexempel",
+      "levels": []
+    },
+    "ovk-ekero": {
+      "id": "011a6d7b-1623-4a59-80e2-9882ab122513",
+      "name": "05 · Stenhamraskolan — OVK 2020",
+      "levels": []
+    },
+    "ovk-malung": {
+      "id": "191a201f-c0cf-4e52-a667-b677eafdf67b",
+      "name": "06 · Malung-Sälen — OVK 2017, skannad",
+      "levels": []
+    },
+    "ltu:Window s01 o03": {
+      "id": "628c4707-ee87-4ae0-8518-2e60ee683102",
+      "name": "07 · LTU — Window s01 o03 (enskild byggnadsdel)",
+      "levels": []
+    },
+    "ltu:Window s01 o02": {
+      "id": "20eac41e-ec38-4c6c-92af-ecabf95c57fb",
+      "name": "07 · LTU — Window s01 o02 (enskild byggnadsdel)",
+      "levels": []
+    },
+    "ltu:Window s01 o01": {
+      "id": "116ce5c5-0aad-4674-8d90-18179f831940",
+      "name": "07 · LTU — Window s01 o01 (enskild byggnadsdel)",
+      "levels": []
+    },
+    "ltu:Doorframe s02 o02": {
+      "id": "caf9546c-fa0b-4784-ba9d-b45b1ce31b40",
+      "name": "07 · LTU — Doorframe s02 o02 (enskild byggnadsdel)",
+      "levels": []
+    },
+    "ltu:Window s02 o06": {
+      "id": "19aeef2d-aa03-46f1-843f-3be75d08dfb6",
+      "name": "07 · LTU — Window s02 o06 (enskild byggnadsdel)",
+      "levels": []
+    },
+    "ltu:Door s00 o02": {
+      "id": "eedcf4a2-341f-489f-bf34-0201a4cb5994",
+      "name": "07 · LTU — Door s00 o02 (enskild byggnadsdel)",
+      "levels": []
+    },
+    "ltu:Door s00 o01": {
+      "id": "368fdcdd-e380-48e1-8da6-3a1fdc609f2a",
+      "name": "07 · LTU — Door s00 o01 (enskild byggnadsdel)",
+      "levels": []
+    },
+    "ltu:Door s00 o03": {
+      "id": "aa72e01d-6470-4c15-a4fd-a7440c11973b",
+      "name": "07 · LTU — Door s00 o03 (enskild byggnadsdel)",
+      "levels": []
+    },
+    "ltu:Window s01 o05": {
+      "id": "90093263-dd73-4406-851d-33124b709371",
+      "name": "07 · LTU — Window s01 o05 (enskild byggnadsdel)",
+      "levels": []
+    },
+    "ltu:Door Leaf s02 o01": {
+      "id": "13bd6a46-f81a-4bc6-9c8c-b60dd6db5f64",
+      "name": "07 · LTU — Door Leaf s02 o01 (enskild byggnadsdel)",
+      "levels": []
+    },
+    "ltu:Window s01 o04": {
+      "id": "d4b719e4-884b-477a-aae5-9908ecdd01ec",
+      "name": "07 · LTU — Window s01 o04 (enskild byggnadsdel)",
+      "levels": []
+    },
+    "dental_clinic": {
+      "id": "493a51b9-2999-426c-adeb-c597c76cb216",
+      "name": "08 · Dental Clinic — rum och dörrar",
+      "levels": []
+    },
+    "sixty5": {
+      "id": "a588109c-92d5-4c83-a053-185e6b604e1d",
+      "name": "09 · Sixty5 — stort flerbostadsprojekt",
+      "levels": []
+    }
+  },
+  "files": [
+    {
+      "relative_path": "raw/ifc-bench/9ba471a3e38b353a81a1dc9ecb4aa56d2ce0a7fa/projects/digital_hub/arc.ifc",
+      "sha256": "19d7d02d53c2b88e86890ee236297b12bbb0f7748030cd32ff6a22762e9966bb",
+      "source_id": "digital_hub",
+      "building_id": "44bfa66c-bc7f-42a4-bbbb-b95e39b37a93",
+      "title": "Digital Hub — Arkitektur",
+      "document_id": "f0bfd6e8-67ce-43a2-8be7-da4f25854894",
+      "version_id": "fa1d6d68-646c-4941-883e-6a7f91a5744d",
+      "job_id": "41b429f9-1cc0-48c4-ba01-341af3ea5fbb",
+      "status": "ready",
+      "job": {
+        "id": "41b429f9-1cc0-48c4-ba01-341af3ea5fbb",
+        "type": "model-conversion",
+        "status": "succeeded",
+        "step": "published",
+        "attempts": 1,
+        "error": null,
+        "result": {
+          "versionId": "fa1d6d68-646c-4941-883e-6a7f91a5744d",
+          "indexGenerationId": "fb57bccf-62b2-4084-9e53-c8b00c482355",
+          "pageCount": 0,
+          "chunks": 0
+        },
+        "createdAt": "2026-10-22T13:53:52.994285+00:00"
+      },
+      "imported_sha256": "19d7d02d53c2b88e86890ee236297b12bbb0f7748030cd32ff6a22762e9966bb",
+      "version_status": "ready",
+      "index_status": "ready"
+    },
+    {
+      "relative_path": "raw/ifc-bench/9ba471a3e38b353a81a1dc9ecb4aa56d2ce0a7fa/projects/digital_hub/ventilation.ifc",
+      "sha256": "c0a1807875957c4154d45d14a3b5ed480dd3178a5bdc3262302a7eccf76d5cb1",
+      "source_id": "digital_hub",
+      "building_id": "44bfa66c-bc7f-42a4-bbbb-b95e39b37a93",
+      "title": "Digital Hub — Ventilation",
+      "document_id": "66d7dad9-a64c-4300-a35d-9b4a66834841",
+      "version_id": "85e65f6f-cd42-4fbe-9ccb-b979949880b9",
+      "job_id": "bcdbb355-8489-4c98-9a39-338b3def7f75",
+      "status": "ready",
+      "job": {
+        "id": "bcdbb355-8489-4c98-9a39-338b3def7f75",
+        "type": "model-conversion",
+        "status": "succeeded",
+        "step": "published",
+        "attempts": 1,
+        "error": null,
+        "result": {
+          "versionId": "85e65f6f-cd42-4fbe-9ccb-b979949880b9",
+          "indexGenerationId": "09169948-f077-4e1c-b1b9-bf943bd0da15",
+          "pageCount": 0,
+          "chunks": 0
+        },
+        "createdAt": "2026-10-22T13:53:53.062244+00:00"
+      },
+      "imported_sha256": "c0a1807875957c4154d45d14a3b5ed480dd3178a5bdc3262302a7eccf76d5cb1",
+      "version_status": "ready",
+      "index_status": "ready"
+    },
+    {
+      "relative_path": "raw/ifc-bench/9ba471a3e38b353a81a1dc9ecb4aa56d2ce0a7fa/projects/digital_hub/heating.ifc",
+      "sha256": "a5603e8f6aa4cbf63aece92f92f503e9a578702d8fe96a6d4661490f1843710d",
+      "source_id": "digital_hub",
+      "building_id": "44bfa66c-bc7f-42a4-bbbb-b95e39b37a93",
+      "title": "Digital Hub — Värme",
+      "document_id": "3e200519-0c6e-41d4-b6c9-02c201ad29d6",
+      "version_id": "6b03a23d-35ef-44ad-b017-8a199d8be0c3",
+      "job_id": "fdc5ac85-d966-4e57-9771-1e577adeaeb7",
+      "status": "ready",
+      "job": {
+        "id": "fdc5ac85-d966-4e57-9771-1e577adeaeb7",
+        "type": "model-conversion",
+        "status": "succeeded",
+        "step": "published",
+        "attempts": 1,
+        "error": null,
+        "result": {
+          "versionId": "6b03a23d-35ef-44ad-b017-8a199d8be0c3",
+          "indexGenerationId": "547c5f6d-e722-49e0-8505-1145ad15ebf4",
+          "pageCount": 0,
+          "chunks": 0
+        },
+        "createdAt": "2026-10-22T13:53:53.189166+00:00"
+      },
+      "imported_sha256": "a5603e8f6aa4cbf63aece92f92f503e9a578702d8fe96a6d4661490f1843710d",
+      "version_status": "ready",
+      "index_status": "ready"
+    },
+    {
+      "relative_path": "raw/ifc-bench/9ba471a3e38b353a81a1dc9ecb4aa56d2ce0a7fa/projects/digital_hub/plumbing.ifc",
+      "sha256": "0b1d6b0abd8d4cc3f5f798c7581bed2b39b40110ba6348d5470bbef646cfed79",
+      "source_id": "digital_hub",
+      "building_id": "44bfa66c-bc7f-42a4-bbbb-b95e39b37a93",
+      "title": "Digital Hub — Vatten och avlopp",
+      "document_id": "862da785-bfaf-4d27-9cb2-c94409ab5211",
+      "version_id": "0d09d08c-a2be-4c77-883b-9f2f076ffc7e",
+      "job_id": "f36b8156-5305-4aa2-83e0-91dc90886d08",
+      "status": "ready",
+      "job": {
+        "id": "f36b8156-5305-4aa2-83e0-91dc90886d08",
+        "type": "model-conversion",
+        "status": "succeeded",
+        "step": "published",
+        "attempts": 1,
+        "error": null,
+        "result": {
+          "versionId": "0d09d08c-a2be-4c77-883b-9f2f076ffc7e",
+          "indexGenerationId": "043204c0-555f-4c8a-bc02-2f6ccea1c160",
+          "pageCount": 0,
+          "chunks": 0
+        },
+        "createdAt": "2026-10-22T13:53:53.303706+00:00"
+      },
+      "imported_sha256": "0b1d6b0abd8d4cc3f5f798c7581bed2b39b40110ba6348d5470bbef646cfed79",
+      "version_status": "ready",
+      "index_status": "ready"
+    },
+    {
+      "relative_path": "raw/ifc-bench/9ba471a3e38b353a81a1dc9ecb4aa56d2ce0a7fa/projects/duplex/arc.ifc",
+      "sha256": "707a032566dee8e969a44d95509be46d646440e2443624709f8d3ae2b45f4656",
+      "source_id": "duplex",
+      "building_id": "b5f7509f-7454-4d42-80bd-ac7f9e382025",
+      "title": "Duplex — Arkitektur",
+      "document_id": "ea6ee9d3-42e2-4e8a-8d9a-3a085a657e4c",
+      "version_id": "3001c4bf-9a7c-4d24-ab14-682b86b73114",
+      "job_id": "8839ab6e-59ba-4b78-baa6-5f4862fc647e",
+      "status": "ready",
+      "job": {
+        "id": "8839ab6e-59ba-4b78-baa6-5f4862fc647e",
+        "type": "model-conversion",
+        "status": "succeeded",
+        "step": "published",
+        "attempts": 1,
+        "error": null,
+        "result": {
+          "versionId": "3001c4bf-9a7c-4d24-ab14-682b86b73114",
+          "indexGenerationId": "6b0baa77-9b31-4e30-b2e1-13eb273dbc11",
+          "pageCount": 0,
+          "chunks": 0
+        },
+        "createdAt": "2026-10-22T13:53:53.327262+00:00"
+      },
+      "imported_sha256": "707a032566dee8e969a44d95509be46d646440e2443624709f8d3ae2b45f4656",
+      "version_status": "ready",
+      "index_status": "ready"
+    },
+    {
+      "relative_path": "raw/ifc-bench/9ba471a3e38b353a81a1dc9ecb4aa56d2ce0a7fa/projects/duplex/mep.ifc",
+      "sha256": "285f85de4424416ba6bade121588dbe0ae278fb4fdb0f4b782051cfdc7c92972",
+      "source_id": "duplex",
+      "building_id": "b5f7509f-7454-4d42-80bd-ac7f9e382025",
+      "title": "Duplex — Installationer",
+      "document_id": "de74304c-ee63-4274-8eb6-6f2e72ffe522",
+      "version_id": "b3891c78-da31-448b-a6d9-d4152778d9ae",
+      "job_id": "dc1e32cd-4e6f-4b48-9dcf-6ed1678a79d4",
+      "status": "ready",
+      "job": {
+        "id": "dc1e32cd-4e6f-4b48-9dcf-6ed1678a79d4",
+        "type": "model-conversion",
+        "status": "succeeded",
+        "step": "published",
+        "attempts": 1,
+        "error": null,
+        "result": {
+          "versionId": "b3891c78-da31-448b-a6d9-d4152778d9ae",
+          "indexGenerationId": "ee47ed48-3922-4f1c-aa28-0deaf6ab0f8c",
+          "pageCount": 0,
+          "chunks": 0
+        },
+        "createdAt": "2026-10-22T13:53:53.383879+00:00"
+      },
+      "imported_sha256": "285f85de4424416ba6bade121588dbe0ae278fb4fdb0f4b782051cfdc7c92972",
+      "version_status": "ready",
+      "index_status": "ready"
+    },
+    {
+      "relative_path": "raw/se-skr/2026-10-22/nybyggnad_sektion.pdf",
+      "sha256": "65e4aa732e80d5d16619b539966fbb76e9a47d41ec1fcf3c14e56f937308d9b2",
+      "source_id": "se-skr",
+      "building_id": "89e3e910-ea0f-47ff-bd33-6b3e3f62219c",
+      "title": "Nybyggnad — sektion A–A",
+      "document_id": "99701420-d5af-4288-b300-ddd87820c66f",
+      "version_id": "f0b7bac5-7148-40c5-ba3e-db70b693f435",
+      "job_id": "90ce6610-62ee-45c1-bc05-87b79cb10843",
+      "status": "ready",
+      "job": {
+        "id": "90ce6610-62ee-45c1-bc05-87b79cb10843",
+        "type": "pdf-index",
+        "status": "succeeded",
+        "step": "published",
+        "attempts": 1,
+        "error": null,
+        "result": {
+          "versionId": "f0b7bac5-7148-40c5-ba3e-db70b693f435",
+          "indexGenerationId": "6b8c61e5-d3dd-4643-9906-443a7e748a68",
+          "pageCount": 1,
+          "chunks": 0
+        },
+        "createdAt": "2026-10-22T13:53:53.399360+00:00"
+      },
+      "imported_sha256": "65e4aa732e80d5d16619b539966fbb76e9a47d41ec1fcf3c14e56f937308d9b2",
+      "version_status": "ready",
+      "index_status": "ready"
+    },
+    {
+      "relative_path": "raw/se-skr/2026-10-22/nybyggnad_fasad.pdf",
+      "sha256": "2f3fc00f51e4a9c7ea663aad3bc078da5a976d4f589de47bc1ccf155eb126346",
+      "source_id": "se-skr",
+      "building_id": "89e3e910-ea0f-47ff-bd33-6b3e3f62219c",
+      "title": "Nybyggnad — fasader",
+      "document_id": "f0b0873b-d25a-4686-af60-cd84a3c5631d",
+      "version_id": "f41f6994-6750-41ea-93b6-2189f448fea0",
+      "job_id": "74e068a8-0244-4f81-9bd4-ffd55296d06a",
+      "status": "ready",
+      "job": {
+        "id": "74e068a8-0244-4f81-9bd4-ffd55296d06a",
+        "type": "pdf-index",
+        "status": "succeeded",
+        "step": "published",
+        "attempts": 1,
+        "error": null,
+        "result": {
+          "versionId": "f41f6994-6750-41ea-93b6-2189f448fea0",
+          "indexGenerationId": "6522fc9f-5ef0-4851-bb23-c4cd5d14132b",
+          "pageCount": 2,
+          "chunks": 0
+        },
+        "createdAt": "2026-10-22T13:53:53.409441+00:00"
+      },
+      "imported_sha256": "2f3fc00f51e4a9c7ea663aad3bc078da5a976d4f589de47bc1ccf155eb126346",
+      "version_status": "ready",
+      "index_status": "ready"
+    },
+    {
+      "relative_path": "raw/se-skr/2026-10-22/tillbyggnad_plan.pdf",
+      "sha256": "ca3acbcd7c00e1f59b1f57193cd9cbb7883679eaf317bf0ff20a4f7e8a18b8de",
+      "source_id": "se-skr",
+      "building_id": "a28abbdb-c724-4a2f-8aa2-78c59291a732",
+      "title": "Tillbyggnad — entréplan och takterrass",
+      "document_id": "d8394ddf-1f62-4840-b94a-9b2b97697804",
+      "version_id": "732b7310-da68-4969-bfc6-6bd9bbc7ebef",
+      "job_id": "1d761c58-2341-4be1-9673-3984eb1b2591",
+      "status": "ready",
+      "job": {
+        "id": "1d761c58-2341-4be1-9673-3984eb1b2591",
+        "type": "pdf-index",
+        "status": "succeeded",
+        "step": "published",
+        "attempts": 1,
+        "error": null,
+        "result": {
+          "versionId": "732b7310-da68-4969-bfc6-6bd9bbc7ebef",
+          "indexGenerationId": "839cf641-d647-418e-9f65-b7109e0eacf2",
+          "pageCount": 2,
+          "chunks": 0
+        },
+        "createdAt": "2026-10-22T13:53:53.423156+00:00"
+      },
+      "imported_sha256": "ca3acbcd7c00e1f59b1f57193cd9cbb7883679eaf317bf0ff20a4f7e8a18b8de",
+      "version_status": "ready",
+      "index_status": "ready"
+    },
+    {
+      "relative_path": "raw/se-skr/2026-10-22/nybyggnad_plan.pdf",
+      "sha256": "454a6af19f53358192f767ad90a0bb7037ab8331b275b12e337be3b3eb9c5ae4",
+      "source_id": "se-skr",
+      "building_id": "89e3e910-ea0f-47ff-bd33-6b3e3f62219c",
+      "title": "Nybyggnad — entréplan och övre plan",
+      "document_id": "19e54aa3-caed-40d8-aa04-3925f803d3f2",
+      "version_id": "8b8dd60f-047e-457f-a0c6-557aa96e65d0",
+      "job_id": "909cd7b9-e95a-4951-b0de-44123aef4995",
+      "status": "ready",
+      "job": {
+        "id": "909cd7b9-e95a-4951-b0de-44123aef4995",
+        "type": "pdf-index",
+        "status": "succeeded",
+        "step": "published",
+        "attempts": 1,
+        "error": null,
+        "result": {
+          "versionId": "8b8dd60f-047e-457f-a0c6-557aa96e65d0",
+          "indexGenerationId": "999fa7c7-5929-46bf-a72a-aac101e4d7d0",
+          "pageCount": 2,
+          "chunks": 0
+        },
+        "createdAt": "2026-10-22T13:53:53.434458+00:00"
+      },
+      "imported_sha256": "454a6af19f53358192f767ad90a0bb7037ab8331b275b12e337be3b3eb9c5ae4",
+      "version_status": "ready",
+      "index_status": "ready"
+    },
+    {
+      "relative_path": "raw/se-ovk/2026-10-22/stenhamraskolan_hus_b_2020.pdf",
+      "sha256": "5fe58cc8737812350b3daa6b9b4fee0e442ef4df394bbe2f7a58a7a790e7a250",
+      "source_id": "se-ovk",
+      "building_id": "011a6d7b-1623-4a59-80e2-9882ab122513",
+      "title": "OVK — Stenhamraskolan hus B, 2020",
+      "document_id": "d5c03604-92c1-4fd5-8224-26e6c2f74f4f",
+      "version_id": "420bdf35-e587-4e4f-84ee-1e3d7d63d147",
+      "job_id": "9d9157ac-17b4-433f-90e3-5bc0fd00ac52",
+      "status": "ready",
+      "job": {
+        "id": "9d9157ac-17b4-433f-90e3-5bc0fd00ac52",
+        "type": "pdf-index",
+        "status": "succeeded",
+        "step": "published",
+        "attempts": 1,
+        "error": null,
+        "result": {
+          "versionId": "420bdf35-e587-4e4f-84ee-1e3d7d63d147",
+          "indexGenerationId": "bb450a59-5add-4c4c-b68e-035442bda565",
+          "pageCount": 4,
+          "chunks": 6
+        },
+        "createdAt": "2026-10-22T13:53:53.450858+00:00"
+      },
+      "imported_sha256": "5fe58cc8737812350b3daa6b9b4fee0e442ef4df394bbe2f7a58a7a790e7a250",
+      "version_status": "ready",
+      "index_status": "ready"
+    },
+    {
+      "relative_path": "raw/se-ovk/2026-10-22/malung_salen_2017.pdf",
+      "sha256": "04df6de826f673f96fef96cdbb28f0a95e18e9d5400e625286dfdaaa96ccf20a",
+      "source_id": "se-ovk",
+      "building_id": "191a201f-c0cf-4e52-a667-b677eafdf67b",
+      "title": "OVK — Malung-Sälen, 2017 (skannad, OCR saknas)",
+      "document_id": "197f59bf-d51d-4b0d-9509-4236f8bfaba3",
+      "version_id": "7d2ec3d9-b58a-4f6e-be57-89955cc7967c",
+      "job_id": "f0a0098c-f6c8-4208-b091-d722538d1dda",
+      "status": "ready",
+      "job": {
+        "id": "f0a0098c-f6c8-4208-b091-d722538d1dda",
+        "type": "pdf-index",
+        "status": "succeeded",
+        "step": "published",
+        "attempts": 1,
+        "error": null,
+        "result": {
+          "versionId": "7d2ec3d9-b58a-4f6e-be57-89955cc7967c",
+          "indexGenerationId": "cb6ece2f-3fb2-4c70-99f6-a82074735530",
+          "pageCount": 9,
+          "chunks": 0
+        },
+        "createdAt": "2026-10-22T13:53:53.471367+00:00"
+      },
+      "imported_sha256": "04df6de826f673f96fef96cdbb28f0a95e18e9d5400e625286dfdaaa96ccf20a",
+      "version_status": "ready",
+      "index_status": "ready"
+    },
+    {
+      "relative_path": "raw/se-ltu/15829603/Window s01 o03.ifc",
+      "sha256": "95c665c8b27d4027d39e28bb48c9d72a29135718ae395aca021c747b91d11dc6",
+      "source_id": "se-ltu",
+      "building_id": "628c4707-ee87-4ae0-8518-2e60ee683102",
+      "title": "Window s01 o03",
+      "document_id": "fc367c25-3b9e-47c6-aebd-9c07b7b39a9b",
+      "version_id": "17249510-d08e-4315-b1fa-2b0b10019c10",
+      "job_id": "cae0c513-bd54-4740-8638-27c0a548801a",
+      "status": "ready",
+      "job": {
+        "id": "cae0c513-bd54-4740-8638-27c0a548801a",
+        "type": "model-conversion",
+        "status": "succeeded",
+        "step": "published",
+        "attempts": 1,
+        "error": null,
+        "result": {
+          "versionId": "17249510-d08e-4315-b1fa-2b0b10019c10",
+          "indexGenerationId": "64170f64-3c38-4d80-8bee-d815d0c4c340",
+          "pageCount": 0,
+          "chunks": 0
+        },
+        "createdAt": "2026-10-22T13:53:53.486019+00:00"
+      },
+      "imported_sha256": "95c665c8b27d4027d39e28bb48c9d72a29135718ae395aca021c747b91d11dc6",
+      "version_status": "ready",
+      "index_status": "ready"
+    },
+    {
+      "relative_path": "raw/se-ltu/15829603/Window s01 o02.ifc",
+      "sha256": "a154e05e8d42d817d780ebc55d085ad393cb188c4983e13d59abbf1f8e2997eb",
+      "source_id": "se-ltu",
+      "building_id": "20eac41e-ec38-4c6c-92af-ecabf95c57fb",
+      "title": "Window s01 o02",
+      "document_id": "2025c150-93c5-40f8-9eb0-dd13356aed24",
+      "version_id": "87afee95-71c1-46b2-bb8e-198fe7af5170",
+      "job_id": "8be89345-68fb-47fb-9dae-56397d557174",
+      "status": "ready",
+      "job": {
+        "id": "8be89345-68fb-47fb-9dae-56397d557174",
+        "type": "model-conversion",
+        "status": "succeeded",
+        "step": "published",
+        "attempts": 1,
+        "error": null,
+        "result": {
+          "versionId": "87afee95-71c1-46b2-bb8e-198fe7af5170",
+          "indexGenerationId": "601bbdd4-c963-4baf-8a1a-c6e6cf4351f3",
+          "pageCount": 0,
+          "chunks": 0
+        },
+        "createdAt": "2026-10-22T13:53:53.501586+00:00"
+      },
+      "imported_sha256": "a154e05e8d42d817d780ebc55d085ad393cb188c4983e13d59abbf1f8e2997eb",
+      "version_status": "ready",
+      "index_status": "ready"
+    },
+    {
+      "relative_path": "raw/se-ltu/15829603/Window s01 o01.ifc",
+      "sha256": "010eec849693005f1f76e0a373d29d62d9e10423bbde5c0323028f0af4b2f3e8",
+      "source_id": "se-ltu",
+      "building_id": "116ce5c5-0aad-4674-8d90-18179f831940",
+      "title": "Window s01 o01",
+      "document_id": "ac202604-886a-422b-9e2b-8216bd39db33",
+      "version_id": "37956217-eb05-448b-af71-4f5c0d520d72",
+      "job_id": "04d145a4-61cd-4dc9-979e-4b081ab8d2da",
+      "status": "ready",
+      "job": {
+        "id": "04d145a4-61cd-4dc9-979e-4b081ab8d2da",
+        "type": "model-conversion",
+        "status": "succeeded",
+        "step": "published",
+        "attempts": 1,
+        "error": null,
+        "result": {
+          "versionId": "37956217-eb05-448b-af71-4f5c0d520d72",
+          "indexGenerationId": "46d84cc8-0dcf-4446-9368-0b7b3e829708",
+          "pageCount": 0,
+          "chunks": 0
+        },
+        "createdAt": "2026-10-22T13:53:53.515406+00:00"
+      },
+      "imported_sha256": "010eec849693005f1f76e0a373d29d62d9e10423bbde5c0323028f0af4b2f3e8",
+      "version_status": "ready",
+      "index_status": "ready"
+    },
+    {
+      "relative_path": "raw/se-ltu/15829603/Doorframe s02 o02.ifc",
+      "sha256": "d8c3813b3d742cecd3bf20bd4e3fbeca565f990adeb83340c7eb3a1f296e4934",
+      "source_id": "se-ltu",
+      "building_id": "caf9546c-fa0b-4784-ba9d-b45b1ce31b40",
+      "title": "Doorframe s02 o02",
+      "document_id": "eb771cb8-8afe-4f27-922a-3266d08addc4",
+      "version_id": "6aa3c3bd-c364-4acf-a684-e3b6aa22c5cc",
+      "job_id": "fb9d5d5d-df27-40f5-b25c-0019f10b2814",
+      "status": "ready",
+      "job": {
+        "id": "fb9d5d5d-df27-40f5-b25c-0019f10b2814",
+        "type": "model-conversion",
+        "status": "succeeded",
+        "step": "published",
+        "attempts": 1,
+        "error": null,
+        "result": {
+          "versionId": "6aa3c3bd-c364-4acf-a684-e3b6aa22c5cc",
+          "indexGenerationId": "b662b0b4-e4a7-466f-b47c-595ed91d5283",
+          "pageCount": 0,
+          "chunks": 0
+        },
+        "createdAt": "2026-10-22T13:53:53.528851+00:00"
+      },
+      "imported_sha256": "d8c3813b3d742cecd3bf20bd4e3fbeca565f990adeb83340c7eb3a1f296e4934",
+      "version_status": "ready",
+      "index_status": "ready"
+    },
+    {
+      "relative_path": "raw/se-ltu/15829603/Window s02 o06.ifc",
+      "sha256": "343819ba31f5eae9c9570dc2cf6b8ddd54e888b7bd147cb56f03e2b55e253057",
+      "source_id": "se-ltu",
+      "building_id": "19aeef2d-aa03-46f1-843f-3be75d08dfb6",
+      "title": "Window s02 o06",
+      "document_id": "594998a3-9ab4-4294-8a8a-8a8a1ad0484a",
+      "version_id": "9272b587-29bb-414e-98f6-f5343f26ace4",
+      "job_id": "c1ea4513-9003-46c5-8485-e21f428ea128",
+      "status": "ready",
+      "job": {
+        "id": "c1ea4513-9003-46c5-8485-e21f428ea128",
+        "type": "model-conversion",
+        "status": "succeeded",
+        "step": "published",
+        "attempts": 1,
+        "error": null,
+        "result": {
+          "versionId": "9272b587-29bb-414e-98f6-f5343f26ace4",
+          "indexGenerationId": "537ecbb9-25d2-4aec-a323-158500d3a87c",
+          "pageCount": 0,
+          "chunks": 0
+        },
+        "createdAt": "2026-10-22T13:53:53.542325+00:00"
+      },
+      "imported_sha256": "343819ba31f5eae9c9570dc2cf6b8ddd54e888b7bd147cb56f03e2b55e253057",
+      "version_status": "ready",
+      "index_status": "ready"
+    },
+    {
+      "relative_path": "raw/se-ltu/15829603/Door s00 o02.ifc",
+      "sha256": "d0eec9491157a0435d08fec0780b903e9b59861b4ee08f973c56428fd7f8be99",
+      "source_id": "se-ltu",
+      "building_id": "eedcf4a2-341f-489f-bf34-0201a4cb5994",
+      "title": "Door s00 o02",
+      "document_id": "66f5f06e-e7a4-4699-aed3-ceb60ba74a28",
+      "version_id": "227f3b86-f072-47a5-a8e6-0bd11582018c",
+      "job_id": "41bb74b0-00e7-4c6d-8f96-8b81b191827e",
+      "status": "ready",
+      "job": {
+        "id": "41bb74b0-00e7-4c6d-8f96-8b81b191827e",
+        "type": "model-conversion",
+        "status": "succeeded",
+        "step": "published",
+        "attempts": 1,
+        "error": null,
+        "result": {
+          "versionId": "227f3b86-f072-47a5-a8e6-0bd11582018c",
+          "indexGenerationId": "3636c2d4-aa71-4864-a680-65349dc7452f",
+          "pageCount": 0,
+          "chunks": 0
+        },
+        "createdAt": "2026-10-22T13:53:53.555771+00:00"
+      },
+      "imported_sha256": "d0eec9491157a0435d08fec0780b903e9b59861b4ee08f973c56428fd7f8be99",
+      "version_status": "ready",
+      "index_status": "ready"
+    },
+    {
+      "relative_path": "raw/se-ltu/15829603/Door s00 o01.ifc",
+      "sha256": "375c4220b0a9b78bff6fbd7e96522e98aaa68907b67220324e8b553f7a092623",
+      "source_id": "se-ltu",
+      "building_id": "368fdcdd-e380-48e1-8da6-3a1fdc609f2a",
+      "title": "Door s00 o01",
+      "document_id": "7333f2df-7b21-4ef4-8f1e-25dfebcb0082",
+      "version_id": "05a6fb97-bda0-4288-9c0c-4016d1d1f5ba",
+      "job_id": "7bcb394d-27c7-4566-97f4-8e9688d03afc",
+      "status": "ready",
+      "job": {
+        "id": "7bcb394d-27c7-4566-97f4-8e9688d03afc",
+        "type": "model-conversion",
+        "status": "succeeded",
+        "step": "published",
+        "attempts": 1,
+        "error": null,
+        "result": {
+          "versionId": "05a6fb97-bda0-4288-9c0c-4016d1d1f5ba",
+          "indexGenerationId": "9e753d22-1a94-450a-9767-f05024b30676",
+          "pageCount": 0,
+          "chunks": 0
+        },
+        "createdAt": "2026-10-22T13:53:53.570304+00:00"
+      },
+      "imported_sha256": "375c4220b0a9b78bff6fbd7e96522e98aaa68907b67220324e8b553f7a092623",
+      "version_status": "ready",
+      "index_status": "ready"
+    },
+    {
+      "relative_path": "raw/se-ltu/15829603/Door s00 o03.ifc",
+      "sha256": "8c543dcdad38fb5a81ba11a5b39987031862c6109b779be1a02a175a3214e7d7",
+      "source_id": "se-ltu",
+      "building_id": "aa72e01d-6470-4c15-a4fd-a7440c11973b",
+      "title": "Door s00 o03",
+      "document_id": "037737b7-a917-4120-ab06-71119b1ce23a",
+      "version_id": "3bfc38a9-3409-484f-9343-89b74bc0e025",
+      "job_id": "12c9fe3a-5c0c-4c06-84d8-c0669a1e116c",
+      "status": "ready",
+      "job": {
+        "id": "12c9fe3a-5c0c-4c06-84d8-c0669a1e116c",
+        "type": "model-conversion",
+        "status": "succeeded",
+        "step": "published",
+        "attempts": 1,
+        "error": null,
+        "result": {
+          "versionId": "3bfc38a9-3409-484f-9343-89b74bc0e025",
+          "indexGenerationId": "ba48f119-cca4-46c5-bac2-aa03f6c3809f",
+          "pageCount": 0,
+          "chunks": 0
+        },
+        "createdAt": "2026-10-22T13:53:53.584875+00:00"
+      },
+      "imported_sha256": "8c543dcdad38fb5a81ba11a5b39987031862c6109b779be1a02a175a3214e7d7",
+      "version_status": "ready",
+      "index_status": "ready"
+    },
+    {
+      "relative_path": "raw/se-ltu/15829603/Window s01 o05.ifc",
+      "sha256": "fa0b3ddb734267d64cfd7de28106ad245a4e4481ca75b959ecaf3008bd317397",
+      "source_id": "se-ltu",
+      "building_id": "90093263-dd73-4406-851d-33124b709371",
+      "title": "Window s01 o05",
+      "document_id": "665c6b32-1435-4f88-a0b7-9427877c9e0d",
+      "version_id": "df1113b5-cb26-4909-9c0a-d90744f86b9b",
+      "job_id": "a3056c4e-b327-4d2c-a333-c825af045436",
+      "status": "ready",
+      "job": {
+        "id": "a3056c4e-b327-4d2c-a333-c825af045436",
+        "type": "model-conversion",
+        "status": "succeeded",
+        "step": "published",
+        "attempts": 1,
+        "error": null,
+        "result": {
+          "versionId": "df1113b5-cb26-4909-9c0a-d90744f86b9b",
+          "indexGenerationId": "39327bb1-676d-4db1-8d0b-61c0276b16cb",
+          "pageCount": 0,
+          "chunks": 0
+        },
+        "createdAt": "2026-10-22T13:53:53.600481+00:00"
+      },
+      "imported_sha256": "fa0b3ddb734267d64cfd7de28106ad245a4e4481ca75b959ecaf3008bd317397",
+      "version_status": "ready",
+      "index_status": "ready"
+    },
+    {
+      "relative_path": "raw/se-ltu/15829603/Door Leaf s02 o01.ifc",
+      "sha256": "614b070af18d3921424d4207ab428f110cfb17e1dde4f21d3059765b62176d6d",
+      "source_id": "se-ltu",
+      "building_id": "13bd6a46-f81a-4bc6-9c8c-b60dd6db5f64",
+      "title": "Door Leaf s02 o01",
+      "document_id": "b732f589-63aa-4ccb-8573-ec09a79bc882",
+      "version_id": "1490a057-aec3-42ae-98ff-f6a7b88e4e69",
+      "job_id": "547c3df3-6cd2-4943-84ab-aa0cbdd06b89",
+      "status": "ready",
+      "job": {
+        "id": "547c3df3-6cd2-4943-84ab-aa0cbdd06b89",
+        "type": "model-conversion",
+        "status": "succeeded",
+        "step": "published",
+        "attempts": 1,
+        "error": null,
+        "result": {
+          "versionId": "1490a057-aec3-42ae-98ff-f6a7b88e4e69",
+          "indexGenerationId": "ec7df869-41b6-4a78-85a2-bf434418e85b",
+          "pageCount": 0,
+          "chunks": 0
+        },
+        "createdAt": "2026-10-22T13:53:53.616898+00:00"
+      },
+      "imported_sha256": "614b070af18d3921424d4207ab428f110cfb17e1dde4f21d3059765b62176d6d",
+      "version_status": "ready",
+      "index_status": "ready"
+    },
+    {
+      "relative_path": "raw/se-ltu/15829603/Window s01 o04.ifc",
+      "sha256": "ccfcf9d86b8980c42408db7d916f61a0b91b7da03352e434b79c346c30549f82",
+      "source_id": "se-ltu",
+      "building_id": "d4b719e4-884b-477a-aae5-9908ecdd01ec",
+      "title": "Window s01 o04",
+      "document_id": "ef004212-568a-4208-a0f2-17632e75e207",
+      "version_id": "1d59982b-0e4e-4af7-850c-c8396aea73f1",
+      "job_id": "3b5d78f7-c2f8-492f-892f-6d4e39fe184c",
+      "status": "ready",
+      "job": {
+        "id": "3b5d78f7-c2f8-492f-892f-6d4e39fe184c",
+        "type": "model-conversion",
+        "status": "succeeded",
+        "step": "published",
+        "attempts": 1,
+        "error": null,
+        "result": {
+          "versionId": "1d59982b-0e4e-4af7-850c-c8396aea73f1",
+          "indexGenerationId": "d2bba5ee-dd52-445f-a0ae-5ef100a2b3d8",
+          "pageCount": 0,
+          "chunks": 0
+        },
+        "createdAt": "2026-10-22T13:53:53.634536+00:00"
+      },
+      "imported_sha256": "ccfcf9d86b8980c42408db7d916f61a0b91b7da03352e434b79c346c30549f82",
+      "version_status": "ready",
+      "index_status": "ready"
+    },
+    {
+      "relative_path": "raw/ifc-bench/9ba471a3e38b353a81a1dc9ecb4aa56d2ce0a7fa/projects/dental_clinic/arc.ifc",
+      "sha256": "b90fe57b8aa9329d762a564770e697d4f7357677484e3a78ede4ab6d2163c0c0",
+      "source_id": "dental_clinic",
+      "building_id": "493a51b9-2999-426c-adeb-c597c76cb216",
+      "title": "Dental Clinic — Arkitektur",
+      "document_id": "3b208799-2bec-4290-b24d-49563c24e607",
+      "version_id": "258beebe-0927-40bf-92e1-b2865bbc960c",
+      "job_id": "5be8f331-4e6b-4708-8527-287d06b2e449",
+      "status": "ready",
+      "job": {
+        "id": "5be8f331-4e6b-4708-8527-287d06b2e449",
+        "type": "model-conversion",
+        "status": "succeeded",
+        "step": "published",
+        "attempts": 1,
+        "error": null,
+        "result": {
+          "versionId": "258beebe-0927-40bf-92e1-b2865bbc960c",
+          "indexGenerationId": "e3209d6f-f2f0-4811-b6b9-a2015455f2e3",
+          "pageCount": 0,
+          "chunks": 0
+        },
+        "createdAt": "2026-10-22T13:53:53.707251+00:00"
+      },
+      "imported_sha256": "b90fe57b8aa9329d762a564770e697d4f7357677484e3a78ede4ab6d2163c0c0",
+      "version_status": "ready",
+      "index_status": "ready"
+    },
+    {
+      "relative_path": "raw/ifc-bench/9ba471a3e38b353a81a1dc9ecb4aa56d2ce0a7fa/projects/dental_clinic/str.ifc",
+      "sha256": "3351ee3bd19aea39167ba466237fe06de64ea391b0a31b0aacc017c84311e14d",
+      "source_id": "dental_clinic",
+      "building_id": "493a51b9-2999-426c-adeb-c597c76cb216",
+      "title": "Dental Clinic — Konstruktion",
+      "document_id": "49712547-d029-4582-92eb-4e1d7a0d0e39",
+      "version_id": "655fde71-23ad-4501-bf17-fd1281219232",
+      "job_id": "e0df320d-9849-45e0-b980-84c7ed033259",
+      "status": "ready",
+      "job": {
+        "id": "e0df320d-9849-45e0-b980-84c7ed033259",
+        "type": "model-conversion",
+        "status": "succeeded",
+        "step": "published",
+        "attempts": 1,
+        "error": null,
+        "result": {
+          "versionId": "655fde71-23ad-4501-bf17-fd1281219232",
+          "indexGenerationId": "18018c60-0460-4b74-bdc0-39766522f4d9",
+          "pageCount": 0,
+          "chunks": 0
+        },
+        "createdAt": "2026-10-22T13:53:53.790837+00:00"
+      },
+      "imported_sha256": "3351ee3bd19aea39167ba466237fe06de64ea391b0a31b0aacc017c84311e14d",
+      "version_status": "ready",
+      "index_status": "ready"
+    },
+    {
+      "relative_path": "raw/ifc-bench/9ba471a3e38b353a81a1dc9ecb4aa56d2ce0a7fa/projects/sixty5/arc.ifc",
+      "sha256": "e91ddbbd672bbde946af14631de4c732f0cf8a7cfae5dbbf06fbeab03b5c46df",
+      "source_id": "sixty5",
+      "building_id": "a588109c-92d5-4c83-a053-185e6b604e1d",
+      "title": "Sixty5 — Arkitektur",
+      "document_id": "922acdcb-3504-40ba-9742-3893bbb2bb36",
+      "version_id": "b2bfab08-c3e2-4f1f-8799-d465b6a0be3a",
+      "job_id": "bd05d331-474a-431a-a8a8-848007c57b1a",
+      "status": "ready",
+      "job": {
+        "id": "bd05d331-474a-431a-a8a8-848007c57b1a",
+        "type": "model-conversion",
+        "status": "succeeded",
+        "step": "published",
+        "attempts": 1,
+        "error": null,
+        "result": {
+          "versionId": "b2bfab08-c3e2-4f1f-8799-d465b6a0be3a",
+          "indexGenerationId": "632dbd3e-d5e8-4b98-a047-bc10414ff1c1",
+          "pageCount": 0,
+          "chunks": 0
+        },
+        "createdAt": "2026-10-22T13:53:55.734132+00:00"
+      },
+      "imported_sha256": "e91ddbbd672bbde946af14631de4c732f0cf8a7cfae5dbbf06fbeab03b5c46df",
+      "version_status": "ready",
+      "index_status": "ready"
+    },
+    {
+      "relative_path": "raw/ifc-bench/9ba471a3e38b353a81a1dc9ecb4aa56d2ce0a7fa/projects/sixty5/facade.ifc",
+      "sha256": "a9a1b20214da8ac1e1bea1f8670bef24f20a0d53a8ebaef4eb20b5a447640c79",
+      "source_id": "sixty5",
+      "building_id": "a588109c-92d5-4c83-a053-185e6b604e1d",
+      "title": "Sixty5 — Fasad",
+      "document_id": "680a4e7a-ac51-444d-b39c-6b81be4adc50",
+      "version_id": "0bbc49e7-4d81-4756-9feb-a3f667294611",
+      "job_id": "f7f77f35-839e-424b-8175-2f211e4ea144",
+      "status": "ready",
+      "job": {
+        "id": "f7f77f35-839e-424b-8175-2f211e4ea144",
+        "type": "model-conversion",
+        "status": "succeeded",
+        "step": "published",
+        "attempts": 1,
+        "error": null,
+        "result": {
+          "versionId": "0bbc49e7-4d81-4756-9feb-a3f667294611",
+          "indexGenerationId": "0086c332-eb58-405f-a44f-e79452876f5f",
+          "pageCount": 0,
+          "chunks": 0
+        },
+        "createdAt": "2026-10-22T13:53:55.774833+00:00"
+      },
+      "imported_sha256": "a9a1b20214da8ac1e1bea1f8670bef24f20a0d53a8ebaef4eb20b5a447640c79",
+      "version_status": "ready",
+      "index_status": "ready"
+    },
+    {
+      "relative_path": "raw/ifc-bench/9ba471a3e38b353a81a1dc9ecb4aa56d2ce0a7fa/projects/sixty5/str.ifc",
+      "sha256": "79f294c643438ac7a494e4871857244c2de0eefa536eda5977af20640a301a22",
+      "source_id": "sixty5",
+      "building_id": "a588109c-92d5-4c83-a053-185e6b604e1d",
+      "title": "Sixty5 — Konstruktion",
+      "document_id": "7ff4dfd6-9b86-4961-850b-e620a00ab0d7",
+      "version_id": "87760518-6c38-41cf-aec4-8f95a57e5fa2",
+      "job_id": "f586a81e-1cae-4cea-8319-6f2c83a099f7",
+      "status": "ready",
+      "job": {
+        "id": "f586a81e-1cae-4cea-8319-6f2c83a099f7",
+        "type": "model-conversion",
+        "status": "succeeded",
+        "step": "published",
+        "attempts": 1,
+        "error": null,
+        "result": {
+          "versionId": "87760518-6c38-41cf-aec4-8f95a57e5fa2",
+          "indexGenerationId": "705c42c5-6167-44eb-a018-a297ca0cf0a4",
+          "pageCount": 0,
+          "chunks": 0
+        },
+        "createdAt": "2026-10-22T13:53:55.815532+00:00"
+      },
+      "imported_sha256": "79f294c643438ac7a494e4871857244c2de0eefa536eda5977af20640a301a22",
+      "version_status": "ready",
+      "index_status": "ready"
+    },
+    {
+      "relative_path": "raw/ifc-bench/9ba471a3e38b353a81a1dc9ecb4aa56d2ce0a7fa/projects/sixty5/kitchen.ifc",
+      "sha256": "1905b992071729d1c780b18f6103e4d1d08307a4707d5f33a4413216f36776ac",
+      "source_id": "sixty5",
+      "building_id": "a588109c-92d5-4c83-a053-185e6b604e1d",
+      "title": "Sixty5 — Kök",
+      "document_id": "cd1b2787-2449-4ee7-90c0-cf6812a8b68b",
+      "version_id": "060b98af-4820-4e47-b461-2d6154c7e313",
+      "job_id": "8abffac2-7881-48e4-864c-f7efb0dcff6d",
+      "status": "ready",
+      "job": {
+        "id": "8abffac2-7881-48e4-864c-f7efb0dcff6d",
+        "type": "model-conversion",
+        "status": "succeeded",
+        "step": "published",
+        "attempts": 1,
+        "error": null,
+        "result": {
+          "versionId": "060b98af-4820-4e47-b461-2d6154c7e313",
+          "indexGenerationId": "64a1b890-f4e0-4db1-a63b-ed6b0156ce5c",
+          "pageCount": 0,
+          "chunks": 0
+        },
+        "createdAt": "2026-10-22T13:53:56.015955+00:00"
+      },
+      "imported_sha256": "1905b992071729d1c780b18f6103e4d1d08307a4707d5f33a4413216f36776ac",
+      "version_status": "ready",
+      "index_status": "ready"
+    },
+    {
+      "relative_path": "raw/ifc-bench/9ba471a3e38b353a81a1dc9ecb4aa56d2ce0a7fa/projects/sixty5/electrical.ifc",
+      "sha256": "adb8d5eda2c706a1fded2a00bd38d845e35f513e2f6ba048fc6228274dfb3986",
+      "source_id": "sixty5",
+      "building_id": "a588109c-92d5-4c83-a053-185e6b604e1d",
+      "title": "Sixty5 — El",
+      "document_id": "bb9c7bae-3205-4844-b416-761581ac0948",
+      "version_id": "16c857e0-976c-4047-a1da-752780e25b8b",
+      "job_id": "4221d6b2-7a2d-465b-83f1-ee468acc4864",
+      "status": "ready",
+      "job": {
+        "id": "4221d6b2-7a2d-465b-83f1-ee468acc4864",
+        "type": "model-conversion",
+        "status": "succeeded",
+        "step": "published",
+        "attempts": 1,
+        "error": null,
+        "result": {
+          "versionId": "16c857e0-976c-4047-a1da-752780e25b8b",
+          "indexGenerationId": "3754e9a9-1cf1-40f8-b727-1e49982e0489",
+          "pageCount": 0,
+          "chunks": 0
+        },
+        "createdAt": "2026-10-22T14:23:49.903430+00:00"
+      },
+      "imported_sha256": "adb8d5eda2c706a1fded2a00bd38d845e35f513e2f6ba048fc6228274dfb3986",
+      "processing_history": [
+        {
+          "job_id": "dc5e7080-c0ef-493b-8116-c146416a07b3",
+          "job": {
+            "id": "dc5e7080-c0ef-493b-8116-c146416a07b3",
+            "type": "model-conversion",
+            "status": "cancelled",
+            "step": "cancelled",
+            "attempts": 1,
+            "error": null,
+            "result": null,
+            "createdAt": "2026-10-22T13:53:56.383038+00:00"
+          },
+          "reason": "Cancelled slow per-product conversion; retry with cached geometry iterator and verified instance placement."
+        }
+      ],
+      "version_status": "ready",
+      "index_status": "ready"
+    },
+    {
+      "relative_path": "raw/ifc-bench/9ba471a3e38b353a81a1dc9ecb4aa56d2ce0a7fa/projects/sixty5/ventilation.ifc",
+      "sha256": "c78f6ad085961500f0890bbffda9e171c1342c5865ca152f64098dd4da644cca",
+      "source_id": "sixty5",
+      "building_id": "a588109c-92d5-4c83-a053-185e6b604e1d",
+      "title": "Sixty5 — Ventilation",
+      "document_id": "1d19c8cb-5328-4a08-888f-d6c43b2d9cd4",
+      "version_id": "2f45a902-3ba7-4d2f-b176-9f568e915e3b",
+      "job_id": "c6211bdb-8851-44f2-b5f0-8f62af4ea91b",
+      "status": "ready",
+      "job": {
+        "id": "c6211bdb-8851-44f2-b5f0-8f62af4ea91b",
+        "type": "model-conversion",
+        "status": "succeeded",
+        "step": "published",
+        "attempts": 1,
+        "error": null,
+        "result": {
+          "versionId": "2f45a902-3ba7-4d2f-b176-9f568e915e3b",
+          "indexGenerationId": "13cb4e7e-3df5-4917-9554-9e20395e6fb3",
+          "pageCount": 0,
+          "chunks": 0
+        },
+        "createdAt": "2026-10-22T14:23:49.911396+00:00"
+      },
+      "imported_sha256": "c78f6ad085961500f0890bbffda9e171c1342c5865ca152f64098dd4da644cca",
+      "processing_history": [
+        {
+          "job_id": "c33d7430-7d06-4598-bbe5-18a71a1fc803",
+          "job": {
+            "id": "c33d7430-7d06-4598-bbe5-18a71a1fc803",
+            "type": "model-conversion",
+            "status": "cancelled",
+            "step": "cancelled",
+            "attempts": 1,
+            "error": null,
+            "result": null,
+            "createdAt": "2026-10-22T13:53:56.794847+00:00"
+          },
+          "reason": "Cancelled slow per-product conversion; retry with cached geometry iterator and verified instance placement."
+        }
+      ],
+      "version_status": "ready",
+      "index_status": "ready"
+    },
+    {
+      "relative_path": "raw/ifc-bench/9ba471a3e38b353a81a1dc9ecb4aa56d2ce0a7fa/projects/sixty5/plumbing.ifc",
+      "sha256": "15382b06d0a63464b95ba451ce7d5fa981bf6c236ebe3f4f62bb9d2b9abfd821",
+      "source_id": "sixty5",
+      "building_id": "a588109c-92d5-4c83-a053-185e6b604e1d",
+      "title": "Sixty5 — Rör/VS",
+      "document_id": "6a6367a7-be80-41c5-9656-375597c7384b",
+      "version_id": "ae04ad56-4a12-49e4-94ff-0ead0d163f19",
+      "job_id": "7dfd3944-ef44-49ce-a371-02af1ccd21f5",
+      "status": "ready",
+      "job": {
+        "id": "7dfd3944-ef44-49ce-a371-02af1ccd21f5",
+        "type": "model-conversion",
+        "status": "succeeded",
+        "step": "published",
+        "attempts": 1,
+        "error": null,
+        "result": {
+          "versionId": "ae04ad56-4a12-49e4-94ff-0ead0d163f19",
+          "indexGenerationId": "85672dc2-eb1f-4c57-b4f0-9e027226e32f",
+          "pageCount": 0,
+          "chunks": 0
+        },
+        "createdAt": "2026-10-22T14:23:49.915851+00:00"
+      },
+      "imported_sha256": "15382b06d0a63464b95ba451ce7d5fa981bf6c236ebe3f4f62bb9d2b9abfd821",
+      "processing_history": [
+        {
+          "job_id": "6bce671b-09af-47a0-a284-046f9820307c",
+          "job": {
+            "id": "6bce671b-09af-47a0-a284-046f9820307c",
+            "type": "model-conversion",
+            "status": "cancelled",
+            "step": "cancelled",
+            "attempts": 1,
+            "error": null,
+            "result": null,
+            "createdAt": "2026-10-22T13:53:57.643759+00:00"
+          },
+          "reason": "Cancelled slow per-product conversion; retry with cached geometry iterator and verified instance placement."
+        }
+      ],
+      "version_status": "ready",
+      "index_status": "ready"
+    }
+  ],
+  "skipped": [
+    {
+      "relative_path": "raw/ifc-bench/9ba471a3e38b353a81a1dc9ecb4aa56d2ce0a7fa/projects/dental_clinic/mep.ifc",
+      "reason": "failed"
+    },
+    {
+      "relative_path": "raw/se-ltu/15829603/Pset_ReclaimedComponent.ifc",
+      "reason": "parsed_property_definition"
+    }
+  ],
+  "started_at": 1792677232.834333,
+  "updated_at": 1792679338.736573
+}

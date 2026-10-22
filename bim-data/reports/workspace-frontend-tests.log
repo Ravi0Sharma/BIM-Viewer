@@ -1,0 +1,13 @@
+
+> byggblick-frontend@0.1.0 test
+> vitest run --run
+
+
+ RUN  v4.1.12 /Users/rs/Desktop/bim/bim-main/frontend
+
+
+ Test Files  4 passed (4)
+      Tests  14 passed (14)
+   Start at  16:24:24
+   Duration  999ms (transform 515ms, setup 0ms, import 1.08s, tests 257ms, environment 1ms)
+
