@@ -11,6 +11,7 @@ from sqlalchemy import select, update
 
 from .db import Building, Chunk, Database, Document, Entity, Generation, Job, Page, Version, now, uid
 from .model_generations import freeze_current_model_generation
+from .pdf_extract import PARSER as PDF_PARSER, extract_pdf
 from .service import required
 
 LEASE_SECONDS = 120
@@ -77,41 +78,6 @@ def heartbeat(database, job_id, token, stopped):
             return
 
 
-def extract_pdf(path):
-    from .pdf_engine import fitz
-    pages = []
-    chunks = []
-    with fitz.open(path) as pdf:
-        if pdf.needs_pass:
-            raise ValueError('Password-protected PDF is not supported')
-        if len(pdf) > 10000:
-            raise ValueError('PDF exceeds 10000 page limit')
-        for number, page in enumerate(pdf, 1):
-            rotation = page.rotation
-            # PyMuPDF's rotated transformation matrix omits CropBox/UserUnit.
-            # Normalize only this in-memory page; original bytes are never saved.
-            page.set_rotation(0)
-            box = page.cropbox
-            rectangle = page.rect
-            unit_type, unit_value = pdf.xref_get_key(page.xref, 'UserUnit')
-            user_unit = float(unit_value) if unit_type in ('int', 'real', 'float') else 1.0
-            if not __import__('math').isfinite(user_unit) or user_unit <= 0:
-                raise ValueError('PDF has an invalid UserUnit')
-            metadata = {'page': number, 'width': rectangle.width, 'height': rectangle.height,
-                        'rotation': rotation, 'cropBox': list(box), 'userUnit': user_unit,
-                        'pdfToPage': list(page.transformation_matrix), 'coordinateSpace': 'pymupdf-unrotated-top-left-points'}
-            text = page.get_text('text').strip()
-            metadata['textStatus'] = 'ready' if text else 'no-text'
-            pages.append(metadata)
-            for start in range(0, len(text), 1200):
-                part = text[start:start+1400]
-                if part.strip():
-                    chunks.append((number, part))
-    if not pages:
-        raise ValueError('PDF contains no pages')
-    return pages, chunks
-
-
 def process_version(database, job_id, token):
     generation_id = uid()
     with database.transaction() as session:
@@ -126,7 +92,7 @@ def process_version(database, job_id, token):
             if not version.generation_id:
                 version.status = 'processing'
             version.index_status = 'running'
-        session.add(Generation(id=generation_id, version_id=version.id, config={'parser': 'ifcopenshell-mesh-v1' if model else 'pymupdf-text-v1', 'retrieval': 'local-lexical-v1', 'jobId': job.id}))
+        session.add(Generation(id=generation_id, version_id=version.id, config={'parser': 'ifcopenshell-mesh-v1' if model else PDF_PARSER, 'retrieval': 'local-lexical-v1', 'jobId': job.id}))
     manifest = None
     from .processing import run_bounded
     output_dir = database.root / 'artifacts' / version_id / generation_id
@@ -153,9 +119,12 @@ def process_version(database, job_id, token):
         generation = required(session, Generation, generation_id)
         if manifest:
             generation.config = {**generation.config, 'parser': manifest['converter'], 'manifest': deepcopy(manifest)}
+        if not model:
+            # Extraction results belong to the generation, unlike page geometry.
+            generation.config = {**generation.config, 'pages': deepcopy(pages)}
         for page, content in chunks:
             session.add(Chunk(generation_id=generation_id, version_id=version_id, page=page, content=content))
-        # Immutable source has immutable page metadata; a new generation adds chunks only.
+        # Keep the first page geometry snapshot; extraction provenance is per generation.
         if not session.scalar(select(Page.id).where(Page.version_id == version_id).limit(1)):
             for metadata in pages:
                 session.add(Page(version_id=version_id, number=metadata['page'], metadata_json=metadata))
@@ -175,6 +144,11 @@ def process_version(database, job_id, token):
 
 
 def process_analysis(database, job_id, token):
+    with database.transaction() as session:
+        model_analysis = owns(session, job_id, token).type == 'model-analysis'
+    if model_analysis:
+        from .model_analysis_jobs import process_model_analysis
+        return process_model_analysis(database, job_id, token)
     from .intelligence import analyze_report, drawing_definition, publish_draft
     from .blobstore import blobs
     with database.transaction() as session:

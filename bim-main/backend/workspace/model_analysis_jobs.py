@@ -1,0 +1,66 @@
+"""Frozen IFC analysis jobs; geometry runs outside the publication transaction."""
+import json
+
+from sqlalchemy import select
+
+from .blobstore import blobs
+from .db import Document, Entity, Version
+from .model_generations import model_generation
+from . import service as D
+
+
+def process_model_analysis(database, job_id, token):
+    from .worker import owns
+    from .processing import run_bounded
+
+    inputs = []
+    with database.transaction() as session:
+        job = owns(session, job_id, token)
+        building_id, parameters = job.building_id, dict(job.payload['parameters'])
+        for snapshot in job.payload['sourceSnapshots']:
+            version = D.scoped_version(session, snapshot['versionId'], building_id, model=True)
+            document = D.required(session, Document, version.document_id)
+            generation, manifest = model_generation(session, version, snapshot['generationId'])
+            inputs.append({'path': str(blobs(database).path(version.blob_path, version.sha256)),
+                           'sha256': version.sha256, 'documentId': document.id, 'versionId': version.id,
+                           'indexGenerationId': generation.id, 'title': document.title,
+                           'revision': version.revision, 'filename': version.filename,
+                           'manifest': {'objects': [{'id': obj['id']} for obj in manifest.get('objects', [])]}})
+    output = database.root / 'analysis' / job_id / token
+    output.mkdir(parents=True, exist_ok=True)
+    request = output / 'request.json'
+    request.write_text(json.dumps({'inputs': inputs, 'parameters': parameters}, ensure_ascii=False))
+    analysis = run_bounded('model-analysis', request, output)
+    # Do not trust an analysis result to attach evidence outside the frozen scope.
+    allowed = {(item['versionId'], item['indexGenerationId']): item for item in inputs}
+    findings = analysis.get('findings', [])
+    if len(findings) > parameters['maxFindings']:
+        raise ValueError('Analysen överskred den frysta fyndgränsen.')
+    with database.transaction() as session:
+        job = owns(session, job_id, token)
+        proposals = []
+        for index, finding in enumerate(findings):
+            sources = finding.get('sources', [])
+            if not sources:
+                raise ValueError('Analysfynd saknar objektkällor.')
+            for source in sources:
+                original = allowed.get((source.get('versionId'), source.get('indexGenerationId')))
+                if source.get('kind') != 'model' or not original or source.get('documentId') != original['documentId']:
+                    raise ValueError('Analyskälla ligger utanför det frysta urvalet.')
+            D.validate_sources(session, building_id, sources)
+            key = f'{job.id}:{index}'
+            existing = session.scalar(select(Entity).where(Entity.building_id == building_id,
+                Entity.kind == 'proposal', Entity.request_key == key))
+            if existing:
+                proposals.append(existing.id)
+                continue
+            proposal = Entity(building_id=building_id, kind='proposal', parent_id=job.id, request_key=key,
+                data={**finding, 'location': None, 'status': 'pending', 'placementStatus': 'unplaced',
+                      'issueId': None, 'proposalType': 'issue'})
+            session.add(proposal)
+            session.flush()
+            proposals.append(proposal.id)
+        job.status, job.step = 'succeeded', 'review-ready'
+        job.result = {'proposalIds': proposals, 'method': analysis['method'], 'analysis': analysis,
+                      'note': 'Geometriska observationer. Granska avsikt, samordning och täckning före godkännande.'}
+        job.claim_token, job.lease_until = None, None

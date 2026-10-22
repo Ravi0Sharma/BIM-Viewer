@@ -45,12 +45,16 @@ def run_bounded(kind, source, output_dir):
 def main():
     kind, source, output_dir, result_file = sys.argv[1:]
     if kind == 'pdf':
-        from .worker import extract_pdf
+        from .pdf_extract import extract_pdf
         pages, chunks = extract_pdf(source)
         result = {'pages': pages, 'chunks': chunks}
     elif kind == 'model':
         from .model_conversion import convert_model
         result = convert_model(source, output_dir)
+    elif kind == 'model-analysis':
+        from .model_analysis import analyze_models
+        request = json.loads(Path(source).read_text())
+        result = analyze_models(request['inputs'], request['parameters'])
     else:
         raise ValueError('Unknown processing kind')
     with Path(result_file).open('w') as target:

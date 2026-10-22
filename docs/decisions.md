@@ -456,6 +456,7 @@ D-061–D-063 bevarar planeringsbesluten. B0/B1 är därefter implementerade enl
 - Konsekvens: `ifc_parser.open_ifc` ger korruptionsdiagnos och parser-/hashprovenance; konvertering och geometrisk analys använder samma öppningsväg. `recover_dental_mep.py` låser upstream-commit, filstorlekar och SHA, kontrollerar metadata/enheter/provgeometri samt kan köra full meshkonvertering. Ingen generell automatisk geometri-reparation införs.
 - Krav/prov: R1.2/R1.4/T05; [verifiering](verification.md#d-090d-092--ocr-dental-och-modellanalys). Annan export betyder inte identisk IFC-Bench-revision. Gemensamma koordinater är inte ensamt visuell eller geodetisk samordningsverifiering.
 - Ersätter: parserblockeringen kringgås med separata belagda underlag; D-053:s korrupta original blir inte godkänt.
+## D-092 — Geometrisk modellanalys som beständiga granskningsjobb
 
 - Datum/status: 23 oktober 2026; implementerat med riktade motor-/jobbtester, verklig körning och browserprov redovisas i protokollet. Källa: samma användaruppdrag som D-090.
 - Val/skäl: återanvänd analysis-jobs, IfcOpenShell triangle-BVH och befintliga förslag. Geometriska skärningar, osäkra ytträffar, deklarerade portkopplingar och mätbar rörlutning separeras så metadata/AABB inte påstås vara fysisk feldiagnos. Ingen ny analysmotor eller AI-tjänst behövs.
@@ -463,6 +464,7 @@ D-061–D-063 bevarar planeringsbesluten. B0/B1 är därefter implementerade enl
 - Gränser: gemensamma engineering-koordinater antas; ingen automatisk CRS-inpassning. Avsiktliga skärningar kräver granskning. Begränsningar för objekt/trianglar/fynd, saknad geometri och ofullständiga portdata redovisas. Flödesriktning, föreskrivet fall och hydraulisk funktion verifieras inte. Chatten startar inte analysen automatiskt.
 - Kod/krav/prov: [modellanalys](model-analysis.md), R1.4/R2.4/R2.5/P3/R4.2/T05/T13/T17. Motorfall och jobsäkerhet provas separat från faktiskt kundunderlag; [slutresultat](verification.md#d-090d-092--ocr-dental-och-modellanalys).
 - Ersätter: generell avsaknad av separat kollisions-/röranalys. Tidigare chattbegränsning om att öppna 3D-vyn inte skickas består.
+
 ## Mall för nästa beslut
 
 
