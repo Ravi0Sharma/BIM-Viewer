@@ -87,4 +87,5 @@ D-057 ersätter tidigare bakre trådlager: även översiktens trådar ska vara s
 
 **Sidkoppling, D-084:** ny PDF-version får aldrig ärva sidkoppling från tidigare version. Kopplingen gäller version+sidnummer, inte den återskapningsbara Page-radens ID. Historiska och borttagna kopplingar får inte påverka aktuellt våningsfilter. Behåll inaktiv head vid borttagning; annars kan gammal create återuppliva metadata. En 409 kräver granskning och ny bekräftelse. Utkast måste överleva jobbpollning, PDF-öppning och registerfilter. Bekräftad betyder användarbekräftad, inte geometriskt eller maskinellt verifierad.
 
+
 **Trappor D-094:** ersätter D-080:s fasta höjd med stöd mot synliga trianglar, inte IFC-våningens Elevation. Enbart downward-ray kan missa en hög riser och felaktigt välja golvet under; behåll även det horisontella stegprovet. Saknat stöd stoppar gång; våningsfiltret kan dölja nästa avsats. Ingen gravitation/kroppskollision. Kartan är fortsatt startvåningen och döljer pilen på annan höjd.

@@ -1,4 +1,5 @@
 # Frontend: BIM-arbetsytan
+
 ## Toppfältets vyval, D-095
 
 Logotypen följs av byggnadsväljaren. Den enda Arbetsyta-knappen ligger i Byggnadsvyer, med en dekorativ lodrät avdelare mellan Byggnadsöversikt och Arbetsyta även på mobil. Vald knapp får orange kant (`#f97316`) genom befintligt `aria-pressed`. App:s `surface` styr fortsatt samma vyer; endast markup och CSS ändras, utan nya paket eller API-beroenden. [Verifiering](verification.md#d-095--toppfältets-vyval).
@@ -177,6 +178,7 @@ Vid byggnadsbyte visas arkitekturmodeller (disciplin A) först, annars första m
 
 
 D-057 placerar alla modellproblem i en rullbar högerspalt. Gemensam trådform går från pricken upp en kort sträcka och böjer till kortets nederkant. Alla trådar ligger nu över canvasen och förblir sammanhängande. Ett öppet detaljkort ersätter sin bubbla; övriga kort hamnar nedanför. På smal vy visas detaljkortet ensamt tills det stängs. Objektlistan till vänster kräver ingen sidoflytt av problemen.
+
 ## Verkliga stora modeller och tom kontext, D-076
 
 `ChatPanel.removeContext` behåller `manual` även när sista filen tas bort. Ny fil eller uttryckligt Allt projektinnehåll krävs för breddning. Utgå inte från att noll kontextbrickor betyder hela projektet.

@@ -1,6 +1,18 @@
 # Verifiering av workspace-piloten
 
+## D-097 — Commitindelning
+
+23 oktober 2026, inför 20 lokala commits av befintliga ändringar:
+
+- Backend: `.venv/bin/python -m pytest -q tests` — 185 godkända, 1 överhoppat, 8 varningar. Det överhoppade native OCR-provet kräver svenska/engelska Tesseract-språkdata. Ingen separat PostgreSQL-testprofil sattes för körningen.
+- Frontend: `npm run typecheck`, `npm test` och `npm run build` — godkända; 38 tester i åtta filer. Bygget varnar fortsatt för stora JavaScript-chunks.
+- `git diff --check`, JSON-tolkning av ändrade rapporter och kontroll efter vanliga nyckelmönster — utan anmärkning. Kontrollerna är ingen fullständig säkerhetsgranskning.
+- Browser/E2E, Docker, externa AI-anrop och driftimport kördes inte om för commitindelningen. Tidigare körbevis nedan behåller sin ursprungliga omfattning. Mellancommits är inte separat testade releaser.
+
+Beslut och relationer: [D-097](decisions.md#versionshantering-av-befintliga-ändringar), [Gitflöde](development.md#git-och-importhistorik), [spårning](traceability.md#commitindelning-d-097). Antal, dagens datum och exakt filinnehåll kontrolleras efter sista commit; nya samtidiga ändringar ska lämnas kvar i arbetskatalogen.
+
 Datum: 22 oktober 2026. Implementationen utfördes med parallella backend-, frontend- och viewportbyggare som därefter granskade felvägar och integration. Prioritet: fungerande helflöden och datakorrekthet. Detta protokoll avser ny `workspace.main:app`, inte äldre `backend/main.py`.
+
 ## D-081 — Chattens underlag och ofullständiga svar
 
 23 oktober 2026. Backend, frontend och dokumentation fördelades på separata agenter. Implementationen visar fryst underlag/täckning och skiljer begränsningar från ofullständigt genereringsslut. Befintliga parallella modell-/översikts-/sökändringar hålls utanför D-081:s funktionsanspråk. Tre avgränsade browserprov är godkända; bredare regressionsfel redovisas nedan.
@@ -269,6 +281,8 @@ En första riktad körning hade två äldre förväntningar som nu ändrats uttr
 **Gränser:** nummerkontrollen intygar referensidentitet, inte semantisk korrekthet hos varje AI-påstående. AI:s första token väntar på buffertkontrollen; avbrott bevaras. Fri avsiktsigenkänning, generell visuell/geometrisk feldiagnos, rapport-/ritnings-AI, liveS3, containerdrift och full övrig browser-svit kördes inte här. D-069:s tidigare liveAI-prov är separat historik. Ingen ny schemamigrering eller hemlighetsändring.
 
 **Slutkontroll:** 395 lokala dokumentlänkar/ankare godkända och D-072 definieras en gång. Samtidigt tillkomna Git-importbeslut bevarades. Isolerade testservern 8014 stoppad; vanliga API/worker på 8000 lämnas igång med rättningen.
+
+
 ## D-075 — Automatisk chattkontext
 
 22 oktober 2026. Typkontroll, 15/15 Vitest och produktionsbygge godkända. Full backend på isolerad SQLite: **72/72**, 62,09 s; därav åtta ärendechattfall inklusive automatiskt byggnads-/fil-/objektscope, explicit tomt urval och bevarade revisionskällor. Efter sista språkregeljusteringen passerade de åtta ärendechattfallen igen (3,41 s); efter sista objektborttagningsjusteringen passerade typkontroll och produktionsbygge igen. Befintliga SWIG/fitz-varningar och frontendens use-client-/chunkvarningar kvarstår.
@@ -390,8 +404,14 @@ Bredare översiktssvit behövde omprov: gruppering och exakt revisions-/modellö
 
 Efter sista fokusförbättringen i sidkopplingseditorn passerade typkontroll och produktionsbygge igen (12,80 s). Tidigare byggvarningar kvar.
 
+## D-093 — DigitalHub-index
+
+23 oktober 2026: inventering visade fyra `eligible` modeller. Semantisk omindexering lyckades för samtliga fyra i den befintliga lokala PostgreSQL-arbetsytan: värme 5 560 produkter, ventilation 3 971, vatten/avlopp 3 120, arkitektur 1 026; totalt 13 677 versionsbundna produkter. Tidigare renderingslistor omfattade 5 152 objekt totalt. Antalet är inte deduplicerad fysisk byggnad.
+
+Varje modellantal jämfördes med `IfcProduct` i det hashverifierade originalet. Inga extraktionsvarningar. Tidigare/ny ready-generation har identiska renderingsobjekt, meshvägar och meshhashar. Samlat sökprov med `limit=1` ger 13 677, både direkt från aktuell kod och via levande `/api/v1/buildings/{id}/search` på port 8000. [Publicerade generationer](../bim-data/reports/digitalhub-index-update.json), [verifieringsrapport](../bim-data/reports/digitalhub-index-verification.json).
 
 Inga original/geometrier, andra byggnader eller gamla chattkällor ändrades. Inga AI-anrop eller nya chattmeddelanden skapades. Apptestsuiten kördes inte om för denna dataåtgärd; D-083:s tidigare tester kompletteras här med verkliga data- och API-kontroller.
+
 ## D-090–D-092 — OCR, Dental och modellanalys
 
 Kört 23 oktober 2026. Tre agenter byggde OCR, parser/källdata och geometri parallellt; integratören kopplade kö/API/UI, omindexering/import och slutprov. Andra samtidiga arbetsändringar har bevarats.

@@ -1,0 +1,65 @@
+[
+  {
+    "source": "../../bim-data/raw/se-ltu/15829603/Window s02 o06.ifc",
+    "checks": [
+      {
+        "type": "IfcProduct",
+        "count": 4,
+        "sources": 1
+      },
+      {
+        "type": "IfcDoor",
+        "count": 0,
+        "sources": 0
+      },
+      {
+        "type": "IfcPipeSegment",
+        "count": 0,
+        "sources": 0
+      }
+    ],
+    "warnings": 0
+  },
+  {
+    "source": "../../bim-data/raw/ifc-bench/9ba471a3e38b353a81a1dc9ecb4aa56d2ce0a7fa/projects/duplex/arc.ifc",
+    "checks": [
+      {
+        "type": "IfcProduct",
+        "count": 295,
+        "sources": 1
+      },
+      {
+        "type": "IfcDoor",
+        "count": 14,
+        "sources": 1
+      },
+      {
+        "type": "IfcPipeSegment",
+        "count": 0,
+        "sources": 0
+      }
+    ],
+    "warnings": 0
+  },
+  {
+    "source": "../../bim-data/raw/ifc-bench/9ba471a3e38b353a81a1dc9ecb4aa56d2ce0a7fa/projects/digital_hub/heating.ifc",
+    "checks": [
+      {
+        "type": "IfcProduct",
+        "count": 5560,
+        "sources": 1
+      },
+      {
+        "type": "IfcDoor",
+        "count": 0,
+        "sources": 0
+      },
+      {
+        "type": "IfcPipeSegment",
+        "count": 914,
+        "sources": 1
+      }
+    ],
+    "warnings": 0
+  }
+]

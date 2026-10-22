@@ -548,7 +548,7 @@ D-061–D-063 bevarar planeringsbesluten. B0/B1 är därefter implementerade enl
 
 
 ```text
-D-075 — Kort titel
+D-085 — Kort titel
 Status: preliminärt/öppet | planeringsinriktning | befintligt beteende
 Datum och beslutsfattare: endast om belagda; annars ej dokumenterat
 Källa: fil och avsnitt, kodsymbol eller uttryckligt besked
@@ -560,6 +560,7 @@ Verifiering: T…; föreslagen/körd, datum och faktiskt resultat
 Ersätter: D-… eller inget; uppdatera gamla posten med Ersatt av
 Öppet: återstående fråga, nödvändigt underlag och nästa steg
 ```
+
 ## Säker sidkoppling för planritningar
 
 **D-084 — Bekräfta planritning per exakt PDF-revision och sida.**
@@ -572,12 +573,17 @@ Ersätter: D-… eller inget; uppdatera gamla posten med Ersatt av
 - Krav/verifiering: R1.3/P1–P3/R4.2/R6.1/T19; [spårning](traceability.md#säker-sidkoppling-för-planritningar-d-084), [körstatus](verification.md#d-084--säker-sidkoppling-för-planritningar). Tre subagenter byggde/granskade backend och förberedde frontend; huvudagenten slutförde integration och browserprov.
 - Ersätter: D-078/D-079:s uppskjutna sidkoppling. Generell typkorrigering, personbehörigheter, IFC-mappning och PDF→modell-inpassning ingår inte.
 
+## Aktiverat sökindex för DigitalHub
+
+**D-093 — Omindexera DigitalHubs befintliga modeller semantiskt.**
 
 - Datum/status: 23 oktober 2026, genomfört och verifierat i den lokala arbetsytan. Källa: användarens ”fixa digital hyb ksk” och uttryckliga val ”Uppdatera DigitalHubs sökindex”.
 - Val/skäl: använd D-083:s befintliga `workspace.index_models --building 44bfa66c-bc7f-42a4-bbbb-b95e39b37a93 --apply` för endast DigitalHubs fyra aktuella modellrevisioner. Det aktiverar strukturerad sökning över originalens produkter utan ny geometrikonvertering eller ändring av andra byggnader.
 - Konsekvens/beroenden: fyra nya ready-generationer i lokal PostgreSQL med samma filversioner, meshvägar och meshhashar. Tidigare generationer, original och geometri bevaras. Befintlig chatt behåller gamla källor; omladdat underlag använder nya indexet. Inget schema-, paket- eller kodbyte behövdes.
 - Krav/verifiering: RAG1/R2.1–R2.3/T02/T11/T17. 13 677 produkter kontrollerade mot IFC-original, totalt även med limit=1. Levande sökendpoint returnerar samma antal; inga AI-anrop. [Uppdatering](../bim-data/reports/digitalhub-index-update.json), [kontroll](../bim-data/reports/digitalhub-index-verification.json), [körprotokoll](verification.md#d-093--digitalhub-index).
 - Ersätter: endast DigitalHubs äldre manifest som aktuellt sökunderlag; D-083:s historik och avgränsningar består. Andra befintliga modeller omindexerades inte.
+
+
 ## Gå i trappor och följa golv
 
 **D-094 — Följ verkliga stödytor vid gång i trappor.**
@@ -599,9 +605,22 @@ Ersätter: D-… eller inget; uppdatera gamla posten med Ersatt av
 - Konsekvens/beroenden: App:s befintliga `surface`/`aria-pressed` styr fortsatt navigering och montering; ändringen är markup/CSS utan nya paket, API:er eller datakontrakt. [Frontend](frontend.md#toppfältets-vyval-d-095).
 - Krav/verifiering: P1–P3/T19; [spårning](traceability.md#toppfältets-vyval-d-095), [körprotokoll](verification.md#d-095--toppfältets-vyval). Ersätter endast toppfältets tidigare visuella placering och svarta valkant.
 
+## Gemensam indexuppdatering för samtliga aktiva underlag
+
+**D-096 — Aktivera aktuella sökindex för alla befintliga modeller och dokument.**
 
 - Datum/status: 23 oktober 2026, driftuppdatering pågår; slutresultat i verifieringsprotokollet. Källa: användarens ”fixa det åt alla källor/modeler vi har”.
 - Val/skäl: inventera samtliga aktuella oarkiverade underlag, 29 IFC-modeller och sex PDF-versioner. Publicera semantiska generationer för 22 återstående äldre modeller; sju har redan aktuella index. Uppdatera den enda PDF-versionen med äldre parser; fem har redan OCR-index. Detta använder befintliga D-083/D-090-flöden utan ny datamodell eller kodändring.
 - Konsekvens/beroenden: lokal PostgreSQL, hashkontrollerade IFC-/PDF-original och generationsbunden sökning. Modellgeometri återanvänds; tidigare källgenerationer, original och historiska citationer bevaras. Aktuellt urval omfattar importerade underlag, inte nedladdade råfiler som aldrig importerats eller arkiverad historik.
 - Krav/verifiering: RAG1/R2.1–R2.3/T02/T11/T17. Kontrollera varje modells produktantal mot original och levande sök-API med limit=1; varje PDF:s sidtäckning och textträff. [Inventering](../bim-data/reports/all-index-inventory.json), [modelluppdatering](../bim-data/reports/all-model-index-update.json), [PDF-uppdatering](../bim-data/reports/all-pdf-index-update.json). Faktiskt resultat dokumenteras separat.
 - Ersätter: D-093:s kvarvarande äldre aktuella index i andra byggnader. Full IFC-schemaförståelse, fysisk deduplicering, generell språkförståelse och geometrisk bedömning följer fortsatt respektive funktions gränser.
+
+## Versionshantering av befintliga ändringar
+
+**D-097 — Dela befintligt arbete i 20 lokala commits.**
+
+- Datum/status: 23 oktober 2026; beslutad commitindelning. Källa: användarens ”gör 20 commits för idag”.
+- Val/skäl: gruppera befintlig kod, tester, underlag och dokumentation efter funktion i exakt 20 nya commits. Använd dagens författar- och committid i Europe/Stockholm; bevara tidigare historik. Mellancommits är importsteg, inte separat verifierade releaser.
+- Konsekvens/beroenden: endast lokal `main`; ingen push eller ändrad Git-identitet. Ignorerade original, runtime, miljöfiler och hemligheter förblir lokala. Beslutet om gemensam indexuppdatering får det lediga ID:t D-096 eftersom D-095 redan avser toppfältet; innehåll/status bevaras.
+- Krav/verifiering: samma funktionskrav som respektive leverans; ingen ny appfunktion. [Gitflöde](development.md#git-och-importhistorik), [spårning](traceability.md#commitindelning-d-097) och [körkontroll](verification.md#d-097--commitindelning). Kontrollera antal, datum, filinnehåll och arbetskatalog efter sista commit.
+- Ersätter: inget; kompletterar D-073/D-074 utan omskrivning av deras commits.

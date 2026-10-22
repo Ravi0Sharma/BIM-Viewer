@@ -1,4 +1,9 @@
 # Kravspårbarhet
+
+## Commitindelning, D-097
+
+Användarens beställning den 23 oktober 2026 gäller exakt 20 nya lokala commits av befintliga ändringar. Ingen ny funktionsstatus tillkommer: krav, kodberoenden och begränsningar följer respektive avsnitt nedan. [Beslut](decisions.md#versionshantering-av-befintliga-ändringar), [Gitflöde](development.md#git-och-importhistorik) och [kontroll](verification.md#d-097--commitindelning). Tidigare commits och ignorerade filer bevaras.
+
 ## Toppfältets vyval, D-095
 
 P1–P3/T19: användarens bild och begäran den 23 oktober 2026 preciserar W2:s toppfält: ta bort vänstra Arbetsyta-texten, flytta avdelaren mellan vyknapparna och ge vald vy orange kant. [App](../bim-main/frontend/src/workspace/App.tsx) och [CSS](../bim-main/frontend/src/styles.css) återanvänder befintligt surface/aria-pressed. [Beteende och relationer](frontend.md#toppfältets-vyval-d-095), [körresultat](verification.md#d-095--toppfältets-vyval).
@@ -206,6 +211,8 @@ R2.1–R2.3/R4.2/RAG1/T02/T11/T17: [D-071](decisions.md#lärdom-från-missade-ra
 - Källklick öppnar rätt ärenderevision efter ändring/radering. Ingen fysisk rördiagnos utan eget underlag.
 
 Den [ursprungliga auditen](verification.md#d-071--läsande-ärendeaudit-22-oktober-2026) kompletteras av [D-072:s körbevis](verification.md#d-072--ärendechatt-och-källkontroll-22-oktober-2026). Syntaktisk källvalidering ersätter inte semantisk faktagranskning.
+
+
 ## Automatisk chattkontext, D-075
 
 P1/P2, R2.1–R2.3/R4.2/RAG1/T02/T11/T17: användarens begäran om kontextstyrt innehåll ersätter D-072:s separata reglage. ChatPanel inkluderar anteckningar och verkligt valt objekt automatiskt. `chat_evidence.contextual_note_scope` löser allmän ärendelista till byggnaden och lokal hänvisning/objekt till länkat underlag, före samma frysta sök-/chattkedja. Eget filurval begränsar fortfarande; tomt urval och källrevisioner bevaras.
@@ -256,8 +263,10 @@ R1.3/P1–P3/R4.2/R6.1 och T19 preciseras med explicit koppling mellan byggnadsv
 
 Riktade motor-, jobb-, PDF-/generations- och browserprov finns i [slutprotokollet](verification.md#d-090d-092--ocr-dental-och-modellanalys). Verkliga underlag särredovisas från syntetiska tester. Detta godkänner inte full skannad ritningsförståelse, samtliga projekt/discipliner eller full B2–B5.
 
+## DigitalHub-index, D-093
 
 RAG1/R2.1–R2.3/T02/T11/T17: D-083:s semantiska index är nu aktiverat för DigitalHubs fyra befintliga modellrevisioner. Kontrollerat produktantal från original och levande sök-API: 13 677 med källimit 1. Exakta tidigare generationer och mesh bevaras. [Körbevis](verification.md#d-093--digitalhub-index). Det godkänner inte övriga äldre modellindex eller generella geometriska bedömningar.
+
 ## Trappor och golvföljning, D-094
 
 R3.1/R1.3: verkligt synligt triangelstöd håller ögonhöjden vid gång upp/ned för trappor och på ramper. Höjd-/lutningsgränser, saknat stöd och dold avsats stoppar gång. R3.2/R3.4: navigation skapar inga problemankare; kartan märker annan höjd utan att byta startvåningsbild. ground.test.ts och walk-mode.spec.ts verifierar syntetiska trappor, hinder och oförändrade ankare. Detta godkänner inte verkliga kundtrappor, generell kroppskollision eller stora modellers gångprestanda. [Beslut](decisions.md#gå-i-trappor-och-följa-golv), [beteende](frontend.md#trappor-och-golvföljning-d-094), [körprotokoll](verification.md#d-094--trappor-och-golvföljning).

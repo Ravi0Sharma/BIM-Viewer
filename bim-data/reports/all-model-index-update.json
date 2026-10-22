@@ -1,0 +1,169 @@
+{
+  "date": "2026-10-23",
+  "versions": [
+    {
+      "versionId": "3bfc38a9-3409-484f-9343-89b74bc0e025",
+      "documentId": "037737b7-a917-4120-ab06-71119b1ce23a",
+      "buildingId": "aa72e01d-6470-4c15-a4fd-a7440c11973b",
+      "title": "Door s00 o03",
+      "status": "indexed",
+      "indexGenerationId": "043e418c-c68f-4fd4-abd2-a276486841ba",
+      "sourceGenerationId": "ba48f119-cca4-46c5-bac2-aa03f6c3809f",
+      "objectCount": 4,
+      "seconds": 0.31
+    },
+    {
+      "versionId": "2f45a902-3ba7-4d2f-b176-9f568e915e3b",
+      "documentId": "1d19c8cb-5328-4a08-888f-d6c43b2d9cd4",
+      "buildingId": "a588109c-92d5-4c83-a053-185e6b604e1d",
+      "title": "Sixty5 — Ventilation",
+      "status": "indexed",
+      "indexGenerationId": "e6eab32a-cf78-4689-b024-0ef2ef65a17d",
+      "sourceGenerationId": "13cb4e7e-3df5-4917-9554-9e20395e6fb3",
+      "objectCount": 37489,
+      "seconds": 28.1
+    },
+    {
+      "versionId": "87afee95-71c1-46b2-bb8e-198fe7af5170",
+      "documentId": "2025c150-93c5-40f8-9eb0-dd13356aed24",
+      "buildingId": "20eac41e-ec38-4c6c-92af-ecabf95c57fb",
+      "title": "Window s01 o02",
+      "status": "indexed",
+      "indexGenerationId": "a9bb9b2c-323e-46ca-aea5-1bda3631c682",
+      "sourceGenerationId": "601bbdd4-c963-4baf-8a1a-c6e6cf4351f3",
+      "objectCount": 4,
+      "seconds": 0.01
+    },
+    {
+      "versionId": "9f3b1905-e414-4183-b1e9-dbdefe98991e",
+      "documentId": "27f16ced-dbdf-4587-a9ce-e8919c0c4e09",
+      "buildingId": "493a51b9-2999-426c-adeb-c597c76cb216",
+      "title": "Dental Clinic — Ventilation (buildingSMART)",
+      "status": "already-indexed",
+      "seconds": 0.0
+    },
+    {
+      "versionId": "258beebe-0927-40bf-92e1-b2865bbc960c",
+      "documentId": "3b208799-2bec-4290-b24d-49563c24e607",
+      "buildingId": "493a51b9-2999-426c-adeb-c597c76cb216",
+      "title": "Dental Clinic — Arkitektur",
+      "status": "indexed",
+      "indexGenerationId": "d1f0fcc6-1c9e-4d38-8f1a-38b0c7242013",
+      "sourceGenerationId": "e3209d6f-f2f0-4811-b6b9-a2015455f2e3",
+      "objectCount": 3298,
+      "seconds": 8.7
+    },
+    {
+      "versionId": "6b03a23d-35ef-44ad-b017-8a199d8be0c3",
+      "documentId": "3e200519-0c6e-41d4-b6c9-02c201ad29d6",
+      "buildingId": "44bfa66c-bc7f-42a4-bbbb-b95e39b37a93",
+      "title": "Digital Hub — Värme",
+      "status": "already-indexed",
+      "seconds": 0.0
+    },
+    {
+      "versionId": "655fde71-23ad-4501-bf17-fd1281219232",
+      "documentId": "49712547-d029-4582-92eb-4e1d7a0d0e39",
+      "buildingId": "493a51b9-2999-426c-adeb-c597c76cb216",
+      "title": "Dental Clinic — Konstruktion",
+      "status": "indexed",
+      "indexGenerationId": "add37c3d-a5f8-4365-8413-3574349d4278",
+      "sourceGenerationId": "18018c60-0460-4b74-bdc0-39766522f4d9",
+      "objectCount": 1100,
+      "seconds": 4.39
+    },
+    {
+      "versionId": "9272b587-29bb-414e-98f6-f5343f26ace4",
+      "documentId": "594998a3-9ab4-4294-8a8a-8a8a1ad0484a",
+      "buildingId": "19aeef2d-aa03-46f1-843f-3be75d08dfb6",
+      "title": "Window s02 o06",
+      "status": "indexed",
+      "indexGenerationId": "1b556c7d-7168-401a-9620-00c8f1bc775c",
+      "sourceGenerationId": "537ecbb9-25d2-4aec-a323-158500d3a87c",
+      "objectCount": 4,
+      "seconds": 0.01
+    },
+    {
+      "versionId": "df1113b5-cb26-4909-9c0a-d90744f86b9b",
+      "documentId": "665c6b32-1435-4f88-a0b7-9427877c9e0d",
+      "buildingId": "90093263-dd73-4406-851d-33124b709371",
+      "title": "Window s01 o05",
+      "status": "indexed",
+      "indexGenerationId": "3999609d-1785-4d8f-a7b9-e27a644d6129",
+      "sourceGenerationId": "39327bb1-676d-4db1-8d0b-61c0276b16cb",
+      "objectCount": 4,
+      "seconds": 0.02
+    },
+    {
+      "versionId": "85e65f6f-cd42-4fbe-9ccb-b979949880b9",
+      "documentId": "66d7dad9-a64c-4300-a35d-9b4a66834841",
+      "buildingId": "44bfa66c-bc7f-42a4-bbbb-b95e39b37a93",
+      "title": "Digital Hub — Ventilation",
+      "status": "already-indexed",
+      "seconds": 0.0
+    },
+    {
+      "versionId": "227f3b86-f072-47a5-a8e6-0bd11582018c",
+      "documentId": "66f5f06e-e7a4-4699-aed3-ceb60ba74a28",
+      "buildingId": "eedcf4a2-341f-489f-bf34-0201a4cb5994",
+      "title": "Door s00 o02",
+      "status": "indexed",
+      "indexGenerationId": "40da1a9e-656d-447d-93b1-bd61527e6f99",
+      "sourceGenerationId": "3636c2d4-aa71-4864-a680-65349dc7452f",
+      "objectCount": 4,
+      "seconds": 0.01
+    },
+    {
+      "versionId": "0bbc49e7-4d81-4756-9feb-a3f667294611",
+      "documentId": "680a4e7a-ac51-444d-b39c-6b81be4adc50",
+      "buildingId": "a588109c-92d5-4c83-a053-185e6b604e1d",
+      "title": "Sixty5 — Fasad",
+      "status": "indexed",
+      "indexGenerationId": "abc6b8b5-4175-44c3-9731-4a1df76059fb",
+      "sourceGenerationId": "0086c332-eb58-405f-a44f-e79452876f5f",
+      "objectCount": 1075,
+      "seconds": 2.11
+    },
+    {
+      "versionId": "ae04ad56-4a12-49e4-94ff-0ead0d163f19",
+      "documentId": "6a6367a7-be80-41c5-9656-375597c7384b",
+      "buildingId": "a588109c-92d5-4c83-a053-185e6b604e1d",
+      "title": "Sixty5 — Rör/VS",
+      "status": "indexed",
+      "indexGenerationId": "dc282a53-389a-4643-92c4-5af2f8568f04",
+      "sourceGenerationId": "85672dc2-eb1f-4c57-b4f0-9e027226e32f",
+      "objectCount": 70182,
+      "seconds": 105.84
+    },
+    {
+      "versionId": "05a6fb97-bda0-4288-9c0c-4016d1d1f5ba",
+      "documentId": "7333f2df-7b21-4ef4-8f1e-25dfebcb0082",
+      "buildingId": "368fdcdd-e380-48e1-8da6-3a1fdc609f2a",
+      "title": "Door s00 o01",
+      "status": "indexed",
+      "indexGenerationId": "ee50c98c-6e89-4000-b3f9-9466da650cac",
+      "sourceGenerationId": "9e753d22-1a94-450a-9767-f05024b30676",
+      "objectCount": 4,
+      "seconds": 0.02
+    },
+    {
+      "versionId": "87760518-6c38-41cf-aec4-8f95a57e5fa2",
+      "documentId": "7ff4dfd6-9b86-4961-850b-e620a00ab0d7",
+      "buildingId": "a588109c-92d5-4c83-a053-185e6b604e1d",
+      "title": "Sixty5 — Konstruktion",
+      "status": "indexed",
+      "indexGenerationId": "56f8954f-596f-4055-bd68-d1788d448ccb",
+      "sourceGenerationId": "705c42c5-6167-44eb-a018-a297ca0cf0a4",
+      "objectCount": 2687,
+      "seconds": 1.96
+    },
+    {
+      "versionId": "0d09d08c-a2be-4c77-883b-9f2f076ffc7e",
+      "documentId": "862da785-bfaf-4d27-9cb2-c94409ab5211",
+      "buildingId": "44bfa66c-bc7f-42a4-bbbb-b95e39b37a93",
+      "title": "Digital Hub — Vatten och avlopp",
+      "status": "already-indexed",
+      "seconds": 0.0
+    }
+  ]
+}

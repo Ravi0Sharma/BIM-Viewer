@@ -13,7 +13,10 @@ Aktuell implementation den 22 oktober 2026 är [workspace.main:app](../bim-main/
 | [db.py](../bim-main/backend/workspace/db.py) | SQLAlchemy-schema version 2, explicit uppgradering från 1, PostgreSQL/SQLite och transaktioner. |
 | [schemas.py](../bim-main/backend/workspace/schemas.py) | Strikta Pydantic-indata, finita tal och typade koordinater. |
 | [service.py](../bim-main/backend/workspace/service.py) | Versionssekvenser, scope, idempotens, optimistisk uppdatering, lokal sökning och mått. |
-| [search.py](../bim-main/backend/workspace/search.py) | Gemensam lexikal sökning för träfflista/chatt; frys filgenerationer och anteckningsrevisioner före ranking. |
+| [search.py](../bim-main/backend/workspace/search.py) | Gemensam sökning för träfflista/chatt; frys filgenerationer och anteckningsrevisioner före ranking eller strukturerad fråga. |
+| [model_index.py](../bim-main/backend/workspace/model_index.py) | IFC-produktinventering, typade egenskaper, verifierad enhetsomräkning och relationer; märkt reservväg för äldre manifest. |
+| [structured_search.py](../bim-main/backend/workspace/structured_search.py) | Typ-/vånings-/egenskaps-/relationsfilter samt antal och summor före källistans limit. |
+| [index_models.py](../bim-main/backend/workspace/index_models.py) | Uttrycklig semantisk indexering av befintliga IFC-versioner till nya generationer med bevarad mesh. |
 | [history.py](../bim-main/backend/workspace/history.py) | Oföränderliga problem-/annotationssnapshotar, tombstones och historiska bilagelänkar. |
 | [model_generations.py](../bim-main/backend/workspace/model_generations.py) | Exakt modellgeneration, bevarat manifest och generationsbunden artefaktöppning. |
 | [worker.py](../bim-main/backend/workspace/worker.py) | Beständig databasbaserad jobbkö, lease, PDF-indexering och analys/publicering. |

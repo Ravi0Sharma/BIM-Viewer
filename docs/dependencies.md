@@ -1,4 +1,5 @@
 # Stack, beroenden och ändringspåverkan
+
 ## Strukturerad modellsökning och beräkningar, D-083
 
 Hashkontrollerat IFC-original → befintlig IfcOpenShell → `model_index.build_ifc_index` → oföränderligt `Generation.config.manifest.semanticIndex` → fryst `search`-urval → `structured_search` → typad källista och sparat beräkningsresultat. Samma index ger vanlig objektsökning tillgång till typade egenskaper, enheter och relationsmål. Beräkningen görs före källistans limit och blir ett lokalt svar via `chat_evidence`; AI får inte räkna en begränsad träfflista som om den vore hela urvalet.
@@ -99,7 +100,7 @@ Xeokit-SDK:s licensvillkor och distribution måste bedömas för den valda insta
 | `python-dotenv` | `1.2.4` | Konfiguration. |
 | `pymupdf` | `2.0` | Fysisk sidextraktion, text, sidtransform och schematisk ritningsgeometri. |
 | `openai` | `3.36.1` | Valfria AI-svar och rapport-/ritningsanalys. |
-| `ifcopenshell` | `0.9.0.post1` | IFC-geometri, GUID:er, metadata och våningar. |
+| `ifcopenshell` | `0.9.0.post1` | IFC-geometri samt separat produkt-/egenskaps-/enhets-/relationsindex. |
 | `boto3` | `1.43.117` | S3-kompatibel BlobStore. |
 | `httpx` / `pytest` | `0.28.1` / `9.1.1` | API-/beteendetester. |
 
@@ -174,6 +175,7 @@ Stora återanvända IFC-representationer kräver iteratorns geometricache, inte 
 
 
 D-057 återanvänder en gemensam thread-funktion för alla modelltrådar. Högerspaltens DOM-mått och öppna Kommentar-kortets nederkant är mål; kortutvidgning kräver ny layoutberäkning. Alla modelltrådar ligger över canvasen, under pins/kort. Detta ersätter D-054:s bakre trådlager.
+
 ## Verklig chatt- och modellverifiering, D-076
 
 Ingen ny dependency. Browserns befintliga Response/ReadableStream/TextDecoder → `meshStream` → xeokit staging ersätter helfilens `Response.json()` för mesh-geometri. Converter-kontraktet metadata före objects-array, generations-URL, hashkontroller och atomiskt modellbyte måste bevaras tillsammans. Strömning minskar behovet av en enda mycket stor JSON-sträng; renderingsgeometrin finns fortfarande i minnet.

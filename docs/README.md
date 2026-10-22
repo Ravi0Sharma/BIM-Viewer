@@ -6,6 +6,8 @@ Guiderna beskriver kod, krav och plan med angiven omfattning. Den ursprungliga k
 | --- | --- |
 | Systemets delar, flöden och målarkitektur | [Arkitektur](architecture.md) |
 | Komponenter, state, citationer, PDF och stil | [Frontend](frontend.md) |
+| Byggnadsöversikt: första implementation och fortsatt plan | [Byggnadsöversikt](building-overview-plan.md) |
+| Gångläge, trappor, touch och modellplan | [Aktuellt beteende](frontend.md#gångläge-d-080), [trappstöd](frontend.md#trappor-och-golvföljning-d-094), [ursprunglig plan](walk-mode-plan.md) |
 | Extraktion, indexering, sökning, AI och lagring | [Backend](backend.md) |
 | Datamodell, relationer, HTTP och SSE | [Data och API](data-and-api.md) |
 | Stack, paket och beroenden mellan funktioner | [Beroenden](dependencies.md) |
@@ -63,6 +65,8 @@ D-066–D-068 implementerar schema 2, bevarade anteckningsrevisioner/bilagor, mo
 ## Rapporterade ärenden i chatten, D-072
 
 D-071:s granskning följdes av strukturerad ärendelista, separat synligt ärendeurval, revisionskälla för valt problem och källnummerkontroll före AI-text. [Kontrakt](data-and-api.md#ärendelista-och-källkontroll-d-072), [körbevis](verification.md#d-072--ärendechatt-och-källkontroll-22-oktober-2026). Referensidentitet kontrolleras; generell semantisk faktagranskning och visuell röranalys återstår.
+
+
 ## Automatisk chattkontext, D-075
 
 Kontext-raden ersätter separata val för anteckningar och ärenden. Fråga, underlag och valt objekt styr sökningen; manuellt filurval finns kvar i popover. [Beteende och API](data-and-api.md#automatisk-chattkontext-d-075), [körresultat](verification.md#d-075--automatisk-chattkontext).

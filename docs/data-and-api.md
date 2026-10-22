@@ -1,4 +1,5 @@
 # Data och API: workspace
+
 ## Säker sidkoppling för planritningar, D-084
 
 En planritningskoppling gäller exakt `buildingId + documentId + versionId + page` och en eller flera registrerade byggnadsvåningar. Dokumentets `kind` och filövergripande `levelId` ändras inte. Ny filrevision får inga kopplingar automatiskt; tidigare versioners kopplingar förblir historiska. Omindexering av samma originalversion behåller sididentiteten.
@@ -69,8 +70,8 @@ Nya objekt får UUID-strängar. De uttryckliga testseed-ID:na är `demo-building
 | `workspace_pages` | Versions-FK och unikt sidnummer inom version; sidmått, rotation, transform och textstatus i JSON. |
 | `workspace_generations` | Versions-FK, parserkonfiguration, status och skapandetid. |
 | `workspace_chunks` | Versions-/generations-FK, verklig sida och text. Ingen embeddingkolumn. |
-| `workspace_entities` | Byggnads-FK, typ, parent-ID, JSON-data, ändringsrevision och unik requestnyckel per byggnad/typ. Används för problem, bilaga, annotation, kalibrering, mått, inpassning, konversation, meddelande, förslag och importmapping. |
-| `workspace_entity_revisions` | Byggnads-FK, entity-ID utan FK till raderbar head, unik entity/revision, typ, operation, snapshot och registreringstid. Problem/annotationer samt dåvarande bilagor bevaras. |
+| `workspace_entities` | Byggnads-FK, typ, parent-ID, JSON-data, ändringsrevision och unik requestnyckel per byggnad/typ. Används för problem, bilaga, annotation, kalibrering, mått, inpassning, konversation, meddelande, förslag, planPage och importmapping. |
+| `workspace_entity_revisions` | Byggnads-FK, entity-ID utan FK till raderbar head, unik entity/revision, typ, operation, snapshot och registreringstid. Problem/annotationer samt dåvarande bilagor och planPage-snapshotar bevaras. |
 | `workspace_jobs` | Byggnads-FK, typ, payload, status, steg, försök, resultat/fel, claimtoken och lease. |
 
 `parent_id` är en applikationsvaliderad relation, inte en generell databas-FK. PDF-sidans barn använder parentnyckeln `versionId:page`. En problemfil har problemets ID som parent; ett meddelande har konversationens ID. SQLite aktiverar främmande nycklar. Relationskontroll mellan byggnad, dokument, version och källa ligger även i service-lagret.
@@ -95,7 +96,7 @@ Nya objekt får UUID-strängar. De uttryckliga testseed-ID:na är `demo-building
 | `Version` | `id,documentId,revision,sequence,filename,sha256,pageCount,status,indexStatus,indexGenerationId,createdAt`. |
 | `Issue` | `id,title,description,status,location,sources[],attachments[],createRequestId,entityRevision,createdAt`. Status: `open`, `in_progress`, `resolved`. |
 | `Job` | `id,type,status,step,attempts,error,result,createdAt`. Status: `queued`, `running`, `succeeded`, `failed`, `cancelled`. |
-| `Message` | `id,role,content,status,citations[],requestId,entityRevision,createdAt`; assistenten sparar även scope och mode. |
+| `Message` | `id,role,content,status,citations[],requestId,entityRevision,createdAt`; assistenten sparar även `searchScope,searchCoverage,mode` och vid ofullständig generering `incompleteReason`. Äldre meddelanden kan sakna dessa tillägg. |
 | `Proposal` | `id,title,description,status,sources[],location,placementStatus,method,proposalType,entityRevision,createdAt` samt eventuell problem-/modellkoppling. |
 
 Versionsstatus är `uploaded`, `processing`, `ready` eller `failed`. Indexstatus är `queued`, `running`, `ready` eller `failed`. Ett omindexeringsfel kan lämna `status:ready` med äldre giltig generation och `indexStatus:failed`. Aktuell version är null tills en version har publicerats. Filåtkomst kräver inte att textindexet är färdigt.
@@ -194,7 +195,7 @@ SSE skickas med Fetch POST, `Content-Type:text/event-stream`, `Cache-Control:no-
 | `error` | `{error:string}` vid fångat genereringsfel. |
 | `done` | `{status,message}` med det slutligt lagrade meddelandet. |
 
-Meddelandestatus är `streaming`, `completed`, `interrupted` eller `failed`. Stoppa sparar terminal status; ett tidigare färdigt svar blir inte avbrutet i efterhand. Sena token får inte återöppna terminalt tillstånd. Transport-/HTTP-fel före SSE behöver hanteras separat. Nätfrånkoppling kan innebära att inget sista `done` når klienten; återöppnad historik är serverns lagrade tillstånd.
+Meddelandestatus är `streaming`, `completed`, `incomplete`, `interrupted` eller `failed`. Stoppa sparar terminal status; ett tidigare färdigt svar blir inte avbrutet i efterhand. Sena token får inte återöppna terminalt tillstånd. Transport-/HTTP-fel före SSE behöver hanteras separat. Nätfrånkoppling kan innebära att inget sista `done` når klienten; återöppnad historik är serverns lagrade tillstånd. `completed` är ett normalt svarsslut, ingen garanti om komplett underlag.
 
 `WORKSPACE_AI_MODE=sources` ger märkta lokala utdrag, utan AI-genererat svar. Molnläge kräver uttrycklig `openai`-konfiguration och nyckel; live-leverantören har inte verifierats av lokala tester.
 
@@ -206,7 +207,7 @@ Meddelandestatus är `streaming`, `completed`, `interrupted` eller `failed`. Sto
 | `GET /jobs/{id}` | Ett beständigt jobb. |
 | `POST /jobs/{id}/retry` | Misslyckat jobb under gränsen tre försök; 409 annars. |
 | `POST /jobs/{id}/cancel` | Idempotent avbryt; redan terminal status bevaras. |
-| `POST /buildings/{id}/analysis-jobs` | `{versionIds,type:"report"\|"drawing-to-model",parameters?:{page?,heightMetres?}}` → 202 med Job och `jobId`. |
+| `POST /buildings/{id}/analysis-jobs` | `{versionIds,type:"report"\|"drawing-to-model"\|"model-analysis",parameters?:{page?,heightMetres?,toleranceMetres?,maxFindings?}}` → 202 med Job och `jobId`. |
 | `GET /analysis-jobs/{id}/proposals` | Förslag skapade av jobbet. |
 | `GET /buildings/{id}/proposals` | Byggnadens beständiga förslag. |
 | `PATCH /proposals/{id}` | `{entityRevision,title?,description?,location?,modelDefinition?}`; endast pending förslag. |

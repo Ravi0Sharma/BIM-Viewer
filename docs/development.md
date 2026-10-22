@@ -8,6 +8,8 @@ Aktuell import enligt D-074 består av 47 kortnamngivna commits: 20 backendcommi
 
 `.gitignore` håller `.env` och privata miljövarianter, lokala databaser, nyckelfiler, virtuella miljöer, byggresultat, testcache, runtime samt stora original/IFC-/PDF-bearbetningar lokala. Båda ofyllda miljöexemplen följer med. Rådata återhämtas enligt [datakitet](../bim-data/README.md); ett klonat repo innehåller inte den lokala dataprofilen. Privata materialunderlag förblir undantagna.
 
+D-097 delar nästa befintliga leverans i 20 nya lokala commits den 23 oktober 2026. D-074:s 47 importcommits bevaras. Funktionsgrupperna delar slutlig integration och verifiering; varje mellancommit är inte en separat körverifierad release. Ingen push ingår i denna beställning.
+
 `git push -u origin main` publicerar och sätter upstream när GitHub-skrivåtkomst finns. Remote-konfiguration och lokal commit är skilda från genomförd push. Commitnamnet är repo-lokalt `Ravi0Sharma`; befintlig konfigurerad e-post används. Ingen global identitet ändras.
 
 Ny standardapp: `workspace.main:app`. Äldre `main:app`, `ffu.db`, `data/` och `data_tagged/` bevaras; de läses inte automatiskt av den nya arbetsytan. Kommandon nedan utgår från projektroten om inget annat anges.
@@ -166,6 +168,7 @@ PERSIST_DIR=/private/tmp/bim-issue-test DATABASE_URL=sqlite:////private/tmp/bim-
 ```
 
 Bygg frontend först. Från frontend: `WORKSPACE_E2E_URL=http://127.0.0.1:8014 npx playwright test tests/e2e/issue-chat-live.spec.ts`. Listvägen anropar ingen AI, även i openai-läge. Backendens `tests/test_issue_chat.py` provar providerfel med fake-klient. PostgreSQL-fullsvit kräver fortsatt separat databas med namn som slutar `_test`; testfixturerna raderar dess workspace-tabeller. [Körresultat](verification.md#d-072--ärendechatt-och-källkontroll-22-oktober-2026).
+
 ## Läsande prov mot verklig dataprofil, D-076
 
 Med originalen och de 13 importerade DigitalHub-/Dental Clinic-/Sixty5-modellerna tillgängliga, kör från projektroten:
@@ -202,3 +205,5 @@ bim-main/backend/.venv/bin/python bim-data/scripts/apply_data_gaps.py
 Ta databasbackup först. Apply-scriptet gäller den befintliga lokala importprofilen, kontrollerar originalhashar, bevarar äldre generationer och återanvänder registrerade jobb/modellhashar. Utan `--apply` läser det status och uppdaterar lokal rapport. Dental-exporter får egna modellidentiteter; korrupta IFC-Bench MEP förblir bevarad och underkänd. Scriptet godkänner inga förslag.
 
 Kollisioner/rör startas i Granska underlag, eller via `analysis-jobs` med `type:model-analysis`. Samma worker, lease/cancel och `WORKSPACE_JOB_TIMEOUT_SECONDS` gäller. Stora modeller kan ge ofullständig täckning eller timeout; använd rapportens räknare. [Användning](model-analysis.md), [verifieringsresultat](verification.md#d-090d-092--ocr-dental-och-modellanalys).
+
+DigitalHubs fyra aktuella modellrevisioner omindexerades enligt D-093 den 23 oktober 2026. [Generationer och kontroll](verification.md#d-093--digitalhub-index). Övriga äldre modellindex ändrades inte. Ladda om arbetsytan för att hämta nya generationspekare; sparade historiska källor fortsätter öppna sin tidigare generation.
