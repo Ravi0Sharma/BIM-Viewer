@@ -1,0 +1,41 @@
+.DS_Store
+.env
+**/.env
+.env.*
+**/.env.*
+!.env.example
+!**/.env.example
+!.env.workspace.example
+!**/.env.workspace.example
+.agents
+
+# Kod ska kunna versionshanteras; runtime och hemligheter undantas.
+.runtime/
+**/.workspace-data/
+**/__pycache__/
+**/.pytest_cache/
+*.py[cod]
+**/.venv/
+**/test-results/
+**/playwright-report/
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite3-*
+*.pem
+*.key
+
+# Privata materialunderlag
+/BIM_materialguide.html
+/Materialregister.xlsx
+
+# Byggfiler och beroenden
+dist/
+node_modules/
+
+# Utvecklingsdata: original, cache och stora bearbetningar hålls lokalt.
+/bim-data/raw/
+/bim-data/processed/ifc/
+/bim-data/processed/pdf/
+/bim-data/.cache/
