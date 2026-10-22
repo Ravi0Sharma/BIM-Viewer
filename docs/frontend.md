@@ -1,5 +1,12 @@
 # Frontend: BIM-arbetsytan
 
+Första leveransen av [D-078](building-overview-plan.md) är implementerad. App äger översikt/arbetsyta; BuildingOverview visar metadata, buildingContent härleder grupper/status/urval och LibraryPanel återanvänder reglerna. Arbetsytan döljs men hålls monterad, medan modellens active inkluderar surface. D-082 behåller chatten synlig enligt avsnittet nedan. Öppning binder exakt version/generation. Generisk uppladdning kräver typ; gruppknappar förväljer typ/plan. [Körresultat och gränser](verification.md#d-079--byggnadsöversikt). Förslagsavsnittet nedan är historik.
+## Föreslagen byggnadsöversikt, D-078
+
+[Implementationsplanen](building-overview-plan.md) föreslår en synlig Byggnadsöversikt med BIM-filer, registrerade ritningar, övriga underlag och byggnadsplan. Modell förblir startvy. Lokalt shell-state växlar mellan översikt och arbetsyta; befintliga arbetsflikar, problemformulär och chatt hålls monterade men döljs tillsammans. Ingen ny router, tabtyp eller 3D-scen. Biblioteket delar gruppering/status där samma regler behövs.
+
+Detta är **planerat, inte implementerat**. Förkrav: aktivstatus som omfattar översiktsytan och provat inputstopp i dold modellvy, exakta revisionsöppningar, bevarade utkast och byggnadsbundna sena svar. Aktuell arbetskod har aktivstatus för flikbyten; dess närvaro bevisar inte översiktsflödet. Översikten är metadata; dokumenttyp bevisar inte planritning och byggnadsplan är ingen automatisk IFC-våning. [T19](building-overview-plan.md#föreslagen-verifiering-t19) är föreslaget. Befintlig funktion och verifiering beskrivs nedan.
+
 Implementerat 22 oktober 2026 i `bim-main/frontend/src/workspace`. [main.tsx](../bim-main/frontend/src/main.tsx) monterar nu den nya arbetsytan. De äldre komponenterna finns kvar under `src/components`; de är inte den aktuella appens ingång.
 
 Arbetsytan använder API:t `/api/v1`. Byggnad, dokumentrevisioner, problem, bilagor, jobb och konversationer hämtas från servern. Ingen produktdata eller svarstext hittas på i klienten. Syntetiskt demounderlag skapas endast genom en uttrycklig åtgärd när serverns `devEndpoints` är aktiverat.

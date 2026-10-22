@@ -1,4 +1,7 @@
 # Data och API: workspace
+## Föreslagen registerpresentation, D-078
+
+[Byggnadsöversikten](building-overview-plan.md#innehåll-och-tillstånd) kan använda befintligt Workspace utan schema/API-ändring: `models`, dokumentens `kind`, valfritt `levelId`, `currentVersionId`, revisioner och jobb. Aktuell publicerad revision och senaste filversions kända status hålls isär; null-våning betyder ingen registrerad koppling. Registrerad Ritning är inte verifierad Planritning. Versions→jobbkoppling saknas i serialiseringen; första UI:t får visa filstatus och byggnadens jobblista, inte gissa rätt jobbfel/avbrott per fil.
 
 Aktuellt kontrakt den 22 oktober 2026: [workspace/main.py](../bim-main/backend/workspace/main.py), [schemas.py](../bim-main/backend/workspace/schemas.py), [db.py](../bim-main/backend/workspace/db.py). Detta gäller den nya arbetsytan. Äldre [main.py](../bim-main/backend/main.py) är en separat legacy-app med numeriska dokument-ID:n, rot-routes och andra SSE-payloads; de kontrakten kan inte användas mot workspace.
 

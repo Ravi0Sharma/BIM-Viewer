@@ -1,5 +1,7 @@
 # Kravspårbarhet
 
+R1.1–R1.3/P1–P3/R4.2: första D-078-etappen är implementerad i BuildingOverview/buildingContent, App, LibraryPanel och Dialogs. Registergrupper, strikt revisionsstatus, exakt öppning och byggnadsbunden uppladdning återanvänder befintligt Workspace. T19:s körda delprov redovisas i [verifieringen](verification.md#d-079--byggnadsöversikt); övriga acceptansfall förblir öppna. Ingen verifierad sidklassning eller IFC-våningsmappning tillkommer.
+
 Uppdaterat 22 oktober 2026 efter implementation. Stabila P/R-ID följer [req.md](../req.md). **Implementerat** betyder kod finns och relevanta utvalda beteenden är körda; det betyder inte att varje kombination/produktionsmiljö är godkänd. **Delvis** och avgränsat prov anger konkreta gränser. Test-ID nedan grupperar acceptansfall, inte en garanti att hela det ursprungliga T-fallet körts.
 
 ## Kodbelägg
@@ -185,3 +187,10 @@ R2.1–R2.3/R4.2/RAG1/T02/T11/T17: [D-071](decisions.md#lärdom-från-missade-ra
 - Källklick öppnar rätt ärenderevision efter ändring/radering. Ingen fysisk rördiagnos utan eget underlag.
 
 Den [ursprungliga auditen](verification.md#d-071--läsande-ärendeaudit-22-oktober-2026) kompletteras av [D-072:s körbevis](verification.md#d-072--ärendechatt-och-källkontroll-22-oktober-2026). Syntaktisk källvalidering ersätter inte semantisk faktagranskning.
+## Föreslagen byggnadsöversikt och T19, D-078
+
+R1.1–R1.3/P1–P3/R4.2 samt regressionsskydd för R2.2–R2.3/R3.2–R3.4/R5.2 preciseras i [byggnadsöversiktens plan](building-overview-plan.md). Användarens referens styr gruppering per byggnad: BIM-filer, registrerade ritningar och övriga underlag, med sanningsenlig våningskoppling/revision/status. Modell förblir startvy. Ingen ny projektmapphierarki eller verifierad planritnings-/IFC-mappning påstås finnas.
+
+W1:s befintliga Workspace → W2:s föreslagna BuildingOverview och delade biblioteksrader → App:s exakta öppning → W3:s befintliga visare. Översiktsnavigation måste bevara utkast och fryst chattkontext, pausa dold input och skydda byggnadsbyte mot sena svar. Aktivstatus/inputstopp delas med D-077; befintlig arbetskod för flikstatus måste utökas och provas för översiktsytan. Inga nya paket/API/schema föreslås för första leveransen.
+
+**T19/O19-01–08 är föreslagna, inte körda:** behållare/grupper, sökning/våning, A/B-status/indexfel, exakt öppning, bevarat arbete/input, byggnadsbyte/uppladdning, tillgänglighet/responsivitet samt resurser/verkliga data. [Acceptans och byggpaket O0–O4](building-overview-plan.md#föreslagen-verifiering-t19). Planeringsleveransen ändrar ingen funktionsstatus i kravmatrisen; dokumentationskontroll och agentreview är inte appacceptans.

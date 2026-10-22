@@ -395,6 +395,59 @@ D-061–D-063 bevarar planeringsbesluten. B0/B1 är därefter implementerade enl
 - Relationer/krav: samma kodomfattning, GitHub-origin och funktionskrav som D-073; [utveckling](development.md#git-och-importhistorik), [kravspårning](traceability.md#versionshantering-av-leveransen-d-073), [verifiering](verification.md#d-074--omfördelad-git-import). Commit-ID ändras eftersom föräldrar och metadata ändras.
 - Verifiering: exakt 47 commits på `main`, 20 på gårdagens datum med enbart backendfiler och 27 idag, identiska författar-/committider, fullständig filpartition/hashkontroll, backup och jämförelse mellan lokal/fjärr-main. Browser, PostgreSQL och liveAI körs inte om för metadataändringen.
 
+## Walk mode med planöversikt
+
+**D-077 — Utveckla befintlig förstapersonsvy till ett tydligt gångflöde.**
+
+- Status: föreslagen planeringsinriktning, 22 oktober 2026; ingen ny gångfunktion implementerad eller körverifierad. Källa: användarens begäran om snyggt walk mode, reviewer och plan samt referensbild med planvy/3D. [Planen](walk-mode-plan.md) äger detalj och acceptans.
+- Val/skäl: välj startyta med exakt golvträff, föreslagen ögonhöjd 1,65 m och gång i world XZ på fast höjd. En liten egen controller äger input under gång; SDK styr fortsatt orbit/placering. Det ger samma hastighet för rörelseriktningarna och tydligt stopp vid tappat fokus utan privata SDK-ingrepp.
+- UX: befintlig dockstil, touchstyrspak/blickyta, hastighet, ny start och Avsluta. Modellbaserad infällbar plan med positionspil efter tekniskt förprov. Detta följer bildens plan/3D-relation och appens befintliga tema. PDF som karta kräver separat verifierad inpassning; D-017 består. V1 kan gå genom väggar; kollision/golvföljning/trappor är senare arbete.
+- Teknik/beroenden: App:s aktiva flik → ViewportHost → ModelViewport/controller; laddad modellversion/generation/våningsobjekt → säker ortografisk snapshot → cachad karta + SVG-pil. Ingen andra WebGL-visare/geometrikopia, nytt paket, API eller schema föreslås. SDK:s StoreyViewsPlugin kräver metadatahierarki som mesh-JSON-vägen saknar; liten manifestadapter föreslås i stället. Explicit kamera-/projektionskopia och finally-återställning krävs; lokal SDK-memento ensam räcker inte.
+- Kodgrund: [ModelViewport](../bim-main/frontend/src/workspace/viewports/ModelViewport.tsx), [picking](../bim-main/frontend/src/workspace/viewports/picking.ts), [ViewportHost](../bim-main/frontend/src/workspace/viewports/ViewportHost.tsx), [App](../bim-main/frontend/src/workspace/App.tsx), [IFC-konverterare](../bim-main/backend/workspace/model_conversion.py), installerad/låst xeokit 2.6.114 och [officiellt kamera-API](https://xeokit.github.io/xeokit-sdk/typedocs/classes/CameraControl.html). Kod finns för grundnavigation, inte W0–W4:s utökning.
+- Review: oberoende källgranskning fann tappad-keyup-risk, fel Q/E-hjälp, reset/scenbyteskonflikt, golvklassificering och brister i SDK:s snapshot-/mementoåterställning. Dessa är acceptansgränser i planen, inte genomförda rättningar.
+- Krav/verifiering: R3.1/R1.3/R3.2/R3.4/R4.3, föreslagen T18/W18-01–08 samt befintliga T06/T07. W0 måste belägga säker snapshot/input/golv innan W3 räknas som genomförbar. Dokumentationskontroll är inte funktionsprov.
+- Ersätter: inget implementerat beslut. Preciserar framtida utökning av D-042/D-047/D-049. Öppet: W0:s verkliga golv-/kart-/touch-/felprov och därefter implementation med slutreview.
+
+## Byggnadsöversikt med grupperade underlag
+
+**D-078 — Samla BIM-filer och ritningar i en tydlig byggnadsöversikt.**
+
+- Status: föreslagen implementationsplan, 22 oktober 2026. Källa: användarens begäran om snygg UX/UI och gemensam plan från planerare, byggare och reviewer, med Dalux-skärmbilden `Screenshot 2026-10-21 at 11.46.27.png` som visuell referens. [Planen](building-overview-plan.md) äger detalj, skiss, byggpaket och acceptans.
+- Val/skäl: byggnaden är befintlig behållare. Visa BIM-filer, registrerade ritningar och övriga underlag med explicit våningskoppling, revision och status; samma gruppering i biblioteket. Det synliggör relationerna utan ny projekt-/mappmodell. Modell förblir startvy enligt D-039; Byggnadsöversikt är en separat synlig ingång i appskalet.
+- UI/teknik: återanvänd D-050:s stil, befintligt Workspace, App:s öppning/dirty-grind och en enda modellvisare. Lokalt surface-state, inga nya tabtyper/router/paket/API/schema för första leveransen. Göm arbetsyta och chatt tillsammans men bevara montering/utkast; översikten inför inget chattscope. Utöka aktivstatus med översiktsytan och prova inputstopp. Aktuell parallell arbetskod för D-077/flikstatus är grund, inte bevis för denna övergång.
+- Identitet/status: exakt publicerad `currentVersionId` med ready hålls isär från senaste filversions kända status. Explicit öppning får ingen tyst fallback; modellöppning binder känd generation utan uppfunnen plats. A ska fungera när B felar. Nuvarande svar saknar beständig versions→jobbkoppling; visa känd filstatus och byggnadens jobb, inte gissad per-fil avbrottsorsak.
+- Avgränsning: Ritning är registrerad dokumenttyp, inte verifierad planritning. Null-våning betyder ingen registrerad koppling. Säker planritningsklassning per version/sida och byggnadsplan↔IFC-våning behöver senare uttryckliga kontrakt; likadant beständig jobbrelation om den behövs. Inga automatiska namn-/höjdgissningar, extra geometrier eller massändringar av filtyp. RVT-import/projektmappar/medlemsroller införs inte genom referensbilden.
+- Kod/beroenden: föreslagen BuildingOverview, App, LibraryPanel, Dialogs, klienttyper, styles och ViewportHost/ModelViewport. [Frontend](frontend.md#föreslagen-byggnadsöversikt-d-078), [datakontrakt](data-and-api.md#föreslagen-registerpresentation-d-078), [beroenden](dependencies.md#föreslagen-byggnadsöversikt-d-078), [gotchas](gotchas.md), [kravspårning](traceability.md#föreslagen-byggnadsöversikt-och-t19-d-078).
+- Krav/verifiering: R1.1–R1.3/P1–P3/R4.2 med regressionsskydd för revisioner/ankare/utkast; föreslagen T19/O19-01–08. Tre samordnade agenter har käll- och slutgranskat planen; dokumentationskontroller redovisas i planen. Inga app-/WebGL-/PDF-/prestandatester körs för dokumentationsleveransen.
+- Ersätter: inget implementerat beslut. Preciserar nästa UI-steg och bevarar D-039/D-049/D-050:s grundinriktning. Öppet: O0–O4:s implementation och faktisk acceptans; senare kontrakt för säker sidklassning.
+- Ersatt delvis av D-082: chatten ska förbli synlig i byggnadsöversikten; planens övriga avgränsningar består.
+
+
+- Datum/status: 23 oktober 2026, implementerad första etapp; verifiering och gränser i [protokollet](verification.md#d-079--byggnadsöversikt). Källa: användarens ”kör på implmentera” efter D-078.
+- Val/skäl: följ D-078 med en metadataöversikt, återanvänt appskal och grupperade biblioteksrader. Modell är fortsatt startvy. Ingen extra modellscen, ny route, dependency eller databasmigrering.
+- Relationer: Workspace → BuildingOverview/buildingContent → exakt dokumentöppning eller generationsbunden ModelViewTarget. surface-state döljer monterad arbetsyta/chatt och avaktiverar modellinput; återgång bevarar flikar/utkast. Uppladdningssvar är byggnadsbundna och får inte öppna filer i nästa byggnad.
+- Status: aktuell ready-version kräver exakt currentVersionId; senaste försöket visas separat. Jobborsak gissas inte. Generisk PDF-uppladdning kräver typval; grupp kan förvälja typ och registrerat plan. Filtyp/våning ändras inte automatiskt för gamla filer.
+- Kod/krav: App, BuildingOverview, buildingContent, LibraryPanel, Dialogs, klienttyper och CSS. R1.1–R1.3/P1–P3/R4.2; regressioner för revisionskällor, utkast och ankare. [Spårning](traceability.md#byggnadsöversikt-d-079).
+- Ersätter: genomför D-078:s första etapp. Säker sidbunden planritningsklassning och gemensam IFC-våningsmappning är fortsatt senare kontraktsarbete. Ingen full T19-acceptans påstås utan motsvarande prov.
+- Ersatt delvis av D-082: arbetsytan döljs fortsatt, medan samma chatt och breddreglage förblir synliga.
+
+- Datum/status: 23 oktober 2026, implementerat; slutlig verifiering redovisas i [protokollet](verification.md#d-080--gångläge). Källa: användarens ”kör på implementera” efter [D-077:s plan](walk-mode-plan.md) och oberoende reviewer.
+- Val/skäl: egen liten controller äger WASD/pilar, blickdrag och touch under gång. SDK styr orbit/placering. Publika bubblande keyup-event släpper registrerade SDK-tangenter/modifierare före avstängning; enbart active=false rensar inte SDK:s interna kartor. Rörelsen normaliseras i world XZ med deltatid/tak och fast Y. Ingen SDK-patch eller ny dependency.
+- Startyta: exakt triangel/normal, uppåtvänd nära horisontell yta och uttrycklig golvbekräftelse även för IfcSlab/IfcCovering. IFC-klassen ensam skiljer inte golv från tak. Möbler, rumvolymer, väggar och undersidor avvisas. Starten är 1,65 m över träffen; v1 har ingen väggkollision eller trapp-/golvfysik.
+- Modellplan: samma laddade referensmodell/våning ger en cachad, ortografisk bild med egen world→pixel-matris och positionspil i skärmstorlek. Höjdfiltrera bort tak och högre plattor/beklädnader men behåll väggtoppar. Ett exakt höjdsnitt gav tomma väggar utan synkrona snittytor och ersätts av denna modellöversikt. Ingen extra WebGL-visare eller geometriimport. PDF→modell-inpassning återstår enligt D-017.
+- Kamera/livscykel: explicit publik kopia av kamera/projektion; synkron planbild med finally för canvas, synlighet, snitt, kamera och snapshotläge. Aktiv flik förs från App till monterad modellvy. Fokusförlust, avbrott och scenbyte samordnas; navigationsgester skapar aldrig problemankare. Planbild/kontroller ligger i viewportens lager så canvasens koordinater inte flyttas.
+- Kod/beroenden: ModelViewport, ViewportHost, App:s aktivstatus, picking samt walk/useWalkNavigation/planImage/WalkControls/WalkMap och viewport-CSS. Inget API-, schema- eller backendbyte. Faktiskt laddade modellrevisioner fortsätter styra chattens källurval.
+- Krav/verifiering: R1.3/R3.1/R3.2/R3.4/R4.3 och T06/T07/T18; fokuserade matematik-/browserprov och läsande verkliga modellprov beskrivs i verifieringen. Reviewerns konkreta fynd och rättningar redovisas där; källgranskning ensam är inget runtimebevis.
+- Ersätter: genomför D-077:s grund, med höjdfiltrerad modellöversikt i stället för kapade väggtoppar och explicit golvbekräftelse när IFC-underlaget inte ger golvklass. Planens övriga avgränsningar består.
+
+- Datum/status: 23 oktober 2026, implementerat; körresultat redovisas i [verifieringen](verification.md#d-082--chatt-i-byggnadsöversikten). Källa: användarens begäran ”i byggnad översikt bör chatten forfrande vara kvar som chatt versionen” med skärmbild av översikten.
+- Val/skäl: behåll befintlig ChatPanel och breddreglage i App:s gemensamma skal, så att chatt finns tillgänglig både vid filöversikt och arbete. Ingen separat chatt eller nytt kontextläge behövs.
+- Relationer: `workspace-shell` äger chatt och breddreglage; `workspace-workarea` döljer bibliotek, arbetsflikar och problemformulär. Samma monterade komponenter bevarar kamera, samtal, strömning och utkast. Modellens `active` inkluderar fortsatt arbetsytans synlighet.
+- Urval/öppning: befintliga flikrevisioner och valt objekt fortsätter styra chatten; översiktens sök-/våningsfilter påverkar bara registret. PDF-/modellkälla som kan visas öppnar arbetsytan med exakt revision/generation. EvidenceDialog behåller sparad källa; öppning av aktuellt ärende går genom `chooseIssue` och befintlig utkastgrind.
+- Mobil: sidans minsta bredd sänks från 360 till 320 px så att chattens skrivfält och skicka-knapp ryms även på smal vy.
+- Kod/beroenden: App och workspace-CSS; samma ChatPanel, BuildingOverview, EvidenceDialog och visare. Inga nya paket, API-routes, databasmigreringar eller modellscener. [Frontend](frontend.md#chatt-i-byggnadsöversikten-d-082), [beroenden](dependencies.md#chatt-i-byggnadsöversikten-d-082).
+- Krav/verifiering: R1.1–R1.3/R2.1–R2.3/R4.2/P1–P3 samt riktade T19/T02/T07/T17; [spårning](traceability.md#chatt-i-byggnadsöversikten-d-082). Inga tidigare öppna acceptansfall godkänns genom detta beslut.
+- Ersätter: D-078/D-079:s krav att gömma chatten tillsammans med arbetsytan. Övriga öppnings-, urvals- och livscykelregler består.
 ## Mall för nästa beslut
 
 
@@ -411,3 +464,11 @@ Verifiering: T…; föreslagen/körd, datum och faktiskt resultat
 Ersätter: D-… eller inget; uppdatera gamla posten med Ersatt av
 Öppet: återstående fråga, nödvändigt underlag och nästa steg
 ```
+
+- Datum/status: 23 oktober 2026, implementerat och riktat verifierat; omkörningar och återstående kundacceptans redovisas i protokollet. Källa: användarens begäran om säker sidkoppling i byggnadsöversikt med flera agenter samt D-078/D-079:s fortsättning.
+- Val/skäl: explicit mänsklig bekräftelse binder byggnad, dokument, PDF-version, fysisk sida och en eller flera registrerade våningar. Dokumenttyp/filvåning ändras inte; blandade PDF:er kan innehålla plansidor. Ny filrevision ärver aldrig kopplingar; omindexering av samma original behåller dem.
+- Beständighet: schema 2:s Entity(kind=planPage) och EntityRevision räcker utan migrering. Dokumentlås och unik versions-/sidnyckel hindrar dubbla skapanden. entityRevision ger 409 vid gamla skrivningar. Borttagning behåller inaktiv head och historik, vilket hindrar sena anrop från att återuppliva kopplingen.
+- UI: en gemensam editor hålls monterad vid PDF-öppning och filtrering. Byggnadsbyte använder befintlig Spara/Kassera/Avbryt-grind. Konflikt behåller egna val men kräver granskning och ny bekräftelse. Endast bekräftade kopplingar på aktuell version utökar våningsfiltret.
+- Relationer: PlanPageEditor → byggnadsbundet API → plan_pages/history → document.planPages → översiktens urval och exakt PDF-öppning. Inga nya paket, AI-anrop eller ändringar i verkliga projektdata.
+- Krav/verifiering: R1.3/P1–P3/R4.2/R6.1/T19; [spårning](traceability.md#säker-sidkoppling-för-planritningar-d-084), [körstatus](verification.md#d-084--säker-sidkoppling-för-planritningar). Tre subagenter byggde/granskade backend och förberedde frontend; huvudagenten slutförde integration och browserprov.
+- Ersätter: D-078/D-079:s uppskjutna sidkoppling. Generell typkorrigering, personbehörigheter, IFC-mappning och PDF→modell-inpassning ingår inte.

@@ -1,4 +1,9 @@
 # Stack, beroenden och ändringspåverkan
+## Föreslagen byggnadsöversikt, D-078
+
+[Planen](building-overview-plan.md#teknik-och-bevarat-arbete) återanvänder befintligt Workspace → grupperade metadata/statusrader → App:s exakta PDF-/modellöppning → befintlig viewport. Samma härledning återanvänds i LibraryPanel. Inga nya paket, backendroutes eller schema behövs för första leveransen. Manuella klienttyper kompletteras bara med behövliga redan returnerade versionsfält. Senare sidbunden planritningsklassning och eventuell beständig versions→jobbkoppling kräver eget kontraktsarbete.
+
+App:s översikt/arbetsyta → utökad `active` via LazyViewport/ViewportHost → stoppad input i dold ModelViewport är ett leveransförkrav, delat med [D-077](walk-mode-plan.md#en-ägare-för-input-och-kamera). Aktuell arbetskod för aktiv flik är grund, inte verifiering av översiktsövergången. Översikten hämtar inte extra PDF-original/manifest/geometri och skapar ingen andra WebGL-scen. Befintliga utkast, generationsidentiteter, dirty-grind och atomiskt modellbyte måste bevaras tillsammans. [T19](building-overview-plan.md#föreslagen-verifiering-t19) är inte kört.
 
 ## Versionshantering, D-073
 

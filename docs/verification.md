@@ -256,3 +256,5 @@ En första riktad körning hade två äldre förväntningar som nu ändrats uttr
 **Gränser:** nummerkontrollen intygar referensidentitet, inte semantisk korrekthet hos varje AI-påstående. AI:s första token väntar på buffertkontrollen; avbrott bevaras. Fri avsiktsigenkänning, generell visuell/geometrisk feldiagnos, rapport-/ritnings-AI, liveS3, containerdrift och full övrig browser-svit kördes inte här. D-069:s tidigare liveAI-prov är separat historik. Ingen ny schemamigrering eller hemlighetsändring.
 
 **Slutkontroll:** 395 lokala dokumentlänkar/ankare godkända och D-072 definieras en gång. Samtidigt tillkomna Git-importbeslut bevarades. Isolerade testservern 8014 stoppad; vanliga API/worker på 8000 lämnas igång med rättningen.
+
+23 oktober 2026. Första etappen av D-078 är implementerad; inga backendkontrakt eller databasscheman har ändrats. Tre agenter delade komponentbygge, bibliotek/dialoger och oberoende browsergranskning; App och dokumentation integrerades separat.
