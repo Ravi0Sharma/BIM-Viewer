@@ -68,7 +68,7 @@ def test_invalid_provider_citations_never_reach_tokens_or_saved_answer(client, m
     class Stream:
         def __iter__(self):
             yield SimpleNamespace(choices=[SimpleNamespace(delta=SimpleNamespace(content=bad[:8]))])
-            yield SimpleNamespace(choices=[SimpleNamespace(delta=SimpleNamespace(content=bad[8:]))])
+            yield SimpleNamespace(choices=[SimpleNamespace(delta=SimpleNamespace(content=bad[8:]), finish_reason='stop')])
 
         def close(self):
             closed.append(True)
@@ -144,3 +144,139 @@ def test_list_truncation_is_explicit_and_object_scope_is_not_broadened(client):
                     objectRef={'versionId': version, 'objectId': 'wall-a'})
     assert [s['entityId'] for s in answer['citations']] == [issue['id']]
     assert 'valt objekt: 1' in answer['content']
+
+
+def test_automatic_issue_context_uses_question_and_preserves_explicit_limits(client):
+    _, architecture = stored_model(client)
+    _, ventilation = stored_model(client)
+    first = create_issue(client, architecture, 'auto-a', 'test')
+    second = create_issue(client, ventilation, 'auto-v', 'spricka')
+    endpoint = '/api/v1/buildings/demo-building/search'
+    for question in ('Vilka rapporterade problem finns?', 'vilka raporterad problem ser du?'):
+        result = client.post(endpoint, json={
+            'question': question, 'versionIds': [architecture], 'noteScope': 'auto'}).json()
+        assert result['scope']['noteScope'] == 'project'
+        assert {s['entityId'] for s in result['results']} == {first['id'], second['id']}
+    for question in ('Vilka rapporterade problem finns i den här ritningen?',
+                     'Visa ärenden i modellen', 'Vilka ärenden finns i valda underlag?',
+                     'Vilka rapporterade problem finns i den aktuella ritningen?'):
+        answer, _ = ask(client, question, versionIds=[architecture], noteScope='auto')
+        assert answer['searchScope']['noteScope'] == 'linked'
+        assert [s['entityId'] for s in answer['citations']] == [first['id']]
+    answer, _ = ask(client, 'Vilka rapporterade problem finns?', versionIds=[architecture], noteScope='auto')
+    assert 'byggnaden: 2' in answer['content']
+    object_result = client.post(endpoint, json={
+        'question': 'Vilka rapporterade problem finns?', 'versionIds': [architecture],
+        'noteScope': 'auto', 'objectRef': {'versionId': architecture, 'objectId': 'wall-a'}}).json()
+    assert object_result['scope']['noteScope'] == 'linked'
+    assert [s['entityId'] for s in object_result['results']] == [first['id']]
+    empty = client.post(endpoint, json={
+        'question': 'Vilka rapporterade problem finns?', 'versionIds': [], 'noteScope': 'auto'}).json()
+    assert empty['results'] == []
+
+
+def test_issue_list_respects_requested_status_before_count_and_limit(client, monkeypatch):
+    _, version = stored_model(client)
+    opened = create_issue(client, version, 'status-open', 'Öppen skada')
+    progressing = create_issue(client, version, 'status-progress', 'Arbete')
+    resolved = create_issue(client, version, 'status-resolved', 'Avhjälpt')
+    for issue, status in ((progressing, 'in_progress'), (resolved, 'resolved')):
+        assert client.patch(f"/api/v1/issues/{issue['id']}", json={'entityRevision': 1, 'status': status}).status_code == 200
+    monkeypatch.setenv('WORKSPACE_AI_MODE', 'openai')
+    import openai
+    monkeypatch.setattr(openai, 'OpenAI', lambda **kwargs: pytest.fail('Status lists must not call AI'))
+    cases = [('Vilka öppna ärenden finns?', {opened['id']}),
+             ('Visa pågående ärenden', {progressing['id']}),
+             ('Vilka rapporterade problem är åtgärdade?', {resolved['id']}),
+             ('Visa öppna och pågående ärenden', {opened['id'], progressing['id']}),
+             ('Vilka ärenden är inte åtgärdade?', {opened['id'], progressing['id']}),
+             ('Visa ärenden som inte är öppna', {progressing['id'], resolved['id']})]
+    for question, expected in cases:
+        answer, _ = ask(client, question, versionIds=[version], noteScope='auto')
+        assert answer['mode'] == 'records'
+        assert {s['entityId'] for s in answer['citations']} == expected
+        result = client.post('/api/v1/buildings/demo-building/search', json={
+            'question': question, 'versionIds': [version], 'noteScope': 'auto', 'limit': 1}).json()
+        assert result['coverage']['issueCount'] == len(expected)
+        assert len(result['results']) == 1 and result['results'][0]['entityId'] in expected
+
+
+def stream_event(response, name):
+    block = next(block for block in response.split('\n\n') if block.startswith(f'event: {name}\n'))
+    return json.loads(block.split('\ndata: ', 1)[1])
+
+
+def test_stream_evidence_metadata_is_frozen_and_replayed(client):
+    from workspace.db import Document
+    model_id, version = stored_model(client)
+    issue = create_issue(client, version, 'metadata', 'Ursprunglig anteckning')
+    conversation = client.post('/api/v1/buildings/demo-building/conversations', json={}).json()
+    endpoint = f"/api/v1/conversations/{conversation['id']}/messages/stream"
+    body = {'message': 'Brandvägg', 'requestId': 'metadata', 'versionIds': [version], 'issueId': issue['id']}
+    first = client.post(endpoint, json=body)
+    metadata = stream_event(first.text, 'citations')
+    saved = stream_event(first.text, 'done')['message']
+    for field in ('searchScope', 'searchCoverage', 'mode', 'issueContext'):
+        assert metadata[field] == saved[field]
+    assert metadata['searchScope']['files'] == [{
+        'versionId': version, 'title': 'Arkitektur', 'revision': 'M1', 'kind': 'model'}]
+    with client.app.state.database.transaction() as session:
+        session.get(Document, model_id).title = 'Ändrad modelltitel'
+    assert client.patch(f"/api/v1/issues/{issue['id']}", json={'entityRevision': 1, 'title': 'Ändrad anteckning'}).status_code == 200
+    replay = client.post(endpoint, json=body)
+    assert stream_event(replay.text, 'citations') == metadata
+    assert stream_event(replay.text, 'done')['message'] == saved
+
+
+def test_selected_issue_updates_coverage_after_source_limit(client):
+    _, version = stored_model(client)
+    for index in range(6):
+        create_issue(client, version, f'coverage-{index}', f'Unikträff {index}')
+    selected = create_issue(client, version, 'selected-coverage', 'Särskilt valt problem')
+    answer, _ = ask(client, 'Unikträff', versionIds=[version], issueId=selected['id'])
+    assert answer['citations'][0]['entityId'] == selected['id']
+    assert len(answer['citations']) == 6
+    assert answer['searchCoverage']['returnedCount'] == 6
+    assert answer['searchCoverage']['resultLimit'] == 6
+    assert answer['searchCoverage']['truncated'] is True
+    empty, _ = ask(client, 'Unikträff', versionIds=[], issueId=selected['id'])
+    assert empty['searchCoverage']['returnedCount'] == 1
+    assert empty['searchCoverage']['truncated'] is False
+
+
+@pytest.mark.parametrize(('finish_reason', 'reason', 'provider_text'), [
+    ('stop', None, 'Del av svaret [1].'), ('length', 'length', 'Del av svaret [1].'),
+    ('content_filter', 'content_filter', 'Del av svaret [1].'),
+    (None, 'stream-ended', 'Del av svaret [1].'),
+    ('tool_calls', 'unexpected-finish', 'Del av svaret [1].'),
+    ('stop', 'empty-response', ''),
+])
+def test_provider_finish_is_distinct_from_completed_transport(client, monkeypatch, finish_reason, reason, provider_text):
+    import openai
+    _, version = stored_model(client)
+    closed, prompts = [], []
+
+    class Stream:
+        def __iter__(self):
+            yield SimpleNamespace(choices=[SimpleNamespace(delta=SimpleNamespace(content=provider_text), finish_reason=None)])
+            if finish_reason is not None:
+                yield SimpleNamespace(choices=[SimpleNamespace(delta=SimpleNamespace(content=None), finish_reason=finish_reason)])
+
+        def close(self):
+            closed.append(True)
+
+    def create(**kwargs):
+        prompts.append(kwargs['messages'][0]['content'])
+        return Stream()
+
+    monkeypatch.setenv('WORKSPACE_AI_MODE', 'openai')
+    monkeypatch.setenv('OPENAI_API_KEY', 'synthetic-fake-key')
+    monkeypatch.setattr(openai, 'OpenAI', lambda **kwargs: SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create))))
+    answer, stream = ask(client, 'Brandvägg', versionIds=[version])
+    assert answer['status'] == ('incomplete' if reason else 'completed')
+    assert answer.get('incompleteReason') == reason
+    assert answer['content'] == provider_text
+    assert stream_event(stream, 'done')['message'] == answer
+    assert closed
+    assert 'ingen bild av den öppna 3D-vyn' in prompts[0]
+    assert 'begränsat sökurval' in prompts[0]

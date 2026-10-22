@@ -37,6 +37,7 @@ class Source(Input):
     excerpt: str | None = None
     chunkId: str | None = None
     indexGenerationId: str | None = None
+    textSource: Literal['native', 'ocr', 'none'] | None = None
 
 
 class ModelSource(Input):
@@ -47,6 +48,7 @@ class ModelSource(Input):
     objectId: str | None = None
     point: tuple[float, float, float] | None = None
     excerpt: str | None = None
+    renderable: bool | None = None
 
 
 class RevisionSource(Input):
@@ -67,13 +69,59 @@ class ObjectRef(Input):
     indexGenerationId: str | None = None
 
 
+class PropertyFilter(Input):
+    path: str = Field(min_length=1, max_length=500)
+    operator: Literal['eq', 'ne', 'gt', 'gte', 'lt', 'lte', 'exists'] = 'eq'
+    value: str | float | bool | None = None
+    unit: str | None = Field(default=None, max_length=100)
+
+    @model_validator(mode='after')
+    def check_value(self):
+        if self.unit is not None and (self.operator == 'exists' or isinstance(self.value, bool) or not isinstance(self.value, (int, float))):
+            raise ValueError('Unit comparison requires a numeric value')
+        if self.operator != 'exists' and self.value is None:
+            raise ValueError('Property comparison requires a value')
+        if self.operator in ('gt', 'gte', 'lt', 'lte') and (isinstance(self.value, bool) or not isinstance(self.value, (int, float))):
+            raise ValueError('Ordered comparison requires a numeric value')
+        return self
+
+
+class RelationFilter(Input):
+    kind: Literal['containedIn', 'aggregatedIn', 'type', 'group', 'material']
+    targetId: str | None = Field(default=None, min_length=1, max_length=300)
+    targetName: str | None = Field(default=None, min_length=1, max_length=500)
+    targetType: str | None = Field(default=None, min_length=1, max_length=100)
+
+
+class Aggregation(Input):
+    operation: Literal['count', 'sum']
+    propertyPath: str | None = Field(default=None, min_length=1, max_length=500)
+
+    @model_validator(mode='after')
+    def check_property(self):
+        if self.operation == 'sum' and self.propertyPath is None:
+            raise ValueError('Sum requires an exact propertyPath')
+        if self.operation == 'count' and self.propertyPath is not None:
+            raise ValueError('Count does not take a propertyPath')
+        return self
+
+
+class StructuredQuery(Input):
+    objectTypes: list[str] = Field(default_factory=list, max_length=50)
+    levelId: str | None = Field(default=None, min_length=1, max_length=300)
+    properties: list[PropertyFilter] = Field(default_factory=list, max_length=30)
+    relations: list[RelationFilter] = Field(default_factory=list, max_length=30)
+    aggregate: Aggregation | None = None
+
+
 class SearchInput(Input):
     question: str = Field(min_length=1, max_length=30000)
     versionIds: list[str] | None = None
     objectRef: ObjectRef | None = None
     includeNotes: bool = True
-    noteScope: Literal['linked', 'project'] = 'linked'
+    noteScope: Literal['auto', 'linked', 'project'] = 'linked'
     limit: int = Field(default=6, ge=1, le=50)
+    structuredQuery: StructuredQuery | None = None
 
 
 class Camera(Input):
@@ -193,7 +241,8 @@ class MessageInput(Input):
     issueId: str | None = None
     objectRef: ObjectRef | None = None
     includeNotes: bool = True
-    noteScope: Literal['linked', 'project'] = 'linked'
+    noteScope: Literal['auto', 'linked', 'project'] = 'linked'
+    structuredQuery: StructuredQuery | None = None
 
 
 class AttachmentReference(Input):
@@ -206,11 +255,13 @@ class AttachmentReference(Input):
 class AnalysisParameters(Input):
     page: int = Field(default=1, ge=1)
     heightMetres: float = Field(default=2.8, gt=0, le=30)
+    toleranceMetres: float = Field(default=0.002, ge=0, le=0.1)
+    maxFindings: int = Field(default=100, ge=1, le=100)
 
 
 class AnalysisInput(Input):
-    versionIds: list[str] = Field(min_length=1)
-    type: Literal['report', 'drawing-to-model'] = 'report'
+    versionIds: list[str] = Field(min_length=1, max_length=20)
+    type: Literal['report', 'drawing-to-model', 'model-analysis'] = 'report'
     parameters: AnalysisParameters = Field(default_factory=AnalysisParameters)
 
 
@@ -234,3 +285,19 @@ class DocumentPatch(Input):
     title: str | None = Field(default=None, min_length=1, max_length=300)
     discipline: str | None = None
     levelId: str | None = None
+
+
+class PlanPageInput(Input):
+    entityRevision: int = Field(ge=0, strict=True)
+    levelIds: list[str] = Field(min_length=1, max_length=200)
+    confirmed: bool = Field(strict=True)
+
+    @model_validator(mode='after')
+    def check_confirmation(self):
+        if self.confirmed is not True:
+            raise ValueError('Explicit confirmation is required')
+        if len(set(self.levelIds)) != len(self.levelIds):
+            raise ValueError('Duplicate level IDs are not allowed')
+        if any(not level_id or len(level_id) > 300 for level_id in self.levelIds):
+            raise ValueError('Invalid level ID')
+        return self

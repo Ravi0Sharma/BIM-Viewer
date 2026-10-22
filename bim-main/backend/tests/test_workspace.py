@@ -597,7 +597,7 @@ def test_issue_chat_context_and_scope_are_frozen_and_explicit_versions_win(clien
     calls = []
     class FakeStream:
         def __iter__(self):
-            return iter([SimpleNamespace(choices=[SimpleNamespace(delta=SimpleNamespace(content='Mockat svar'))])])
+            return iter([SimpleNamespace(choices=[SimpleNamespace(delta=SimpleNamespace(content='Mockat svar'), finish_reason='stop')])])
         def close(self):
             pass
     def create(**kwargs):
@@ -705,7 +705,7 @@ def test_chat_model_floor_question_foreign_scope_and_exact_revision_replay(clien
     document_id, original_id = stored_model(client)
     conversation = client.post('/api/v1/buildings/demo-building/conversations', json={}).json()
     endpoint = f"/api/v1/conversations/{conversation['id']}/messages/stream"
-    body = {'message': 'hur många våningar i byggnaden', 'requestId': 'original-model', 'versionIds': [original_id]}
+    body = {'message': 'Visa modellens våningar', 'requestId': 'original-model', 'versionIds': [original_id]}
     response = client.post(endpoint, json=body)
     assert response.status_code == 200, response.text
     original = client.get(f"/api/v1/conversations/{conversation['id']}/messages").json()[-1]
@@ -743,7 +743,7 @@ def test_chat_model_metadata_reaches_openai_without_pdf_pages(client, monkeypatc
 
     class FakeStream:
         def __iter__(self):
-            return iter([SimpleNamespace(choices=[SimpleNamespace(delta=SimpleNamespace(content='Mockat svar [1]'))])])
+            return iter([SimpleNamespace(choices=[SimpleNamespace(delta=SimpleNamespace(content='Mockat svar [1]'), finish_reason='stop')])])
 
         def close(self):
             pass

@@ -258,6 +258,21 @@ En första riktad körning hade två äldre förväntningar som nu ändrats uttr
 **Slutkontroll:** 395 lokala dokumentlänkar/ankare godkända och D-072 definieras en gång. Samtidigt tillkomna Git-importbeslut bevarades. Isolerade testservern 8014 stoppad; vanliga API/worker på 8000 lämnas igång med rättningen.
 
 23 oktober 2026. Första etappen av D-078 är implementerad; inga backendkontrakt eller databasscheman har ändrats. Tre agenter delade komponentbygge, bibliotek/dialoger och oberoende browsergranskning; App och dokumentation integrerades separat.
+## D-083 — Strukturerad IFC-sökning
+
+23 oktober 2026. Fyra agenter arbetade med plan/granskning, IFC-extraktion, frågemotor och integration. Inga AI-anrop, driftomindexeringar eller ändringar av IFC-original gjordes.
+
+- Full backendkörning: 183 godkända, 1 överhoppat, 2 fel. Felen gällde gammal översiktstext och en våningsfråga som nu avvisas som osäkert byggnadstal. Geometriantalet behölls i översikten; revisionsprovet använder nu en begäran om modellens våningsmetadata. Därefter **62 godkända** riktade prov, inklusive båda felen och samtliga nya index-/fråge-/API-/omindexeringsprov. Full svit kördes inte ännu en gång. Loggar: `/private/tmp/bim-structured-full-backend.log`, `/private/tmp/bim-structured-final.log`.
+- Frontend: 32 tester godkända, typkontroll och produktionsbygge godkända. Under samtidiga ändringar sågs ett tillfälligt `BuildingOverview.active`-typfel; efter att komponentens prop landat blev omprovet godkänt. Bygget visar befintliga bibliotek-/chunkstorleksvarningar.
+- Verkliga original, enbart läsning: LTU 4 produkter, Duplex arkitektur 295 produkter/14 dörrar, DigitalHub värme 5 560 produkter/914 IfcPipeSegment. Varje resultat jämfördes mot separat IFC-produktinventering med `limit=1`: totalerna förblev exakta. DigitalHub har 3 765 produkter utan representation. Inga indexvarningar för dessa tre filer. Rapport: [verkliga IFC-antal](../bim-data/reports/structured-search-real.json); extraktionsrapport: `/private/tmp/bim-model-index-real.json`. Första kontrollscriptet använde en klass som inte finns i IFC2X3; det rättades till exakt typjämförelse över produkter och kördes om.
+- Granskningen rättade null-generation i objekturval, överflödande summor, okända/felaktiga enheter, tvetydiga egenskaper, ofullständig inventering, schema-/artefaktkontroll vid omindexering, citatvalidering för objekt utan geometri och dispatch mellan explicit modellfråga och ärendefråga.
+
+Begränsningar: PostgreSQL, Docker och extern AI kördes inte för denna ändring. Befintliga driftmodeller använder fortsatt äldre manifest tills det dokumenterade omindexeringskommandot körs. Inga generella prestandagarantier eller fullt IFC-schema/hybridrankning påstås. Samtidiga andra kodändringar i arbetsmappen har bevarats.
+
+Browserstatus: de första två proven kunde inte starta Chrome i sandboxen. Efter tillåten körning utanför sandboxen startade Chrome, men den äldre WebGL-fixturen stannade på `0 modeller · 0 objekt`; samtidiga Playwright-körningar gav även artefaktkonflikter. Det nya semantiska källprovet frikopplades därför från geometriladdning och fick separat resultatmapp. Slutresultat nedan. Dessa försök är inte ett godkänt generellt WebGL-regressionsprov.
+
+
+Inga original/geometrier, andra byggnader eller gamla chattkällor ändrades. Inga AI-anrop eller nya chattmeddelanden skapades. Apptestsuiten kördes inte om för denna dataåtgärd; D-083:s tidigare tester kompletteras här med verkliga data- och API-kontroller.
 ## D-090–D-092 — OCR, Dental och modellanalys
 
 Kört 23 oktober 2026. Tre agenter byggde OCR, parser/källdata och geometri parallellt; integratören kopplade kö/API/UI, omindexering/import och slutprov. Andra samtidiga arbetsändringar har bevarats.

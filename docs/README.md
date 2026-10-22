@@ -63,6 +63,10 @@ D-066–D-068 implementerar schema 2, bevarade anteckningsrevisioner/bilagor, mo
 ## Rapporterade ärenden i chatten, D-072
 
 D-071:s granskning följdes av strukturerad ärendelista, separat synligt ärendeurval, revisionskälla för valt problem och källnummerkontroll före AI-text. [Kontrakt](data-and-api.md#ärendelista-och-källkontroll-d-072), [körbevis](verification.md#d-072--ärendechatt-och-källkontroll-22-oktober-2026). Referensidentitet kontrolleras; generell semantisk faktagranskning och visuell röranalys återstår.
+## Strukturerad IFC-sökning och beräkningar, D-083
+
+Nya IFC-importer får ett generationsbundet produktindex med typade egenskaper, enheter och stödda relationer. Antal/summor beräknas över hela valt modellurval före källimit. Äldre modeller märks ofullständiga tills [semantisk omindexering](development.md#semantiskt-ifc-index-för-befintliga-modeller-d-083) körts. [Kontrakt](data-and-api.md#strukturerad-modellsökning-d-083), [körbevis](verification.md#d-083--strukturerad-ifc-sökning).
+
 ## OCR och geometriska underlag, D-090–D-092
 
 [Lokal OCR](ocr.md) ger generationsbunden text från tidigare textsaknade sidor, med synlig provenance och OCR-luckor. Dental MEP:s korrupta original bevaras; separata verifierade buildingSMART-exporter tillför el, ventilation och VS. [Kollisions-/röranalys](model-analysis.md) nås i Granska underlag och skapar källbundna förslag med täckning och tydliga gränser. Historiska uppgifter ovan om saknad OCR/analys gäller de dåvarande leveranserna. [Faktiskt körresultat och kvarstående gränser](verification.md#d-090d-092--ocr-dental-och-modellanalys).

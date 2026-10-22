@@ -56,6 +56,7 @@ def document_json(session, row):
     versions = session.scalars(select(Version).where(Version.document_id == row.id).order_by(Version.sequence)).all()
     return {'id': row.id, 'title': row.title, 'kind': row.kind, 'discipline': row.discipline,
             'levelId': row.level_id, 'currentVersionId': row.current_version_id, 'entityRevision': row.entity_revision,
+            'planPages': [serialize(link) for link in entities(session, row.building_id, 'planPage', row.id)],
             'versions': [version_json(v) for v in versions]}
 
 
@@ -136,8 +137,13 @@ def validate_sources(session, building_id, sources):
             if not source.get('indexGenerationId'):
                 raise HTTPException(422, 'New model sources require an exact indexGenerationId')
             _, manifest = model_generation(session, version, source['indexGenerationId'])
-            if source.get('objectId') and not any(obj['id'] == source['objectId'] for obj in manifest.get('objects', [])):
+            from .model_index import semantic_index
+            if source.get('objectId') and not any(obj['id'] == source['objectId'] for obj in semantic_index(manifest)['objects']):
                 raise HTTPException(422, 'Source object is not in model generation')
+            if source.get('objectId'):
+                source['renderable'] = any(obj['id'] == source['objectId'] for obj in manifest.get('objects', []))
+                if not source['renderable']:
+                    source.pop('point', None)
             continue
         version = scoped_version(session, source['versionId'], building_id, model=False)
         if version.document_id != source['documentId']:

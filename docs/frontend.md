@@ -145,6 +145,10 @@ Vid byggnadsbyte visas arkitekturmodeller (disciplin A) först, annars första m
 
 
 D-057 placerar alla modellproblem i en rullbar högerspalt. Gemensam trådform går från pricken upp en kort sträcka och böjer till kortets nederkant. Alla trådar ligger nu över canvasen och förblir sammanhängande. Ett öppet detaljkort ersätter sin bubbla; övriga kort hamnar nedanför. På smal vy visas detaljkortet ensamt tills det stängs. Objektlistan till vänster kräver ingen sidoflytt av problemen.
+## Beräkningar och IFC-objekt utan geometri, D-083
+
+ChatPanel visar lokalt beräknade svar med läget Modellberäkning. Sök utan AI visar samma serverskapade beräkningstext (`calculationAnswer`) före källorna; en begränsad källista styr aldrig antalet/summan. `ModelSource.renderable:false` öppnar EvidenceDialog med sparat utdrag och exakt IFC-original. Den flaggan bygger på den frysta generationens faktiska renderingslista, inte på att IFC-objektet har en representation. Vanliga GUID-källor utan punkt fokuserar fortfarande verklig geometri. Inget semantiskt objekt blir automatiskt ett geometriskt problemankare.
+
 ## OCR-källor och modellanalys, D-090/D-092
 
 Dokumentkällor med `textSource:ocr` märks OCR i gemensamma `sourceLabel`. Chattens sparade täckning visar OCR-sidor och kända OCR-luckor; texten behöver kontrolleras mot originalet. [Extraktionskontrakt](ocr.md).

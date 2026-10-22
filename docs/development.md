@@ -113,6 +113,21 @@ Gör backup och provåterställning först, kontrollera inventeringen och stoppa
 
 ## Verifiering
 
+### Semantiskt IFC-index för befintliga modeller, D-083
+
+Nya IFC-importer får ett separat strukturerat produktindex. Befintliga generationer ändras inte automatiskt. Kör först inventering från `bim-main/backend` med rätt installationsmiljö (`DATABASE_URL`/`PERSIST_DIR`); `.env` fyller bara saknade värden:
+
+```sh
+.venv/bin/python -m workspace.index_models --building BYGGNADS_ID
+.venv/bin/python -m workspace.index_models --building BYGGNADS_ID --apply
+```
+
+`--version VERSION_ID` kan upprepas för exakta äldre revisioner. Utan urvalsflaggor avses aktuella versioner i oarkiverade modeller. Utan `--apply` sker endast inventering. Verktyget kräver befintligt schema 2, verifierar originalets och återanvänd mesh-artefakts SHA-256, läser IFC-semantik och publicerar en ny generation utan ny triangulering. Gamla generationer/källor och original bevaras. Köad/pågående konvertering hoppas över; ändrad generation eller jobbpekare under extraktionen förhindrar publicering. Redan indexerade modeller hoppas över.
+
+Publicering är atomisk per modellversion, inte för hela batchen. Om en senare fil felar finns tidigare lyckade generationer kvar. Kontrollera JSON-resultatet och kör om berörda återstående versioner. IFC utan användbar geometri kan fortfarande inte nyimporteras genom den befintliga mesh-konverteraren; semantiskt index ändrar inte dess importkrav. Äldre manifest får fortsatt `manifest-only` och ofullständig beräkningsstatus tills de indexerats. Ingen sådan driftomindexering ingår i kodändringens isolerade testkörningar.
+
+### Testkommandon
+
 ```sh
 cd bim-main/backend
 .venv/bin/python -m pytest -q tests

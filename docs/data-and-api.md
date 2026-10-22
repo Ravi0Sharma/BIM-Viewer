@@ -1,4 +1,29 @@
 # Data och API: workspace
+## Strukturerad modellsökning, D-083
+
+`POST /buildings/{id}/search` och `POST /conversations/{id}/messages/stream` accepterar valfritt `structuredQuery`. Befintligt `versionIds`, tomt urval, `objectRef` och exakta generationer gäller fortsatt. Utelämnad query använder avgränsad svensk beräkningsavsikt eller vanlig sökning; explicit `{}` väljer alla indexerade objekt inom scope. Filter kombineras med OCH, flera `objectTypes` med ELLER. Typ-/egenskapsnamn jämförs utan skiftlägeskrav; objekt-, vånings- och relationens target-ID är exakta.
+
+```json
+{
+  "question": "Summera rörlängd",
+  "versionIds": ["vald-modellrevision"],
+  "limit": 6,
+  "structuredQuery": {
+    "objectTypes": ["IfcPipeSegment"],
+    "properties": [{"path": "Qto_PipeSegmentBaseQuantities.Length", "operator": "gte", "value": 1000, "unit": "mm"}],
+    "aggregate": {"operation": "sum", "propertyPath": "Qto_PipeSegmentBaseQuantities.Length"}
+  }
+}
+```
+
+Övriga filter: `levelId`; `relations:[{kind,targetId?,targetName?,targetType?}]` med `containedIn`, `aggregatedIn`, `type`, `group`, `material`. Egenskapsoperatorer är `eq`, `ne`, `gt`, `gte`, `lt`, `lte`, `exists`; exakta kompletta property paths används. Numeriska trösklar utan enhet avser verifierade SI-värden, aldrig gissade råvärden. Med enhet krävs stödd konvertering och samma dimension. Enhetssymboler skiljer skiftläge, exempelvis `MPa`. Sträng/boolean behåller sin typ; `true` är inte talet 1. Enhet på text/boolean eller `exists` avvisas med 422.
+
+Svar har `scope.structuredQuery`, begränsad `results`, `coverage` och vid beräkning `calculation` samt sökendpointens `calculationAnswer`. `calculation` innehåller operation, status, value, unit, matchedCount, includedCount, missingCount, incompatibleCount, ambiguousCount, fryst scope och per-fil-täckning. Status skiljer `complete`, `partial`, `unsupported`, `empty-scope`, `no-models`. `complete` avser indexets valda modellobjekt och stödda filter, aldrig verklig fysisk byggnad. Källimit påverkar bara `results`, inte beräkningen. Samma GUID i två valda filversioner räknas två gånger. PDF ingår inte i modellantal/-summa och gör ett blandat underlag ofullständigt.
+
+`Hur många dörrar finns?` och `Summera Qto_PipeSegmentBaseQuantities.Length för rör` kan lösas utan explicit query. Okända kvalificerare eller tvetydig beräkningsavsikt ger lokal begäran om förtydligande, inte ett breddat totalantal. `mode:calculation` skickas utan AI-anrop; beräkning, urval och svar bevaras i meddelandet för idempotent återspelning. Äldre request-hashar stöds när det nya query-fältet saknas.
+
+Modellcitationer får `renderable:false` när GUID finns i semantiskt index men saknar konverterad geometri. Klienten visar då sparat utdrag och exakt original. Servern bestämmer flaggan när källan sparas. Sådana objekt accepteras som källor/sökurval men inte som geometriskt problemankare.
+
 ## Föreslagen registerpresentation, D-078
 
 [Byggnadsöversikten](building-overview-plan.md#innehåll-och-tillstånd) kan använda befintligt Workspace utan schema/API-ändring: `models`, dokumentens `kind`, valfritt `levelId`, `currentVersionId`, revisioner och jobb. Aktuell publicerad revision och senaste filversions kända status hålls isär; null-våning betyder ingen registrerad koppling. Registrerad Ritning är inte verifierad Planritning. Versions→jobbkoppling saknas i serialiseringen; första UI:t får visa filstatus och byggnadens jobblista, inte gissa rätt jobbfel/avbrott per fil.

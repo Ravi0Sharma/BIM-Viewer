@@ -91,10 +91,10 @@ Användarens precisering den 22 oktober 2026 tillför följande sökbehov utöve
 
 | ID | Preciserat behov | Befintlig grund och lucka | Paket/prov |
 | --- | --- | --- | --- |
-| RAG1 | Söka främst BIM-objekt, egenskaper och kopplad information. | Delvis: B1 ger explicit objekturval, lexikala manifestträffar och länkade anteckningar. Full IFC-semantik/relationer/hela-scope-beräkningar saknas. | `search.py`, `service`, objektcallback/UI; B2/B5 återstår, T17/N03/N05 |
+| RAG1 | Söka främst BIM-objekt, egenskaper och kopplad information. | D-083: strukturerat IFC-produktindex, typade egenskaper/enheter och stödda relationer; count/sum över hela frysta scope. Äldre modeller kräver uttrycklig omindexering. Generell semantik/hybrid återstår. | `model_index`, `structured_search`, `search`, `index_models`, chatt; [verifiering](verification.md#d-083--strukturerad-ifc-sökning), T17/N03/N05 |
 | RAG2 | Söka anteckningar om objekt och återöppna exakt källrevision. | Implementerat B0/B1: aktuella problem/kommentarer söks; snapshots och dåvarande bilagor öppnas efter ändring/radering. | `history.py`, `EntityRevision`, `search.py`, källunion/revisionsvy; T17/N01/N02/N03/N08 |
 | RAG3 | Förstå hur information om objekt/problem utvecklats. | Delvis: revisionsjournal och läs-API bevarar kända förändringar framåt. Tidslinje/revisionsdiff saknas; förlorad äldre historik förblir okänd. | B0 genomfört, B3 återstår; T17/N02/N04/N07 |
-| RAG4 | Söka PDF-ritningar och viktiga filer med källstöd. | Delvis: PDF-text och PDF-kommentarer; textsaknade sidor och oindexerat bilageinnehåll visas i söktäckning. OCR/nya format återstår. | B1 genomfört, B4 återstår; T17/N06/N07 |
+| RAG4 | Söka PDF-ritningar och viktiga filer med källstöd. | Delvis: PDF-text och PDF-kommentarer; textsaknade sidor och oindexerat bilageinnehåll visas i söktäckning. D-090 tillför lokal OCR på textsaknade sidor; nya format och blandade bild/text-sidor återstår. | B1 genomfört, B4 återstår; T17/N06/N07 |
 
 **T17 har körda B0/B1-delprov**, inte fullständigt godkännande av B2–B5. [test_search_evidence.py](../bim-main/backend/tests/test_search_evidence.py), [test_workspace_history.py](../bim-main/backend/tests/test_workspace_history.py) och [test_model_generations.py](../bim-main/backend/tests/test_model_generations.py) täcker antecknings-/objektscope, fryst källa, generation/omindexering, delete/409/retry/race, PDF-kommentar/textstatus samt schema1→2/backup/restore. Fullt revisionspar/N04, IFC-semantik/enheter/antal/N05 återstår utanför B0/B1; OCR/N06 har senare D-090-prov. Tester enligt [utvecklingsguiden](development.md#verifiering); exakta slutresultat och browserbevis i verifieringen.
 
@@ -195,6 +195,12 @@ W1:s befintliga Workspace → W2:s föreslagna BuildingOverview och delade bibli
 
 **T19/O19-01–08 är föreslagna, inte körda:** behållare/grupper, sökning/våning, A/B-status/indexfel, exakt öppning, bevarat arbete/input, byggnadsbyte/uppladdning, tillgänglighet/responsivitet samt resurser/verkliga data. [Acceptans och byggpaket O0–O4](building-overview-plan.md#föreslagen-verifiering-t19). Planeringsleveransen ändrar ingen funktionsstatus i kravmatrisen; dokumentationskontroll och agentreview är inte appacceptans.
 
+## Strukturerad IFC-sökning, D-083
+
+RAG1/R2.1–R2.3/R4.2/T02/T11/T17: `model_index` inventerar IFC-produkter inklusive objekt utan geometri, typade egenskaper, deklarerade enheter och stödda relationer. `structured_search` filtrerar och beräknar hela frysta urvalet före källimit. `index_models` ger äldre modeller en ny semantisk generation utan att ersätta historisk geometri. Sökning/chatt sparar resultatet; geometryless-källor öppnar utdrag/original, inte ett nytt geometriskt ankare.
+
+Verifiering: `test_model_index`, `test_structured_search`, `test_structured_api`, `test_index_models` samt metadata-/versionsregressioner och browserprov i `object-evidence.spec.ts`. Fallen täcker fler objekt än källimit, flera revisioner, historisk återspelning, tomt scope, typade filter, SI-konvertering, okända/motstridiga enheter, saknade/tvetydiga egenskaper, null-generation, kvarvarande kvalificerare och samtidig omindexering. [Körresultat](verification.md#d-083--strukturerad-ifc-sökning). Generell språkförståelse, fullständigt IFC-schema, hybridrankning och deduplicering av fysisk byggnad återstår.
+
 ## OCR, Dental och modellanalys, D-090–D-092
 
 | Krav/prov | Aktuell förändring | Kod och gräns |
@@ -204,3 +210,6 @@ W1:s befintliga Workspace → W2:s föreslagna BuildingOverview och delade bibli
 | R1.4/R2.4/R2.5/P3/R4.2/T05/T13/T17 | IFC-kroppsskärning, osäkra ytträffar, portavvikelser och explicit geometrisk rörlutning via frysta analysjobb. | model_analysis/model_analysis_jobs/ReviewDialog/ModelAnalysisResults. Granskningsförslag; ingen automatisk fysisk feldiagnos, CRS-inpassning eller hydraulik. |
 
 Riktade motor-, jobb-, PDF-/generations- och browserprov finns i [slutprotokollet](verification.md#d-090d-092--ocr-dental-och-modellanalys). Verkliga underlag särredovisas från syntetiska tester. Detta godkänner inte full skannad ritningsförståelse, samtliga projekt/discipliner eller full B2–B5.
+
+
+RAG1/R2.1–R2.3/T02/T11/T17: D-083:s semantiska index är nu aktiverat för DigitalHubs fyra befintliga modellrevisioner. Kontrollerat produktantal från original och levande sök-API: 13 677 med källimit 1. Exakta tidigare generationer och mesh bevaras. [Körbevis](verification.md#d-093--digitalhub-index). Det godkänner inte övriga äldre modellindex eller generella geometriska bedömningar.

@@ -448,6 +448,19 @@ D-061–D-063 bevarar planeringsbesluten. B0/B1 är därefter implementerade enl
 - Kod/beroenden: App och workspace-CSS; samma ChatPanel, BuildingOverview, EvidenceDialog och visare. Inga nya paket, API-routes, databasmigreringar eller modellscener. [Frontend](frontend.md#chatt-i-byggnadsöversikten-d-082), [beroenden](dependencies.md#chatt-i-byggnadsöversikten-d-082).
 - Krav/verifiering: R1.1–R1.3/R2.1–R2.3/R4.2/P1–P3 samt riktade T19/T02/T07/T17; [spårning](traceability.md#chatt-i-byggnadsöversikten-d-082). Inga tidigare öppna acceptansfall godkänns genom detta beslut.
 - Ersätter: D-078/D-079:s krav att gömma chatten tillsammans med arbetsytan. Övriga öppnings-, urvals- och livscykelregler består.
+## Strukturerad IFC-sökning och beräkningar
+
+**D-083 — Beräkna över hela det frysta modellurvalet.**
+
+- Datum/status: 23 oktober 2026, implementerat; körresultat och begränsningar i verifieringsprotokollet. Källa: användarens begäran att förbättra sökindex för objekt, egenskaper, enheter och relationer samt räkna/summera hela valt underlag, med flera agenter.
+- Val/skäl: separat `semanticIndex` i generationsbundet manifest inventerar alla `IfcProduct`, även utan renderingsgeometri. Typade egenskaper, deklarerade enheter och stödda relationer ersätter beroendet av renderade objekt. Originalen och äldre generationer bevaras; inget nytt paket eller databasschema behövs.
+- Beräkning: strukturerade filter och count/sum körs före källimit. Summor använder verifierade SI-konverteringar; okända enheter, saknade/tvetydiga värden och ofullständigt index redovisas. Identitet är version + generation + objekt, inte deduplicerat fysiskt byggnadsobjekt. PDF räknas inte som modellobjekt.
+- Chatt: avgränsad svensk frågetolkning eller explicit API-fråga väljer beräkning. Otolkade kvalificerare ger förtydligande, aldrig tyst breddning. Resultat/scope sparas och besvaras lokalt utan AI; gammalt svar återspelas oförändrat. Objekt utan visningsgeometri öppnar utdrag/original, inte en uppfunnen modellpunkt.
+- Drift: äldre index förblir märkt `manifest-only` tills uttrycklig semantisk omindexering av originalet. `workspace.index_models` inventerar som standard och publicerar med `--apply` en ny generation med återanvänd verifierad mesh; ingen massändring av användardata i denna kodleverans.
+- Kod/beroenden: `model_conversion` → `model_index` → generationsmanifest → `search`/`structured_search` → `main`/`chat_evidence` → ChatPanel/EvidenceDialog. `index_models` återanvänder blobkontroll och generationer.
+- Krav: RAG1/R2.1–R2.3/R4.2/T02/T11/T17, se [spårning](traceability.md#strukturerad-ifc-sökning-d-083). Verifiering och kända gränser dokumenteras i [protokollet](verification.md#d-083--strukturerad-ifc-sökning).
+- Ersätter: D-059/D-067/D-070:s modellmetadata som enda sökunderlag och avsaknad av scope-beräkningar. Deras versionsurval, dokument-/anteckningssökning och källhistorik består. Full IFC-schemaförståelse, embeddings, geometrisk analys och generell språkförståelse ingår inte.
+
 ## D-090 — Lokal OCR med generationsbunden textkälla
 
 
@@ -489,3 +502,15 @@ Ersätter: D-… eller inget; uppdatera gamla posten med Ersatt av
 - Relationer: PlanPageEditor → byggnadsbundet API → plan_pages/history → document.planPages → översiktens urval och exakt PDF-öppning. Inga nya paket, AI-anrop eller ändringar i verkliga projektdata.
 - Krav/verifiering: R1.3/P1–P3/R4.2/R6.1/T19; [spårning](traceability.md#säker-sidkoppling-för-planritningar-d-084), [körstatus](verification.md#d-084--säker-sidkoppling-för-planritningar). Tre subagenter byggde/granskade backend och förberedde frontend; huvudagenten slutförde integration och browserprov.
 - Ersätter: D-078/D-079:s uppskjutna sidkoppling. Generell typkorrigering, personbehörigheter, IFC-mappning och PDF→modell-inpassning ingår inte.
+
+- Datum/status: 23 oktober 2026, genomfört och verifierat i den lokala arbetsytan. Källa: användarens ”fixa digital hyb ksk” och uttryckliga val ”Uppdatera DigitalHubs sökindex”.
+- Val/skäl: använd D-083:s befintliga `workspace.index_models --building 44bfa66c-bc7f-42a4-bbbb-b95e39b37a93 --apply` för endast DigitalHubs fyra aktuella modellrevisioner. Det aktiverar strukturerad sökning över originalens produkter utan ny geometrikonvertering eller ändring av andra byggnader.
+- Konsekvens/beroenden: fyra nya ready-generationer i lokal PostgreSQL med samma filversioner, meshvägar och meshhashar. Tidigare generationer, original och geometri bevaras. Befintlig chatt behåller gamla källor; omladdat underlag använder nya indexet. Inget schema-, paket- eller kodbyte behövdes.
+- Krav/verifiering: RAG1/R2.1–R2.3/T02/T11/T17. 13 677 produkter kontrollerade mot IFC-original, totalt även med limit=1. Levande sökendpoint returnerar samma antal; inga AI-anrop. [Uppdatering](../bim-data/reports/digitalhub-index-update.json), [kontroll](../bim-data/reports/digitalhub-index-verification.json), [körprotokoll](verification.md#d-093--digitalhub-index).
+- Ersätter: endast DigitalHubs äldre manifest som aktuellt sökunderlag; D-083:s historik och avgränsningar består. Andra befintliga modeller omindexerades inte.
+
+- Datum/status: 23 oktober 2026, driftuppdatering pågår; slutresultat i verifieringsprotokollet. Källa: användarens ”fixa det åt alla källor/modeler vi har”.
+- Val/skäl: inventera samtliga aktuella oarkiverade underlag, 29 IFC-modeller och sex PDF-versioner. Publicera semantiska generationer för 22 återstående äldre modeller; sju har redan aktuella index. Uppdatera den enda PDF-versionen med äldre parser; fem har redan OCR-index. Detta använder befintliga D-083/D-090-flöden utan ny datamodell eller kodändring.
+- Konsekvens/beroenden: lokal PostgreSQL, hashkontrollerade IFC-/PDF-original och generationsbunden sökning. Modellgeometri återanvänds; tidigare källgenerationer, original och historiska citationer bevaras. Aktuellt urval omfattar importerade underlag, inte nedladdade råfiler som aldrig importerats eller arkiverad historik.
+- Krav/verifiering: RAG1/R2.1–R2.3/T02/T11/T17. Kontrollera varje modells produktantal mot original och levande sök-API med limit=1; varje PDF:s sidtäckning och textträff. [Inventering](../bim-data/reports/all-index-inventory.json), [modelluppdatering](../bim-data/reports/all-model-index-update.json), [PDF-uppdatering](../bim-data/reports/all-pdf-index-update.json). Faktiskt resultat dokumenteras separat.
+- Ersätter: D-093:s kvarvarande äldre aktuella index i andra byggnader. Full IFC-schemaförståelse, fysisk deduplicering, generell språkförståelse och geometrisk bedömning följer fortsatt respektive funktions gränser.

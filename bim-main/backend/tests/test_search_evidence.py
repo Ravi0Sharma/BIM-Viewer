@@ -69,6 +69,56 @@ def test_pipe_question_keeps_pdf_and_note_matches(client):
     assert any(source.get('entityId') == note['id'] for source in result['results'])
 
 
+def test_swedish_building_words_find_non_swedish_ifc_objects(client):
+    _, version_id = stored_model(client)
+    kinds = ['IfcDoor', 'IfcWindow', 'IfcSpace', 'IfcWall', 'IfcWallStandardCase']
+    with client.app.state.database.transaction() as session:
+        version = session.get(Version, version_id)
+        manifest = deepcopy(version.manifest)
+        manifest['objects'] = [{'id': kind, 'name': 'Nederlandse naam', 'type': kind} for kind in kinds]
+        version.manifest = manifest
+        session.get(Generation, version.generation_id).config = {'manifest': manifest}
+    for noun, kind in zip(['dörrar', 'fönster', 'rum', 'väggar'], kinds):
+        result = search(client, versionIds=[version_id], question=f'Hur många {noun} finns?')
+        expected = {'IfcWall', 'IfcWallStandardCase'} if kind == 'IfcWall' else {kind}
+        assert result['calculation']['value'] == len(expected)
+        assert result['calculation']['status'] == 'partial'  # Legacy manifest is not a full IFC inventory.
+        assert {source['objectId'] for source in result['results'] if 'objectId' in source} == expected
+    assert search(client, versionIds=[version_id], question='dörrhandtag')['results'] == []
+
+
+def test_pipe_inflection_finds_legacy_model_summary_without_reclassifying_generic_flows(client):
+    model_id, version_id = stored_model(client)
+    with client.app.state.database.transaction() as session:
+        session.get(Document, model_id).title = 'Sixty5 — Rör/VS'
+        version = session.get(Version, version_id)
+        manifest = deepcopy(version.manifest)
+        manifest['objects'] = [{'id': 'flow', 'name': 'Leiding', 'type': 'IfcFlowSegment'}]
+        version.manifest = manifest
+        session.get(Generation, version.generation_id).config = {'manifest': manifest}
+    result = search(client, versionIds=[version_id], question='Ser du problemet med rören?')
+    assert len(result['results']) == 1
+    assert 'Objekttyp IfcFlowSegment: 1.' in result['results'][0]['excerpt']
+    assert 'IfcPipeSegment' not in result['results'][0]['excerpt']
+
+
+def test_pdf_heading_keeps_finding_across_chunk_boundary_on_same_physical_page(client):
+    from workspace.pdf_engine import fitz
+    pdf = fitz.open()
+    page = pdf.new_page(width=500, height=700)
+    finding = '1.4 Flodesbrist i sal B173: skall atgardas.'
+    page.insert_text((30, 35), '\n'.join(['Anmärkningar'] + ['Kontroll av installation enligt ritning.'] * 36 + [finding]), fontsize=10)
+    pdf.new_page().insert_text((30, 35), 'Annan sida utan efterfragad rubrik.')
+    document = upload(client, pdf.tobytes())
+    pdf.close()
+    work(client)
+    result = search(client, versionIds=[document['versionId']], question='Vilka anmärkningar finns?')
+    assert len(result['results']) >= 2
+    assert all(s['page'] == 1 and s['chunkId'] for s in result['results'])
+    assert any(finding in s['excerpt'] for s in result['results'])
+    assert search(client, versionIds=[document['versionId']], question='finns många')['results'] == []
+
+
 def test_object_notes_project_notes_empty_scope_and_wrong_object_kind(client):
     _, version_id = stored_model(client)
     _, other_version = stored_model(client)
@@ -230,3 +280,44 @@ def test_previous_assistant_excerpts_do_not_bypass_new_empty_scope(client, monke
     assert calls == []  # Empty scope is answered locally; no old context reaches a provider.
     saved = client.get(f"/api/v1/conversations/{conversation['id']}/messages").json()[-1]
     assert saved['citations'] == [] and saved['searchScope']['versionIds'] == []
+
+
+def test_coverage_detects_model_candidate_limit_without_claiming_total_count(client):
+    version_id = pipe_model(client)
+    limited = search(client, versionIds=[version_id], question='DU', limit=6)
+    assert len(limited['results']) == limited['coverage']['returnedCount'] == 6
+    assert limited['coverage']['resultLimit'] == 6
+    assert limited['coverage']['truncated'] is True
+    all_matches = search(client, versionIds=[version_id], question='DU', limit=7)
+    assert len(all_matches['results']) == all_matches['coverage']['returnedCount'] == 7
+    assert all_matches['coverage']['truncated'] is False
+    assert 'totalCount' not in all_matches['coverage']
+
+
+def test_coverage_counts_scoped_issue_list_before_limit(client):
+    _, version_id = stored_model(client)
+    object_issue(client, version_id, 'coverage-a')
+    object_issue(client, version_id, 'coverage-b')
+    limited = search(client, versionIds=[version_id], question='Vilka ärenden finns?', limit=1)
+    assert limited['coverage']['issueCount'] == 2
+    assert limited['coverage']['returnedCount'] == limited['coverage']['resultLimit'] == 1
+    assert limited['coverage']['truncated'] is True
+    complete_list = search(client, versionIds=[version_id], question='Vilka ärenden finns?', limit=2)
+    assert complete_list['coverage']['returnedCount'] == 2
+    assert complete_list['coverage']['truncated'] is False
+    empty = search(client, versionIds=[], question='Unikträff')
+    assert empty['scope']['files'] == []
+    assert empty['coverage']['returnedCount'] == 0
+    assert empty['coverage']['truncated'] is False
+
+
+def test_structured_coverage_caps_only_citations_not_calculation(client):
+    version_id = pipe_model(client)
+    result = search(client, versionIds=[version_id], question='Hur många objekt finns?', limit=1)
+    assert result['calculation']['value'] == 10
+    assert result['coverage']['matchedCount'] == 10
+    assert result['coverage']['resultLimit'] == result['coverage']['returnedCount'] == 1
+    assert result['coverage']['truncated'] is True
+    unsupported = search(client, versionIds=[version_id], question='Hur många objekt är röda?', limit=1)
+    assert unsupported['coverage']['returnedCount'] == 0
+    assert unsupported['coverage']['truncated'] is False
