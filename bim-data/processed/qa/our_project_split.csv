@@ -1,0 +1,5 @@
+project,split,purpose
+digital_hub,development,Utveckling
+sixty5,development,Utveckling
+dental_clinic,development,Utveckling
+duplex,holdout,Generalisering; får inte användas för promptjustering

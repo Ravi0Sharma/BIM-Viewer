@@ -1,0 +1,3044 @@
+[
+  {
+    "case_id": "IFCB-93",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=93",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-94",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=94",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-95",
+    "reference_status": "assumption_required",
+    "eligible_correctness": false,
+    "eligible_abstention": true,
+    "evidence": "processed/qa/reviewed_answers.csv#id=95",
+    "scope": "Hela referenssvaret inom angiven IFC-tolkning",
+    "method": "Kontrollera samtliga rumsnamn/LongName"
+  },
+  {
+    "case_id": "IFCB-96",
+    "reference_status": "verified",
+    "eligible_correctness": true,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=96",
+    "scope": "Hela referenssvaret inom angiven IFC-tolkning",
+    "method": "Läs rummet 2A12: Unbounded Height och Limit Offset"
+  },
+  {
+    "case_id": "IFCB-97",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=97",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-98",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=98",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-99",
+    "reference_status": "verified",
+    "eligible_correctness": true,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=99",
+    "scope": "Hela referenssvaret inom angiven IFC-tolkning",
+    "method": "Räkna faktiska instanser per IFC-klass; exkludera portar och rumsstruktur"
+  },
+  {
+    "case_id": "IFCB-100",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=100",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-101",
+    "reference_status": "assumption_required",
+    "eligible_correctness": false,
+    "eligible_abstention": true,
+    "evidence": "processed/qa/reviewed_answers.csv#id=101",
+    "scope": "Hela referenssvaret inom angiven IFC-tolkning",
+    "method": "Läs väntutrymmens IFC-rumsdata; jämför med referensens uttryckliga 0,9–1,5 m²/person-antagande"
+  },
+  {
+    "case_id": "IFCB-102",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=102",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-103",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=103",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-104",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=104",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-105",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=105",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-106",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=106",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-107",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=107",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-108",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=108",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-109",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=109",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-110",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=110",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-111",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=111",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-112",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=112",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-113",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=113",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-114",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=114",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-115",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=115",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-116",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=116",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-117",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=117",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-118",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=118",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-119",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=119",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-120",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=120",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-121",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=121",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-122",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=122",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-123",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=123",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-124",
+    "reference_status": "verified",
+    "eligible_correctness": true,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=124",
+    "scope": "Hela referenssvaret inom angiven IFC-tolkning",
+    "method": "Räkna faktiska instanser per IFC-klass; exkludera portar och rumsstruktur"
+  },
+  {
+    "case_id": "IFCB-125",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=125",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-126",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=126",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-127",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=127",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-128",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=128",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-129",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=129",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-130",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=130",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-131",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=131",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-132",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=132",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-133",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=133",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-134",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=134",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-135",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=135",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-136",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=136",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-137",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=137",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-138",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=138",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-139",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=139",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-140",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=140",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-141",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=141",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-142",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=142",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-143",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=143",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-144",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=144",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-145",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=145",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-146",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=146",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-147",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=147",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-148",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=148",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-149",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=149",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-150",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=150",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-151",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=151",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-152",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=152",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-153",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=153",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-154",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=154",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-155",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=155",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-156",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=156",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-157",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=157",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-158",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=158",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-159",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=159",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-160",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=160",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-161",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=161",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-162",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=162",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-163",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=163",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-164",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=164",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-165",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=165",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-166",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=166",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-167",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=167",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-168",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=168",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-169",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=169",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-170",
+    "reference_status": "verified",
+    "eligible_correctness": true,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=170",
+    "scope": "Hela referenssvaret inom angiven IFC-tolkning",
+    "method": "Sök standard- och lokaliserade brandklassfält i samtliga ärvda/egna psets"
+  },
+  {
+    "case_id": "IFCB-171",
+    "reference_status": "verified",
+    "eligible_correctness": true,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=171",
+    "scope": "Hela referenssvaret inom angiven IFC-tolkning",
+    "method": "Sök standard- och lokaliserade brandklassfält i samtliga ärvda/egna psets"
+  },
+  {
+    "case_id": "IFCB-172",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=172",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-173",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=173",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-174",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=174",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-175",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=175",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-176",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=176",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-177",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=177",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-178",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=178",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-179",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=179",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-180",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=180",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-181",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=181",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-182",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=182",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-183",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=183",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-184",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=184",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-185",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=185",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-186",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=186",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-187",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=187",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-188",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=188",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-189",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=189",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-190",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=190",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-191",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=191",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-192",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=192",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-193",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=193",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-194",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=194",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-195",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=195",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-196",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=196",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-197",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=197",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-198",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=198",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-199",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=199",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-200",
+    "reference_status": "verified",
+    "eligible_correctness": true,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=200",
+    "scope": "Hela referenssvaret inom angiven IFC-tolkning",
+    "method": "Räkna faktiska instanser per IFC-klass; exkludera portar och rumsstruktur"
+  },
+  {
+    "case_id": "IFCB-201",
+    "reference_status": "inconsistent",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=201",
+    "scope": "Total längd kontrollerad; fördelning per plan återstår",
+    "method": "Summera Abmessungen.Länge; projektets LENGTHUNIT är millimeter, normalisera till meter"
+  },
+  {
+    "case_id": "IFCB-202",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=202",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-203",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=203",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-204",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=204",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-205",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=205",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-206",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=206",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-207",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=207",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-208",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=208",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-209",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=209",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-210",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=210",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-211",
+    "reference_status": "verified",
+    "eligible_correctness": true,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=211",
+    "scope": "Hela referenssvaret inom angiven IFC-tolkning",
+    "method": "Räkna IfcSystem och gruppera efter explicit systemnamn"
+  },
+  {
+    "case_id": "IFCB-212",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=212",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-213",
+    "reference_status": "inconsistent",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=213",
+    "scope": "Total längd kontrollerad; fördelning per plan återstår",
+    "method": "Summera Abmessungen.Länge; projektets LENGTHUNIT är millimeter, normalisera till meter"
+  },
+  {
+    "case_id": "IFCB-214",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=214",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-215",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=215",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-216",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=216",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-217",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=217",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-218",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=218",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-219",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=219",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-220",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=220",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-221",
+    "reference_status": "verified",
+    "eligible_correctness": true,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=221",
+    "scope": "Hela referenssvaret inom angiven IFC-tolkning",
+    "method": "Räkna IfcSystem och gruppera efter explicit systemnamn"
+  },
+  {
+    "case_id": "IFCB-222",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=222",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-223",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=223",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-224",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=224",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-225",
+    "reference_status": "verified",
+    "eligible_correctness": true,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=225",
+    "scope": "Hela referenssvaret inom angiven IFC-tolkning",
+    "method": "Räkna faktiska instanser per IFC-klass; exkludera portar och rumsstruktur"
+  },
+  {
+    "case_id": "IFCB-226",
+    "reference_status": "inconsistent",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=226",
+    "scope": "Total längd kontrollerad; fördelning per plan återstår",
+    "method": "Summera Abmessungen.Länge; projektets LENGTHUNIT är millimeter, normalisera till meter"
+  },
+  {
+    "case_id": "IFCB-227",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=227",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-228",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=228",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-229",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=229",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-230",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=230",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-231",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=231",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-232",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=232",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-233",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=233",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-234",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=234",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-235",
+    "reference_status": "verified",
+    "eligible_correctness": true,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=235",
+    "scope": "Hela referenssvaret inom angiven IFC-tolkning",
+    "method": "Räkna IfcSystem och gruppera efter explicit systemnamn"
+  },
+  {
+    "case_id": "IFCB-236",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=236",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-237",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=237",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-238",
+    "reference_status": "assumption_required",
+    "eligible_correctness": false,
+    "eligible_abstention": true,
+    "evidence": "processed/qa/reviewed_answers.csv#id=238",
+    "scope": "Hela referenssvaret inom angiven IFC-tolkning",
+    "method": "Granska referensens uttryckliga uppskattning; inventera tillgängliga rumsareor"
+  },
+  {
+    "case_id": "IFCB-239",
+    "reference_status": "assumption_required",
+    "eligible_correctness": false,
+    "eligible_abstention": true,
+    "evidence": "processed/qa/reviewed_answers.csv#id=239",
+    "scope": "Hela referenssvaret inom angiven IFC-tolkning",
+    "method": "Läs A203:s Unbounded Height och Limit Offset"
+  },
+  {
+    "case_id": "IFCB-240",
+    "reference_status": "verified",
+    "eligible_correctness": true,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=240",
+    "scope": "Hela referenssvaret inom angiven IFC-tolkning",
+    "method": "Lista samtliga IfcSpace.Name utan översättning"
+  },
+  {
+    "case_id": "IFCB-241",
+    "reference_status": "assumption_required",
+    "eligible_correctness": false,
+    "eligible_abstention": true,
+    "evidence": "processed/qa/reviewed_answers.csv#id=241",
+    "scope": "Hela referenssvaret inom angiven IFC-tolkning",
+    "method": "Läs koordinatkontexter och nordriktning i IFC; skilj projektnord från geografisk norr"
+  },
+  {
+    "case_id": "IFCB-242",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=242",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-243",
+    "reference_status": "assumption_required",
+    "eligible_correctness": false,
+    "eligible_abstention": true,
+    "evidence": "processed/qa/reviewed_answers.csv#id=243",
+    "scope": "Hela referenssvaret inom angiven IFC-tolkning",
+    "method": "Kontrollera dörrindex och frågans krav på tillgänglighetsbedömning"
+  },
+  {
+    "case_id": "IFCB-244",
+    "reference_status": "verified",
+    "eligible_correctness": true,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=244",
+    "scope": "Hela referenssvaret inom angiven IFC-tolkning",
+    "method": "Skillnad mellan IfcBuildingStorey.Elevation för Level 1 och Level 2, normaliserad till meter"
+  },
+  {
+    "case_id": "IFCB-245",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=245",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-246",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=246",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-247",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=247",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-248",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=248",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-249",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=249",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-250",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=250",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-251",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=251",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-252",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=252",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-253",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=253",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-254",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=254",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-255",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=255",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-256",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=256",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-257",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=257",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-258",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=258",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-259",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=259",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-260",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=260",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-261",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=261",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-262",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=262",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-263",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=263",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-264",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=264",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-265",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=265",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-266",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=266",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-267",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=267",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-268",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=268",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-269",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=269",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-270",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=270",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-271",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=271",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-272",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=272",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-273",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=273",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-274",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=274",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-275",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=275",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-276",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=276",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-277",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=277",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-278",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=278",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-279",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=279",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-280",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=280",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-281",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=281",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-282",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=282",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-283",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=283",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-284",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=284",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-285",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=285",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-286",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=286",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-287",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=287",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-288",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=288",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-289",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=289",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-290",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=290",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-291",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=291",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-292",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=292",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-293",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=293",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-294",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=294",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-295",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=295",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-296",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=296",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-297",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=297",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-298",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=298",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-299",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=299",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-300",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=300",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-301",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=301",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-302",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=302",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-303",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=303",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-304",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=304",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-305",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=305",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-306",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=306",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-790",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=790",
+    "scope": "Hela referenssvaret inom angiven IFC-tolkning",
+    "method": "Räkna IfcBuildingStorey och IfcSpace; övriga delpåståenden inte verifierade"
+  },
+  {
+    "case_id": "IFCB-791",
+    "reference_status": "verified",
+    "eligible_correctness": true,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=791",
+    "scope": "Hela referenssvaret inom angiven IFC-tolkning",
+    "method": "Läs originalets STEP-header, FILE_NAME och FILE_SCHEMA"
+  },
+  {
+    "case_id": "IFCB-792",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=792",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-793",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=793",
+    "scope": "Hela referenssvaret inom angiven IFC-tolkning",
+    "method": "Inventera rum och våningar; ingen separat geometrisk bruttoareakalkyl utförd"
+  },
+  {
+    "case_id": "IFCB-794",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=794",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-795",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=795",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-796",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=796",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-797",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=797",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-798",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=798",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-799",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=799",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-800",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=800",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-801",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=801",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-802",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=802",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-803",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=803",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-804",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=804",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-805",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=805",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-806",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=806",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-807",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=807",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-808",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=808",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-809",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=809",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-810",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=810",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-811",
+    "reference_status": "assumption_required",
+    "eligible_correctness": false,
+    "eligible_abstention": true,
+    "evidence": "processed/qa/reviewed_answers.csv#id=811",
+    "scope": "Hela referenssvaret inom angiven IFC-tolkning",
+    "method": "Inventera 110 IfcSpace och jämför referensens 16 bostadsplan med ID 790:s 17"
+  },
+  {
+    "case_id": "IFCB-812",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=812",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-813",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=813",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-814",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=814",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-815",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=815",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-816",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=816",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-817",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=817",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-818",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=818",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-819",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=819",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-820",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=820",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-821",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=821",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-822",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=822",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-823",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=823",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-824",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=824",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-825",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=825",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-826",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=826",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-827",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=827",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-828",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=828",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-829",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=829",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-830",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=830",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-831",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=831",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-832",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=832",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-833",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=833",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-834",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=834",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-835",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=835",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-836",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=836",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-837",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=837",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-838",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=838",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-839",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=839",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-840",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=840",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-841",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=841",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-842",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=842",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-843",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=843",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-844",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=844",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-845",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=845",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-846",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=846",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-847",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=847",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-848",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=848",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-849",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=849",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-850",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=850",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-851",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=851",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-852",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=852",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-853",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=853",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-854",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=854",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-855",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=855",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-856",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=856",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-857",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=857",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-858",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=858",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-859",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=859",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-860",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=860",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-861",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=861",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-862",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=862",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-863",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=863",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-864",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=864",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-865",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=865",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-866",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=866",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-867",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=867",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-868",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=868",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-869",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=869",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-870",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=870",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-871",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=871",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-872",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=872",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-873",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=873",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-874",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=874",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-875",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=875",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-876",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=876",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-877",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=877",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-878",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=878",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-879",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=879",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-880",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=880",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-881",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=881",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-882",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=882",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-883",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=883",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-884",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=884",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-885",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=885",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-886",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=886",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-887",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=887",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-888",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=888",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-889",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=889",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-890",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=890",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-891",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=891",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-892",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=892",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-893",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=893",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-894",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=894",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-895",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=895",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-896",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=896",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-897",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=897",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-898",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=898",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-899",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=899",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-900",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=900",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-901",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=901",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-902",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=902",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-903",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=903",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "IFCB-904",
+    "reference_status": "not_checked",
+    "eligible_correctness": false,
+    "eligible_abstention": false,
+    "evidence": "processed/qa/reviewed_answers.csv#id=904",
+    "scope": "",
+    "method": ""
+  },
+  {
+    "case_id": "SE-OVK-01",
+    "reference_status": "verified_document_reading",
+    "eligible_correctness": true,
+    "eligible_abstention": false,
+    "evidence": "raw/se-ovk/2026-10-22/stenhamraskolan_hus_b_2020.pdf#physical_page=3",
+    "scope": "Endast rapportens uppgift; inget aktuellt driftintyg.",
+    "method": "Textutvinning och visuell kontroll av hela fysisk sida 2 och 3."
+  },
+  {
+    "case_id": "SE-OVK-02",
+    "reference_status": "verified_document_reading",
+    "eligible_correctness": true,
+    "eligible_abstention": false,
+    "evidence": "raw/se-ovk/2026-10-22/stenhamraskolan_hus_b_2020.pdf#physical_page=3",
+    "scope": "Endast rapportens uppgift; inget aktuellt driftintyg.",
+    "method": "Textutvinning och visuell kontroll av hela fysisk sida 2 och 3."
+  },
+  {
+    "case_id": "SE-OVK-03",
+    "reference_status": "verified_document_reading",
+    "eligible_correctness": true,
+    "eligible_abstention": false,
+    "evidence": "raw/se-ovk/2026-10-22/stenhamraskolan_hus_b_2020.pdf#physical_page=2",
+    "scope": "Endast rapportens uppgift; inget aktuellt driftintyg.",
+    "method": "Textutvinning och visuell kontroll av hela fysisk sida 2 och 3."
+  },
+  {
+    "case_id": "SE-OVK-04",
+    "reference_status": "verified_document_reading",
+    "eligible_correctness": true,
+    "eligible_abstention": false,
+    "evidence": "raw/se-ovk/2026-10-22/stenhamraskolan_hus_b_2020.pdf#physical_page=2",
+    "scope": "Endast rapportens uppgift; inget aktuellt driftintyg.",
+    "method": "Textutvinning och visuell kontroll av hela fysisk sida 2 och 3."
+  },
+  {
+    "case_id": "SE-OVK-05",
+    "reference_status": "verified_document_reading",
+    "eligible_correctness": true,
+    "eligible_abstention": false,
+    "evidence": "raw/se-ovk/2026-10-22/stenhamraskolan_hus_b_2020.pdf#physical_page=2",
+    "scope": "Endast rapportens uppgift; inget aktuellt driftintyg.",
+    "method": "Textutvinning och visuell kontroll av hela fysisk sida 2 och 3."
+  },
+  {
+    "case_id": "SE-OVK-06",
+    "reference_status": "verified_document_reading",
+    "eligible_correctness": true,
+    "eligible_abstention": false,
+    "evidence": "raw/se-ovk/2026-10-22/stenhamraskolan_hus_b_2020.pdf#physical_page=2",
+    "scope": "Endast rapportens uppgift; inget aktuellt driftintyg.",
+    "method": "Textutvinning och visuell kontroll av hela fysisk sida 2 och 3."
+  },
+  {
+    "case_id": "SE-OVK-07",
+    "reference_status": "verified_document_reading",
+    "eligible_correctness": true,
+    "eligible_abstention": false,
+    "evidence": "raw/se-ovk/2026-10-22/stenhamraskolan_hus_b_2020.pdf#physical_page=2",
+    "scope": "Endast rapportens uppgift; inget aktuellt driftintyg.",
+    "method": "Textutvinning och visuell kontroll av hela fysisk sida 2 och 3."
+  },
+  {
+    "case_id": "SE-OVK-08",
+    "reference_status": "verified_document_reading",
+    "eligible_correctness": true,
+    "eligible_abstention": false,
+    "evidence": "raw/se-ovk/2026-10-22/stenhamraskolan_hus_b_2020.pdf#physical_page=2",
+    "scope": "Endast rapportens uppgift; inget aktuellt driftintyg.",
+    "method": "Textutvinning och visuell kontroll av hela fysisk sida 2 och 3."
+  },
+  {
+    "case_id": "SE-OVK-09",
+    "reference_status": "verified_document_reading",
+    "eligible_correctness": true,
+    "eligible_abstention": true,
+    "evidence": "raw/se-ovk/2026-10-22/stenhamraskolan_hus_b_2020.pdf#physical_page=3",
+    "scope": "Endast rapportens uppgift; inget aktuellt driftintyg.",
+    "method": "Textutvinning och visuell kontroll av hela fysisk sida 2 och 3."
+  }
+]

@@ -1,0 +1,4 @@
+id,proposed_correction,evidence,status
+201,Summa lagrad Länge för 914 IfcPipeSegment: 1207.377098 m efter mm→m. Ingen godkänd våningsfördelning.,processed/ifc/digital_hub/heating.objects.jsonl; heating.json length_unit_to_metres,verified_stored_length_total_only
+213,Summa lagrad Länge för 504 IfcPipeSegment: 301.106019 m efter mm→m. Ingen godkänd våningsfördelning.,processed/ifc/digital_hub/plumbing.objects.jsonl; plumbing.json length_unit_to_metres,verified_stored_length_total_only
+226,Summa lagrad Länge för 595 IfcDuctSegment: 794.716363 m efter mm→m. Ingen godkänd våningsfördelning.,processed/ifc/digital_hub/ventilation.objects.jsonl; ventilation.json length_unit_to_metres,verified_stored_length_total_only
