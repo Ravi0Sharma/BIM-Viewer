@@ -60,6 +60,10 @@ PDF/IFC körs i en separat child process. Standardtidsgränsen är 180 sekunder 
 
 ## Sökning och chatt
 
+D-081 för vidare fryst `searchScope/searchCoverage` till första citations-eventet, slutligt meddelande, historikläsning och återspelning av samma request. Filtitel/revision/typ sparas med versions-ID; underlaget återskapas inte från senare projektmetadata. `returnedCount/resultLimit/truncated` beskriver resultatlistan. Lexikal modellranking söker upp till en extra kandidat för att upptäcka avkortning; inget fullständigt träffantal påstås. [Fält och slutstatus](data-and-api.md#chattens-underlag-och-svarsslut-d-081).
+
+AI:s normala stopp och svarstext krävs för `completed`. Längdgräns, innehållsfilter, oväntad avslutsorsak, tomt svar eller avslutad leverantörsström utan stopp ger `incomplete` och en sparad orsak; giltig deltext behålls. Befintligt cancel- och terminalskydd gäller även denna status. Ett normalt avslut säger inget om fullständig söktäckning eller semantiskt stöd för varje påstående. [Verifiering](verification.md#d-081--chattens-underlag-och-ofullständiga-svar).
+
 D-072 tillför en strukturerad ärendelista för igenkända frågor om rapporterade/sparade problem, inklusive de rapporterade felskrivningarna. Frysta aktuella issue-revisioner inom valt scope listas utan ordpoäng; PDF-kommentarer blir inte rapporterade ärenden. Chatt visar högst 50 med totalantal/avkortning och `mode:records`, utan AI-anrop. Valda problem får separat revisionscitation för vanliga följdfrågor. `chat_evidence.py` äger formattering och referenskontroll; [kontrakt](data-and-api.md#ärendelista-och-källkontroll-d-072).
 
 AI-text samlas före första token och numrerade hänvisningar kontrolleras mot just denna frågas citationer. Fel ger lokala källutdrag; helt tom evidens utan valt problem besvaras lokalt utan provider. Cancel förblir aktivt under buffring. Innehållsstöd för varje enskilt påstående är inte automatiskt bevisat.

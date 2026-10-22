@@ -1,4 +1,10 @@
 # Kravspårbarhet
+## Chattens underlag och ofullständiga svar, D-081
+
+P3/R2.1–R2.3/R4.2/RAG1/RAG4: användarens förtydligande den 23 oktober 2026 konkretiserar krav på synligt underlag och osäkerhet. W1 fryser filmetadata och täckning samt bevarar ofullständig genereringsstatus; W2 visar detta för respektive svar och förklarar att öppna 3D-vyn inte skickas som bild. Nuvarande urval får inte ersätta ett äldre svars metadata. Normal slutstatus ger inget nytt löfte om söktäckning eller svarskvalitet.
+
+Riktade T02/T03/T11/T17-prov ska täcka fryst fil/revision/objekt/anteckningsurval efter namn-/flikbyte och reload, samma metadata före första texten och vid återspelning, avkortad lista kontra heltäckande svar, PDF utan text, vald problemkälla, äldre meddelanden utan metadata samt längdgräns/filter/tappat normalt stopp. Avbrutna/felade deltexter ska fortsatt vara synligt ofullständiga. Faktiska körresultat förs in [protokollet](verification.md#d-081--chattens-underlag-och-ofullständiga-svar); inga nya kvalitetsprov räknas som godkända genom dokumentationen.
+
 
 R1.1–R1.3/P1–P3/R4.2: första D-078-etappen är implementerad i BuildingOverview/buildingContent, App, LibraryPanel och Dialogs. Registergrupper, strikt revisionsstatus, exakt öppning och byggnadsbunden uppladdning återanvänder befintligt Workspace. T19:s körda delprov redovisas i [verifieringen](verification.md#d-079--byggnadsöversikt); övriga acceptansfall förblir öppna. Ingen verifierad sidklassning eller IFC-våningsmappning tillkommer.
 
@@ -187,6 +193,12 @@ R2.1–R2.3/R4.2/RAG1/T02/T11/T17: [D-071](decisions.md#lärdom-från-missade-ra
 - Källklick öppnar rätt ärenderevision efter ändring/radering. Ingen fysisk rördiagnos utan eget underlag.
 
 Den [ursprungliga auditen](verification.md#d-071--läsande-ärendeaudit-22-oktober-2026) kompletteras av [D-072:s körbevis](verification.md#d-072--ärendechatt-och-källkontroll-22-oktober-2026). Syntaktisk källvalidering ersätter inte semantisk faktagranskning.
+## Automatisk chattkontext, D-075
+
+P1/P2, R2.1–R2.3/R4.2/RAG1/T02/T11/T17: användarens begäran om kontextstyrt innehåll ersätter D-072:s separata reglage. ChatPanel inkluderar anteckningar och verkligt valt objekt automatiskt. `chat_evidence.contextual_note_scope` löser allmän ärendelista till byggnaden och lokal hänvisning/objekt till länkat underlag, före samma frysta sök-/chattkedja. Eget filurval begränsar fortfarande; tomt urval och källrevisioner bevaras.
+
+Verifiering: test_issue_chat.py provar automatik via både HTTP-sök och sparat chattsvar, lokal formulering, objekt och tomt urval. chat-context.spec.ts och object-evidence.spec.ts provar borttagna reglage, automatiskt objekt, frysta utkast, explicit filurval och revisionskällor. issue-chat-live.spec.ts provar två underlag och sparad historisk källa i isolerad databas. Faktiskt körresultat i [protokollet](verification.md#d-075--automatisk-chattkontext). Generell språkförståelse, semantisk faktagranskning och visuell röranalys återstår.
+
 ## Föreslagen byggnadsöversikt och T19, D-078
 
 R1.1–R1.3/P1–P3/R4.2 samt regressionsskydd för R2.2–R2.3/R3.2–R3.4/R5.2 preciseras i [byggnadsöversiktens plan](building-overview-plan.md). Användarens referens styr gruppering per byggnad: BIM-filer, registrerade ritningar och övriga underlag, med sanningsenlig våningskoppling/revision/status. Modell förblir startvy. Ingen ny projektmapphierarki eller verifierad planritnings-/IFC-mappning påstås finnas.

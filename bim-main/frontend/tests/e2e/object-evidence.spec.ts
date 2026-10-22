@@ -13,7 +13,7 @@ const model = {
 const source = { kind: 'entityRevision', buildingId: ids.building, entityId: ids.issue, entityRevision: 1, entityKind: 'issue', title: 'Pumpens anteckning', excerpt: oldText, index: 1 }
 
 // Complete HTTP fixture: no request can write to the user's running workspace.
-async function fixture(page: Page, legacy = false, generationReplay = false) {
+async function fixture(page: Page, legacy = false, generationReplay = false, withoutPoint = false, semanticOnly = false) {
   const issue = { id: ids.issue, title: 'Pumpens anteckning', description: oldText, status: 'open', entityRevision: 1,
     location: { kind: 'model', modelVersionId: ids.version, objectId: ids.object, point: [0, 1, 0] }, sources: [], attachments: [] }
   const original = structuredClone(issue)
@@ -22,8 +22,9 @@ async function fixture(page: Page, legacy = false, generationReplay = false) {
     models: [{ id: ids.model, title: 'Teknikmodell', discipline: 'A', currentVersionId: ids.version,
       versions: [{ id: ids.version, modelId: ids.model, revision: 'R1', filename: 'pump.ifc', status: 'ready' }] }],
   }
-  const modelSource = { kind: 'model', documentId: ids.model, versionId: ids.version, objectId: ids.object, point: [0, 1, 0], title: 'Teknikmodell', revision: 'R1', excerpt: 'Sparat modellutdrag', ...(generationReplay ? { indexGenerationId: ids.generation } : {}) }
+  const modelSource = { kind: 'model', documentId: ids.model, versionId: ids.version, objectId: semanticOnly ? 'unrendered-pipe' : ids.object, ...(semanticOnly ? { renderable: false } : {}), ...(!withoutPoint ? { point: [0, 1, 0] } : {}), title: 'Teknikmodell', revision: 'R1', excerpt: 'Sparat modellutdrag', ...(generationReplay ? { indexGenerationId: ids.generation } : {}) }
   const messages: unknown[] = legacy || generationReplay ? [{ id: 'legacy-answer', role: 'assistant', content: 'Sparat modellutdrag [1]', status: 'completed', mode: 'sources', citations: [modelSource] }] : []
+  if (semanticOnly) workspace.models = [] // Saved semantic evidence does not require a loaded WebGL scene.
   const sent: Record<string, unknown>[] = []; const created: Record<string, unknown>[] = []; const searches: Record<string, unknown>[] = []; const urls: string[] = []; const unexpected: string[] = []; const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
   await page.addInitScript(id => localStorage.setItem('bim.buildingId', id), ids.building)
@@ -53,15 +54,15 @@ async function fixture(page: Page, legacy = false, generationReplay = false) {
     unexpected.push(`${route.request().method()} ${path}`); return route.fulfill({ status: 404, json: { detail: 'Oväntat API-anrop i isolerat källprov' } })
   })
   await page.goto('/')
-  await expect(page.locator('.wb-model .wb-viewport-footer')).toContainText('1 modeller · 1 objekt', { timeout: 45_000 })
+  if (semanticOnly) await expect(page.locator('.chat-panel .source-card')).toHaveCount(1)
+  else await expect(page.locator('.wb-model .wb-viewport-footer')).toContainText('1 modeller · 1 objekt', { timeout: 45_000 })
   return { sent, created, searches, urls, unexpected, errors }
 }
 
 async function selectObject(page: Page) {
   if (!await page.locator('.wb-model-objects').isVisible()) await page.getByRole('button', { name: 'Objekt', exact: true }).click()
   await page.locator('.wb-model-objects button').filter({ hasText: 'Pump P-12' }).click()
-  await expect(page.getByRole('button', { name: 'Sök om objektet', exact: true })).toBeVisible()
-  await page.getByRole('button', { name: 'Sök om objektet', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Ta bort objekt från sökurval', exact: true })).toBeVisible()
 }
 
 test('objektval söker anteckning; gammalt svar öppnar samma revision efter redigering och reload', async ({ page }) => {
@@ -70,7 +71,7 @@ test('objektval söker anteckning; gammalt svar öppnar samma revision efter red
   await page.getByLabel('Meddelande', { exact: true }).fill('UNIK_PUMPNOTERING')
   await page.getByRole('button', { name: 'Sök utan AI', exact: true }).click()
   await expect(page.getByRole('region', { name: 'Sökträffar utan AI' })).toContainText(oldText)
-  expect(state.searches[0]).toMatchObject({ objectRef: { versionId: ids.version, objectId: ids.object, indexGenerationId: ids.generation }, includeNotes: true, noteScope: 'linked', versionIds: [ids.version] })
+  expect(state.searches[0]).toMatchObject({ objectRef: { versionId: ids.version, objectId: ids.object, indexGenerationId: ids.generation }, includeNotes: true, noteScope: 'auto', versionIds: [ids.version] })
   await page.getByRole('button', { name: 'Skicka meddelande', exact: true }).click()
   await expect(page.locator('.chat-panel .source-card')).toHaveCount(1)
   expect(state.sent[0]).toMatchObject({ objectRef: { versionId: ids.version, objectId: ids.object, indexGenerationId: ids.generation }, includeNotes: true })
@@ -107,11 +108,10 @@ test('objektutkast förblir fryst efter nytt val och kan tas bort uttryckligen',
   expect(state.sent[0].objectRef).toMatchObject({ versionId: ids.version, objectId: ids.object })
   await selectObject(page)
   await page.getByRole('button', { name: 'Ta bort objekt från sökurval', exact: true }).click()
-  await page.getByLabel('Sök i anteckningar', { exact: true }).uncheck()
   await page.getByLabel('Meddelande', { exact: true }).fill('Endast modell')
   await page.getByRole('button', { name: 'Skicka meddelande', exact: true }).click()
   await expect.poll(() => state.sent.length).toBe(2)
-  expect(state.sent[1]).not.toHaveProperty('objectRef'); expect(state.sent[1].includeNotes).toBe(false)
+  expect(state.sent[1]).not.toHaveProperty('objectRef'); expect(state.sent[1].includeNotes).toBe(true)
   let pendingSearch: Route | undefined
   await page.route(`**/api/v1/buildings/${ids.building}/search`, route => { pendingSearch = route })
   await page.getByLabel('Meddelande', { exact: true }).fill('Sök före konversationsbyte')
@@ -132,6 +132,31 @@ test('modellkälla utan generation visar sparat utdrag och original utan att byt
   await expect(snapshot).toContainText('Konverteringsgeneration okänd')
   await expect(snapshot).toContainText('Sparat modellutdrag')
   await expect(snapshot.getByRole('link', { name: 'Öppna exakt IFC-original', exact: true })).toHaveAttribute('href', `/api/v1/model-versions/${ids.version}/file`)
+  expect(state.urls.filter(url => /\/(manifest|artifact)/.test(url))).toHaveLength(before)
+  expect(state.unexpected).toEqual([]); expect(state.errors).toEqual([])
+})
+
+test('generationsbunden GUID-källa utan punkt fokuserar geometri utan att skapa problemplats', async ({ page }) => {
+  const state = await fixture(page, false, true, true)
+  await page.locator('.chat-panel .source-card').click()
+  await expect(page.locator('.wb-model-selection')).toContainText('Pump P-12')
+  await expect(page.getByLabel('Sparad källrevision', { exact: true })).toHaveCount(0)
+  expect(state.urls).toContain(`/model-versions/${ids.version}/artifact?generationId=${ids.generation}`)
+  await page.getByRole('button', { name: 'Nytt problem', exact: true }).click()
+  const editor = page.getByRole('complementary', { name: 'Nytt problem', exact: true })
+  await expect(editor.locator('.location-capture')).not.toHaveClass(/has-location/)
+  await expect(editor.locator('.pending-file')).toHaveCount(0)
+  expect(state.unexpected).toEqual([]); expect(state.errors).toEqual([])
+})
+
+test('IFC-objekt utan visningsgeometri öppnar sparat utdrag och exakt original', async ({ page }) => {
+  const state = await fixture(page, false, true, true, true)
+  const before = state.urls.filter(url => /\/(manifest|artifact)/.test(url)).length
+  await page.locator('.chat-panel .source-card').click()
+  const snapshot = page.getByRole('dialog')
+  await expect(snapshot).toContainText('saknar konverterad visningsgeometri')
+  await expect(snapshot).toContainText('Sparat modellutdrag')
+  await expect(snapshot.getByRole('link', { name: 'Öppna exakt IFC-original' })).toHaveAttribute('href', `/api/v1/model-versions/${ids.version}/file`)
   expect(state.urls.filter(url => /\/(manifest|artifact)/.test(url))).toHaveLength(before)
   expect(state.unexpected).toEqual([]); expect(state.errors).toEqual([])
 })

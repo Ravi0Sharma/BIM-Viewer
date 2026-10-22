@@ -150,7 +150,7 @@ Inpassning skickar `baseVersionId,basePage,overlayVersionId,overlayPage,opacity?
 
 ### Konversationer och SSE
 
-`POST /buildings/{id}/search` tar `{question,versionIds?,objectRef?,includeNotes?,noteScope?,limit?}` och ger `{scope,results,coverage}` utan AI-anrop. `objectRef` är `{versionId,objectId,indexGenerationId?}` och måste finnas i valt filscope. `noteScope` är `linked` (standard) eller `project`; `includeNotes` är true som standard och `limit` 1–50 (standard 6). `scope` fryser filgenerationer och anteckningsrevisioner före ranking. `coverage` skiljer manifestmetadata, PDF-sidor utan text och oindexerat bilageinnehåll. Sökningen är lexikal utom D-072:s strukturerade ärendelista.
+`POST /buildings/{id}/search` tar `{question,versionIds?,objectRef?,includeNotes?,noteScope?,limit?}` och ger `{scope,results,coverage}` utan AI-anrop. `objectRef` är `{versionId,objectId,indexGenerationId?}` och måste finnas i valt filscope. `noteScope` är `linked` (standard), `project` eller `auto` (D-075); `includeNotes` är true som standard och `limit` 1–50 (standard 6). `scope` fryser filgenerationer och anteckningsrevisioner före ranking. `coverage` skiljer manifestmetadata, PDF-sidor utan text och oindexerat bilageinnehåll. Sökningen är lexikal utom D-072:s strukturerade ärendelista.
 
 | Metod och väg | Kontrakt |
 | --- | --- |
@@ -165,7 +165,7 @@ SSE skickas med Fetch POST, `Content-Type:text/event-stream`, `Cache-Control:no-
 
 | Event | Ytterligare payload |
 | --- | --- |
-| `citations` | `{citations:Source[]}`; först, kan vara tom. |
+| `citations` | `{citations:Source[],searchScope?,searchCoverage?,mode?,issueContext?}`; först, kan vara tom. Frysta metadata följer även återspelning av sparad request enligt D-081. |
 | `token` | `{token:string}`; noll eller flera textdelar. |
 | `error` | `{error:string}` vid fångat genereringsfel. |
 | `done` | `{status,message}` med det slutligt lagrade meddelandet. |
@@ -205,15 +205,35 @@ Normala fel använder `{detail}`: 401 för auth, 404 för okänd/fel byggnadskop
 
 CORS tillåter cookies från `http://localhost:5173` och `http://127.0.0.1:5173`. Produktion använder normalt samma origin. Legacy-cookie, legacy-SSE, datumtaggar och regexreferens-routes överförs inte automatiskt till nya workspace-API:t.
 
+## Chattens underlag och svarsslut, D-081
+
+Sökningens `scope.files` innehåller frysta `{versionId,title,revision,kind}`. `versionIds`, `generations`, `objectRef`, `includeNotes`, löst `noteScope` och anteckningsrevisioner behåller tidigare innebörd. Filraderna beskriver sökurvalet; `citations` beskriver utdragen som faktiskt valdes till svaret. Ett separat valt problem kan också ge egen revisionskälla enligt D-072.
+
+`coverage` kompletteras med `returnedCount`, `resultLimit` och `truncated`. Dessa beskriver antalet returnerade sökträffar, den valda gränsen och om fler kandidater utelämnades. Lexikal sökning lämnar inget totalantal; `truncated:false` intygar inte heltäckande förståelse. Ärendelistan behåller sitt exakta `issueCount` efter statusfilter och före limit. Befintliga `files`, `noteCount`, `noteContent` och `attachmentContent` redovisar metadata-/text-/bilagegränser. Filradens sparade status/begränsning avgör metadataomfattningen; PDF-rader kan ange `pagesWithoutText`. D-081 tillför ingen ny extraktion eller sökmetod.
+
+Chattmeddelandet sparar dessa som `searchScope` och `searchCoverage`; samma frysta värden skickas i `citations`, `done.message`, GET-historik och idempotent återspelning. Gamla meddelanden kompletteras inte med nuvarande filtitlar eller urval. Metadata beskriver textunderlaget; ingen bild av öppen 3D-vy eller geometri skickas till chatten.
+
+AI-svar som avslutas utan normalt leverantörsstopp får `status:incomplete` och `incompleteReason:length|content_filter|stream-ended|unexpected-finish`. Normalt stopp utan svarstext ger `empty-response`. Giltig deltext bevaras; referenskontrollen kan fortfarande ersätta ogiltig AI-text med lokala utdrag. `interrupted` är användarstopp och `failed` ett fångat fel. Täckningsbegränsningar gäller separat från dessa transport-/genereringsstatusar. Ingen route, databasversion eller ny extern tjänst tillkommer. [Körstatus](verification.md#d-081--chattens-underlag-och-ofullständiga-svar).
+
 ## Ärendelista och källkontroll, D-072
 
-Inga nya indataparametrar eller tabeller. `noteScope` styr nu också den separata synliga ärendeväljaren, oberoende av dokumentflik. `linked` begränsar till valda versioner; `project` väljer byggnadens aktuella anteckningar. `objectRef`, explicit `versionIds:[]` och `includeNotes:false` har fortsatt företräde. Ett explicit `issueId` är separat vald problemkontext, inte en tyst breddning av listurvalet.
+D-072 införde inga nya indataparametrar eller tabeller. Dess separata ärendeväljare har ersatts av D-075:s automatik; `noteScope` bevarar explicit API-styrning. `linked` begränsar till valda versioner; `project` väljer byggnadens aktuella anteckningar. `objectRef`, explicit `versionIds:[]` och `includeNotes:false` har fortsatt företräde. Ett explicit `issueId` är separat vald problemkontext, inte en tyst breddning av listurvalet.
 
 Igenkända listfrågor (t.ex. ”vilka raporterad problem ser du?” eller ”jag rapporterad ett problem ser du det”) ger en strukturerad issue-lista, inte rankad modellmetadata. `coverage.queryKind:issues` och `coverage.issueCount` anger operation och totalt antal i scope. Search använder angivet limit; chatt använder 50, uppger totalantal och avkortning. Källorna har `kind:entityRevision` med befintligt buildingId/entityId/entityRevision/entityKind samt title/excerpt/statusLabel/locationLabel. Listan skrivs från frysta snapshots utan AI; assistentmeddelandet har `mode:records`.
 
 Vanliga frågor med explicit valt problem får dess revisionskälla numrerad, även utan ordträff eller vid tomt filscope. Problemets egna dokumentlänkar breddar inte automatiskt dokumenttexturvalet. Äldre chattsvar behåller tidigare källor/revisioner vid återspelning.
 
 För AI-svar skickas `citations` direkt; providertext buffras före `token` så ogiltiga numeriska hänvisningar aldrig publiceras som AI-text. Fallback använder lokala utdrag med `mode:sources,citationValidation:fallback`. Utan evidens och utan valt problem sker inget AI-anrop (`citationValidation:no-support`). Frontend renderar okända nummer/icke-kanoniska källänkar som text även i äldre svar. Cancel/terminalstatus kontrolleras under buffringen. Kontrollen verifierar nummer/länkidentitet; semantiskt stöd för varje påstående kräver fortsatt granskning.
+
+
+## Automatisk chattkontext, D-075
+
+`SearchInput.noteScope` och `MessageInput.noteScope` accepterar även `auto`. Standard för befintliga API-klienter är fortsatt `linked`. ChatPanel skickar `includeNotes:true`; automatiskt filurval skickar `auto`, eget/öppna-flikar-urval `linked` och allt projektinnehåll `project`. Ett verkligt valt objekt inkluderas automatiskt när dess version ingår. Objekt och revisioner fryses med utkastet; frågetextens avgränsning bedöms vid anropet.
+
+`search` löser `auto` före `freeze_scope`, gemensamt för sök och chatt. Befintlig `issue_request` känner igen avgränsade svenska listfrågor. Allmän ärendelista använder byggnadens aktuella anteckningar, även Ej placerade. Hänvisningar som ”här”, ”denna ritning”, ”aktuellt underlag” eller ”i modellen” använder `linked`; `objectRef` har alltid företräde. Vanliga textfrågor använder `linked`. Detta är regelbaserad avgränsning, ingen generell språkförståelse eller tolkning av namngivna filer. Exakt frågescope sparas som löst `linked/project`, aldrig som `auto`.
+
+Explicit `versionIds:[]`, `includeNotes:false` och giltighetskontroll av `objectRef` består. Manuellt filurval övertrumfar frågeautomatiken; ingen ny endpoint, tabell, migrering eller extern AI-klassificering. Nuvarande käll- och begränsningsflöden är oförändrade.
+
 ## OCR och modellanalys, D-090–D-092
 
 PDF-sidlistan läser aktuell generations `config.pages`, med äldre Page-rader som reserv. Textkällor har valfritt `textSource:native|ocr|none`; söktäckning har `ocrPages` och `ocrGaps` (sida, motorstatus, språk/dpi/orsak), samt befintliga `pagesWithoutText`. OCR-källans filversion, fysisk sida, chunk och generation ändras inte när en ny generation publiceras. [Detaljer](ocr.md).

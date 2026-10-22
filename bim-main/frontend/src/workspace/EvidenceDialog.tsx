@@ -34,7 +34,7 @@ export function EvidenceDialog({ buildingId, source, onClose, onSource, onCurren
         {source.entityKind === 'issue' && <button className="text-button" onClick={() => onCurrent(source.entityId)}>Visa aktuell anteckning om den finns</button>}
       </> : !error && <p>Hämtar sparad revision…</p> : <>
         <h2>{source.title ?? source.filename ?? 'Modellkälla'}</h2>
-        <p>{source.indexGenerationId ? 'Objektet saknar visningsgeometri i den sparade generationen.' : 'Konverteringsgeneration okänd. Utdraget är sparat; tidigare visningsgeometri kan inte styrkas.'}</p>
+        <p>{!source.indexGenerationId ? 'Konverteringsgeneration okänd. Utdraget är sparat; tidigare visningsgeometri kan inte styrkas.' : source.renderable === false ? 'Objektet finns i IFC-indexet men saknar konverterad visningsgeometri. Utdrag och exakt original visas här.' : 'Källan saknar en sparad visningspunkt. Utdrag och exakt original visas här.'}</p>
         <p style={{ whiteSpace: 'pre-wrap' }}>{source.excerpt ?? 'Inget sparat utdrag.'}</p>
         <a className="button" href={api.modelFileUrl(source.versionId)} target="_blank" rel="noreferrer">Öppna exakt IFC-original</a>
       </>}

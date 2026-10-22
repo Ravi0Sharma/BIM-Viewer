@@ -42,7 +42,6 @@ test('live object search keeps a cited note revision after edit, delete and relo
   await page.getByRole('button', { name: 'Objekt', exact: true }).click()
   await page.locator('.wb-model-objects button').filter({ hasText: object.name }).first().click()
   await expect(page.locator('.wb-model-selection code')).toHaveText(object.id)
-  await page.getByRole('button', { name: 'Sök om objektet', exact: true }).click()
   await expect(page.getByRole('button', { name: 'Ta bort objekt från sökurval' })).toBeVisible()
   await page.getByRole('textbox', { name: 'Meddelande' }).fill(token)
 

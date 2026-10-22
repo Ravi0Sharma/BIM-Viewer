@@ -316,7 +316,7 @@ D-061–D-063 bevarar planeringsbesluten. B0/B1 är därefter implementerade enl
 **D-067 — Gemensam lexikal sökning med objekturval och exakt källgeneration.**
 
 - Status: implementerat 22 oktober 2026. Källa: samma beställning, D-061/D-063 och parallell builder/reviewer-granskning.
-- Val/skäl: `search.freeze_scope/rank_frozen` används av läsbar träfflista och chatt. Filgenerationer, metadata, chunktext och anteckningsrevisioner fryses före ranking. Valfritt objectRef validerar modell/version/generation/GUID och begränsar till verkliga länkar; linked/project-notescope och includeNotes är synliga. Explicit tom lista breddas inte.
+- Val/skäl: `search.freeze_scope/rank_frozen` används av läsbar träfflista och chatt. Filgenerationer, metadata, chunktext och anteckningsrevisioner fryses före ranking. D-075 ersätter den manuella antecknings-/objektaktiveringen med automatisk kontext. Valfritt objectRef validerar modell/version/generation/GUID och begränsar till verkliga länkar; linked/project-notescope och includeNotes är synliga. Explicit tom lista breddas inte.
 - Konsekvens: dokument-/modell-/anteckningskällor kan sparas i problem. `Generation.config.manifest` och generationsmedvetna modellroutes bevarar omkonverteringar; nya modellplatser fryser validerad generation även från äldre klient. En gammal generationlös citation visar sparat utdrag/original och okänd generation. Objektval har separat callback, ingen falsk ytträff. UI stage:ar även samma versions generationsbyte och behåller fungerande scen vid fel; arkiverad källa kan öppnas skrivskyddat utan att föras in i nytt sökscope.
 - Kod/beroenden: [search.py](../bim-main/backend/workspace/search.py), [model_generations.py](../bim-main/backend/workspace/model_generations.py), schemas/service/main/worker/intelligence och workspacefrontendens typer, API, chatt, problemkort samt viewport. Ingen ny indexmotor eller extern tjänst.
 - Krav/verifiering: RAG1/RAG2/RAG4, R2.1–R2.3/R4.2, T17/N01/N02/N03/N06/N08; [protokoll](verification.md#d-066d-068--b0b1-22-oktober-2026). Utökar D-059 och genomför B1. Full IFC-semantik, tidsjämförelse, OCR/bilageindex och hybrid är inte genomförda av B0/B1.
@@ -363,7 +363,9 @@ D-061–D-063 bevarar planeringsbesluten. B0/B1 är därefter implementerade enl
 
 **D-072 — Lista rapporterade ärenden strukturerat och kontrollera källnummer före visning.**
 
+
 - Status: implementerat 22 oktober 2026. Källa: användarens ”fixa och testa”, D-071 och läsande audit av missade ärenden.
+- UI-reglagen nedan ersatta av [D-075](#automatisk-kontext-i-chatten); strukturerad listning och källkontroll består.
 - Val/skäl: igenkända frågor om rapporterade/sparade problem och knappen Visa rapporterade problem använder samma frysta ärendeheads, men utan krav på ordpoäng. Deterministiskt svar innehåller titel, status, plats och revisionskälla; dialogomnämnande blir inget ärende. Ingen AI behövs för listningen. Vanlig dokument-/anteckningssökning är fortsatt lexikal.
 - Urval: separat synligt Ärenden i väljer valda underlag eller byggnaden; utkast fryser valet. Objektfilter begränsar fortsatt till explicit objekt, tom explicit fillista ger inga källor och avstängda Anteckningar stoppar listningen. Valt problem är separat explicit kontext och får en numrerad ärenderevisionskälla även utan ordträff. Allmänna listfrågor följer listurvalet, inte ett implicit valt problem.
 - Källkontroll: AI-text buffras före första token tills numrerade hänvisningar är kontrollerade. Felaktiga nummer/länkar ger märkta lokala källutdrag (`sources`); tom evidens utan valt problem besvaras lokalt utan AI. Äldre ogiltiga källnummer renderas utan klickbar länk. Cancel kontrolleras även under buffring. Syntaktisk validering bevisar inte att varje AI-påstående stöds av källans innehåll.
@@ -395,6 +397,28 @@ D-061–D-063 bevarar planeringsbesluten. B0/B1 är därefter implementerade enl
 - Relationer/krav: samma kodomfattning, GitHub-origin och funktionskrav som D-073; [utveckling](development.md#git-och-importhistorik), [kravspårning](traceability.md#versionshantering-av-leveransen-d-073), [verifiering](verification.md#d-074--omfördelad-git-import). Commit-ID ändras eftersom föräldrar och metadata ändras.
 - Verifiering: exakt 47 commits på `main`, 20 på gårdagens datum med enbart backendfiler och 27 idag, identiska författar-/committider, fullständig filpartition/hashkontroll, backup och jämförelse mellan lokal/fjärr-main. Browser, PostgreSQL och liveAI körs inte om för metadataändringen.
 
+## Automatisk kontext i chatten
+
+**D-075 — Låt sammanhanget styra anteckningar och ärenden.**
+
+- Status: implementerat 22 oktober 2026. Källa: användarens skärmbild och besked att valen känns oprofessionella och ska baseras på kontext.
+- Val/skäl: ersätt anteckningskryssruta, separat ärendeurval och listknapp med en diskret Kontext-rad. Anteckningar ingår automatiskt; valt objekt inkluderas när dess version ingår. Källrevisioner förblir synliga och manuellt filurval finns i popover för uttrycklig avgränsning. Det minskar inställningar utan att dölja underlaget.
+- Avgränsning: befintlig svensk ärendeavsikt återanvänds. Allmän listfråga söker byggnaden; lokal hänvisning eller valt objekt håller sökningen lokal. Vanlig textfråga, eget urval och öppna flikar använder länkade anteckningar. Reglerna är ingen generell språkförståelse; namngivna filer väljs fortsatt i filurvalet.
+- Konsekvens/beroenden: `noteScope:auto` läggs till i sök-/chattinput och löses gemensamt i `search` före frysning. API-standard `linked`, explicit tomt urval och includeNotes:false bevaras. Inga nya paket, tabeller eller externa anrop. Objekt och filrevisioner fryses med utkastet; färdig frågetext avgör lokal/allmän ärendelista vid anropet.
+- Kod/krav: ChatPanel.tsx, api.ts, schemas.py, chat_evidence.py och search.py; P1/P2, R2.1–R2.3/R4.2/RAG1/T02/T11/T17. [Kontrakt](data-and-api.md#automatisk-chattkontext-d-075), [spårning](traceability.md#automatisk-chattkontext-d-075), [verifiering](verification.md#d-075--automatisk-chattkontext).
+- Ersätter: D-067:s manuella antecknings-/objektaktivering och D-072:s separata ärendereglage. Deras källor, historik och övriga skydd består; D-059:s uttryckliga filurval behålls.
+
+
+- Status: implementerat 22 oktober 2026; verifiering och kvarvarande begränsningar i [protokollet](real-buildings-verification.md). Källa: användarens begäran om omfattande manuella prov och uttryckliga invändning mot gammalt demoprojekt.
+- Val/skäl: använd DigitalHub/Sixty5 i faktisk browser och jämför 13 IFC-revisioner från DigitalHub/Dental Clinic/Sixty5 mot original. Håll manuella observationer, läsande API, AI-svar och syntetiska regressioner isär; hållna Duplex-facit används inte för ändringar.
+- Rättningar: filtrera erkänd ärendestatus före antal/limit; mappa avgränsade svenska objektord till IFC-typer och normalisera rörformer; sista borttagna kontextfilen ger tomt eget urval. Generiska IFC-flödestyper omklassas inte till rör. PDF-träffar behåller hela sina block och får lägre rankad kontext från samma fysiska sida, efter att en verklig OVK-anmärkning tappats vid blockgräns. Samma totala limit gäller fortsatt.
+- Stora filer: läs oförändrad mesh-JSON ett objekt i taget i frontend i stället för en enda JSON-sträng. Återanvänd converter-kontraktet metadata → avslutande objects-array, browserns TextDecoder/ReadableStream och befintligt atomiskt modellbyte. Avkortad fil avvisas; reader avslutas vid avbrott. Ingen ny databas, endpoint, filrevision eller dependency.
+- Objektkällor: accepterad generation plus GUID räcker för kamerafokus på renderat objekt även när källan saknar punkt. Intern ModelViewTarget skiljs från ModelLocation; sparat problem kräver fortsatt en riktig yta. Avsaknad av punkt beskrivs inte som bevis för saknad geometri. Nya/isolerade samt verkliga skrivblockerade browserprov kontrollerar detta.
+- Konsekvens: Sixty5 VS på 672 852 360 byte visas efter tidigare reproducerade laddningsfel. Geometrin lagras fortsatt för rendering/picking; hög minnesåtgång och lång laddning är inte lösta i allmänhet. Vanliga språkregler är ingen full semantisk sökmotor.
+- Kod/beroenden: `chat_evidence.issue_statuses` → `search.rank_frozen` → records-svar; `search._query_terms` → manifestmetadata; `ChatPanel.removeContext`; `meshStream` → `ModelViewport` staging/commit. [Frontend](frontend.md), [API](data-and-api.md), [beroenden](dependencies.md).
+- Krav/verifiering: R1.3/R2.1–R2.3/R4.2/RAG1/T02/T06/T11/T17; [spårning](traceability.md), [verkliga prov](real-buildings-verification.md), [regressioner](verification.md). Ingen generell fysisk felbedömning eller komplett geometri intygas.
+- AI-prov: det sista konkreta paketet stoppades först av automatisk granskning; användaren godkände därefter uttryckligen 14 lokala verifieringsdialoger och offentliga IFC-/OVK-utdrag till appens OpenAI-anslutning. Omprov stoppades separat och kördes först efter uttryckligt godkännande av nödvändiga omprov efter rättningar. Befintlig nyckel och AI-konfiguration bevaras.
+- Ersätter: D-072/D-075:s oavgränsade statuslistning och D-059:s breddning vid sista borttagna kontextfil. Deras övriga scopes, snapshots och historik bevaras.
 ## Walk mode med planöversikt
 
 **D-077 — Utveckla befintlig förstapersonsvy till ett tydligt gångflöde.**
@@ -439,6 +463,18 @@ D-061–D-063 bevarar planeringsbesluten. B0/B1 är därefter implementerade enl
 - Kod/beroenden: ModelViewport, ViewportHost, App:s aktivstatus, picking samt walk/useWalkNavigation/planImage/WalkControls/WalkMap och viewport-CSS. Inget API-, schema- eller backendbyte. Faktiskt laddade modellrevisioner fortsätter styra chattens källurval.
 - Krav/verifiering: R1.3/R3.1/R3.2/R3.4/R4.3 och T06/T07/T18; fokuserade matematik-/browserprov och läsande verkliga modellprov beskrivs i verifieringen. Reviewerns konkreta fynd och rättningar redovisas där; källgranskning ensam är inget runtimebevis.
 - Ersätter: genomför D-077:s grund, med höjdfiltrerad modellöversikt i stället för kapade väggtoppar och explicit golvbekräftelse när IFC-underlaget inte ger golvklass. Planens övriga avgränsningar består.
+## Tydligt underlag och ofullständiga chattsvar
+
+**D-081 — Visa vad chatten använder och skilj täckning från avslutat svar.**
+
+- Datum/status: 23 oktober 2026, implementerat med godkända avgränsade chattprov; bredare regressionsfel redovisas i [verifieringen](verification.md#d-081--chattens-underlag-och-ofullständiga-svar). Källa: användarens begäran om tydligare chattförväntningar, synligt underlag och ofullständighet, med fortsatt avsaknad av bild från öppna 3D-vyn.
+- Val/skäl: visa en beständig upplysning om textunderlag och att chatten inte ser den öppna 3D-vyn. Varje svar får sitt frysta sökurval och kända begränsningar, eftersom dagens flikar och filtitlar kan ha ändrats sedan frågan. Källutdrag, sparade användaruppgifter och AI-text behåller olika lägesetiketter.
+- Täckning: `searchScope.files` fryser filtitel, revision, typ och versions-ID. `searchCoverage` redovisar resultatgräns, returnerat antal och faktisk avkortning samt befintliga text-/metadata-/bilagebegränsningar. Avsaknad av avkortning betyder inte fullständig rapport, modell eller faktagranskning; lexikal sökning får inget påhittat totalantal.
+- Svarsslut: `completed` betyder normalt avslutad generering/transport, inte komplett kunskap. AI:s längdgräns, innehållsfilter eller strömslut utan normalt stopp ger `incomplete` med orsak. Giltig deltext behålls; stopp och fel märks tydligt. Äldre svar utan sparad metadata får en uttrycklig upplysning i stället för dagens urval som ersättning.
+- Relationer: `search.freeze_scope/rank_frozen` → sparat meddelande → första citations-SSE, slutligt done och historik/retry → ChatPanel. Inga nya paket, endpoints eller databasmigreringar; tillägg i befintliga JSON-fält. Ingen viewportbild, modellgeometri, OCR eller geometrisk felanalys införs.
+- Kod/krav: search.py, main.py, ChatPanel och klientens typer/API; P3/R2.1–R2.3/R4.2/RAG1/RAG4 samt T02/T03/T11/T17. [API](data-and-api.md#chattens-underlag-och-svarsslut-d-081), [frontend](frontend.md#chattens-underlag-och-ofullständiga-svar-d-081), [spårning](traceability.md#chattens-underlag-och-ofullständiga-svar-d-081).
+- Ersätter: inget urvals-/historikbeslut. Kompletterar D-059/D-067/D-072/D-075/D-076 med synlig avgränsning och sanningsenlig slutstatus. Representativ svarskvalitet och full söktäckning kvarstår som separata prov.
+
 
 - Datum/status: 23 oktober 2026, implementerat; körresultat redovisas i [verifieringen](verification.md#d-082--chatt-i-byggnadsöversikten). Källa: användarens begäran ”i byggnad översikt bör chatten forfrande vara kvar som chatt versionen” med skärmbild av översikten.
 - Val/skäl: behåll befintlig ChatPanel och breddreglage i App:s gemensamma skal, så att chatt finns tillgänglig både vid filöversikt och arbete. Ingen separat chatt eller nytt kontextläge behövs.

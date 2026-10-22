@@ -10,8 +10,43 @@ type Props = {
   activeVersionIds: string[]; openVersionIds: string[]; selectedObject: ObjectSelection | null; aiMode: string; onSource: (source: ChatSource) => void; onRefresh: () => Promise<void>
 }
 const scopeLabels: Record<ChatScope, string> = { active: 'Aktuell flik', open: 'Öppna flikar', all: 'Allt projektinnehåll', manual: 'Eget urval' }
-type NoteScope = 'linked' | 'project'
+type NoteScope = 'auto' | 'linked' | 'project'
 type DraftFilters = { objectRef?: ObjectRef; includeNotes: boolean; noteScope: NoteScope }
+
+function MessageEvidence({ message }: { message: Message }) {
+  const scope = message.searchScope; const coverage = message.searchCoverage
+  const unfinished = ['interrupted', 'failed', 'incomplete'].includes(message.status)
+  const reason = message.status === 'interrupted' ? 'Svaret stoppades.' : message.status === 'failed' ? 'Svaret kunde inte slutföras.'
+    : message.incompleteReason === 'length' ? 'Svaret nådde sin längdgräns.'
+    : message.incompleteReason === 'empty-response' ? 'AI-tjänsten lämnade inget svar.'
+    : message.incompleteReason === 'content_filter' ? 'Svaret avbröts av AI-tjänstens innehållsfilter.' : 'AI-tjänsten avslutade inte svaret.'
+  const pagesWithoutText = coverage?.files?.reduce((count, file) => count + (file.pagesWithoutText?.length ?? 0), 0) ?? 0
+  const fileLabel = (versionId: string) => {
+    const file = scope?.files?.find(file => file.versionId === versionId)
+    return file ? `${file.title} · ${file.revision}` : `Filrevision ${versionId}`
+  }
+  return <div className="message-evidence">
+    {unfinished && <p className="message-evidence-warning"><strong>Ofullständigt svar.</strong> {reason}</p>}
+    {message.status !== 'streaming' && !message.citations.length && !message.issueContext && message.mode !== 'calculation' && <p className="message-evidence-warning">Inga källutdrag är sparade för svaret.</p>}
+    {coverage?.truncated && <p className="message-evidence-warning">Källistan är begränsad: {coverage.returnedCount ?? message.citations.length} {(coverage.returnedCount ?? message.citations.length) === 1 ? 'träff visas' : 'träffar visas'}{coverage.queryKind === 'issues' && coverage.issueCount !== undefined ? ` av ${coverage.issueCount}` : ''}. Fler träffar finns.</p>}
+    {pagesWithoutText > 0 && <p className="message-evidence-warning">{pagesWithoutText} {pagesWithoutText === 1 ? 'sida saknar' : 'sidor saknar'} sökbar text.</p>}
+    {coverage?.files?.some(file => file.status === 'index-unavailable') && <p className="message-evidence-warning">Sökindex saknas för delar av underlaget.</p>}
+    {coverage ? <p>Sökningen ger ett urval. Svarets fullständighet är inte verifierad.</p> : message.status !== 'streaming' && <p>Täckning okänd för detta svar.</p>}
+    {(scope || coverage || message.issueContext) && <details className="message-evidence-details"><summary>Sökningens underlag och begränsningar</summary>
+      {scope && <><p>Fryst sökurval. En vald fil behöver inte ha gett källutdrag.</p>
+        {scope.versionIds.length ? <ul>{scope.versionIds.map(versionId => <li key={versionId}>{fileLabel(versionId)}</li>)}</ul> : <p>Inga filer i sökurvalet.</p>}
+        {scope.objectRef && <p>Valt objekt: {scope.objectRef.objectId}</p>}
+        {scope.includeNotes && <p>Anteckningar: {scope.noteScope === 'project' ? 'hela byggnaden' : 'kopplade till urvalet'}{coverage?.noteCount !== undefined ? ` · ${coverage.noteCount} sparade revisioner` : ''}.</p>}
+      </>}
+      {message.issueContext && <p>Valt problem: {message.issueContext.title ?? 'Namnlöst problem'}{message.issueContext.entityRevision !== undefined ? ` · sparad revision ${message.issueContext.entityRevision}` : ''}.</p>}
+      {coverage?.queryKind === 'issues' && coverage.issueCount !== undefined && <p>Rapporterade problem i sökurvalet: {coverage.issueCount}.</p>}
+      {coverage?.limitation && <p>{coverage.limitation}</p>}
+      {coverage?.files?.map(file => <p key={file.versionId}><strong>{fileLabel(file.versionId)}</strong>: {file.limitation ?? (file.status === 'index-unavailable' ? 'Sökindex saknas.' : file.kind === 'model' ? 'Modelluppgifter; ingen geometrisk felanalys.' : 'Sökbar dokumenttext; bilder analyseras inte.')}{!!file.ocrPages?.length && ` ${file.ocrPages.length} sidor med OCR-text; kontrollera mot original.`}{!!file.ocrGaps?.length && ` OCR-luckor på ${file.ocrGaps.length} sidor.`}{!!file.pagesWithoutText?.length && ` ${file.pagesWithoutText.length} sidor saknar sökbar text.`}</p>)}
+      {coverage?.noteContent && <p>{coverage.noteContent}</p>}
+      {coverage?.attachmentContent && <p>{coverage.attachmentContent}</p>}
+    </details>}
+  </div>
+}
 
 export function ChatPanel({ buildingId, conversations, documents, models, selectedIssue, selectedObject, activeVersionIds, openVersionIds, aiMode, onSource, onRefresh }: Props) {
   const [conversationId, setConversationId] = useState<string | null>(conversations[0]?.id ?? null)
@@ -21,9 +56,7 @@ export function ChatPanel({ buildingId, conversations, documents, models, select
   const [scopeMode, setScopeMode] = useState<ChatScope>('active'); const [manualScope, setManualScope] = useState<string[]>([])
   const [draftScope, setDraftScope] = useState<string[] | null>(null); const [showScope, setShowScope] = useState(false)
   const [issueContext, setIssueContext] = useState(true)
-  const [includeNotes, setIncludeNotes] = useState(true)
-  const [noteScope, setNoteScope] = useState<NoteScope | null>(null)
-  const [objectContext, setObjectContext] = useState<ObjectRef | undefined>()
+  const [dismissedObject, setDismissedObject] = useState<string | null>(null)
   const [draftFilters, setDraftFilters] = useState<DraftFilters | null>(null)
   const [searchResult, setSearchResult] = useState<{ question: string; data: api.SearchResult } | null>(null)
   const [searching, setSearching] = useState(false)
@@ -34,11 +67,14 @@ export function ChatPanel({ buildingId, conversations, documents, models, select
   const contextItems = chatContextItems(documents, models)
   const versionIds = draftScope ?? resolveChatScope(scopeMode, contextItems, activeVersionIds, openVersionIds, manualScope)
   const scopedItems = versionIds.map(id => contextItems.find(item => item.id === id)).filter(item => !!item)
-  const filters: DraftFilters = draftFilters ?? { objectRef: objectContext, includeNotes, noteScope: noteScope ?? (scopeMode === 'all' ? 'project' : 'linked') }
+  const objectKey = selectedObject ? JSON.stringify([selectedObject.versionId, selectedObject.objectId, selectedObject.indexGenerationId]) : null
+  const objectContext: ObjectRef | undefined = selectedObject && objectKey !== dismissedObject && versionIds.includes(selectedObject.versionId)
+    ? { versionId: selectedObject.versionId, objectId: selectedObject.objectId, indexGenerationId: selectedObject.indexGenerationId } : undefined
+  const automaticNoteScope = (mode: ChatScope): NoteScope => mode === 'active' ? 'auto' : mode === 'all' ? 'project' : 'linked'
+  const filters: DraftFilters = draftFilters ?? { objectRef: objectContext, includeNotes: true, noteScope: automaticNoteScope(scopeMode) }
   const hasContext = versionIds.length > 0 || Boolean(selectedIssue && issueContext) || (scopeMode === 'all' && filters.includeNotes)
   const requestScope = () => ({ versionIds: !versionIds.length && scopeMode === 'all' ? undefined : [...versionIds], ...structuredClone(filters) })
-  const label = (source: ChatSource) => sourceLabel(source, documents, models)
-  useEffect(() => { setObjectContext(undefined) }, [selectedObject?.versionId, selectedObject?.objectId, selectedObject?.indexGenerationId])
+  const label = (source: ChatSource) => sourceLabel(source, source.title && 'revision' in source && source.revision ? [] : documents, source.title && 'revision' in source && source.revision ? [] : models)
 
   const updateInput = (value: string) => {
     if (value.length && !input.length) { setDraftScope([...versionIds]); setDraftFilters(structuredClone(filters)) }
@@ -48,24 +84,14 @@ export function ChatPanel({ buildingId, conversations, documents, models, select
   const changeScope = (mode: ChatScope, ids = manualScope) => {
     const next = resolveChatScope(mode, contextItems, activeVersionIds, openVersionIds, ids)
     const objectRef = filters.objectRef && next.includes(filters.objectRef.versionId) ? filters.objectRef : undefined
-    if (!objectRef) setObjectContext(undefined)
     setScopeMode(mode); setManualScope(ids)
     setDraftScope(input.length ? next : null)
-    if (input.length) setDraftFilters({ ...filters, objectRef, noteScope: noteScope ?? (mode === 'all' ? 'project' : 'linked') })
+    if (input.length) setDraftFilters({ ...filters, objectRef, noteScope: automaticNoteScope(mode) })
   }
-  const searchObject = () => {
-    if (!selectedObject) return
-    const { versionId, objectId, indexGenerationId } = selectedObject
-    const objectRef = { versionId, objectId, indexGenerationId }
-    setObjectContext(objectRef); setScopeMode('manual'); setManualScope([versionId]); setDraftScope(input.length ? [versionId] : null)
-    if (input.length) setDraftFilters({ ...filters, objectRef, noteScope: 'linked' })
-    textarea.current?.focus()
-  }
-  const removeObject = () => { setObjectContext(undefined); if (draftFilters) setDraftFilters({ ...draftFilters, objectRef: undefined }) }
-  const toggleNotes = (checked: boolean) => { setIncludeNotes(checked); if (draftFilters) setDraftFilters({ ...draftFilters, includeNotes: checked }) }
+  const removeObject = () => { const object = filters.objectRef; setDismissedObject(object ? JSON.stringify([object.versionId, object.objectId, object.indexGenerationId]) : null); if (draftFilters) setDraftFilters({ ...draftFilters, objectRef: undefined }) }
   const removeContext = (id: string) => {
     const remaining = versionIds.filter(versionId => versionId !== id)
-    changeScope(remaining.length ? 'manual' : 'all', remaining)
+    changeScope('manual', remaining)
   }
   const toggleContext = (id: string) => changeScope('manual', versionIds.includes(id) ? versionIds.filter(versionId => versionId !== id) : [...versionIds, id])
 
@@ -103,7 +129,7 @@ export function ChatPanel({ buildingId, conversations, documents, models, select
     await stop(); setError('')
     try {
       const conversation = await api.createConversation(buildingId)
-      setConversationId(conversation.id); setInput(''); setScopeMode('active'); setNoteScope(null); setManualScope([]); setDraftScope(null); setDraftFilters(null); setObjectContext(undefined); setSearchResult(null); setShowScope(false)
+      setConversationId(conversation.id); setInput(''); setScopeMode('active'); setDismissedObject(null); setManualScope([]); setDraftScope(null); setDraftFilters(null); setSearchResult(null); setShowScope(false)
       await onRefresh(); textarea.current?.focus()
     } catch (error) { setError((error as Error).message) }
   }
@@ -129,7 +155,7 @@ export function ChatPanel({ buildingId, conversations, documents, models, select
         if (data.messageId) pending.messageId = data.messageId
         setMessages(items => items.map(message => message.requestId === id && message.role === 'assistant' ? {
           ...message, id: data.messageId ?? message.id,
-          ...(eventName === 'citations' ? { citations: data.citations ?? [], mode: data.mode ?? message.mode } : {}),
+          ...(eventName === 'citations' ? { citations: data.citations ?? [], mode: data.mode ?? message.mode, searchScope: data.searchScope, searchCoverage: data.searchCoverage, issueContext: data.issueContext } : {}),
           ...(eventName === 'token' ? { content: message.content + (data.token ?? '') } : {}),
           ...(eventName === 'done' && data.message ? data.message : {}),
           ...(eventName === 'done' ? { status: data.status ?? data.message?.status ?? 'completed' } : {}),
@@ -159,23 +185,23 @@ export function ChatPanel({ buildingId, conversations, documents, models, select
   return <aside className="chat-panel" aria-label="Dokumentchatt">
     <header className="chat-header"><div><MessageSquare size={15} /><strong>Chatt</strong><span className="muted">med dina underlag</span></div><button className="icon-button" title="Ny konversation" aria-label="Ny konversation" onClick={newConversation}><Plus size={16} /></button></header>
     <div className="conversation-bar"><select aria-label="Konversation" value={conversationId ?? ''} disabled={loading} onChange={event => void chooseConversation(event.target.value)}><option value="" disabled>Ny konversation</option>{conversations.map(conversation => <option key={conversation.id} value={conversation.id}>{conversation.title || 'Konversation'}</option>)}</select><ChevronDown size={12} /></div>
+    <p className="chat-knowledge">Söker i text, modelluppgifter och anteckningar. <strong>Ingen bild av den öppna 3D-vyn skickas till chatten.</strong></p>
     <div className="chat-messages" ref={scroll} aria-live="polite" aria-busy={streaming}>
-      {loading ? <div className="quiet-state">Hämtar konversation…</div> : !messages.length ? <div className="chat-empty"><span className="empty-chat-icon"><MessageSquare size={23} strokeWidth={1.4} /></span><h2>Fråga dina underlag.</h2><p>Sök i modeller, rapporter och ritningar. Varje källa öppnas i rätt revision.</p><div className="chat-suggestions"><button onClick={() => { updateInput('Vilka problem beskrivs i rapporterna?'); textarea.current?.focus() }}>Hitta problem i rapporterna <ArrowUp size={13} /></button><button onClick={() => { updateInput('Sammanfatta underlagen och ange källor.'); textarea.current?.focus() }}>Sammanfatta med källor <ArrowUp size={13} /></button></div></div> : messages.map(message => <article className={`chat-message ${message.role}`} key={message.id}>
-        {message.role === 'user' ? <div className="user-message">{message.content}</div> : <><div className="assistant-label"><span>{(message.mode ?? aiMode) === 'sources' || message.mode === 'source_only' || message.mode === 'extracts' || message.mode === 'retrieval' ? 'Källutdrag' : message.mode === 'records' ? 'Rapporterade problem' : 'Byggblick'}</span>{message.status === 'streaming' && <span className="typing-dot" />}</div><div className="message-content"><ReactMarkdown components={{ a: ({ href, children }) => { const match = href?.match(/^#source-(\d+)$/); const source = match ? message.citations[Number(match[1]) - 1] : null; const isCitation = Boolean(match || href?.includes('#source-') || /^\d+$/.test(String(children))); return source ? <button className="inline-citation" onClick={() => onSource(source)} title={label(source)}>{children}</button> : isCitation ? <span title="Hänvisningen saknar giltig källa">{children}</span> : <a href={href} target="_blank" rel="noreferrer">{children}</a> } }}>{message.content.replace(/\[(\d+)\](?!\()/g, '[$1](#source-$1)') || (message.status === 'streaming' ? 'Söker i underlagen…' : message.status === 'failed' ? 'Svaret kunde inte slutföras.' : 'Svaret stoppades.')}</ReactMarkdown></div>{message.citations.length > 0 && <div className="message-sources"><span className="eyebrow">Underlag · {message.citations.length}</span>{message.citations.map((source, index) => <button className="source-card" key={index} onClick={() => onSource(source)}>{'kind' in source && source.kind === 'model' ? <Box size={14} /> : <FileText size={14} />}<span>{label(source)}</span><span className="source-number">{index + 1}</span></button>)}</div>}{['interrupted', 'failed'].includes(message.status) && <span className="message-state">{message.status === 'interrupted' ? 'Stoppat' : 'Ofullständigt svar'}</span>}</>}
+      {loading ? <div className="quiet-state">Hämtar konversation…</div> : !messages.length ? <div className="chat-empty"><span className="empty-chat-icon"><MessageSquare size={23} strokeWidth={1.4} /></span><h2>Fråga dina underlag.</h2><p>Sök i text från rapporter och ritningar, modelluppgifter och sparade anteckningar. Källorna öppnas i rätt revision.</p><div className="chat-suggestions"><button onClick={() => { updateInput('Vilka problem beskrivs i rapporterna?'); textarea.current?.focus() }}>Hitta problem i rapporterna <ArrowUp size={13} /></button><button onClick={() => { updateInput('Sammanfatta underlagen och ange källor.'); textarea.current?.focus() }}>Sammanfatta med källor <ArrowUp size={13} /></button></div></div> : messages.map(message => <article className={`chat-message ${message.role}`} key={message.id}>
+        {message.role === 'user' ? <div className="user-message">{message.content}</div> : <><div className="assistant-label"><span>{(message.mode ?? aiMode) === 'sources' || message.mode === 'source_only' || message.mode === 'extracts' || message.mode === 'retrieval' ? 'Källutdrag' : message.mode === 'records' ? 'Rapporterade problem' : message.mode === 'calculation' ? 'Modellberäkning' : 'Byggblick'}</span>{message.status === 'streaming' && <span className="typing-dot" />}</div><MessageEvidence message={message} /><div className="message-content"><ReactMarkdown components={{ a: ({ href, children }) => { const match = href?.match(/^#source-(\d+)$/); const source = match ? message.citations[Number(match[1]) - 1] : null; const isCitation = Boolean(match || href?.includes('#source-') || /^\d+$/.test(String(children))); return source ? <button className="inline-citation" onClick={() => onSource(source)} title={label(source)}>{children}</button> : isCitation ? <span title="Hänvisningen saknar giltig källa">{children}</span> : <a href={href} target="_blank" rel="noreferrer">{children}</a> } }}>{message.content.replace(/\[(\d+)\](?!\()/g, '[$1](#source-$1)') || (message.status === 'streaming' ? 'Söker i underlagen…' : message.status === 'interrupted' ? 'Svaret stoppades.' : ['failed', 'incomplete'].includes(message.status) ? 'Svaret kunde inte slutföras.' : 'Inget svar returnerades.')}</ReactMarkdown></div>{message.citations.length > 0 && <div className="message-sources"><span className="eyebrow">Källunderlag för svaret · {message.citations.length}</span>{message.citations.map((source, index) => <button className="source-card" key={index} onClick={() => onSource(source)}>{'kind' in source && source.kind === 'model' ? <Box size={14} /> : <FileText size={14} />}<span>{label(source)}</span><span className="source-number">{index + 1}</span></button>)}</div>}</>}
       </article>)}
-      {searchResult && <section className="chat-message assistant" aria-label="Sökträffar utan AI"><div className="assistant-label">Sökträffar · utan AI</div><p>{searchResult.question}</p>{searchResult.data.coverage?.queryKind === 'issues' && <p>Rapporterade problem i urvalet: {searchResult.data.coverage.issueCount}. Visar {searchResult.data.results.length}.</p>}{searchResult.data.coverage && <details><summary>Urval och täckning</summary><p>{searchResult.data.coverage.noteCount ?? 0} anteckningsrevisioner i urvalet.</p><p>{searchResult.data.coverage.noteContent}</p><p>{searchResult.data.coverage.attachmentContent}</p>{searchResult.data.coverage.files?.map(file => <p key={file.versionId}>{contextItems.find(item => item.id === file.versionId)?.title ?? 'Underlag'}: {file.limitation ?? 'Sökning i textlagret.'}{!!file.pagesWithoutText?.length && ` ${file.pagesWithoutText.length} sidor saknar sökbar text.`}</p>)}</details>}{searchResult.data.results.length ? <div className="message-sources">{searchResult.data.results.map((source, index) => <button className="source-card" key={index} onClick={() => onSource(source)}>{isModelSource(source) ? <Box size={14} /> : <FileText size={14} />}<span>{label(source)}<small style={{ display: 'block', whiteSpace: 'pre-wrap' }}>{source.excerpt}</small></span></button>)}</div> : <p>Inga matchande källor i urvalet.</p>}</section>}
+      {searchResult && <section className="chat-message assistant" aria-label="Sökträffar utan AI"><div className="assistant-label">Sökträffar · utan AI</div><p>{searchResult.question}</p>{searchResult.data.calculationAnswer && <div className="message-content"><ReactMarkdown>{searchResult.data.calculationAnswer}</ReactMarkdown></div>}{searchResult.data.coverage?.queryKind === 'issues' && <p>Rapporterade problem i urvalet: {searchResult.data.coverage.issueCount}. Visar {searchResult.data.results.length}.</p>}{searchResult.data.coverage && <details><summary>Urval och täckning</summary><p>{searchResult.data.coverage.noteCount ?? 0} anteckningsrevisioner i urvalet.</p><p>{searchResult.data.coverage.noteContent}</p><p>{searchResult.data.coverage.attachmentContent}</p>{searchResult.data.coverage.files?.map(file => <p key={file.versionId}>{contextItems.find(item => item.id === file.versionId)?.title ?? 'Underlag'}: {file.limitation ?? 'Sökning i textlagret.'}{!!file.ocrPages?.length && ` ${file.ocrPages.length} sidor med OCR-text; kontrollera mot original.`}{!!file.ocrGaps?.length && ` OCR-luckor på ${file.ocrGaps.length} sidor.`}{!!file.pagesWithoutText?.length && ` ${file.pagesWithoutText.length} sidor saknar sökbar text.`}</p>)}</details>}{searchResult.data.results.length ? <div className="message-sources">{searchResult.data.results.map((source, index) => <button className="source-card" key={index} onClick={() => onSource(source)}>{isModelSource(source) ? <Box size={14} /> : <FileText size={14} />}<span>{label(source)}<small style={{ display: 'block', whiteSpace: 'pre-wrap' }}>{source.excerpt}</small></span></button>)}</div> : <p>Inga matchande källor i urvalet.</p>}</section>}
     </div>
     {error && <div className="inline-error" role="alert">{error}<button className="icon-button" aria-label="Stäng felmeddelande" onClick={() => setError('')}><X size={13} /></button></div>}
     <div className="chat-compose-wrap">
-      <div className="chat-context"><button className={`context-button ${scopeMode !== 'active' ? 'selected' : ''}`} aria-label="Välj underlag för frågan" aria-expanded={showScope} aria-controls="chat-scope-picker" onClick={() => setShowScope(!showScope)}><FileText size={12} />{scopeLabels[scopeMode]}<ChevronDown size={11} /></button>{selectedIssue && issueContext && <span className="context-chip" title={selectedIssue.title}>Valt problem<button aria-label="Ta bort problem från chattkontext" onClick={() => setIssueContext(false)}><X size={11} /></button></span>}{selectedIssue && !issueContext && <button className="text-button" onClick={() => setIssueContext(true)}>+ valt problem</button>}</div>
-      <div className="chat-context">{selectedObject && !filters.objectRef && <button className="text-button" onClick={searchObject}><Search size={12} />Sök om objektet</button>}{filters.objectRef && <span className="context-chip" title={filters.objectRef.objectId}>Objekt: {filters.objectRef.objectId}<button aria-label="Ta bort objekt från sökurval" onClick={removeObject}><X size={11} /></button></span>}<label className="text-button"><input type="checkbox" aria-label="Sök i anteckningar" checked={filters.includeNotes} onChange={event => toggleNotes(event.target.checked)} />Anteckningar</label></div>
-      <div className="chat-context"><label className="text-button">Ärenden i <select aria-label="Ärendeurval" value={filters.noteScope} disabled={!filters.includeNotes || Boolean(filters.objectRef)} onChange={event => { const value = event.target.value as NoteScope; setNoteScope(value); if (draftFilters) setDraftFilters({ ...draftFilters, noteScope: value }) }}><option value="linked">Valda underlag</option><option value="project">Hela byggnaden</option></select></label>{filters.objectRef && <span className="muted">Begränsat till valt objekt</span>}<button className="text-button" disabled={!filters.includeNotes} onClick={() => { updateInput('Vilka rapporterade problem finns?'); textarea.current?.focus() }}>Visa rapporterade problem</button></div>
-      <div className="chat-context-sources" aria-label="Valda underlag">{scopedItems.map(item => <span className="context-chip context-source-chip" key={item.id} title={`${item.title} · ${item.revision}`}>
+      <div className="chat-context chat-context-bar"><button className="context-button" aria-label="Välj underlag för frågan" aria-expanded={showScope} aria-controls="chat-scope-picker" onClick={() => setShowScope(!showScope)}><FileText size={12} />Kontext<ChevronDown size={11} /></button><span className="chat-context-hint">{scopeMode === 'active' ? 'Frågan, valda filer och valt objekt' : scopeLabels[scopeMode]}</span></div>
+      {(selectedIssue || filters.objectRef) && <div className="chat-context chat-context-selection">{selectedIssue && issueContext && <span className="context-chip" title={selectedIssue.title}>Valt problem<button aria-label="Ta bort problem från chattkontext" onClick={() => setIssueContext(false)}><X size={11} /></button></span>}{selectedIssue && !issueContext && <button className="text-button" onClick={() => setIssueContext(true)}>+ valt problem</button>}{filters.objectRef && <span className="context-chip" title={filters.objectRef.objectId}>Objekt: {filters.objectRef.objectId}<button aria-label="Ta bort objekt från sökurval" onClick={removeObject}><X size={11} /></button></span>}</div>}
+      <div className="chat-context-sources" aria-label="Filer i sökurvalet">{scopedItems.map(item => <span className="context-chip context-source-chip" key={item.id} title={`${item.title} · ${item.revision}`}>
         {item.kind === 'model' ? <Box size={11} /> : <FileText size={11} />}<span>{item.title} · {item.revision}</span><button aria-label={`Ta bort ${item.title} · ${item.revision} från chattkontext`} onClick={() => removeContext(item.id)}><X size={11} /></button>
       </span>)}</div>
       {!versionIds.length && <p className="chat-context-empty">Inga färdiga underlag i valet. Välj andra underlag.</p>}
       {showScope && <div id="chat-scope-picker" className="scope-picker" role="dialog" aria-label="Underlag i frågan" onKeyDown={event => { if (event.key === 'Escape') setShowScope(false) }}>
-        <div className="scope-heading"><strong>Underlag i frågan</strong><span>{versionIds.length} valda</span></div>
+        <div className="scope-heading"><strong>Underlag i frågan</strong><span>{versionIds.length} valda</span></div><p className="scope-context-note">Valda filer avgränsar sökningen; hela filerna skickas inte till AI. Anteckningar och ärenden söks automatiskt. Frågan och valt objekt avgränsar sökningen. Ett eget filurval begränsar även anteckningar.</p>
         <div className="scope-modes" role="radiogroup" aria-label="Sök i">{(Object.keys(scopeLabels) as ChatScope[]).map(mode => <label key={mode}><input type="radio" name="chat-scope" aria-label={scopeLabels[mode]} value={mode} checked={scopeMode === mode} onClick={() => { if (scopeMode === mode) changeScope(mode, mode === 'manual' ? [...versionIds] : manualScope) }} onChange={() => changeScope(mode, mode === 'manual' ? [...versionIds] : manualScope)} />{scopeLabels[mode]}{mode === 'active' && <small>Automatiskt</small>}</label>)}</div>
         {!contextItems.length && <p>Inga underlag uppladdade.</p>}
         <div className="scope-items">{[...documents.map(document => ({ id: document.id, title: document.title, kind: 'document' as const })), ...models.map(model => ({ id: model.id, title: model.title, kind: 'model' as const }))].map(owner => <div className="scope-document" key={`${owner.kind}-${owner.id}`}><strong>{owner.kind === 'model' ? <Box size={12} /> : <FileText size={12} />}{owner.title}</strong>{contextItems.filter(item => item.ownerId === owner.id && item.kind === owner.kind).map(item => <label key={item.id}><input type="checkbox" aria-label={`${item.title} · ${item.revision}`} checked={versionIds.includes(item.id)} disabled={!item.ready} onChange={() => toggleContext(item.id)} />{item.revision}<span>{chatContextStatus(item)}{item.current ? ' · aktuell' : ''}</span></label>)}</div>)}</div>

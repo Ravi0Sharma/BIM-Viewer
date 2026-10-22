@@ -30,6 +30,12 @@ State ligger i små React-komponenter med props och callbacks. Den tidigare för
 
 Byggnadsval, biblioteksvisning och chattbredd lagras i `localStorage`. Projektdata och konversationer sparas på servern. Öppna flikar och ett osparat problemutkast återskapas inte efter omladdning; webbläsaren varnar när arbetsytan har osparade ändringar. Filobjekt väntar i minnet tills uppladdningen har kvitterats.
 
+## Chattens underlag och ofullständiga svar, D-081
+
+Chatten förklarar beständigt att den använder sökbara textutdrag, modellmetadata och sparade anteckningar. Den får ingen bild av den öppna 3D-vyn. Källkort visar de faktiskt valda utdragen; svarets underlagsdetalj visar frågans frysta filrevisioner, objekt-/anteckningsurval och kända begränsningar. Nya flikval eller ändrade filtitlar ändrar inte ett sparat svars beskrivning. Äldre svar utan sådan metadata märks som okända i den delen.
+
+Transportstatus och söktäckning visas separat. Avkortade träffar, textsaknade PDF-sidor, enbart konverterad modellmetadata och oindexerade bilagor begränsar underlaget även efter ett normalt avslutat svar. `incomplete` med orsak, stopp och fel märks vid deltexten; `completed` påstår inte att svaret täcker allt. Sök utan AI behåller sin separata detalj för urval och täckning. [Kontrakt](data-and-api.md#chattens-underlag-och-svarsslut-d-081), [körstatus](verification.md#d-081--chattens-underlag-och-ofullständiga-svar).
+
 ## Chatt och exakta källor
 
 1. Ett sparat samtal öppnas med `GET /conversations/{id}/messages`. Ett nytt skapas på servern innan första frågan.
@@ -39,11 +45,13 @@ Byggnadsval, biblioteksvisning och chattbredd lagras i `localStorage`. Projektda
 5. Klick på `[N]` eller ett källkort öppnar exakt `documentId + versionId + page`. En ny interaktion får ett nytt `requestId` även om samma källa klickas igen.
 6. Fliknyckel, fil-URL och PDF-visare är versionsbundna. En källa från revision A fortsätter öppna A när revision B blir aktuell.
 
-D-072 visar separat Ärenden i: Valda underlag / Hela byggnaden samt Visa rapporterade problem. Valet fryses med utkastet, kan ändras uttryckligt och är oberoende av dokumentfliken; vid objektfilter visas objektbegränsningen och väljaren låses. Avstängda Anteckningar inaktiverar listkontrollerna. `records` märks Rapporterade problem. Ogiltiga eller äldre påhittade källnummer visas som text, utan vanlig ankarlänk. AI-textens första token väntar på serverns referenskontroll; källor/stopp finns direkt. Se [kontrakt](data-and-api.md#ärendelista-och-källkontroll-d-072).
+D-075 ersätter D-072:s separata anteckningskryssruta, ärendeurval och listknapp med en kompakt **Kontext**-rad. Anteckningar inkluderas automatiskt; byggnadens rapporterade problem hittas genom vanliga listfrågor. Lokal hänvisning (t.ex. ”i denna ritning”) begränsar ärenden till underlaget. Verkligt valt objekt följer med automatiskt när dess version ingår; × kan ta bort objektet. Manuellt filurval finns kvar i kontextpopover och begränsar även anteckningar. Det frysta utkastet behåller objekt och revisioner vid nytt val/flikbyte. Se [kontrakt och begränsningar](data-and-api.md#automatisk-chattkontext-d-075).
+
+`records` märks Rapporterade problem. Ogiltiga eller äldre påhittade källnummer visas som text, utan vanlig ankarlänk. AI-textens första token väntar på serverns referenskontroll; källor/stopp finns direkt.
 
 Serverns standardläge `sources` visas som **Källutdrag**. Det är sökta textutdrag, inget AI-genererat svar. `openai` är separat konfiguration. Svar och källor sparas av backend; en sidomladdning återläser dem. Sökningen i nya backend är lexikal, inte den gamla appens embeddings/FTS-hybrid.
 
-D-067 tillför **Sök** utan AI via samma backendfunktion som chatten, synligt val för anteckningar och **Sök om objektet** efter verkligt objektval. Objektref går via separat callback från modellvyn; den ersätter ingen geometriskt verifierad problemplats. Objekt-/fil-/anteckningsurval fryses med frågeutkastet och rensas enligt vald automatik vid nytt val, utan att en redan skriven fråga tyst ändras. Projektsökning kan inkludera Ej placerade; övriga urval söker uttryckligt länkade anteckningar.
+D-067 tillför **Sök** utan AI via samma backendfunktion som chatten, anteckningssökning och objektkontext. D-075 inkluderar dessa automatiskt efter verkligt objektval i stället för separata reglage. Objektref går via separat callback från modellvyn; den ersätter ingen geometriskt verifierad problemplats. Objekt-/fil-/anteckningsurval fryses med frågeutkastet och rensas enligt vald automatik vid nytt val, utan att en redan skriven fråga tyst ändras. Projektsökning kan inkludera Ej placerade; övriga urval söker uttryckligt länkade anteckningar.
 
 Anteckningskällor öppnar skrivskyddad sparad revision med dåvarande bilagelänkar, även efter ändring/radering. Modellkällor och sparade modellplatser använder exakt generation. En ny scen stage:as före byte, även vid omkonvertering av samma version; hämtfel behåller föregående fungerande geometri. Äldre modellkälla utan generation visas som sparat utdrag/original med okänd generation. Modellpicking/capture sparar faktisk visad generation och gamla geometriska val återanvänds inte vid källklick. Källunionen omfattar även sparade problems underlag. Efter bilageuppladdning läser redigeraren ny problemrevision före nästa sparning.
 
@@ -55,7 +63,7 @@ Arkiverad modellkälla får en tillfällig skrivskyddad visningspost; arkiverad 
 
 ## Chattkontext och projektinnehåll
 
-D-059 visar dokument-/modellnamn och exakta revisioner som borttagbara brickor ovanför skrivfältet. Väljaren listar alla projektinnehållets dokument och modeller med revisionsstatus, även oöppnade filer och modeller vars geometri inte laddats. Fyra lägen finns:
+D-059, med D-075:s kompakta kontextrad, visar dokument-/modellnamn och exakta revisioner som borttagbara brickor ovanför skrivfältet. Väljaren listar alla projektinnehållets dokument och modeller med revisionsstatus, även oöppnade filer och modeller vars geometri inte laddats. Fyra lägen finns:
 
 - **Aktuell flik** är standard: dokumentflikens exakta revision, båda revisionerna i jämförelse eller den samordnade modellvyns faktiskt laddade revisioner.
 - **Öppna flikar** förenar och deduplicerar dessa revisioner över alla öppna flikar.

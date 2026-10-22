@@ -63,6 +63,14 @@ D-066–D-068 implementerar schema 2, bevarade anteckningsrevisioner/bilagor, mo
 ## Rapporterade ärenden i chatten, D-072
 
 D-071:s granskning följdes av strukturerad ärendelista, separat synligt ärendeurval, revisionskälla för valt problem och källnummerkontroll före AI-text. [Kontrakt](data-and-api.md#ärendelista-och-källkontroll-d-072), [körbevis](verification.md#d-072--ärendechatt-och-källkontroll-22-oktober-2026). Referensidentitet kontrolleras; generell semantisk faktagranskning och visuell röranalys återstår.
+## Automatisk chattkontext, D-075
+
+Kontext-raden ersätter separata val för anteckningar och ärenden. Fråga, underlag och valt objekt styr sökningen; manuellt filurval finns kvar i popover. [Beteende och API](data-and-api.md#automatisk-chattkontext-d-075), [körresultat](verification.md#d-075--automatisk-chattkontext).
+
+## Chattens underlag och begränsningar, D-081
+
+Varje svar visar sitt frysta urval och kända sökbegränsningar; ofullständig generering skiljs från begränsat underlag. Chatten får fortfarande ingen bild av den öppna 3D-vyn. [Beteende](frontend.md#chattens-underlag-och-ofullständiga-svar-d-081), [kontrakt](data-and-api.md#chattens-underlag-och-svarsslut-d-081), [aktuell körstatus](verification.md#d-081--chattens-underlag-och-ofullständiga-svar).
+
 ## Strukturerad IFC-sökning och beräkningar, D-083
 
 Nya IFC-importer får ett generationsbundet produktindex med typade egenskaper, enheter och stödda relationer. Antal/summor beräknas över hela valt modellurval före källimit. Äldre modeller märks ofullständiga tills [semantisk omindexering](development.md#semantiskt-ifc-index-för-befintliga-modeller-d-083) körts. [Kontrakt](data-and-api.md#strukturerad-modellsökning-d-083), [körbevis](verification.md#d-083--strukturerad-ifc-sökning).

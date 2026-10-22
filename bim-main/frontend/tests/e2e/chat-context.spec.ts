@@ -18,7 +18,7 @@ function modelArtifact(versionId: string) {
 }
 
 // Every API request is intercepted. These tests never create or change live project data.
-async function workspaceFixture(page: Page, options: { modelOnly?: boolean; modelCitation?: boolean; invalidCitation?: boolean } = {}) {
+async function workspaceFixture(page: Page, options: { modelOnly?: boolean; modelCitation?: boolean; invalidCitation?: boolean; savedMessages?: Record<string, unknown>[]; withoutModel?: boolean } = {}) {
   const sent: { versionIds: string[]; requestId: string; message: string; noteScope: string; includeNotes: boolean }[] = []
   const requested: string[] = []; const unexpected: string[] = []; const errors: string[] = []
   const building = { id: ids.building, name: 'Kontextprov' }
@@ -29,7 +29,7 @@ async function workspaceFixture(page: Page, options: { modelOnly?: boolean; mode
       { id: ids.drawing, title: 'Planritning', kind: 'drawing', discipline: 'A', currentVersionId: ids.b, versions: [documentVersion(ids.a, ids.drawing, 'A'), documentVersion(ids.b, ids.drawing, 'B')] },
       { id: 'scope-report', title: 'OVK-protokoll', kind: 'report', discipline: 'V', currentVersionId: ids.report, versions: [documentVersion(ids.report, 'scope-report', 'C')] },
     ],
-    models: [
+    models: options.withoutModel ? [] : [
       { id: ids.model, title: 'Arkitektur', discipline: 'A', currentVersionId: ids.currentModel, versions: [
         { id: ids.oldModel, modelId: ids.model, revision: 'A', filename: 'architecture-a.ifc', status: 'ready' },
         { id: ids.currentModel, modelId: ids.model, revision: 'B', filename: 'architecture-b.ifc', status: 'ready' },
@@ -39,9 +39,9 @@ async function workspaceFixture(page: Page, options: { modelOnly?: boolean; mode
       ] },
     ],
   }
-  const messages = options.modelCitation ? [{ id: 'saved-model-answer', role: 'assistant', content: 'Historisk vägg enligt modellrevision A. [1]', status: 'completed', mode: 'sources', citations: [
+  const messages = options.savedMessages ?? (options.modelCitation ? [{ id: 'saved-model-answer', role: 'assistant', content: 'Historisk vägg enligt modellrevision A. [1]', status: 'completed', mode: 'sources', citations: [
     { kind: 'model', documentId: ids.model, versionId: ids.oldModel, indexGenerationId: 'historical-generation', revision: 'A', filename: 'architecture-a.ifc', point: [0, 1, 0], objectId: 'old-wall', excerpt: 'Historisk vägg' },
-  ] }] : options.invalidCitation ? [{ id: 'bad-source-answer', role: 'assistant', content: 'Dialogen [1]. Källa [2](http://127.0.0.1:5173/#source-2).', status: 'completed', mode: 'openai', citations: [] }] : []
+  ] }] : options.invalidCitation ? [{ id: 'bad-source-answer', role: 'assistant', content: 'Dialogen [1]. Källa [2](http://127.0.0.1:5173/#source-2).', status: 'completed', mode: 'openai', citations: [] }] : [])
   page.on('pageerror', error => errors.push(error.message))
   await page.addInitScript(buildingId => { localStorage.setItem('bim.buildingId', buildingId); localStorage.setItem('bim.libraryOpen', 'true') }, ids.building)
   await page.route('**/auth/session', route => route.fulfill({ json: { authenticated: true, required: false } }))
@@ -52,6 +52,7 @@ async function workspaceFixture(page: Page, options: { modelOnly?: boolean; mode
     if (path === '/capabilities') return route.fulfill({ json: { aiMode: 'sources', drawingToModel: false, reportAnalysis: 'sources', devEndpoints: false } })
     if (path === `/buildings/${ids.building}/workspace`) return route.fulfill({ json: workspace })
     if (path === `/conversations/${ids.conversation}/messages`) return route.fulfill({ json: messages })
+    if (/^\/messages\/streamed-[^/]+\/cancel$/.test(path)) return route.fulfill({ json: { id: path.split('/')[2], role: 'assistant', content: '', status: 'interrupted', citations: [] } })
     if (path === `/conversations/${ids.conversation}/messages/stream`) {
       const body = route.request().postDataJSON(); sent.push(body)
       const message = { id: `answer-${sent.length}`, role: 'assistant', content: 'Kontrollerat underlag.', status: 'completed', mode: 'sources', citations: [], requestId: body.requestId }
@@ -67,12 +68,12 @@ async function workspaceFixture(page: Page, options: { modelOnly?: boolean; mode
     return route.fulfill({ status: 404, json: { detail: 'Oväntat API-anrop i kontextprov' } })
   })
   await page.goto('/')
-  await expect(page.locator('.wb-model .wb-viewport-footer')).toContainText('1 modeller · 1 objekt', { timeout: 45_000 })
+  if (!options.withoutModel) await expect(page.locator('.wb-model .wb-viewport-footer')).toContainText('1 modeller · 1 objekt', { timeout: 45_000 })
   await expect(page.getByLabel('Meddelande', { exact: true })).toBeEnabled()
   return { sent, requested, unexpected, errors }
 }
 
-const chips = (page: Page) => page.locator('.chat-compose-wrap .context-chip')
+const chips = (page: Page) => page.locator('.chat-context-sources .context-chip')
 const removeChip = (page: Page, title: string) => page.getByRole('button', { name: `Ta bort ${title} från chattkontext`, exact: true })
 async function openDrawing(page: Page, revision = ids.b) {
   await page.locator('.document-open').filter({ hasText: 'Planritning' }).click()
@@ -158,6 +159,12 @@ test('eget urval och borttagna brickor bevaras vid flikbyte', async ({ page }) =
   await expect.poll(() => state.sent.length).toBe(1)
   expect(state.sent[0].versionIds).toEqual([ids.report])
   await removeChip(page, 'OVK-protokoll · C').click()
+  await expect(chips(page)).toHaveCount(0)
+  await page.getByLabel('Meddelande', { exact: true }).fill('Fråga efter borttaget sista underlag')
+  await expect(page.getByRole('button', { name: 'Skicka meddelande', exact: true })).toBeDisabled()
+  expect(state.sent).toHaveLength(1)
+  await page.getByLabel('Meddelande', { exact: true }).fill('')
+  await chooseScope(page, 'Allt projektinnehåll')
   await expect(chips(page)).toHaveCount(4)
   const empty = await chooseScope(page, 'Eget urval', false)
   for (const checkbox of await empty.getByRole('checkbox').all()) if (await checkbox.isChecked()) await checkbox.uncheck()
@@ -183,7 +190,11 @@ test('modellprojekt visar valbara modeller och modellkälla öppnar historisk re
   await page.screenshot({ path: '/private/tmp/bim-chat-context-model-picker.png', fullPage: true })
   await picker.getByRole('button', { name: 'Klart', exact: true }).click()
   await chooseScope(page, 'Aktuell flik')
+  await page.getByRole('button', { name: 'Byggnadsöversikt', exact: true }).click()
+  await expect(page.getByRole('main', { name: 'Byggnadsöversikt' })).toBeVisible()
   await page.locator('.chat-panel .source-card').filter({ hasText: 'Arkitektur · A' }).click()
+  await expect(page.getByRole('main', { name: 'Byggnadsöversikt' })).toHaveCount(0)
+  await expect(page.locator('.workspace-workarea')).toBeVisible()
   await expect.poll(() => state.requested.includes(`/model-versions/${ids.oldModel}/manifest`)).toBeTruthy()
   await expect.poll(() => state.requested.includes(`/model-versions/${ids.oldModel}/artifact`)).toBeTruthy()
   await expect(page.locator('.wb-model-selection')).toContainText('Historisk vägg')
@@ -215,24 +226,27 @@ test('misslyckat modellbyte behåller visad revisions kontext', async ({ page })
 })
 
 
-test('ärendeurval är synligt och oberoende av dokumentflik', async ({ page }) => {
+test('kontext ersätter ärendeval och följer frågan utan extra reglage', async ({ page }) => {
   const state = await workspaceFixture(page)
-  await expect(page.getByLabel('Ärendeurval', { exact: true })).toHaveValue('linked')
-  await page.getByLabel('Meddelande', { exact: true }).fill('Vilka rapporterade problem finns?')
-  await page.getByLabel('Ärendeurval', { exact: true }).selectOption('project')
-  await page.getByRole('button', { name: 'Skicka meddelande', exact: true }).click()
+  await expect(page.getByLabel('Ärendeurval', { exact: true })).toHaveCount(0)
+  await expect(page.getByLabel('Sök i anteckningar', { exact: true })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Visa rapporterade problem', exact: true })).toHaveCount(0)
+  await expect(page.locator('.chat-context-bar')).toContainText('Kontext')
+  await send(page, 'Vilka rapporterade problem finns?')
   await expect.poll(() => state.sent.length).toBe(1)
-  expect(state.sent[0].noteScope).toBe('project')
-  expect(state.sent[0].versionIds).toEqual([ids.currentModel])
+  expect(state.sent[0]).toMatchObject({ noteScope: 'auto', includeNotes: true, versionIds: [ids.currentModel] })
   await openDrawing(page)
-  await expect(page.getByLabel('Ärendeurval', { exact: true })).toHaveValue('project')
   await send(page, 'vilka raporterad problem ser du?')
-  expect(state.sent[1].noteScope).toBe('project')
-  expect(state.sent[1].versionIds).toEqual([ids.b])
-  await page.getByLabel('Ärendeurval', { exact: true }).selectOption('linked')
-  await page.getByLabel('Sök i anteckningar', { exact: true }).uncheck()
-  await expect(page.getByLabel('Ärendeurval', { exact: true })).toBeDisabled()
-  await expect(page.getByRole('button', { name: 'Visa rapporterade problem', exact: true })).toBeDisabled()
+  expect(state.sent[1]).toMatchObject({ noteScope: 'auto', includeNotes: true, versionIds: [ids.b] })
+  await chooseScope(page, 'Eget urval')
+  await send(page, 'Vilka rapporterade problem finns?')
+  expect(state.sent[2]).toMatchObject({ noteScope: 'linked', includeNotes: true, versionIds: [ids.b] })
+  await chooseScope(page, 'Aktuell flik')
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy()
+  await page.screenshot({ path: '/private/tmp/bim-context-auto-mobile.png', fullPage: true })
+  await page.setViewportSize({ width: 1512, height: 982 })
+  await page.screenshot({ path: '/private/tmp/bim-context-auto-desktop.png', fullPage: true })
   expect(state.unexpected).toEqual([]); expect(state.errors).toEqual([])
 })
 
@@ -243,5 +257,144 @@ test('gamla påhittade källnummer ger inga klickbara länkar', async ({ page })
   await expect(answer.locator('a')).toHaveCount(0)
   await expect(answer.locator('.inline-citation')).toHaveCount(0)
   await expect(answer.locator('[title="Hänvisningen saknar giltig källa"]')).toHaveCount(2)
+  expect(state.unexpected).toEqual([]); expect(state.errors).toEqual([])
+})
+
+const frozenEvidence = {
+  mode: 'openai',
+  citations: [{ kind: 'model', documentId: ids.model, versionId: ids.currentModel, title: 'Arkitektur vid frågan', revision: 'B', objectId: 'pump-12', index: 1, excerpt: 'Sparad modelluppgift.' }],
+  searchScope: {
+    versionIds: [ids.currentModel, ids.report], includeNotes: true, noteScope: 'linked', objectRef: { versionId: ids.currentModel, objectId: 'pump-12' },
+    files: [{ versionId: ids.currentModel, title: 'Arkitektur vid frågan', revision: 'B', kind: 'model' }, { versionId: ids.report, title: 'OVK vid frågan', revision: 'C', kind: 'report' }],
+  },
+  searchCoverage: { returnedCount: 1, resultLimit: 1, truncated: true, noteCount: 2,
+    files: [{ versionId: ids.currentModel, kind: 'model', status: 'manifest-only', limitation: 'Endast modelluppgifter; ingen geometrisk felanalys.' }, { versionId: ids.report, kind: 'report', status: 'text-only', pagesWithoutText: [2, 3] }],
+    noteContent: 'Anteckningar är användaruppgifter.', attachmentContent: 'Innehåll i filbilagor är inte indexerat.' },
+  issueContext: { id: 'selected-issue', title: 'Pumpens sparade problem', entityRevision: 4 },
+}
+
+async function holdChatStream(page: Page) {
+  await page.evaluate(evidence => {
+    const originalFetch = window.fetch
+    window.fetch = (input, init) => {
+      if (!String(input).endsWith('/messages/stream')) return originalFetch(input, init)
+      const body = JSON.parse(String(init?.body))
+      const message = { id: `streamed-${body.requestId}`, role: 'assistant', status: 'completed', content: 'Ett svar med fryst underlag. [1]', requestId: body.requestId, ...evidence }
+      const identity = { conversationId: 'scope-conversation', messageId: message.id, requestId: body.requestId }
+      return Promise.resolve(new Response(new ReadableStream({ start(controller) {
+        const frame = (event: string, data: unknown) => controller.enqueue(new TextEncoder().encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`))
+        frame('citations', { ...identity, ...evidence })
+        ;(window as unknown as { finishChat: () => unknown }).finishChat = () => {
+          frame('done', { ...identity, status: 'completed', message }); controller.close(); return message
+        }
+      } }), { headers: { 'Content-Type': 'text/event-stream' } }))
+    }
+  }, frozenEvidence)
+}
+
+test('fryst sökurval och luckor syns före svarstext, efter flikbyte och återöppning', async ({ page }) => {
+  const savedMessages: Record<string, unknown>[] = []
+  const state = await workspaceFixture(page, { savedMessages, withoutModel: true })
+  await chooseScope(page, 'Allt projektinnehåll')
+  await holdChatStream(page)
+  await page.getByLabel('Meddelande', { exact: true }).fill('Beskriv pumpen')
+  await page.getByRole('button', { name: 'Skicka meddelande', exact: true }).click()
+  const answer = page.locator('.chat-message.assistant').last()
+  await expect(page.getByRole('button', { name: 'Stoppa svar', exact: true })).toBeVisible()
+  await expect(answer.locator('.message-content')).toHaveText('Söker i underlagen…')
+  await expect(answer).toContainText('Källistan är begränsad: 1 träff visas')
+  await expect(answer).toContainText('2 sidor saknar sökbar text')
+  await answer.getByText('Sökningens underlag och begränsningar', { exact: true }).click()
+  const detail = answer.locator('details')
+  await expect(detail).toContainText('Arkitektur vid frågan · B')
+  await expect(detail).toContainText('OVK vid frågan · C')
+  await expect(detail).toContainText('Valt objekt: pump-12')
+  await expect(detail).toContainText('Pumpens sparade problem · sparad revision 4')
+  await expect(detail).toContainText('Innehåll i filbilagor är inte indexerat')
+  await expect(answer.locator('.source-card')).toContainText('Arkitektur vid frågan · B')
+  await openDrawing(page)
+  await expect(removeChip(page, 'Planritning · B')).toBeVisible()
+  await expect(detail).toContainText('Arkitektur vid frågan · B')
+  await expect(detail).not.toContainText('Planritning')
+  const saved = await page.evaluate(() => (window as unknown as { finishChat: () => Record<string, unknown> }).finishChat())
+  savedMessages.push(saved)
+  await expect(answer.locator('.message-content')).toContainText('Ett svar med fryst underlag')
+  await expect(answer).toContainText('Svarets fullständighet är inte verifierad')
+  await page.reload()
+  await expect(page.locator('.chat-message.assistant')).toContainText('Källistan är begränsad')
+  await page.getByText('Sökningens underlag och begränsningar', { exact: true }).click()
+  await expect(page.locator('.message-evidence-details')).toContainText('OVK vid frågan · C')
+  await page.screenshot({ path: '/private/tmp/bim-chat-expectations-desktop.png', fullPage: true })
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expect(page.locator('.chat-knowledge')).toBeVisible()
+  await expect(page.locator('.chat-knowledge')).toContainText('Ingen bild av den öppna 3D-vyn skickas')
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy()
+  await page.locator('.chat-panel').screenshot({ path: '/private/tmp/bim-chat-expectations-mobile.png' })
+  expect(state.unexpected).toEqual([]); expect(state.errors).toEqual([])
+})
+
+test('stopp behåller källunderlaget och märker svaret ofullständigt', async ({ page }) => {
+  const state = await workspaceFixture(page, { withoutModel: true })
+  await chooseScope(page, 'Allt projektinnehåll')
+  await holdChatStream(page)
+  await page.getByLabel('Meddelande', { exact: true }).fill('Beskriv pumpen')
+  await page.getByRole('button', { name: 'Skicka meddelande', exact: true }).click()
+  await page.getByRole('button', { name: 'Stoppa svar', exact: true }).click()
+  const answer = page.locator('.chat-message.assistant').last()
+  await expect(answer).toContainText('Ofullständigt svar. Svaret stoppades.')
+  await expect(answer).toContainText('Källunderlag för svaret · 1')
+  expect(state.unexpected).toEqual([]); expect(state.errors).toEqual([])
+})
+
+test('sparade svar skiljer fel, längdgräns och okänd täckning från avslutad transport', async ({ page }) => {
+  const saved = (id: string, status: string, extra = {}) => ({ id, role: 'assistant', status, content: `Svar ${id}`, ...frozenEvidence, ...extra })
+  const state = await workspaceFixture(page, { withoutModel: true, savedMessages: [
+    saved('failed', 'failed'), saved('length', 'incomplete', { incompleteReason: 'length' }),
+    saved('filter', 'incomplete', { incompleteReason: 'content_filter' }),
+    saved('complete', 'completed', { searchCoverage: { ...frozenEvidence.searchCoverage, truncated: false } }),
+    { id: 'legacy', role: 'assistant', content: 'Äldre svar', status: 'completed', citations: [] },
+    saved('calculation', 'completed', { mode: 'calculation', citations: [], issueContext: null, searchCoverage: { queryKind: 'structured', files: [{ versionId: ids.currentModel, kind: 'model', status: 'ifc-products' }] } }),
+  ] })
+  const answers = page.locator('.chat-message.assistant')
+  await expect(answers.nth(0)).toContainText('Ofullständigt svar. Svaret kunde inte slutföras.')
+  await expect(answers.nth(1)).toContainText('Ofullständigt svar. Svaret nådde sin längdgräns.')
+  await expect(answers.nth(2)).toContainText('Ofullständigt svar. Svaret avbröts av AI-tjänstens innehållsfilter.')
+  await expect(answers.nth(3)).toContainText('Svarets fullständighet är inte verifierad')
+  await expect(answers.nth(3)).not.toContainText('Källistan är begränsad')
+  await expect(answers.nth(4)).toContainText('Täckning okänd för detta svar')
+  await expect(answers.nth(4)).toContainText('Inga källutdrag är sparade för svaret')
+  await expect(answers.nth(5).locator('.assistant-label')).toHaveText('Modellberäkning')
+  await answers.nth(5).getByText('Sökningens underlag och begränsningar', { exact: true }).click()
+  await expect(answers.nth(5)).toContainText('Modelluppgifter; ingen geometrisk felanalys')
+  await expect(answers.nth(5)).not.toContainText('Sökbar dokumenttext')
+  expect(state.unexpected).toEqual([]); expect(state.errors).toEqual([])
+})
+
+
+test('översiktschatt behåller samtal, skrivfält och fryst revision vid filtrering', async ({ page }) => {
+  const state = await workspaceFixture(page)
+  await openDrawing(page, ids.a)
+  const input = page.getByLabel('Meddelande', { exact: true })
+  const originalInput = await input.elementHandle()
+  await input.fill('Vad står i revision A?')
+  await page.getByRole('button', { name: 'Byggnadsöversikt', exact: true }).click()
+  const overview = page.getByRole('main', { name: 'Byggnadsöversikt' })
+  await expect(overview).toBeVisible()
+  await expect(input).toBeVisible()
+  expect(await input.evaluate((element, original) => element === original, originalInput)).toBe(true)
+  await overview.getByLabel('Sök i byggnadens filer').fill('OVK')
+  await expect(overview.getByRole('article')).toHaveCount(1)
+  await expect(removeChip(page, 'Planritning · A')).toBeVisible()
+  await expect(input).toHaveValue('Vad står i revision A?')
+  await page.getByRole('button', { name: 'Skicka meddelande', exact: true }).click()
+  await expect.poll(() => state.sent.length).toBe(1)
+  expect(state.sent[0].versionIds).toEqual([ids.a])
+  await expect(page.locator('.chat-message.assistant')).toContainText('Kontrollerat underlag.')
+  await expect(overview).toBeVisible()
+  await input.fill('Fortsättning från översikten')
+  await page.getByRole('button', { name: 'Till arbetsytan', exact: true }).click()
+  await expect(input).toHaveValue('Fortsättning från översikten')
+  await expect(page.locator('.chat-message.assistant')).toContainText('Kontrollerat underlag.')
+  expect(await input.evaluate((element, original) => element === original, originalInput)).toBe(true)
   expect(state.unexpected).toEqual([]); expect(state.errors).toEqual([])
 })

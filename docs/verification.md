@@ -1,6 +1,19 @@
 # Verifiering av workspace-piloten
 
 Datum: 22 oktober 2026. Implementationen utfördes med parallella backend-, frontend- och viewportbyggare som därefter granskade felvägar och integration. Prioritet: fungerande helflöden och datakorrekthet. Detta protokoll avser ny `workspace.main:app`, inte äldre `backend/main.py`.
+## D-081 — Chattens underlag och ofullständiga svar
+
+23 oktober 2026. Backend, frontend och dokumentation fördelades på separata agenter. Implementationen visar fryst underlag/täckning och skiljer begränsningar från ofullständigt genereringsslut. Befintliga parallella modell-/översikts-/sökändringar hålls utanför D-081:s funktionsanspråk. Tre avgränsade browserprov är godkända; bredare regressionsfel redovisas nedan.
+
+**Backend, riktade delprov:** [test_issue_chat.py](../bim-main/backend/tests/test_issue_chat.py) och [test_search_evidence.py](../bim-main/backend/tests/test_search_evidence.py) gav **30 godkända, 1 bortvalt, 17,80 s** före sista tomsvarsskyddet. Efter det skyddet gav provider-/cancel-/prompturvalet i dessa chatt- och [workspaceprov](../bim-main/backend/tests/test_workspace.py) **8 godkända, 32 bortvalda, 13,93 s**; separat `test_chat_model_metadata_reaches_openai_without_pdf_pages` gav **1 godkänt, 8,75 s**. Externa AI-klienter är fake. Fallen täcker fryst titel/revision/täckning i citations/done/historik/retry, avkortning inklusive vald problemkälla, normalt stopp, längdgräns, filter, saknat/oväntat stopp, tomt AI-svar och fortsatt cancel-skydd.
+
+**Backend, bredare regression inte godkänd:** hela `test_workspace.py` gav **20 godkända, 3 fel, 7 varningar, 101,53 s**. `test_publication_finishes_before_waiting_cancel_without_terminal_regression` nådde timeout i `publication_locked.wait(5)`; orsaken är inte fastställd av denna körning. `test_chat_all_content_and_explicit_mixed_scopes` väntar äldre modellöversiktstext om konverterad geometri; parallell indexkod ger ny text om indexerade objekt. `test_chat_model_floor_question_foreign_scope_and_exact_revision_replay` väntar en modellöversiktskälla för våningsantal, medan parallell strukturerad frågetolkning ger tom källista. Det bortvalda `test_swedish_building_words_find_non_swedish_ifc_objects` i sökpaketet har också en konstaterad skillnad mellan äldre modellöversikt och nya strukturerade objektkällor. Dessa resultat ger inget godkännande av hela regressionssviten.
+
+**Frontend:** `npm test` gav **32/32 godkända** i sju filer, 1,05 s. Produktionsbygget godkänt, 7,00 s; tidigare varningar om ignorerade use-client-direktiv och modellchunk över 500 kB kvarstår. Slutlig `npm run typecheck` godkänd. Ett senare produktionsbygge passerade på 9,96 s. Ett tillfälligt typfel under samtidiga ändringar i BuildingOverview försvann när den implementationen landade.
+
+**Browser:** de tre nya fallen i [chat-context.spec.ts](../bim-main/frontend/tests/e2e/chat-context.spec.ts) gav **3/3 godkända, 1,7 min**. De provar fryst underlag före första svarstexten, flikbyte och återöppning, stopp med kvarvarande källor samt sparade fel/längdgräns/filter/okänd täckning. Alla API-anrop mockas. De nya chattfallen använder dokumenturval utan att kräva geometriladdning; äldre modellprov är kvar. Tidigare försök med modellfixturen gav 1 godkänt/2 fel vid väntan på 3D-laddning, både på Vite och preview; detta är inget godkännande av modellflödet. Sandboxförsöket kunde inte starta Chrome; browserproven kördes utanför sandboxen. Desktopbild och mobilbild (390 × 844) granskade: fast 3D-besked, underlagsvarningar och rullbar historik synliga. Bilder: `/private/tmp/bim-chat-expectations-desktop.png` och `/private/tmp/bim-chat-expectations-mobile.png`.
+
+**Dokument:** 477 lokala länkmål kontrollerade utan saknade filer; alla nya D-081-ankare finns och `git diff --check` passerade. PostgreSQL, live-AI, komplett browser-/backendpaket, verklig kundkvalitet och produktionsdrift har inte godkänts genom denna ändring. Ingen bild-/geometrianalys av den öppna 3D-vyn införs.
 
 ## Miljö och isolering
 
@@ -256,6 +269,20 @@ En första riktad körning hade två äldre förväntningar som nu ändrats uttr
 **Gränser:** nummerkontrollen intygar referensidentitet, inte semantisk korrekthet hos varje AI-påstående. AI:s första token väntar på buffertkontrollen; avbrott bevaras. Fri avsiktsigenkänning, generell visuell/geometrisk feldiagnos, rapport-/ritnings-AI, liveS3, containerdrift och full övrig browser-svit kördes inte här. D-069:s tidigare liveAI-prov är separat historik. Ingen ny schemamigrering eller hemlighetsändring.
 
 **Slutkontroll:** 395 lokala dokumentlänkar/ankare godkända och D-072 definieras en gång. Samtidigt tillkomna Git-importbeslut bevarades. Isolerade testservern 8014 stoppad; vanliga API/worker på 8000 lämnas igång med rättningen.
+## D-075 — Automatisk chattkontext
+
+22 oktober 2026. Typkontroll, 15/15 Vitest och produktionsbygge godkända. Full backend på isolerad SQLite: **72/72**, 62,09 s; därav åtta ärendechattfall inklusive automatiskt byggnads-/fil-/objektscope, explicit tomt urval och bevarade revisionskällor. Efter sista språkregeljusteringen passerade de åtta ärendechattfallen igen (3,41 s); efter sista objektborttagningsjusteringen passerade typkontroll och produktionsbygge igen. Befintliga SWIG/fitz-varningar och frontendens use-client-/chunkvarningar kvarstår.
+
+Isolerat liveflöde i Chrome mot separat SQLite/API/worker på 8015: **1/1**, 35,17 s. Två PDF-underlag och ärenden; lokal fråga → Sök utan AI → chatt → historisk källa → allmän byggnadsfråga utan reglage → ändring/radering → reload av sparad revision → lokal fråga på annat underlag → tomt lokalt resultat. Inga pageerrors eller mobiloverflow. Artifakter: `/private/tmp/bim-d075-live-browser`.
+
+Lokala appen startades om med befintligt startscript efter kontroll av 19 byggnader: inga aktiva jobb eller strömmande svar. Läsande sökprov med `noteScope:auto` gav project/två ärenden för allmän fråga och linked/noll för lokal fråga i provets aktuella underlag. Ärenden och konversationer identiska före/efter; aiMode fortsatt openai. Rapport: `/private/tmp/bim-d075-live-read.json`. Inga externa AI-anrop eller vanliga testchattar skapades.
+
+En första browserregression mot Vite gav 11/12: en pågående källändring utlöste sidomladdning under filurvalsprovet (detached element/timeout). Omkörning mot färdigbyggd app utan HMR: **12/12 godkända**, 2,6 min (sju chat-context och fem object-evidence). Automatisk objektkontext, borttagning, fryst utkast, manuellt/tomt filurval, historiska/arkiverade källor och ogiltiga källnummer verifierades. Desktop- och mobilbild granskades visuellt; inga extra antecknings-/ärendereglage och ingen mobiloverflow. Artifakter: `/private/tmp/bim-d075-static-browser`, `/private/tmp/bim-context-auto-desktop.png` och `/private/tmp/bim-context-auto-mobile.png`. Tillsammans med liveflödet: **13/13 unika browserfall**.
+
+Första browser-/serverförsöket blockerades av sandboxens process-/socketbegränsning; samma isolerade prov kördes därefter med godkänd utökad åtkomst. Ingen applikationsassertion hann köras i den blockerade omgången. Separat PostgreSQL-fullsvit, liveAI, full övrig browsersvit och containerdrift har inte körts om för denna ändring. Generell språkförståelse och visuell analys ingår inte.
+
+Slutkontroll: 359 lokala dokumentlänkar/ankare och `git diff --check` godkända. Isolerade testservern 8015 stoppad efter proverna; vanliga API/worker 8000 kvar med slutversionen.
+
 
 23 oktober 2026. Första etappen av D-078 är implementerad; inga backendkontrakt eller databasscheman har ändrats. Tre agenter delade komponentbygge, bibliotek/dialoger och oberoende browsergranskning; App och dokumentation integrerades separat.
 ## D-083 — Strukturerad IFC-sökning
