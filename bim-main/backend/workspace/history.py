@@ -7,7 +7,7 @@ from sqlalchemy import select, update
 from .db import Entity, EntityRevision
 
 
-TRACKED_KINDS = ('issue', 'annotation')
+TRACKED_KINDS = ('issue', 'annotation', 'planPage')
 
 
 def lock_revision(session, row, revision):
