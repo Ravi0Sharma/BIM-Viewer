@@ -1,0 +1,187 @@
+# Kravspårbarhet
+
+Uppdaterat 22 oktober 2026 efter implementation. Stabila P/R-ID följer [req.md](../req.md). **Implementerat** betyder kod finns och relevanta utvalda beteenden är körda; det betyder inte att varje kombination/produktionsmiljö är godkänd. **Delvis** och avgränsat prov anger konkreta gränser. Test-ID nedan grupperar acceptansfall, inte en garanti att hela det ursprungliga T-fallet körts.
+
+## Kodbelägg
+
+| Kod | Aktuell implementation |
+| --- | --- |
+| W1 | [API](../bim-main/backend/workspace/main.py), [schema](../bim-main/backend/workspace/db.py), [service](../bim-main/backend/workspace/service.py), [worker](../bim-main/backend/workspace/worker.py), [schemas](../bim-main/backend/workspace/schemas.py). |
+| W2 | [Arbetsyta](../bim-main/frontend/src/workspace/App.tsx), [chatt](../bim-main/frontend/src/workspace/ChatPanel.tsx), [problem](../bim-main/frontend/src/workspace/IssuePanel.tsx), [dialoger](../bim-main/frontend/src/workspace/Dialogs.tsx), [API-klient](../bim-main/frontend/src/workspace/api.ts). |
+| W3 | [PDF](../bim-main/frontend/src/workspace/viewports/PdfViewport.tsx), [jämförelse](../bim-main/frontend/src/workspace/viewports/CompareViewport.tsx), [modell](../bim-main/frontend/src/workspace/viewports/ModelViewport.tsx), [IFC-konverterare](../bim-main/backend/workspace/model_conversion.py). |
+| W4 | [Analys/ritningsprov](../bim-main/backend/workspace/intelligence.py), worker och förslagsdialogerna. |
+| W5 | [BlobStore](../bim-main/backend/workspace/blobstore.py), [backup/restore](../bim-main/backend/workspace/maintenance.py), [legacyimport](../bim-main/backend/workspace/legacy_import.py). |
+
+Äldre K1–K4-belägg avsåg legacyappen i `backend/main.py` och `frontend/src/components`, inte nuvarande startpunkt. Historiska teknikval finns kvar i [beslutsloggen](decisions.md); D-040–D-047 beskriver implementationen.
+
+## Kravmatris
+
+D-071 identifierade en brist i R2.1/R2.2: ärenden kan ingå i scope utan att nå svaret, och LLM-text kan ange källnummer trots tom källista. D-072 rättar ärendelista och referensidentitet med nya regressioner; semantiskt stöd för alla AI-påståenden är fortsatt inte garanterat. Se [förbättringen](#föreslagen-förbättring-efter-missade-ärenden-d-071).
+
+| ID | Krav | Status | Funktion och gräns | Kod | Verifieringsgrupp |
+| --- | --- | --- | --- | --- | --- |
+| P1 | Klick på problem visar plats. | Implementerat | PDF-/modellankare, exakt revision och kamera återöppnas. | W1/W2/W3 | T06/T07 |
+| P2 | Klick på problem visar vad det gäller. | Implementerat | Sparad beskrivning/status och informationskort. | W1/W2 | T07 |
+| P3 | Klick visar stödjande underlag. | Implementerat | Problemkällor och versionsbundna dokumentreferenser. | W1/W2 | T02/T07 |
+| R1.1 | Flera PDF-ritningar/våningsplan i en byggnad. | Implementerat | Byggnad, levelId, flera dokument och revisioner. | W1/W2 | T01/T03/T04 |
+| R1.2 | Flera BIM-filer/discipliner per byggnad. | Implementerat; kundprov kvar | IFC-import, world placements och samläsning; ingen gissad CRS-inpassning. | W1/W3 | T05 |
+| R1.3 | Växla plan, ritningar och disciplinmodeller. | Implementerat | Bibliotek/filter/flikar, modellens egen våningsväljare; byggnadsplan→IFC-ID kräver explicit match. | W2/W3 | T04/T06 |
+| R1.4 | Visa byggnad, avlopp och dränering. | Delvis verifierat | Visaren återger tillgänglig IFC-geometri; faktisk kundgeometri för ledningar saknas i verifieringen. | W3 | T05 |
+| R2.1 | Högerchatt besvarar dokument-/ritningsfrågor. | Delvis verifierat | Sparad högerchatt, lexikala källutdrag och OpenAI-chatt. D-069: [verkliga AI-anrop med syntetiskt och publikt DigitalHub-underlag godkända](verification.md#d-069--ai-läge-från-konfiguration-22-oktober-2026). D-070 rättar [svenska rörträffar](verification.md#d-070--svenska-rörfrågor-22-oktober-2026). Chatten får text, ingen modellvy/geometrisk felanalys. Skannad ritningsförståelse och representativ svarskvalitet ej verifierade. | W1/W2/W4 | T02/T03/T11 |
+| R2.2 | Svar har dokumentversion och sida. | Implementerat | Citations binder chunk, generation, version och verklig sida. | W1/W2 | T02 |
+| R2.3 | Visa version även efter dokumentuppdateringar. | Implementerat | A:s historik/källor bevaras efter B och omindexering. | W1/W2 | T01/T02/T11 |
+| R2.4 | AI skapar modell och placerar rapportfel. | Avgränsat prov; delvis | Kalibrerat schematiskt segment-/höjdförslag med lokal eller visionmetod; källbundna rapportfel. Automatisk säker felplacering saknas: Ej placerad tills användaren anger plats. | W1/W4 | T13/T14 |
+| R2.5 | Granska/korrigera AI-modeller och felplaceringar. | Implementerat för pilotförslag | Review, korrigera beskrivning/plats, höjd/segment, 3D-preview, avvisa/godkänn exakt revision. Kundkvalitet ej bedömd. | W1/W2/W4 | T13/T14 |
+| R3.1 | Förstapersonsvy i 3D. | Implementerat | Fokusavgränsad xeokit-navigation; chattskrivning rör inte kameran. | W3 | T06 |
+| R3.2 | Problem på vald plats/objekt. | Implementerat | PDF-punkt eller exakt modelltriangel/GUID inom modellrevision. | W1/W2/W3 | T06/T07 |
+| R3.3 | Beskrivning och bild-/dokumentbilagor. | Implementerat | Uppladdade blobbar och dokumentversionsreferenser med retry-idempotens. | W1/W2 | T07 |
+| R3.4 | Spara position/kameravy för återgång. | Implementerat | Fryst modellrevision/punkt/kamera/filter och separat platsbild; PDF-sida/punkt. | W1/W2/W3 | T07 |
+| R4.1 | Informationsruta med beskrivning/plats/bilagor. | Implementerat | Sparat problemkort och redigering. | W1/W2 | T07 |
+| R4.2 | Informationsruta länkar relevant underlag. | Implementerat | Exakt dokumentversion/sida och bilagefiler. | W1/W2 | T02/T07 |
+| R4.3 | Klick återgår till problemplats. | Implementerat | Rätt PDF-revision eller historiska modellversioner/kamera. | W2/W3 | T07 |
+| R5.1 | Rita, markera och kommentera PDF. | Implementerat | Rektangel/frihand/kommentar/räknemarkörer, undo/redo och serverlagring. | W1/W3 | T08/T10 |
+| R5.2 | Spara markeringar på rätt sida/version. | Implementerat | Separata annotationsaggregat och full sidtransform. | W1/W3 | T08/T10 |
+| R5.3 | Kalibrera skala per sida. | Implementerat | Kända ändpunkter/längd, metresPerPoint och revisionskontroll. | W1/W3 | T08 |
+| R5.4 | Mät längd, area och omkrets. | Implementerat | Serverberäkning, finita punkter och kalibreringsrevision. | W1/W3 | T08/T10 |
+| R5.5 | Räkna och markera objekt. | Implementerat | Versionsbundna räknemarkörer och antal. | W1/W3 | T08 |
+| R6.1 | Överlagra två ritningsversioner. | Implementerat | Två verkliga PDF-filer med versionsetiketter och sidval. | W1/W3 | T09 |
+| R6.2 | Justera inpassning och transparens. | Implementerat | Translation/rotation/enhetlig skala, referenspunkter och sparad opacitet. | W1/W3 | T09 |
+| R6.3 | Visa jämförda versioner. | Implementerat | Bas-/overlay-ID och synliga revisions-/sidetiketter. | W2/W3 | T09 |
+
+## Körda bevis och återstående delar av acceptansfallen
+
+Exakta körresultat/kommandon finns i [verifieringsprotokollet](verification.md). Backendtesterna använder syntetiska data och externa tjänsteadaptrar; browserproven kör verklig lokal API/PostgreSQL, PDF.js och xeokit.
+
+| Test-ID | Körda utvalda bevis | Ytterligare prov som krävs |
+| --- | --- | --- |
+| T01 | Immutable A/B, felimport behåller A, omvänd V2/V3-publicering, generationer, lease/cancel/retry/attemptlimit och sena publikationer. | Processdöd/omstart under stor konvertering och produktionslast. |
+| T02 | Verklig PDF A→fråga→B→reload→källklick öppnar synlig A; gammal generation/chunk finns kvar. Tom sida behåller sidordning. | Svensk frågekorpus, liveAI, skannade sidor/OCR. |
+| T03 | Byggnadsscope och direkta relationer valideras; annat scope avvisas. | Roll-/organisationssäkerhet ingår inte i teammodellen. |
+| T04 | Desktop/mobil utan horisontellt overflow, flikar och beständig chatt; PDF-worker i byggd asset. | Fler deferred-laddningar, alla dirty/save-fel och full mobilredigering. |
+| T05 | Riktiga genererade IFC-fixturer för meter/mm, placements, GlobalId, våning/psets och stora koordinater; browser visar faktisk geometri. | Kundens A/HVAC/VS/VA, ledningskvalitet, licensväg, CRS samt tid/toppminne/storlek i container. |
+| T06 | Synlig xeokit-geometri, triangelförfinad ytträff inom objektets bounds, dölj/snitt och chattfokus. | Alla DPR, pointercancel, grafikförlust och komplicerade snitt/riktiga kundmodeller. |
+| T07 | API-retry/stale/scope, bild- och dokumentbilagor; browser skapar/sparar PDF-problem och visar kort. Modellens platsbild/kamera implementerade. | Browser bekräftar också frysta PNG-byte efter kameraflytt och sparad kameraåtergång; fler omstartskombinationer kvar. |
+| T08 | Serverns kända längd/area/omkrets, nykalibrering, CropBox+Rotate+UserUnit-regression; browser 2 m/4 m²/8 m och zoom/rotation. | Fler verkliga ritningsformat och skalor. |
+| T09 | Backend inpassning/referenspunkter, icke-finita/degenererade punkter och negativ translation. Browser inpassning sparas/återöppnas med manuella värden och referenspunkter. | Godkänt i samlad körning; flera sidformat/plotterfel behöver kvalitetsprov. |
+| T10 | Revision409, NaN/Infinity, dimensioner, samtidig idempotent create; undo/redo på verklig PDF. | Alla sena annotationskvittens-/nyeditsekvenser. |
+| T11 | SSE byte-delad UTF8/CRLF, tappad done, historik, terminal cancel och sen tokenrace. | Lång liveAI-stream, proxybuffring och nätavbrott i målmiljön. |
+| T12 | Syntetisk read-only import/hash/ID-mappning, backup→restore och skadade/saknade blobbar avvisas. S3 separat cache via adapter. | Faktisk slutmigration under skrivstopp, produktionsrestore, remoteS3. |
+| T13 | Källvaliderad mockAI/lokala förslag, fryst generation, korrigera/stale/dubbel/samtidig accept. | Representativ besiktningsrapport och eventuell verifierbar automatisk platskoppling. |
+| T14 | Kalibrerad vektoritning→segment→riktig mesh; redigering skapar ny immutable preview, godkännande publicerar en modell, gammal källa/skala bevaras. | Livevision och mänsklig bedömning av verkliga ritningar; inget generellt BIM-rekonstruktionslöfte. |
+
+## Beroenden och underhåll
+
+Versions-/blob-/jobbgrunden bär alla källor, problem och verktyg. PDF-rymd och kalibrering bär mått och ritningsprov. IFC:s koordinater/identiteter bär modellplatser och kameraåtergång. Externa AI-/driftprov kan inte ersättas med ett lyckat frontendbygge. Se [arkitektur](architecture.md), [gotchas](gotchas.md) och [beslut](decisions.md).
+
+Behåll krav-ID vid senare ändringar. Uppdatera verkligt bevis, funktionens gränser och berörda beslut tillsammans. Markera inte representativ kvalitet som godkänd från ett syntetiskt test.
+
+## Föreslagen BIM-RAG-verifiering T15
+
+Den parallella [BIM-RAG-analysen](bim-rag-analysis.md#verifiering-att-besluta-och-köra) och D-038 beskriver föreslagna E01–E06, inte godkänd semantisk sökning. D-059 ger grundläggande lexikal PDF-/manifestretrieval och modellkällor; full semantisk IFC-extraktion och A/B-utvärdering återstår. Frågefacit, källprecision och representativ kvalitet har inte godkänts genom denna grundkoppling.
+
+## Föreslaget UX-prov T16
+
+D-039 och [P07/P08](bim-rag-analysis.md#ux-prioriteringar-för-huvudflödet) anger högt prioriterad inriktning: modell först, detaljer vid objekt-/problemval och tydlig koppling till plats/problem/underlag. Utvalda modell-/problem-/källflöden har körts enligt protokollet, men detta är inte en full användbarhetsutvärdering av T16. Ingen sådan utvärdering har körts.
+
+## Objekt, anteckningar och utveckling enligt D-061–D-063
+
+Användarens precisering den 22 oktober 2026 tillför följande sökbehov utöver req.md:s ursprungliga versionskrav. **B0–B1 är implementerade enligt D-066–D-068; B2–B5 återstår.** [Byggplan och acceptans N01–N08](bim-rag-analysis.md#byggplan-för-objekt-anteckningar-och-utveckling) äger målbilden; [verifieringen](verification.md#d-066d-068--b0b1-22-oktober-2026) skiljer körda delprov från kvarstående kvalitet.
+
+| ID | Preciserat behov | Befintlig grund och lucka | Paket/prov |
+| --- | --- | --- | --- |
+| RAG1 | Söka främst BIM-objekt, egenskaper och kopplad information. | Delvis: B1 ger explicit objekturval, lexikala manifestträffar och länkade anteckningar. Full IFC-semantik/relationer/hela-scope-beräkningar saknas. | `search.py`, `service`, objektcallback/UI; B2/B5 återstår, T17/N03/N05 |
+| RAG2 | Söka anteckningar om objekt och återöppna exakt källrevision. | Implementerat B0/B1: aktuella problem/kommentarer söks; snapshots och dåvarande bilagor öppnas efter ändring/radering. | `history.py`, `EntityRevision`, `search.py`, källunion/revisionsvy; T17/N01/N02/N03/N08 |
+| RAG3 | Förstå hur information om objekt/problem utvecklats. | Delvis: revisionsjournal och läs-API bevarar kända förändringar framåt. Tidslinje/revisionsdiff saknas; förlorad äldre historik förblir okänd. | B0 genomfört, B3 återstår; T17/N02/N04/N07 |
+| RAG4 | Söka PDF-ritningar och viktiga filer med källstöd. | Delvis: PDF-text och PDF-kommentarer; textsaknade sidor och oindexerat bilageinnehåll visas i söktäckning. OCR/nya format återstår. | B1 genomfört, B4 återstår; T17/N06/N07 |
+
+**T17 har körda B0/B1-delprov**, inte fullständigt godkännande av B2–B5. [test_search_evidence.py](../bim-main/backend/tests/test_search_evidence.py), [test_workspace_history.py](../bim-main/backend/tests/test_workspace_history.py) och [test_model_generations.py](../bim-main/backend/tests/test_model_generations.py) täcker antecknings-/objektscope, fryst källa, generation/omindexering, delete/409/retry/race, PDF-kommentar/textstatus samt schema1→2/backup/restore. Fullt revisionspar/N04, IFC-semantik/enheter/antal/N05 och OCR/N06 återstår. Tester enligt [utvecklingsguiden](development.md#verifiering); exakta slutresultat och browserbevis i verifieringen.
+
+T15:s befintliga 338 frågor täcker inte detta historikbehov. Lägg separat märkt scenario-set; behandla syntetiska ändringspar som regression och begär representativa källpar för verklig kvalitet. [A/B-protokollet](../bim-data/docs/ab-test.md) korrigeras till dagens D-059-baslinje; inga A/B-svar eller kvalitetsmått har körts genom denna planering.
+
+## Föreslagen chattkontext enligt D-058
+
+[D-058](decisions.md#valfri-chattkontext-från-aktiv-flik) var det preliminära UX-förslaget för R2.1–R2.3 och R1.3. Dess observationer av hjälptext/dokumentsökning gäller koden före D-059. Förslaget ersätts av implementationen nedan.
+
+## Chattkontext och modellsökning enligt D-059
+
+R1.3/R2.1–R2.3/R4.2 kopplas till W2:s `App`, `ChatPanel`, [urvalshelper](../bim-main/frontend/src/workspace/chatContext.ts) och modellvisare samt W1:s `service.chat_scope/retrieve` och `main.stream_message`. Aktiv/öppen/jämförelseflik binder exakta revisioner; hela projektinnehållet omfattar även oöppnade dokument och oladdade modeller. Modellcitation återöppnar rätt revision/objekt utan PDF-sida. Grundläggande lexikal manifeståtkomst är implementerad; semantisk sökning och representativ svarskvalitet återstår.
+
+Verifiering till T02/T03/T04/T11/T16: fem [urvalsprov](../bim-main/frontend/src/workspace/chatContext.test.ts), fem [browserflöden](../bim-main/frontend/tests/e2e/chat-context.spec.ts) och blandade scope-/revisions-/återspelnings-/mockAI-prov i [backendtesterna](../bim-main/backend/tests/test_workspace.py). Testerna skiljer aktivt, öppet, hela projektet och tomt eget urval; ett skrivet utkast behåller revisionen vid flikbyte. Misslyckad modellhämtning behåller faktiskt visad revision, och modellcitation återanvänder inte gammalt geometriskt platsval. Faktiska körresultat, lokalt DigitalHub-prov och avgränsningar redovisas i [protokollet](verification.md#d-059--chattkontext-och-modellsökning-22-oktober-2026). Detta ersätter ingen full användbarhetsstudie eller T15:s A/B-kvalitetsprov.
+
+## Föreslagen verifiering
+
+Historiska länkar till testkatalogen leder hit. T01–T14 finns nu i tabellen ”Körda bevis och återstående delar av acceptansfallen” ovan; den skiljer utförda delprov från kvarstående acceptansarbete. T15/T16 är fortsatt föreslagna BIM-RAG-/UX-utvärderingar. Fullständiga slutkörningar finns i [verifieringsprotokollet](verification.md).
+
+## UI-referens och verktygsdockor
+
+D-049 kompletterar P1–P3, R1.3, R2.1, R3.1, R4.1 och R5–R6 med en luftigare arbetsyta och flytande verktyg centrerade längst ned i visaren. Biblioteket öppnas vid behov, högerchatten är permanent och kontext/problem visas i flytande kort. Visuell granskning på desktop/tablet/mobil och relevanta T04/T06/T08/T09-flöden redovisas i verifieringsprotokollet. Inga projektdata eller backendkontrakt ändrades. Detta är en genomförd UI-uppdatering, inte en full användbarhetsstudie av T16.
+
+D-050 överför DESIGN.md:s färg-/typsnittsspråk till samma UI: cream/beige, marinblå text och röd accent med lokalt Tektur. Detta ändrar presentationen av D-049:s kravkopplingar; projektdata, vyidentiteter och verktygens koordinater ändras inte.
+
+D-051 tar bort dekorativa b-symboler från header och chattsvar. Enbart presentation; samma kravkopplingar och funktioner som D-050.
+
+[D-065](decisions.md#tydligare-byggnadsval) ersätter D-064:s röda pil med inramat byggnadsval och större grå pil. Enbart presentation av D-050:s kravkopplingar; samma native-väljare och byggnadsbyte. Visuell kontroll och menyöppning i Chrome godkända 22 oktober 2026; bygge och avgränsning redovisas i beslutet.
+
+## Modellanteckningar enligt D-052
+
+Användarens referens och förtydligande den 22 oktober 2026 konkretiserar P1–P3, R1.3, R3.2/R3.4 och R4.1–R4.3. Knappen Anteckningar visar rullbara bubblor, numrerade pins och röda ledlinjer för sparade problem i laddade modellrevisioner. Filter använder verklig objektvåning, modellens disciplin och problemstatus; klick öppnar befintligt problemkort. Okänd våning ingår endast i Alla. PDF-annotationer, ritningsproblem och Ej placerade behåller sina tidigare flöden.
+
+Kodbelägg W2/W3 kompletteras av [ModelNotes.tsx](../bim-main/frontend/src/workspace/viewports/ModelNotes.tsx). [model-notes.spec.ts](../bim-main/frontend/tests/e2e/model-notes.spec.ts) hör till T04/T06/T07 och passerade 1/1 med översikt, verkliga geometriankare, syntetiskt tvåplansurval, disciplin/status/reset, döljning, kameraföljning, tangentbord och mobilvy. Typkontroll, 9/9 Vitest och produktionsbygge passerade; samtliga fyra tidigare viewportflöden passerade i riktade körningar. Begränsningar och omkörningar finns i [verifieringsprotokollet](verification.md#d-052--anteckningsöversikt-22-oktober-2026). Flera riktiga kunddiscipliner och hela browser-sviten återstår.
+
+## Kompakta kommentarer enligt D-054
+
+Användarens tre referensbilder och förtydligande den 22 oktober 2026 förfinar P1–P3, R3.3/R3.4 och R4.1–R4.3: mindre bubblor, diskretare röda linjer bakom modellrenderingen och ett smalare rundat **Kommentar**-kort med status i hörnet. Källor och bilagor visas under en gemensam **Underlag**-rubrik i kort och formulär, med bevarad dokumentrevision/sida och filöppning. Lagringsschema och platsidentiteter ändras inte.
+
+W2/W3: [ModelNotes.tsx](../bim-main/frontend/src/workspace/viewports/ModelNotes.tsx), [modellvy](../bim-main/frontend/src/workspace/viewports/ModelViewport.tsx), [viewportstil](../bim-main/frontend/src/workspace/viewports/viewports.css), [problemkort/formulär](../bim-main/frontend/src/workspace/IssuePanel.tsx) och [arbetsytestil](../bim-main/frontend/src/styles.css). T04/T06/T07: det utökade [anteckningsprovet](../bim-main/frontend/tests/e2e/model-notes.spec.ts) och platsbild-/kameraprovet passerade 1/1 vardera. Typkontroll, 9/9 Vitest och bygge passerade. Lagerordning, kortmått, gemensamt Underlag, exakt källrevision/sida och oförändrade sparade problem verifierades; resultat och gränser finns i [protokollet](verification.md#d-054--kompakta-kommentarer-22-oktober-2026).
+
+## Anteckningar bredvid objektlistan enligt D-055
+
+Användarens skärmbild den 22 oktober 2026 preciserar P1/P2 och R4.1: en öppen objektlista får inte täcka anteckningsbubblorna. Bubblorna flyttas bredvid listan, båda förblir klickbara och vanlig placering återkommer när listan stängs. Smal vy använder högerkant för bubblorna och smalare objektlista. Objektlistan rullar ovanför anteckningsfiltren. Ledlinjer följer flytten även med stillastående kamera; sparade ankare och filter ändras inte.
+
+W2/W3: [ModelViewport.tsx](../bim-main/frontend/src/workspace/viewports/ModelViewport.tsx), [ModelNotes.tsx](../bim-main/frontend/src/workspace/viewports/ModelNotes.tsx) och [viewports.css](../bim-main/frontend/src/workspace/viewports/viewports.css). T04/T06/T07 passerade 1/1 i det utökade [anteckningsprovet](../bim-main/frontend/tests/e2e/model-notes.spec.ts) med överlappskontroll på desktop/mobil, musklick, linjeändpunkter utan kamerarörelse och återställd placering. Typkontroll, 9/9 Vitest och produktionsbygge passerade. Körresultat och gränser redovisas i [D-055-protokollet](verification.md#d-055--anteckningar-bredvid-objektlistan-22-oktober-2026).
+
+## Verkliga datakällor och förberedd A/B-utvärdering
+
+D-053 levererar [datakit](../bim-data/README.md) enligt [datauppdraget](../AGENT_BIM_DATA.md). [MVP-täckningen](../bim-data/docs/mvp-coverage.md) kopplar samtliga funktionsgrupper till lokala original, facitstatus och lucka. Detta är tillgängligt testunderlag, inte körda appacceptansfall; matrisens funktionsstatus ändras inte.
+
+| Krav/prov | Nytt faktiskt underlag | Vad som ännu inte är verifierat |
+| --- | --- | --- |
+| R1.1–R1.4/T05 | Fyra huvudprojekt, 16 IFC; 15 parsas. DigitalHub har namngivet spill-/regnvatten. Enheter, plan, typer, GUID och geometristickprov sparade. | Dental Clinic MEP har parserfel. Visuell federation, CRS, markdränering och full lutningskontroll kvar. |
+| R2.1–R2.3/T02/T15 | 329 IFC-frågor, 25 granskningar, 9 egna svenska dokumentfrågor med fysisk PDF-sida. Versionslåsta original. | IFC-retrieval/variant B saknas; 304 IFC-referenser ogranskade. LiveAI och A/B ej körda. |
+| R2.4–R2.5/T13–T14 | Äkta OVK-rapporter och svenska ritningar som separata underlag. | Ingen verifierad koppling rapportfel→modell eller matchad ritning→modell. |
+| P1–P3/R3/R4/T06–T07/T16 | IFC-objekt och 10/11 LTU-mappningar till bedömningar. | Appflöden ej körda med datakitet; verkliga skadefoton/positioner och BCF saknas. |
+| R5/T08 | Sju SKR-sidor med godkänt utsatt mått per sida; PDF-/sidregister och PNG. | OCR saknas på 16 av 20 PDF-sidor; dörr-/areafacit och verktygsprov återstår. |
+| R6/T09 | Oföränderliga identiteter/hashes och dokumenterade revisionsluckor. | Inget verifierat kronologiskt ritningspar. |
+| Mobil/T04/T05 | Faktiska bytes, objektantal, geometriantal och stickprovstrianglar. | Ingen mobil-, minnes-, konverterings- eller FPS-mätning utförd. |
+
+[A/B-protokollet](../bim-data/docs/ab-test.md) jämför nuvarande chatt med förbättrad BIM-sökning när B finns. 338 frågor exporterade utan facit i körfilen; 269 utveckling/69 Duplex-holdout. Korrekthet, källprecision och osäkerhet bedöms separat. Åtta scriptregressioner och offline hash-/skipprov är dataverifiering; de ersätter inte T01–T16 eller apptesterna i utvecklingsguiden.
+
+
+D-056 förfinar P1/P2 och R4.1: en vald anteckning får en sammanhängande tråd till högerkortet och visar ingen dubbel vänsterbubbla. Stängning återställer listan. Kod: ModelNotes.tsx, IssuePanel.tsx, viewports.css. Riktat prov i model-notes.spec.ts passerade 1/1; typkontroll, 9/9 Vitest och bygge passerade. Resultat i verifieringsprotokollet.
+
+## Riktiga original inlästa i appen, D-060
+
+R1.1–R1.3/T05 får nu en faktisk importkedja för 26 modeller och 6 PDF, fördelade på 19 källarbetsytor. [Importstatus](../bim-data/reports/workspace-import.md) och senare [appaudit](../bim-data/reports/workspace-audit.md) skiljer uppladdning, färdigkonvertering, hash och geometrivarningar. 50 gamla testbyggnader/83 dokument rensades med provad backup. Normala migrationer återskapar inte demo. 38 backendtester, typkontroll, 14 frontendtester och bygge godkända; utvalda browserobservationer redovisas i verifieringsprotokollet.
+
+R3.1/R4/T06 har verklig DigitalHub-geometri synlig i desktopbrowsern. Detta är inte ett godkännande av samtliga discipliner, geodetisk samordning eller mobilprestanda. PDF-filer utan text kan visas men kräver OCR för retrieval. R2.1/T15 förbättras inte automatiskt av IFC-import: full BIM-sökning/variant B återstår; D-059 har separat tillfört lexikal modellmetadataåtkomst. [Guide](../bim-data/docs/browser-guide.md).
+
+
+D-057/P1/P2/R4.1: alla modellproblem listas till höger och delar samma mjuka tråd från pricken. Öppnat problem visas en gång, andra kort ordnas nedanför; mobil visar detaljen separat. ModelNotes.tsx och viewports.css; utökat model-notes.spec.ts verifierar högerplacering, trådlager och tidigare urvalsflöden. Typkontroll, 9/9 Vitest, bygge och riktat browserprov 1/1 passerade; resultat i verification.md.
+
+## Versionshantering av leveransen, D-073
+
+Användarens begäran om 40–50 korta commits, hela repot inklusive backend och koppling till `Ravi0Sharma/Byggblick` gav först 45 importcommits. Preciseringen att 20 backendcommits ska dateras igår ersätter fördelningen enligt D-074: 20 den 21 oktober och 27 den 22 oktober, totalt 47 på `main`. Befintliga funktionskrav behåller sina statusar; import är inget nytt funktionsbevis. `req.md` och `DESIGN.md` inkluderas så guiderna även kan läsas efter kloning. Frontend, backend, tester, driftfiler, docs och datakitets kod följer med; lokal konfiguration, databaser och stora original/artefakter hålls utanför. Samband och återuppbyggnad finns i [utveckling](development.md#git-och-importhistorik) och [beroenden](dependencies.md#versionshantering-d-073).
+
+Kontroller: filindelning utan överlapp/utelämnad versionshanterbar fil, nyckelsökning utan utskrivna värden, ignore-regler, antal/datum på commits och Git-status. Appregression: 71 backendtester, 15 frontendtester, typkontroll och bygge godkända; [omfattning](verification.md#d-073--git-import-22-oktober-2026). Browser, separat PostgreSQL, externa AI-anrop och containerdrift kördes inte om för Git-importen.
+
+## Föreslagen förbättring efter missade ärenden, D-071
+
+R2.1–R2.3/R4.2/RAG1/T02/T11/T17: [D-071](decisions.md#lärdom-från-missade-rapporterade-problem) genomförs av D-072 i W1:s sökning/chatt och W2:s ChatPanel. Acceptansfall kopplade till test_issue_chat.py och issue-chat-live.spec.ts:
+
+- Två sparade ärenden utan ordträff på frågan listas med rätt ID/revision/status inom byggnadsscope, även vid ”vilka raporterad problem ser du?”.
+- Aktuellt underlag ger bara länkade ärenden. Byte till byggnadsscope är uttryckligt och synligt; tomt scope och avstängt anteckningsval respekteras.
+- Valt ärende och ”ser du det?” binder samma synliga ID/revision. Dialogomnämnande utan sparat ärende räknas inte som rapporterat ärende.
+- Tom källista plus genererat [1], eller nummer utanför listan, ger ingen giltig källänk eller godkänt källsvar. Existerande nummer ska även stödja påståendet.
+- Källklick öppnar rätt ärenderevision efter ändring/radering. Ingen fysisk rördiagnos utan eget underlag.
+
+Den [ursprungliga auditen](verification.md#d-071--läsande-ärendeaudit-22-oktober-2026) kompletteras av [D-072:s körbevis](verification.md#d-072--ärendechatt-och-källkontroll-22-oktober-2026). Syntaktisk källvalidering ersätter inte semantisk faktagranskning.
