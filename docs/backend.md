@@ -143,3 +143,9 @@ PDF-sökningen behåller frysta textblocks hela innehåll, även de sista 200 ö
 ## Sidbundna planritningar, D-084
 
 plan_pages.py validerar byggnad, dokument, färdig PDF-version, verklig sida och registrerade våningar före skrivning. Dokumentlås serialiserar ändringar även på SQLite. Entity(kind=planPage) är aktuell head; history bevarar snapshotar. Borttagning behåller inaktiv head och revisionsnummer. service.document_json exponerar planPages; schema 2 och befintlig backup/restore återanvänds. Plansidesmetadata blir inte automatiskt chattkälla. [Kontrakt](data-and-api.md#säker-sidkoppling-för-planritningar-d-084).
+
+## Modellanalys och strikt parser, D-091/D-092
+
+`ifc_parser.open_ifc` används av konvertering och geometrisk analys. Källhash och parserprovenance följer manifest/rapport. NUL-skadad STEP ger ett explicit korruptionsfel; partiella modeller accepteras inte som reparation. Dental får separata källbelagda disciplinexporter med egna revisioner.
+
+`model-analysis` använder befintlig jobbkö, frysta generationer och tidsbegränsad barnprocess. `model_analysis_jobs` validerar källor och publicerar rapport/granskningsförslag under claim-lås; avbrutna resultat publiceras inte. Ingen direkt ändring av sparade problem. [Metod, täckning, rörmätning och källkedja](model-analysis.md).

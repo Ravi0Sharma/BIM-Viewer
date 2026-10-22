@@ -22,7 +22,7 @@ PROJECT_NAMES = {
 DISCIPLINES = {"Architecture": "A", "Structural": "K", "MEP-Ventilation": "V", "Ventilation": "V", "MEP-Heating": "VS", "MEP-Plumbing": "VS", "Plumbing": "VS", "Electrical": "E", "Facade": "Fasad", "Kitchen": "Kök", "MEP": "MEP"}
 LABELS = {"arc": "Arkitektur", "str": "Konstruktion", "mep": "Installationer", "heating": "Värme", "plumbing": "Vatten och avlopp", "ventilation": "Ventilation", "electrical": "El", "facade": "Fasad", "kitchen": "Kök",
           "nybyggnad_plan": "Nybyggnad — entréplan och övre plan", "nybyggnad_fasad": "Nybyggnad — fasader", "nybyggnad_sektion": "Nybyggnad — sektion A–A", "tillbyggnad_plan": "Tillbyggnad — entréplan och takterrass",
-          "stenhamraskolan_hus_b_2020": "OVK — Stenhamraskolan hus B, 2020", "malung_salen_2017": "OVK — Malung-Sälen, 2017 (skannad, OCR saknas)"}
+          "stenhamraskolan_hus_b_2020": "OVK — Stenhamraskolan hus B, 2020", "malung_salen_2017": "OVK — Malung-Sälen, 2017 (skannad)"}
 
 
 def save(report):

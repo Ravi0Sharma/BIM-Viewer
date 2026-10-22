@@ -527,12 +527,14 @@ D-061–D-063 bevarar planeringsbesluten. B0/B1 är därefter implementerade enl
 - Kod/krav/prov: [OCR-guide](ocr.md), R2.1–R2.3/RAG4/T02/T17/N06. 16/16 tidigare textsaknade verkliga sidor fick OCR-text; fem originalhashar oförändrade. Drift- och slutprov i [verifieringen](verification.md#d-090d-092--ocr-dental-och-modellanalys).
 - Ersätter: tidigare aktuell uppgift om helt saknad OCR; historiska D-053/D-060/D-076-resultat ändras inte.
 
+## D-091 — Dental MEP: verifierade disciplinexporter, skadat original bevaras
 
 - Datum/status: 23 oktober 2026; implementerat. Parserdiagnos, full konvertering och appimport av tre separata exporter verifierade. Källa: samma användaruppdrag som D-090 och byggnadens [publicerade buildingSMART-källor](https://github.com/buildingsmart-community/Community-Sample-Test-Files/tree/7ddf57a201f88a0c213d5322b02ed15e94a60a40/IFC%202.3.0.1%20%28IFC%202x3%29/Medical-Dental%20Clinic).
 - Val/skäl: originalets SHA stämmer men 655 360 NUL-byte ersätter STEP-innehåll från offset 7 340 032. Att strippa blocket eller acceptera partiellt parserresultat skulle uppfinna fullständighet. Originalet sparas oförändrat; separata Electrical/HVAC/Plumbing-exporter från samma Dental-källa får egna identiteter, hashvärden och revisioner.
 - Konsekvens: `ifc_parser.open_ifc` ger korruptionsdiagnos och parser-/hashprovenance; konvertering och geometrisk analys använder samma öppningsväg. `recover_dental_mep.py` låser upstream-commit, filstorlekar och SHA, kontrollerar metadata/enheter/provgeometri samt kan köra full meshkonvertering. Ingen generell automatisk geometri-reparation införs.
 - Krav/prov: R1.2/R1.4/T05; [verifiering](verification.md#d-090d-092--ocr-dental-och-modellanalys). Annan export betyder inte identisk IFC-Bench-revision. Gemensamma koordinater är inte ensamt visuell eller geodetisk samordningsverifiering.
 - Ersätter: parserblockeringen kringgås med separata belagda underlag; D-053:s korrupta original blir inte godkänt.
+
 ## D-092 — Geometrisk modellanalys som beständiga granskningsjobb
 
 - Datum/status: 23 oktober 2026; implementerat med riktade motor-/jobbtester, verklig körning och browserprov redovisas i protokollet. Källa: samma användaruppdrag som D-090.

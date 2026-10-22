@@ -1,6 +1,6 @@
 # BIM-data för utveckling och A/B-test
 
-**Hämtat och organiserat: 54 originalfiler, 1,085,792,227 byte (1.086 GB).** Fyra huvudprojekt med 16 IFC; LTU med 11 objekt-IFC + en egenskapsdefinition; sex svenska PDF och metadata/frågor. 27 av 28 IFC-filer parsas. Dental Clinic MEP är hämtad men parserblockerad. Inga extra projektmodeller hämtades.
+**D-053:s basleverans: 54 originalfiler, 1,085,792,227 byte (1.086 GB).** Fyra huvudprojekt med 16 IFC; LTU med 11 objekt-IFC + en egenskapsdefinition; sex svenska PDF och metadata/frågor. 27 av 28 IFC-filer parsas. Dental Clinic MEP är hämtad men parserblockerad. Detta är basleveransens historiska status. D-091 kompletterar samma Dental-byggnad med tre källexporter (89 549 321 byte); totalt finns 57 originalfiler/1 175 341 548 byte. Supplementet har eget manifest i [Dental-rapporten](reports/dental-mep-recovery.json) och register i sources.json, utan ändrat A/B-facit.
 
 Börja med [täckning mot MVP](docs/mvp-coverage.md), [A/B-protokoll](docs/ab-test.md) och [kända luckor](docs/data-gaps.md). De förklarar vad materialet innehåller, varför det behövs, var det ligger och vilka slutsatser det faktiskt stödjer.
 
@@ -23,7 +23,7 @@ D-060 har rensat de gamla demobyggnaderna och färdigbearbetat 32 användbara or
 1. [Duplex](docs/datasets/duplex.md): minsta huvudprojekt för import/navigation. Hela projektet hålls utanför promptjustering/träning som vår holdout.
 2. [DigitalHub](docs/datasets/digital_hub.md): samläsning av A, värme, rör och ventilation; antal/system och enhetsfel i frågor.
 3. [SKR](docs/datasets/se-skr.md): svenska PDF-markeringar, sidkalibrering och mätning. Sju sidor kontrollerade mot utsatta mått. Texten är konturer; OCR krävs för textsökning.
-4. [OVK](docs/datasets/se-ovk.md): Ekeröfilens fyra sidor för svensk dokumentchatt; nio egna frågor med fysiska sidreferenser. Malung-Sälens nio sidor är ett OCR-negativprov.
+4. [OVK](docs/datasets/se-ovk.md): Ekeröfilens fyra sidor för svensk dokumentchatt; nio egna frågor med fysiska sidreferenser. Malung-Sälens nio sidor var tidigare OCR-negativprov; D-090 tillför lokal OCR.
 5. [LTU](docs/datasets/se-ltu.md): informationsruta och skick via 10 verifierbara fil→GUID-mappningar; en olöst namnkonflikt.
 6. [Dental Clinic](docs/datasets/dental_clinic.md) och [Sixty5](docs/datasets/sixty5.md): fler rum, discipliner och större modeller. Tre Sixty5-filer överskrider appens standardgräns på 100 MB.
 7. [IFC-Bench-frågorna](docs/datasets/ifc-bench.md): 329 aktiva frågor, 25 granskningar, separata korrigeringar och två tydligt skilda splitar.
@@ -84,3 +84,7 @@ bim-data/.venv/bin/python -m unittest discover -s bim-data/scripts -p test_data.
 - A/B-underlag färdigt för **nuvarande chatt mot förbättrad BIM-sökning**. Variant B är ännu inte implementerad. Inga A/B-resultat, liveAI-anrop eller mobil-/prestandatester har körts. Appimport och utvalda browserprov tillkom genom D-060 och redovisas separat i browserguiden.
 
 Detaljer: [kontrollresultat](reports/validation-summary.md), [leveranskontroller](reports/delivery-checks.json), [scriptlogg](reports/script-tests.log), [blockerat/skippat](reports/blocked-and-skipped.md), [miljö](reports/environment.json), [MVP-täckning](docs/mvp-coverage.md). Dataunderlagets färdigställande är inte ett godkännande av appens MVP.
+
+## Underlagsluckor åtgärdade, D-090–D-092
+
+De fem PDF-filerna har nu 16 OCR-sidor i appen. Dental får tre separata publicerade disciplinexporter; korrupta samlingsfilen förblir bevarad/underkänd. Generell geometrisk analys nås via Granska underlag → Kollisioner och rör i IFC. [Aktuell täckning och gränser](docs/data-gaps.md), [drift-/sökverifiering](reports/data-gaps-workspace.json), [OCR](../docs/ocr.md), [modellanalys](../docs/model-analysis.md). D-053:s manifest och holdout/frågefacit ändras inte av supplementet.

@@ -12,3 +12,7 @@ Hämtat 22 oktober 2026. Modellernas egna licenser ersätts inte av IFC-Benchs d
 - **ifc-bench**: Sylvain Hellin et al.. Rättighet: CC BY 4.0. Originalkälla: https://huggingface.co/datasets/sylvainHellin/ifc-bench. Version: `9ba471a3e38b353a81a1dc9ecb4aa56d2ce0a7fa`. Sparat belägg: `raw/ifc-bench/9ba471a3e38b353a81a1dc9ecb4aa56d2ce0a7fa/LICENSE`.
 
 IFC-Bench: Hellin et al., *Agentic Search for BIM Information Extraction: Systematic Evaluation*, Automation in Construction 192 (2026), 107260, DOI 10.1016/j.autcon.2026.107260 enligt hämtad README. Bevara även varje hämtad license.txt. SKR:s ritningshuvuden anger Willers Arkitekter AB; användningsuppgiftens kommunala sammanhang följer med i källsidan. LTU: Spett, Gamez och Luciani, DOI 10.5281/zenodo.15829603.
+
+## Kompletterande Dental-exporter, 23 oktober 2026
+
+BSI (2020) “Medical-Dental Test Files,” buildingSMART International. [Utgivarens filer och CC BY 4.0-villkor](https://github.com/buildingsmart-community/Community-Sample-Test-Files/blob/7ddf57a201f88a0c213d5322b02ed15e94a60a40/IFC%202.3.0.1%20%28IFC%202x3%29/Medical-Dental%20Clinic/README.md). Electrical/HVAC/Plumbing hämtas oförändrade från låst commit. Källans disciplinmodeller simulerar konsultmodeller kring en anonymiserad verklig klinik. De är andra exporter än IFC-Benchs korrupta MEP, ingen byte-reparation. [Filhashar och proveniens](reports/dental-mep-recovery.json).

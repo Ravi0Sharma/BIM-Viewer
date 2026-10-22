@@ -1,0 +1,709 @@
+{
+  "baseUrl": "http://127.0.0.1:8000",
+  "date": "2026-10-23",
+  "ocr": [
+    {
+      "versionId": "f0b7bac5-7148-40c5-ba3e-db70b693f435",
+      "documentId": "99701420-d5af-4288-b300-ddd87820c66f",
+      "buildingId": "89e3e910-ea0f-47ff-bd33-6b3e3f62219c",
+      "sha256": "65e4aa732e80d5d16619b539966fbb76e9a47d41ec1fcf3c14e56f937308d9b2",
+      "relativePath": "raw/se-skr/2026-10-22/nybyggnad_sektion.pdf",
+      "jobId": "53d9d2ce-1185-43e1-ad63-3bbd10a9e8f8",
+      "job": {
+        "id": "53d9d2ce-1185-43e1-ad63-3bbd10a9e8f8",
+        "type": "pdf-index",
+        "status": "succeeded",
+        "step": "published",
+        "attempts": 1,
+        "error": null,
+        "result": {
+          "versionId": "f0b7bac5-7148-40c5-ba3e-db70b693f435",
+          "indexGenerationId": "033ff798-ac86-4e27-89e9-1222e9f9d080",
+          "pageCount": 1,
+          "chunks": 1
+        },
+        "createdAt": "2026-10-22T22:24:08.053460+00:00"
+      },
+      "ocrPages": [
+        1
+      ],
+      "pagesWithoutText": [],
+      "search": {
+        "question": "VITSIPPAN",
+        "scope": {
+          "buildingId": "89e3e910-ea0f-47ff-bd33-6b3e3f62219c",
+          "versionIds": [
+            "f0b7bac5-7148-40c5-ba3e-db70b693f435"
+          ],
+          "generations": [
+            {
+              "versionId": "f0b7bac5-7148-40c5-ba3e-db70b693f435",
+              "indexGenerationId": "033ff798-ac86-4e27-89e9-1222e9f9d080"
+            }
+          ],
+          "files": [
+            {
+              "versionId": "f0b7bac5-7148-40c5-ba3e-db70b693f435",
+              "title": "Nybyggnad — sektion A–A",
+              "revision": "2026-10-22",
+              "kind": "drawing"
+            }
+          ],
+          "objectRef": null,
+          "includeNotes": false,
+          "noteScope": "linked",
+          "entityRevisions": [],
+          "frozenAt": "2026-10-22T22:32:10.493775+00:00"
+        },
+        "results": [
+          {
+            "documentId": "99701420-d5af-4288-b300-ddd87820c66f",
+            "versionId": "f0b7bac5-7148-40c5-ba3e-db70b693f435",
+            "indexGenerationId": "033ff798-ac86-4e27-89e9-1222e9f9d080",
+            "chunkId": "6ee5f4d3-c6ee-4b26-8319-acf740ccd537",
+            "page": 1,
+            "excerpt": "FÖRKLARINGAR\nPlushöjder anges\ni meter.\nÖvriga mått anges\ni millimeter.\nZXX77)\nMarkuppfyllnad\nBEF\nBefintlig\n222\n= OT\n-\nFN\n|g\n-\n|\n3\n-\n|\naie\ni\na\nIS\n+35.7\na\n=\n3\nSF\n8\n=\nHa\nZ\nWZ\n{\nOc\nPT\n32\nit\noO\ni\nOo\n-\n+32.8\ni\n:\nI\nNY MARKNIVA\nMEDELMARKNIVA\n Pa\n——A Lö\n================== NK\nDT\nZI\nEP\n>\n=\nVA-\nLLL\nBEF MARKNIVA\nBEF MARKNIVA\nVITSIPPAN 1:1\nBYGGLOV NYBYGGNAD\nENBOSTADSHUS\nSEKTION\n0\n|\n2\n3\n4\n9\nRITNINGSNR: A-05\nREV: 2024-xx-xx\nSKALA 1:100 (A3)\nmeter\n2024-04-30\nRITAD AV: WILLERS ARKITEKTER AB",
+            "filename": "nybyggnad_sektion.pdf",
+            "title": "Nybyggnad — sektion A–A",
+            "revision": "2026-10-22",
+            "textSource": "ocr",
+            "index": 1
+          }
+        ],
+        "coverage": {
+          "files": [
+            {
+              "versionId": "f0b7bac5-7148-40c5-ba3e-db70b693f435",
+              "kind": "drawing",
+              "status": "text-only",
+              "indexStatus": "ready",
+              "ocrPages": [
+                1
+              ],
+              "ocrGaps": [],
+              "pagesWithoutText": []
+            }
+          ],
+          "resultLimit": 6,
+          "returnedCount": 1,
+          "truncated": false,
+          "noteCount": 0,
+          "noteContent": "Användaruppgifter, inte oberoende verifierad analys.",
+          "attachmentContent": "Innehåll i filbilagor är ännu inte indexerat."
+        }
+      },
+      "generationAtFirstObservation": "033ff798-ac86-4e27-89e9-1222e9f9d080",
+      "originalImportGenerationId": "6b8c61e5-d3dd-4643-9906-443a7e748a68"
+    },
+    {
+      "versionId": "f41f6994-6750-41ea-93b6-2189f448fea0",
+      "documentId": "f0b0873b-d25a-4686-af60-cd84a3c5631d",
+      "buildingId": "89e3e910-ea0f-47ff-bd33-6b3e3f62219c",
+      "sha256": "2f3fc00f51e4a9c7ea663aad3bc078da5a976d4f589de47bc1ccf155eb126346",
+      "relativePath": "raw/se-skr/2026-10-22/nybyggnad_fasad.pdf",
+      "jobId": "847cfff9-36db-48fc-8ad4-2892ce324ec1",
+      "job": {
+        "id": "847cfff9-36db-48fc-8ad4-2892ce324ec1",
+        "type": "pdf-index",
+        "status": "succeeded",
+        "step": "published",
+        "attempts": 1,
+        "error": null,
+        "result": {
+          "versionId": "f41f6994-6750-41ea-93b6-2189f448fea0",
+          "indexGenerationId": "26f3c65a-1d3b-42d1-acc4-3f4163fe1856",
+          "pageCount": 2,
+          "chunks": 2
+        },
+        "createdAt": "2026-10-22T22:25:13.855505+00:00"
+      },
+      "ocrPages": [
+        1,
+        2
+      ],
+      "pagesWithoutText": [],
+      "generationAtFirstObservation": "6522fc9f-5ef0-4851-bb23-c4cd5d14132b",
+      "originalImportGenerationId": "6522fc9f-5ef0-4851-bb23-c4cd5d14132b",
+      "search": {
+        "question": "VITSIPPAN",
+        "scope": {
+          "buildingId": "89e3e910-ea0f-47ff-bd33-6b3e3f62219c",
+          "versionIds": [
+            "f41f6994-6750-41ea-93b6-2189f448fea0"
+          ],
+          "generations": [
+            {
+              "versionId": "f41f6994-6750-41ea-93b6-2189f448fea0",
+              "indexGenerationId": "26f3c65a-1d3b-42d1-acc4-3f4163fe1856"
+            }
+          ],
+          "files": [
+            {
+              "versionId": "f41f6994-6750-41ea-93b6-2189f448fea0",
+              "title": "Nybyggnad — fasader",
+              "revision": "2026-10-22",
+              "kind": "drawing"
+            }
+          ],
+          "objectRef": null,
+          "includeNotes": false,
+          "noteScope": "linked",
+          "entityRevisions": [],
+          "frozenAt": "2026-10-22T22:32:10.532167+00:00"
+        },
+        "results": [
+          {
+            "documentId": "f0b0873b-d25a-4686-af60-cd84a3c5631d",
+            "versionId": "f41f6994-6750-41ea-93b6-2189f448fea0",
+            "indexGenerationId": "26f3c65a-1d3b-42d1-acc4-3f4163fe1856",
+            "chunkId": "f3b68713-bf9e-414b-b79b-812b9ce746db",
+            "page": 1,
+            "excerpt": "(CON\na\no\nFÖRKLARINGAR\n=\nAlla matt anges\ni millimeter.\nBEF\nBefintlig\n|\nTG\nTomtgräns\nNaN Et\nTl\nHLTH\nM\n|\nnl\n;\nNY MARKNIVA\nI\n—\n—\n_\n|\nBEF MARKNIVA~eee\nBEF MARKNIVA\n|\n|\n=\nI\n(TTT\nTT\nTTT]\nHI\n[7 7 |\nM\nZa\nOo\nM\nS\n(Tt\n|\nft fT\n=\nSR\n=\nTM\n|]\nFLL\nM\nM\nM\nM\nM\nS\nUW \\\nLA\nLL\n|\nfö)\nke\nLIM\nil\nAAA\nA\n|\nBEFMA\nNY MARKNIVÅ\nBEF MARKNIVÅ\n|\n|\nVITSIPPAN 1:1\nBYGGLOV NYBYGGNAD\nENBOSTADSHUS\nFASADER\n0\n1\n2\n3\n4\n9\nRITNINGSNR: A-06\nREV: 2024-xx-xx\n SKALA 1:100 (A3)\nmeter\n2024-04-30\nRITAD AV: WILLERS ARKITEKTER AB",
+            "filename": "nybyggnad_fasad.pdf",
+            "title": "Nybyggnad — fasader",
+            "revision": "2026-10-22",
+            "textSource": "ocr",
+            "index": 1
+          },
+          {
+            "documentId": "f0b0873b-d25a-4686-af60-cd84a3c5631d",
+            "versionId": "f41f6994-6750-41ea-93b6-2189f448fea0",
+            "indexGenerationId": "26f3c65a-1d3b-42d1-acc4-3f4163fe1856",
+            "chunkId": "ec016873-ad50-460f-a236-acbbc631d6b0",
+            "page": 2,
+            "excerpt": "(CN\na\nFÖRKLARINGAR\nAlla mått anges\ni millimeter.\nBEF\nBefintlig\nTG\nTomtgräns\nH\n2\nVA\nVA\nVA\nU\nVA\n|\nBer MARMA\nNY MARKNIVÅ\nBEF MARKNIVÅ\n|\n|\n-\nTTT\nTTT\nTTT EEE\nFY\neR\nINA\nINA\nIANA\nBEF MARKNIVA”ee —\neee\nBEF MARKNIVA\nVITSIPPAN 1:1\nBYGGLOV NYBYGGNAD\nENBOSTADSHUS\nFASADER\n0\n1\n2\n3\n4\n9\nRITNINGSNR: A-07\nREV: 2024-xx-xx\n SKALA 1:100 (A3)\nmeter\n2024-04-30\nRITAD AV: WILLERS ARKITEKTER AB",
+            "filename": "nybyggnad_fasad.pdf",
+            "title": "Nybyggnad — fasader",
+            "revision": "2026-10-22",
+            "textSource": "ocr",
+            "index": 2
+          }
+        ],
+        "coverage": {
+          "files": [
+            {
+              "versionId": "f41f6994-6750-41ea-93b6-2189f448fea0",
+              "kind": "drawing",
+              "status": "text-only",
+              "indexStatus": "ready",
+              "ocrPages": [
+                1,
+                2
+              ],
+              "ocrGaps": [],
+              "pagesWithoutText": []
+            }
+          ],
+          "resultLimit": 6,
+          "returnedCount": 2,
+          "truncated": false,
+          "noteCount": 0,
+          "noteContent": "Användaruppgifter, inte oberoende verifierad analys.",
+          "attachmentContent": "Innehåll i filbilagor är ännu inte indexerat."
+        }
+      }
+    },
+    {
+      "versionId": "732b7310-da68-4969-bfc6-6bd9bbc7ebef",
+      "documentId": "d8394ddf-1f62-4840-b94a-9b2b97697804",
+      "buildingId": "a28abbdb-c724-4a2f-8aa2-78c59291a732",
+      "sha256": "ca3acbcd7c00e1f59b1f57193cd9cbb7883679eaf317bf0ff20a4f7e8a18b8de",
+      "relativePath": "raw/se-skr/2026-10-22/tillbyggnad_plan.pdf",
+      "jobId": "30a3a48f-7152-40d9-8e30-db37f1bc7360",
+      "job": {
+        "id": "30a3a48f-7152-40d9-8e30-db37f1bc7360",
+        "type": "pdf-index",
+        "status": "succeeded",
+        "step": "published",
+        "attempts": 1,
+        "error": null,
+        "result": {
+          "versionId": "732b7310-da68-4969-bfc6-6bd9bbc7ebef",
+          "indexGenerationId": "25b25760-a26c-4dbe-b071-2889abe190c3",
+          "pageCount": 2,
+          "chunks": 3
+        },
+        "createdAt": "2026-10-22T22:25:13.924678+00:00"
+      },
+      "ocrPages": [
+        1,
+        2
+      ],
+      "pagesWithoutText": [],
+      "generationAtFirstObservation": "839cf641-d647-418e-9f65-b7109e0eacf2",
+      "originalImportGenerationId": "839cf641-d647-418e-9f65-b7109e0eacf2",
+      "search": {
+        "question": "VITSIPPAN",
+        "scope": {
+          "buildingId": "a28abbdb-c724-4a2f-8aa2-78c59291a732",
+          "versionIds": [
+            "732b7310-da68-4969-bfc6-6bd9bbc7ebef"
+          ],
+          "generations": [
+            {
+              "versionId": "732b7310-da68-4969-bfc6-6bd9bbc7ebef",
+              "indexGenerationId": "25b25760-a26c-4dbe-b071-2889abe190c3"
+            }
+          ],
+          "files": [
+            {
+              "versionId": "732b7310-da68-4969-bfc6-6bd9bbc7ebef",
+              "title": "Tillbyggnad — entréplan och takterrass",
+              "revision": "2026-10-22",
+              "kind": "drawing"
+            }
+          ],
+          "objectRef": null,
+          "includeNotes": false,
+          "noteScope": "linked",
+          "entityRevisions": [],
+          "frozenAt": "2026-10-22T22:32:10.557164+00:00"
+        },
+        "results": [
+          {
+            "documentId": "d8394ddf-1f62-4840-b94a-9b2b97697804",
+            "versionId": "732b7310-da68-4969-bfc6-6bd9bbc7ebef",
+            "indexGenerationId": "25b25760-a26c-4dbe-b071-2889abe190c3",
+            "chunkId": "48213e84-f7aa-4b7f-a9cc-df970afa411b",
+            "page": 1,
+            "excerpt": "FÖRKLARINGAR\nPlushöjder anges\ni meter.\nArea anges\ni kvadratmeter.\nÖvriga mått anges\ni millimeter.\nEZ\nNy byggnadsdel\n“|a\nBefintlig dörr\nVändradie 1300 / 1500\nrullstol tillganglighet\nBEF BYA\nBefintlig byggnadsarea\nBEF BTA\nBefintlig bruttoarea\n4000\nBEF OPA\nBefintlig 6ppenarea\nRR —\nNY BYA\nNy byggnadsarea\n0\nvw\n7\nTILLBYGGNAD\nNY BTA\nNy bruttoarea\n+32.78\n|\n|\n=\nFG\nFärdigt golv (plushöjd)\nfe}\noO\ni,\nee J\na,\nnin\nFRO\nFörråd\n=\n7\ni\noe\nCat\nie\nll\nKLK\nKlädkammare\nwe/D\nHALL\nENTRE wz\ni\n7\nELC\nElcentral\n42m\nLL\n3.8m\n2am\n(Mer\n2\nvp\nVärmepump\nO\n;\n|\n| VERANDA\nTM\nTvättmaskin\nS\nI\ni\npp\nI\nTT\nTorktumlare\nI\noc\nG\n—|-\nK\na\n=\n°\nart\n[LMU oes\nINRE\n| sn «|\n=\na\n|\ni\nrr\neee\nTALL Pee KK | Pee\nHALL\n__,FRD\nKOK\noe\nil\ninneskap\n48m TIER 2eme||o-k-\n42m\nfm\n17,5 m2 | KOKO\nLJ\nL]\nos\nG\nGarderob\n(:\nTv\nfp\ni EE\na\n—\nfa\nA\nH\ni\nNz\nsk\ni\nLI\na\nK\nKylskap\nLL\n:\n!\n—\nSa\nee\n[ |\n[||\nTi\nF\nF\nFrysskåp\n|\nPASSAGE\nFG\no 22\nSS\nSK\nSkafferi\n2,9 m?\n432.8\nNER\n[)\n+328\nco\nOM\nDiskmaskin\nMe\n|\nSE\nLJ\nika bef\n7\nÖS\nÖppen spis\npp\nd\n-.-— eee eee\n7)\n{\nÖ s\nis\nLA...\na\n\\W:\nÖppet upp —Dubbel rumshdjd (entréplan)\n|N\n| - %,\n}\n|\n> öl\n| N\nSOVRUM\nALLRUM\ni\n<<\n>\nUTEPLATS\n14,55 m?\n6\n38,8 m?\nN\nAT <>\nstenlagd\naN\n/\n+32.78\nN\ns\nÅA\nHH\nN\nR\nen)\nN\nBEFINTLIGT\n12800\nVITSIPPAN 1:1\nBYGGLOV TILLBYGGNAD\nENBOSTADSHUS\nENTREPLAN\n0\n1\n2\n3\n4\n9\nRITNINGSNR: A-02\nREV: 2024-xx-xx\nSKALA 1:100 (A3)\nmeter\n2024-04-30\nRITAD AV: WILLERS ARKITEKTER AB",
+            "filename": "tillbyggnad_plan.pdf",
+            "title": "Tillbyggnad — entréplan och takterrass",
+            "revision": "2026-10-22",
+            "textSource": "ocr",
+            "index": 1
+          },
+          {
+            "documentId": "d8394ddf-1f62-4840-b94a-9b2b97697804",
+            "versionId": "732b7310-da68-4969-bfc6-6bd9bbc7ebef",
+            "indexGenerationId": "25b25760-a26c-4dbe-b071-2889abe190c3",
+            "chunkId": "0d52511c-6548-4866-b417-43678982014c",
+            "page": 2,
+            "excerpt": "FÖRKLARINGAR\nPlushöjder anges\ni meter.\nArea anges\ni kvadratmeter.\nÖvriga mått anges\ni millimeter.\nb\nBefintlig dörr\nth\nBefintlig fonsterdérr\nEA\nNy fönsterdörr\ny\n4000\nNY TAKTERRASS\nSen\nTakkontur\nre\nCO\nJ . 8\n=\nNN\nLutningsriktning tak\ni\n-—\na\n4\n|\nVed\n|\nBEF BTA\nBefintlig bruttoarea\nvv\naa\n|\n|\nFG\nFärdigt golv (plushdjd)\n| |\nA\n|\nNY FD\nNy fénsterdé\n[+ | | |\nALLRUM\n|\nTAKTERRASS\na\nytensterderr\n=\n24,2 m\nlj\n22,5 m\n2\nG\nGarderob\nSOVRUM\nBADRUM\nrt\nZo\n.\n13,8 m?\n9,0 m?\n4 a\n|\nms\nÖppet ned — Dubbel rumshdjd (entréplan)\nEE Lo\nI»\n| ||\n|\n=\nA\n GIG\n/~\nMN\n|_|\n+35.68\nF\n|\n|\n[i~\nHALL\n™\nFG\nMe\n9,7 m?\n+35.7\n|\n\\ 3\nRACKE\n|\nPt\n0\nD\nd pe\nSKORSTEN—C )\n|\nom\nSOVRUM\nSOVRUM\n20\n|\n13,9 m?\n13,9 m?\nA\n||\n|\nI\nI\ni,\n_O——e a\n|\nff\n|\na\nrr\nN\nBEFINTLIGT\n|\n12800\nVITSIPPAN 1:1\nBYGGLOV TILLBYGGNAD\nENBOSTADSHUS\nOVRE PLAN\n0\n|\n2\n3\n4\n9\nRITNINGSNR: A-03\nREV: 2024-xx-xx\nSKALA 1:100 (A3)\nmeter\n2024-04-30\nRITAD AV: WILLERS ARKITEKTER AB",
+            "filename": "tillbyggnad_plan.pdf",
+            "title": "Tillbyggnad — entréplan och takterrass",
+            "revision": "2026-10-22",
+            "textSource": "ocr",
+            "index": 2
+          },
+          {
+            "documentId": "d8394ddf-1f62-4840-b94a-9b2b97697804",
+            "versionId": "732b7310-da68-4969-bfc6-6bd9bbc7ebef",
+            "indexGenerationId": "25b25760-a26c-4dbe-b071-2889abe190c3",
+            "chunkId": "bce35576-1309-4603-919b-bcb04f40551a",
+            "page": 1,
+            "excerpt": "AD\nENBOSTADSHUS\nENTREPLAN\n0\n1\n2\n3\n4\n9\nRITNINGSNR: A-02\nREV: 2024-xx-xx\nSKALA 1:100 (A3)\nmeter\n2024-04-30\nRITAD AV: WILLERS ARKITEKTER AB",
+            "filename": "tillbyggnad_plan.pdf",
+            "title": "Tillbyggnad — entréplan och takterrass",
+            "revision": "2026-10-22",
+            "textSource": "ocr",
+            "index": 3
+          }
+        ],
+        "coverage": {
+          "files": [
+            {
+              "versionId": "732b7310-da68-4969-bfc6-6bd9bbc7ebef",
+              "kind": "drawing",
+              "status": "text-only",
+              "indexStatus": "ready",
+              "ocrPages": [
+                1,
+                2
+              ],
+              "ocrGaps": [],
+              "pagesWithoutText": []
+            }
+          ],
+          "resultLimit": 6,
+          "returnedCount": 3,
+          "truncated": false,
+          "noteCount": 0,
+          "noteContent": "Användaruppgifter, inte oberoende verifierad analys.",
+          "attachmentContent": "Innehåll i filbilagor är ännu inte indexerat."
+        }
+      }
+    },
+    {
+      "versionId": "8b8dd60f-047e-457f-a0c6-557aa96e65d0",
+      "documentId": "19e54aa3-caed-40d8-aa04-3925f803d3f2",
+      "buildingId": "89e3e910-ea0f-47ff-bd33-6b3e3f62219c",
+      "sha256": "454a6af19f53358192f767ad90a0bb7037ab8331b275b12e337be3b3eb9c5ae4",
+      "relativePath": "raw/se-skr/2026-10-22/nybyggnad_plan.pdf",
+      "jobId": "bd79ab40-3836-478d-b28b-72d32a3cbaf5",
+      "job": {
+        "id": "bd79ab40-3836-478d-b28b-72d32a3cbaf5",
+        "type": "pdf-index",
+        "status": "succeeded",
+        "step": "published",
+        "attempts": 1,
+        "error": null,
+        "result": {
+          "versionId": "8b8dd60f-047e-457f-a0c6-557aa96e65d0",
+          "indexGenerationId": "a905c18e-c3c2-47cc-a50c-c55f62987329",
+          "pageCount": 2,
+          "chunks": 3
+        },
+        "createdAt": "2026-10-22T22:25:13.979354+00:00"
+      },
+      "ocrPages": [
+        1,
+        2
+      ],
+      "pagesWithoutText": [],
+      "generationAtFirstObservation": "999fa7c7-5929-46bf-a72a-aac101e4d7d0",
+      "originalImportGenerationId": "999fa7c7-5929-46bf-a72a-aac101e4d7d0",
+      "search": {
+        "question": "VITSIPPAN",
+        "scope": {
+          "buildingId": "89e3e910-ea0f-47ff-bd33-6b3e3f62219c",
+          "versionIds": [
+            "8b8dd60f-047e-457f-a0c6-557aa96e65d0"
+          ],
+          "generations": [
+            {
+              "versionId": "8b8dd60f-047e-457f-a0c6-557aa96e65d0",
+              "indexGenerationId": "a905c18e-c3c2-47cc-a50c-c55f62987329"
+            }
+          ],
+          "files": [
+            {
+              "versionId": "8b8dd60f-047e-457f-a0c6-557aa96e65d0",
+              "title": "Nybyggnad — entréplan och övre plan",
+              "revision": "2026-10-22",
+              "kind": "drawing"
+            }
+          ],
+          "objectRef": null,
+          "includeNotes": false,
+          "noteScope": "linked",
+          "entityRevisions": [],
+          "frozenAt": "2026-10-22T22:32:10.587515+00:00"
+        },
+        "results": [
+          {
+            "documentId": "19e54aa3-caed-40d8-aa04-3925f803d3f2",
+            "versionId": "8b8dd60f-047e-457f-a0c6-557aa96e65d0",
+            "indexGenerationId": "a905c18e-c3c2-47cc-a50c-c55f62987329",
+            "chunkId": "04060bbd-a6c9-4afe-9d77-de64bfa1cda3",
+            "page": 1,
+            "excerpt": "FÖRKLARINGAR\nPlushöjder anges\ni meter.\nArea anges\ni kvadratmeter.\nÖvriga mått anges\ni millimeter.\n|\nb\nNy dörr\n—=——=h\nNy fönsterdörr\n0) — Vandradie 1300 /1500\n5000\n,\nrullstol tillganglighet\nSKARMTAK\nSO\n|\nA\nNY BYA\nNy byggnadsarea\n|\nvw\nx\nNY BTA\nNy bruttoarea\n0\nö\n|\n>\ni\n+32.78\n|\nz =\n4000\nNY OPA\nNy öppenarea\nWe\nö\nI\nUTEPLATS\n1\nFG\nFärdigt golv (plushdjd)\nA\n309-7\nro\n°\n900 we\n(Jim;\nKLK\nKlädkammare\nwe/D &\nHALL\nENTRÉ Ve\ni\n— a\nAaa\nSA\n38 m\n23m an\n/\nELC\nElcentral\nOO\ni\n|\nS\nVP\nVärmepump\nS\nI\ni\n©)\nji\nTM\nTvättmaskin\nFA | L-\nEle\nHT\n\\\nTT\nTorktumlare\nÄTT\nMelee\nINRE\na\nO\n=\n2\nTALL Pak I KLK Le\nHALL\n| ~ FRO\nF\nKÖK\nN\nST\nStädskåp\n48m fälls:\n2eme|fece-\n42m?\n_j2m\n17,5 m?\nKOKSO O\nL\nLinneskap\n(:\nFy\nDie\na =\nO\nG\nGarderob\n1\nd\nAe\nSoon\n2\nTISSS SSSSSSSELSIE\nwn\nK\nKylskåp\nH\n7\nUTEPLATS\n2\n:\nIo\nF\nFryssk\n8\nPASSAGE\nALLRUM\n-\n|\ntae\nas\nSK\nSkafferi\n2\n.\n.\nyA\n|\n+32.78\nIng\nI\n|\nL\n800\n29m\n38.8m\neave\n=\nDM\nDiskmaskin\n——io\nd\nod hin IA en\nÖS\nÖppen spis\nFG\nLS\nGy tp\ni\n;\nN\nL\n+32.8\nNAen\nÖppet upp = Dubbel rumshöjd (entréplan)\n|\nNN\nL|\na}\nLJ\nN\n_\n/\nSOVRUM\n|\n—\noe\n14,55 m?\nG\n|\n|\nARs\n|\nJ\nSö\nN\nROR\n|\n(\n}\nN\nHl\nRR\n|\nAA\n|\nA\nN\nNYBYGGNAD\n12800\nVITSIPPAN 1:1\nBYGGLOV NYBYGGNAD\nENBOSTADSHUS\nENTREPLAN\n0\n1\n2\n3\n4\n9\nRITNINGSNR: A-03\nREV: 2024-xx-xx\nSKALA 1:100 (A3)\nmeter\n2024-04-30\nRITAD AV: WILLERS ARKITEKTER AB",
+            "filename": "nybyggnad_plan.pdf",
+            "title": "Nybyggnad — entréplan och övre plan",
+            "revision": "2026-10-22",
+            "textSource": "ocr",
+            "index": 1
+          },
+          {
+            "documentId": "19e54aa3-caed-40d8-aa04-3925f803d3f2",
+            "versionId": "8b8dd60f-047e-457f-a0c6-557aa96e65d0",
+            "indexGenerationId": "a905c18e-c3c2-47cc-a50c-c55f62987329",
+            "chunkId": "889b9efc-2932-4293-967c-cc1a2ff5158f",
+            "page": 2,
+            "excerpt": "FÖRKLARINGAR\nPlushöjder anges\ni meter.\nArea anges\ni kvadratmeter.\nÖvriga mått anges\ni millimeter.\n|\nb\nNy dörr\n[1511\nNy fönsterdörr\n—\nTakkontur\n5000\nN\nLutningsriktning skärmtak\nSKÄRMTAK\nA\nNY BTA\nNy bruttoarea\n+\nEx S\nFG\nFärdigt golv (plushdjd)\nSFL\no\non\neg\nG\nGarderob\nOo\nOo\noe\n:\nÖppet ned — Dubbel rumshöjd (entréplan)\n|\nCIT\npel\nTH\n|||\n|\n| | |\nty\nAFR\n|\ntT\nll\nSOVRUM\nBADRUM\nALLRUM\n13,8 m?\n-\n9,0 m? ces\n24,2 m?\n|\n|\nI\nIT\n|\nros\nHALL\nFo\n\\\n|\n9,7 m?\n+35.\nNC\n|\n>=\nRACKE\n|\n|\n|A\n| pp\nSKORSTEN—L )\n2\nSOVRUM\nSOVRUM\ney,\n|\n13,9 m?\n13,9 m?\n=\n|\n|\n||\n1\n“|\nI\n|\nLt\ndN\ne ee ee ee\nee ee\n|\nA\nN\na)\nee\n|\nVITSIPPAN 1:1\nBYGGLOV NYBYGGNAD\nENBOSTADSHUS\nÖVRE PLAN\n0\n1\n2\n3\n4\n9\nRITNINGSNR: A-04\nREV: 2024-xx-xx\n SKALA 1:100 (A3)\nmeter\n2024-04-30\nRITAD AV: WILLERS ARKITEKTER AB",
+            "filename": "nybyggnad_plan.pdf",
+            "title": "Nybyggnad — entréplan och övre plan",
+            "revision": "2026-10-22",
+            "textSource": "ocr",
+            "index": 2
+          },
+          {
+            "documentId": "19e54aa3-caed-40d8-aa04-3925f803d3f2",
+            "versionId": "8b8dd60f-047e-457f-a0c6-557aa96e65d0",
+            "indexGenerationId": "a905c18e-c3c2-47cc-a50c-c55f62987329",
+            "chunkId": "7d4e38d7-7b55-4598-b5ba-81fa08006a63",
+            "page": 1,
+            "excerpt": ")\nmeter\n2024-04-30\nRITAD AV: WILLERS ARKITEKTER AB",
+            "filename": "nybyggnad_plan.pdf",
+            "title": "Nybyggnad — entréplan och övre plan",
+            "revision": "2026-10-22",
+            "textSource": "ocr",
+            "index": 3
+          }
+        ],
+        "coverage": {
+          "files": [
+            {
+              "versionId": "8b8dd60f-047e-457f-a0c6-557aa96e65d0",
+              "kind": "drawing",
+              "status": "text-only",
+              "indexStatus": "ready",
+              "ocrPages": [
+                1,
+                2
+              ],
+              "ocrGaps": [],
+              "pagesWithoutText": []
+            }
+          ],
+          "resultLimit": 6,
+          "returnedCount": 3,
+          "truncated": false,
+          "noteCount": 0,
+          "noteContent": "Användaruppgifter, inte oberoende verifierad analys.",
+          "attachmentContent": "Innehåll i filbilagor är ännu inte indexerat."
+        }
+      }
+    },
+    {
+      "versionId": "7d2ec3d9-b58a-4f6e-be57-89955cc7967c",
+      "documentId": "197f59bf-d51d-4b0d-9509-4236f8bfaba3",
+      "buildingId": "191a201f-c0cf-4e52-a667-b677eafdf67b",
+      "sha256": "04df6de826f673f96fef96cdbb28f0a95e18e9d5400e625286dfdaaa96ccf20a",
+      "relativePath": "raw/se-ovk/2026-10-22/malung_salen_2017.pdf",
+      "jobId": "5a4f5a97-e305-4f82-be84-1bbb859cb5aa",
+      "job": {
+        "id": "5a4f5a97-e305-4f82-be84-1bbb859cb5aa",
+        "type": "pdf-index",
+        "status": "succeeded",
+        "step": "published",
+        "attempts": 1,
+        "error": null,
+        "result": {
+          "versionId": "7d2ec3d9-b58a-4f6e-be57-89955cc7967c",
+          "indexGenerationId": "16e0175a-a700-47a1-b764-8a56e55ec462",
+          "pageCount": 9,
+          "chunks": 18
+        },
+        "createdAt": "2026-10-22T22:25:14.097948+00:00"
+      },
+      "ocrPages": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "pagesWithoutText": [],
+      "generationAtFirstObservation": "cb6ece2f-3fb2-4c70-99f6-a82074735530",
+      "originalImportGenerationId": "cb6ece2f-3fb2-4c70-99f6-a82074735530",
+      "search": {
+        "question": "VENTILATION",
+        "scope": {
+          "buildingId": "191a201f-c0cf-4e52-a667-b677eafdf67b",
+          "versionIds": [
+            "7d2ec3d9-b58a-4f6e-be57-89955cc7967c"
+          ],
+          "generations": [
+            {
+              "versionId": "7d2ec3d9-b58a-4f6e-be57-89955cc7967c",
+              "indexGenerationId": "16e0175a-a700-47a1-b764-8a56e55ec462"
+            }
+          ],
+          "files": [
+            {
+              "versionId": "7d2ec3d9-b58a-4f6e-be57-89955cc7967c",
+              "title": "OVK — Malung-Sälen, 2017 (skannad, OCR)",
+              "revision": "2026-10-22",
+              "kind": "report"
+            }
+          ],
+          "objectRef": null,
+          "includeNotes": false,
+          "noteScope": "linked",
+          "entityRevisions": [],
+          "frozenAt": "2026-10-22T22:32:10.617576+00:00"
+        },
+        "results": [
+          {
+            "documentId": "197f59bf-d51d-4b0d-9509-4236f8bfaba3",
+            "versionId": "7d2ec3d9-b58a-4f6e-be57-89955cc7967c",
+            "indexGenerationId": "16e0175a-a700-47a1-b764-8a56e55ec462",
+            "chunkId": "4c7a104e-4887-41cf-a15e-005a1e0a42a8",
+            "page": 1,
+            "excerpt": "Bacl ÖL |INSTALLATIONS\nReferens nr\n| A\nVärme |GRUPPEN\nPiats för stampel\nWS\n- VENTILATION\n- El\nBesiktningsprotokoll\nFunklionskontroll av ventilationssystem entig!\nBFS 2011:16 OVKA\nAl -\nByggnad\nFastighatsbeteckning\nByggnadens adress\nPostar\nPalsen 18\nLisagatan\n782 31 ne\nByognadsagaren\nPostadress\nPostnr\nOr\nFaktureningsadress\nPostadress\nPastnr\nOn\nMalungs-Salen Kommun\nBox 14\n782 21\nFashghelsansvarig/Forvaltare\nTelalorce\nFax / @-post\nulf Rydell\nulf.rydell@malung-salen.se\nIntern byggnadsnamn\nIntern! byggnadsnr\nverksamhet\nAnt. Lgh\nAnt. iokeler\nLillmo skolan\nSkola, Fritids\nial iii\n(iki\nA2 - Besiktningsutlatande\n(+ sammanställning av system inom byggnaden\ntrAt | 1\n|201703827]]\na [7\n| 20teos20[7\nBI skam|\n[tae\n| 1\n[eorrose7 [a\n| — +\n|20190130\n[tas fe20170827]\na |i zoteorso]\n63 fsa\nTFA-1\n| 1 | 2017-03-27 |EG| 2017-09-17 | 2019-01-30]\nB4 —_ [Krabban, fritids\nIngår samtliga ventilationssystem för byggnaden i denna besiktning.\nJA\nCI nej\nA3 - Allmänt omdöme, kommentarer,\nuppgifter om besiktningsman.\nBesiktringsman\nTelefon nr\nFax! e-post\nJonas Lundberg\n070-6790067\njonas inst.qruppen @ telia.com\nFörelag\nPostadress\nPostnr\nOn\nInstallationsgruppen i Malung AB\n78221\n|MALUNG\nCeniferingsongan\nCen nummer\nGiltghetstd\nBahdrighetsniva\nOn, Datum för underska\nNampjeckning\nMalung 2017-04-27\nOrt\nae nn\nFunkis\n-\nvit",
+            "filename": "malung_salen_2017.pdf",
+            "title": "OVK — Malung-Sälen, 2017 (skannad, OCR)",
+            "revision": "2026-10-22",
+            "textSource": "ocr",
+            "index": 1
+          },
+          {
+            "documentId": "197f59bf-d51d-4b0d-9509-4236f8bfaba3",
+            "versionId": "7d2ec3d9-b58a-4f6e-be57-89955cc7967c",
+            "indexGenerationId": "16e0175a-a700-47a1-b764-8a56e55ec462",
+            "chunkId": "214ebbe7-1efc-45b8-b332-fdc2737fcedf",
+            "page": 1,
+            "excerpt": "tghetstd\nBahdrighetsniva\nOn, Datum för underska\nNampjeckning\nMalung 2017-04-27\nOrt\nae nn\nFunkis\n-\nvit",
+            "filename": "malung_salen_2017.pdf",
+            "title": "OVK — Malung-Sälen, 2017 (skannad, OCR)",
+            "revision": "2026-10-22",
+            "textSource": "ocr",
+            "index": 2
+          }
+        ],
+        "coverage": {
+          "files": [
+            {
+              "versionId": "7d2ec3d9-b58a-4f6e-be57-89955cc7967c",
+              "kind": "report",
+              "status": "text-only",
+              "indexStatus": "ready",
+              "ocrPages": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9
+              ],
+              "ocrGaps": [],
+              "pagesWithoutText": []
+            }
+          ],
+          "resultLimit": 6,
+          "returnedCount": 2,
+          "truncated": false,
+          "noteCount": 0,
+          "noteContent": "Användaruppgifter, inte oberoende verifierad analys.",
+          "attachmentContent": "Innehåll i filbilagor är ännu inte indexerat."
+        }
+      }
+    }
+  ],
+  "dental": [
+    {
+      "filename": "Clinic_Electrical.ifc",
+      "sha256": "70c436de1f1e8a860acfba61b68da1c9243d18dcbbddb98b88b550a642d95d32",
+      "sourceUrl": "https://media.githubusercontent.com/media/buildingsmart-community/Community-Sample-Test-Files/7ddf57a201f88a0c213d5322b02ed15e94a60a40/IFC%202.3.0.1%20(IFC%202x3)/Medical-Dental%20Clinic/Clinic_Electrical.ifc",
+      "sourceRevision": "7ddf57a201f88a0c213d5322b02ed15e94a60a40",
+      "buildingId": "493a51b9-2999-426c-adeb-c597c76cb216",
+      "title": "Dental Clinic — El (buildingSMART)",
+      "documentId": "c848bdd7-3a10-4b27-9282-bdeaeed1f1dd",
+      "versionId": "b5fe1547-3bda-4646-aca7-073909c7e6b8",
+      "jobId": "afd988a2-9de8-4d17-9dfa-cd9faf87bf97",
+      "job": {
+        "id": "afd988a2-9de8-4d17-9dfa-cd9faf87bf97",
+        "type": "model-conversion",
+        "status": "succeeded",
+        "step": "published",
+        "attempts": 1,
+        "error": null,
+        "result": {
+          "versionId": "b5fe1547-3bda-4646-aca7-073909c7e6b8",
+          "indexGenerationId": "b8fc0d4d-6d05-4120-8935-42ca66f3e44d",
+          "pageCount": 0,
+          "chunks": 0
+        },
+        "createdAt": "2026-10-22T22:25:14.884892+00:00"
+      },
+      "status": "ready",
+      "indexGenerationId": "b8fc0d4d-6d05-4120-8935-42ca66f3e44d",
+      "objectCount": 2384,
+      "boundsMetresYUp": [
+        -52.200475000000736,
+        -1.2192,
+        -56.52476249999916,
+        0.3847624999993596,
+        13.25000000000448,
+        8.62785591446372
+      ],
+      "warnings": [],
+      "sourceProvenance": {
+        "sourceSha256": "70c436de1f1e8a860acfba61b68da1c9243d18dcbbddb98b88b550a642d95d32",
+        "parsedSha256": "70c436de1f1e8a860acfba61b68da1c9243d18dcbbddb98b88b550a642d95d32",
+        "parser": "ifcopenshell-0.9.0.post1",
+        "repairs": []
+      }
+    },
+    {
+      "filename": "Clinic_HVAC.ifc",
+      "sha256": "39c88a79f48fbe56da86afb0fb3ebd188f8930df3df7dbfbd9ecaa535aaeab9b",
+      "sourceUrl": "https://media.githubusercontent.com/media/buildingsmart-community/Community-Sample-Test-Files/7ddf57a201f88a0c213d5322b02ed15e94a60a40/IFC%202.3.0.1%20(IFC%202x3)/Medical-Dental%20Clinic/Clinic_HVAC.ifc",
+      "sourceRevision": "7ddf57a201f88a0c213d5322b02ed15e94a60a40",
+      "buildingId": "493a51b9-2999-426c-adeb-c597c76cb216",
+      "title": "Dental Clinic — Ventilation (buildingSMART)",
+      "documentId": "27f16ced-dbdf-4587-a9ce-e8919c0c4e09",
+      "versionId": "9f3b1905-e414-4183-b1e9-dbdefe98991e",
+      "jobId": "019e5bf2-a252-4fc1-bd32-d4b9dcf8b42e",
+      "job": {
+        "id": "019e5bf2-a252-4fc1-bd32-d4b9dcf8b42e",
+        "type": "model-conversion",
+        "status": "succeeded",
+        "step": "published",
+        "attempts": 1,
+        "error": null,
+        "result": {
+          "versionId": "9f3b1905-e414-4183-b1e9-dbdefe98991e",
+          "indexGenerationId": "66ef884f-a72d-4848-acaf-87dc823ae743",
+          "pageCount": 0,
+          "chunks": 0
+        },
+        "createdAt": "2026-10-22T22:25:15.866975+00:00"
+      },
+      "status": "ready",
+      "indexGenerationId": "66ef884f-a72d-4848-acaf-87dc823ae743",
+      "objectCount": 3967,
+      "boundsMetresYUp": [
+        -52.01300000000081,
+        -1.0,
+        -56.80907761493463,
+        0.698544384030815,
+        11.25,
+        9.554161741302563
+      ],
+      "warnings": [],
+      "sourceProvenance": {
+        "sourceSha256": "39c88a79f48fbe56da86afb0fb3ebd188f8930df3df7dbfbd9ecaa535aaeab9b",
+        "parsedSha256": "39c88a79f48fbe56da86afb0fb3ebd188f8930df3df7dbfbd9ecaa535aaeab9b",
+        "parser": "ifcopenshell-0.9.0.post1",
+        "repairs": []
+      }
+    },
+    {
+      "filename": "Clinic_Plumbing.ifc",
+      "sha256": "e662a8d0273694b745a313fc18ee8d4916db03453caa8f9d00d4d80b62bb6e23",
+      "sourceUrl": "https://media.githubusercontent.com/media/buildingsmart-community/Community-Sample-Test-Files/7ddf57a201f88a0c213d5322b02ed15e94a60a40/IFC%202.3.0.1%20(IFC%202x3)/Medical-Dental%20Clinic/Clinic_Plumbing.ifc",
+      "sourceRevision": "7ddf57a201f88a0c213d5322b02ed15e94a60a40",
+      "buildingId": "493a51b9-2999-426c-adeb-c597c76cb216",
+      "title": "Dental Clinic — VS (buildingSMART)",
+      "documentId": "d1f2a3a3-425c-4e79-9aeb-4821a8a6bf88",
+      "versionId": "005fdf55-28ec-407d-a35e-69c754a35e7b",
+      "jobId": "cc060312-111e-4c69-81f9-2f18485971c2",
+      "job": {
+        "id": "cc060312-111e-4c69-81f9-2f18485971c2",
+        "type": "model-conversion",
+        "status": "succeeded",
+        "step": "published",
+        "attempts": 1,
+        "error": null,
+        "result": {
+          "versionId": "005fdf55-28ec-407d-a35e-69c754a35e7b",
+          "indexGenerationId": "82665f31-f164-4744-86c1-8e418e7b40e5",
+          "pageCount": 0,
+          "chunks": 0
+        },
+        "createdAt": "2026-10-22T22:25:17.278532+00:00"
+      },
+      "status": "ready",
+      "indexGenerationId": "82665f31-f164-4744-86c1-8e418e7b40e5",
+      "objectCount": 6587,
+      "boundsMetresYUp": [
+        -53.75757441741111,
+        -0.684014105107899,
+        -57.96081873996155,
+        0.4347990361710641,
+        9.528749999999999,
+        7.018405914463684
+      ],
+      "warnings": [],
+      "sourceProvenance": {
+        "sourceSha256": "e662a8d0273694b745a313fc18ee8d4916db03453caa8f9d00d4d80b62bb6e23",
+        "parsedSha256": "e662a8d0273694b745a313fc18ee8d4916db03453caa8f9d00d4d80b62bb6e23",
+        "parser": "ifcopenshell-0.9.0.post1",
+        "repairs": []
+      }
+    }
+  ],
+  "analysisJobId": "fc0f152a-f60a-47f2-8d08-8a313ba2ef4f",
+  "analysisBuildingId": "44bfa66c-bc7f-42a4-bbbb-b95e39b37a93",
+  "analysisStatus": "succeeded",
+  "analysisError": null
+}

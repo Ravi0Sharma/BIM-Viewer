@@ -45,3 +45,13 @@ bim-main/backend/.venv/bin/python bim-data/scripts/load_workspace.py --status
 ```
 
 [Städprotokollet](../reports/browser-cleanup.json) anger vilka 50 byggnader som rensades och var återställningskopian ligger. Den innehåller databas-/filbackup från före rensningen; alla ursprungliga nedladdade källfiler i `raw/` finns också kvar. Återställning ska göras till separat tom rot/databas enligt projektets underhållsguide, inte ovanpå de nya arbetsytorna.
+
+## OCR, Dental och modellanalys (D-090–D-092)
+
+Malung och SKR kan sökas i chatten efter OCR-omindexeringen; källkort märks OCR och öppnar originalsidan. Granska texten mot bilden, särskilt siffror och tabeller. Dental-byggnaden har separata buildingSMART-modeller för El, Ventilation och VS med egna revisioner. Dessa är källexporter av samma exempelprojekt; den korrupta samlingsfilen är inte reparerad.
+
+Öppna **Granska underlag → Kollisioner och rör i IFC**, välj färdiga modeller och starta. Tryck **Uppdatera** för jobbresultat/förslag. Rapporten skiljer geometriska skärningar från osäkra ytträffar, visar täckning och rörmätningar. Källknappar öppnar exakta objekt; granska före Godkänn. Ett fynd är inte automatiskt ett byggfel. [Metod och begränsningar](../../docs/model-analysis.md), [faktisk appstatus](../reports/data-gaps-workspace.json).
+
+## DigitalHub: uppdaterat sökindex, D-093
+
+DigitalHubs arkitektur, ventilation, värme och vatten/avlopp har nu strukturerade IFC-index. Ladda om arbetsytan och välj önskade modeller i chattkontexten. ”Hur många objekt finns?” räknar alla indexerade produkter i valt urval, oberoende av antalet visade källor. Alla fyra modeller ger tillsammans 13 677 versionsbundna produkter; detta är inte deduplicerade fysiska byggnadsobjekt. Original, geometri och gamla källor är bevarade. [Verifiering](../../docs/verification.md#d-093--digitalhub-index).

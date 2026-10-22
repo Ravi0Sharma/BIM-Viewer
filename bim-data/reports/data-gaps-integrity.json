@@ -1,0 +1,60 @@
+{
+  "date": "2026-10-23",
+  "checks": [
+    {
+      "versionId": "f0b7bac5-7148-40c5-ba3e-db70b693f435",
+      "sourceHashMatches": true,
+      "ready": true,
+      "ocrPages": 1,
+      "originalGenerationPreserved": true
+    },
+    {
+      "versionId": "f41f6994-6750-41ea-93b6-2189f448fea0",
+      "sourceHashMatches": true,
+      "ready": true,
+      "ocrPages": 2,
+      "originalGenerationPreserved": true
+    },
+    {
+      "versionId": "732b7310-da68-4969-bfc6-6bd9bbc7ebef",
+      "sourceHashMatches": true,
+      "ready": true,
+      "ocrPages": 2,
+      "originalGenerationPreserved": true
+    },
+    {
+      "versionId": "8b8dd60f-047e-457f-a0c6-557aa96e65d0",
+      "sourceHashMatches": true,
+      "ready": true,
+      "ocrPages": 2,
+      "originalGenerationPreserved": true
+    },
+    {
+      "versionId": "7d2ec3d9-b58a-4f6e-be57-89955cc7967c",
+      "sourceHashMatches": true,
+      "ready": true,
+      "ocrPages": 9,
+      "originalGenerationPreserved": true
+    },
+    {
+      "versionId": "b5fe1547-3bda-4646-aca7-073909c7e6b8",
+      "sourceHashMatches": true,
+      "ready": true,
+      "artifactHashMatches": true
+    },
+    {
+      "versionId": "9f3b1905-e414-4183-b1e9-dbdefe98991e",
+      "sourceHashMatches": true,
+      "ready": true,
+      "artifactHashMatches": true
+    },
+    {
+      "versionId": "005fdf55-28ec-407d-a35e-69c754a35e7b",
+      "sourceHashMatches": true,
+      "ready": true,
+      "artifactHashMatches": true
+    }
+  ],
+  "proposalCount": 100,
+  "allPending": true
+}

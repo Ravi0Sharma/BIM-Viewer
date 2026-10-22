@@ -1,0 +1,1985 @@
+{
+  "status": "separate_source_exports_not_byte_repair",
+  "checkedDate": "2026-10-23",
+  "original": {
+    "path": "raw/ifc-bench/9ba471a3e38b353a81a1dc9ecb4aa56d2ce0a7fa/projects/dental_clinic/mep.ifc",
+    "sha256": "72bdbfeb104d044bcd1ae644f9a5c6e72fd7750c2fd15fe98de2c53a04850e8d",
+    "size": 125780663,
+    "error": "IFC-filen är skadad: 655360 NUL-byte, första byteoffset 7340032. Saknat innehåll kan inte gissas; använd ett verifierat oförstört original.",
+    "nulRangeStart": 7340032,
+    "nulRangeEndExclusive": 7995392,
+    "nulByteCount": 655360,
+    "lastCompleteEntity": 73828,
+    "nextCompleteEntity": 81428
+  },
+  "source": {
+    "url": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/tree/7ddf57a201f88a0c213d5322b02ed15e94a60a40/IFC%202.3.0.1%20(IFC%202x3)/Medical-Dental%20Clinic",
+    "revision": "7ddf57a201f88a0c213d5322b02ed15e94a60a40",
+    "attribution": "BSI (2020) Medical-Dental Test Files, buildingSMART International",
+    "license": "CC BY 4.0",
+    "licenseEvidence": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/blob/7ddf57a201f88a0c213d5322b02ed15e94a60a40/IFC%202.3.0.1%20(IFC%202x3)/Medical-Dental%20Clinic/README.md"
+  },
+  "limitations": [
+    "Andra exporter av samma klinik; inte identisk IFC-Bench-revision eller rekonstruerat MEP-original.",
+    "Gemensamma koordinater/enheter och provgeometri kontrolleras numeriskt; ingen visuell federationsverifiering.",
+    "Källans IFC-geometri bevisar inte projekteringskvalitet, byggd lösning eller fullständigt MEP-innehåll.",
+    "Utgivaren beskriver disciplinmodellerna som simulerade konsultmodeller kring en verklig anonymiserad klinik; inte verifierade relationshandlingar."
+  ],
+  "models": [
+    {
+      "name": "Clinic_Electrical.ifc",
+      "title": "Dental Clinic — El (buildingSMART)",
+      "discipline": "E",
+      "size": 6800204,
+      "sha256": "70c436de1f1e8a860acfba61b68da1c9243d18dcbbddb98b88b550a642d95d32",
+      "relativePath": "raw/buildingsmart-dental/7ddf57a201f88a0c213d5322b02ed15e94a60a40/Clinic_Electrical.ifc",
+      "downloadUrl": "https://media.githubusercontent.com/media/buildingsmart-community/Community-Sample-Test-Files/7ddf57a201f88a0c213d5322b02ed15e94a60a40/IFC%202.3.0.1%20(IFC%202x3)/Medical-Dental%20Clinic/Clinic_Electrical.ifc",
+      "sourceProvenance": {
+        "sourceSha256": "70c436de1f1e8a860acfba61b68da1c9243d18dcbbddb98b88b550a642d95d32",
+        "parsedSha256": "70c436de1f1e8a860acfba61b68da1c9243d18dcbbddb98b88b550a642d95d32",
+        "parser": "ifcopenshell-0.9.0.post1",
+        "repairs": []
+      },
+      "schema": "IFC2X3",
+      "lengthUnitToMetres": 1.0,
+      "projectIds": [
+        "1VB9G8xuL3MArqCPnBKZuI"
+      ],
+      "buildingIds": [
+        "1VB9G8xuL3MArqCPnBKZuJ"
+      ],
+      "productCount": 2389,
+      "representedProductCount": 2384,
+      "productClasses": {
+        "IfcBuildingElementProxy": 29,
+        "IfcEnergyConversionDevice": 3,
+        "IfcFlowMovingDevice": 4,
+        "IfcFlowStorageDevice": 1,
+        "IfcFlowTerminal": 2081,
+        "IfcBuilding": 1,
+        "IfcBuildingStorey": 3,
+        "IfcSite": 1,
+        "IfcSpace": 266
+      },
+      "levels": [
+        {
+          "guid": "1VB9G8xuL3MArqCPoqhS3L",
+          "name": "Level 1",
+          "elevationMetres": -2.82086887182231e-13
+        },
+        {
+          "guid": "1VB9G8xuL3MArqCPoqhSDK",
+          "name": "Level 2",
+          "elevationMetres": 4.57000000000449
+        },
+        {
+          "guid": "1VB9G8xuL3MArqCPoqfRJ7",
+          "name": "Roof - Main",
+          "elevationMetres": 9.25000000000448
+        }
+      ],
+      "sampleGeometry": [
+        {
+          "guid": "23oK9Ybpf2MPoMOri$YliI",
+          "type": "IfcBuildingElementProxy",
+          "boundsMetresZUp": [
+            -47.4721000000006,
+            9.08599999999938,
+            0.679300000000005,
+            -47.326000000000604,
+            9.59399999999938,
+            1.7207000000000052
+          ],
+          "triangles": 12
+        },
+        {
+          "guid": "23zemjdlrEywu0vwSxM2BE",
+          "type": "IfcFlowTerminal",
+          "boundsMetresZUp": [
+            -30.50420000000062,
+            13.522399999999285,
+            2.68000000000012,
+            -29.28500000000062,
+            14.1319999999993,
+            2.819700000000129
+          ],
+          "triangles": 424
+        },
+        {
+          "guid": "1Ew_8oRPr27vHUxllyBcMx",
+          "type": "IfcFlowTerminal",
+          "boundsMetresZUp": [
+            -30.956199999999118,
+            55.32220000000009,
+            2.68000000000012,
+            -29.736999999999117,
+            55.9318000000001,
+            2.819700000000129
+          ],
+          "triangles": 424
+        },
+        {
+          "guid": "2ikEQjpcTDnxUN0yGA3WRU",
+          "type": "IfcFlowTerminal",
+          "boundsMetresZUp": [
+            -14.1995875000006,
+            23.33754999999958,
+            2.68000000000007,
+            -13.589987500000586,
+            24.55674999999958,
+            2.8197000000000787
+          ],
+          "triangles": 424
+        },
+        {
+          "guid": "312$WHH7b36fc6XaYoDlAG",
+          "type": "IfcFlowTerminal",
+          "boundsMetresZUp": [
+            -43.1125000613858,
+            9.17849999999901,
+            2.679999999999931,
+            -42.5029000613858,
+            9.78809999999901,
+            2.819699999999918
+          ],
+          "triangles": 248
+        },
+        {
+          "guid": "3nfyjyjOf1zQfCeH8h9i98",
+          "type": "IfcFlowTerminal",
+          "boundsMetresZUp": [
+            -30.9730000000006,
+            47.95793871025938,
+            7.25000000000419,
+            -30.363400000000585,
+            49.17713871025938,
+            7.3897000000042
+          ],
+          "triangles": 424
+        },
+        {
+          "guid": "0JgsfCYlfF8eoLvc_NMhT6",
+          "type": "IfcFlowTerminal",
+          "boundsMetresZUp": [
+            -22.790100000000617,
+            24.194838710259287,
+            7.25000000000409,
+            -21.570900000000616,
+            24.8044387102593,
+            7.389700000004099
+          ],
+          "triangles": 424
+        },
+        {
+          "guid": "0yuotxu8DEgv2qMIt$xMll",
+          "type": "IfcFlowTerminal",
+          "boundsMetresZUp": [
+            -41.4973000000001,
+            14.729999999999992,
+            6.950000000004071,
+            -41.2687000000001,
+            17.12999999999999,
+            7.25000000000409
+          ],
+          "triangles": 800
+        },
+        {
+          "guid": "1MPejKGxvAxOPe64yBS1z5",
+          "type": "IfcFlowTerminal",
+          "boundsMetresZUp": [
+            -2.96000000000055,
+            28.7049999999991,
+            2.4999999999999627,
+            -2.76000000000055,
+            28.904999999999102,
+            2.699999999999932
+          ],
+          "triangles": 372
+        },
+        {
+          "guid": "1LRV9a7_TAYg7FVXvT_Mlr",
+          "type": "IfcFlowTerminal",
+          "boundsMetresZUp": [
+            -40.8949250000005,
+            40.80123749999924,
+            1.1428500000000064,
+            -40.825075000000496,
+            40.85997499999924,
+            1.2571500000000135
+          ],
+          "triangles": 24
+        },
+        {
+          "guid": "0FXKOTtYf3kRrcedvXFlL0",
+          "type": "IfcFlowTerminal",
+          "boundsMetresZUp": [
+            -15.389975000000637,
+            18.175074999999303,
+            1.1428500000000064,
+            -15.331237500000636,
+            18.2449249999993,
+            1.2571500000000135
+          ],
+          "triangles": 24
+        },
+        {
+          "guid": "050aEzwQLErOVNO9YHeBcI",
+          "type": "IfcFlowTerminal",
+          "boundsMetresZUp": [
+            -9.71492500000055,
+            12.651237499999235,
+            5.712850000004677,
+            -9.645075000000551,
+            12.709974999999236,
+            5.827150000004684
+          ],
+          "triangles": 24
+        },
+        {
+          "guid": "0Oe4W3Rwf1Dht7uPdCMKJH",
+          "type": "IfcFlowTerminal",
+          "boundsMetresZUp": [
+            -52.06697500000074,
+            40.560454199999796,
+            0.4428500000000045,
+            -52.00823750000074,
+            40.6303041999998,
+            0.5571500000000115
+          ],
+          "triangles": 24
+        },
+        {
+          "guid": "0Oe4W3Rwf1Dht7uPdCMN3i",
+          "type": "IfcFlowTerminal",
+          "boundsMetresZUp": [
+            -2.034924999999999,
+            43.985237499999336,
+            0.4428500000000045,
+            -1.965075000000001,
+            44.043974999999335,
+            0.5571500000000115
+          ],
+          "triangles": 24
+        },
+        {
+          "guid": "0Oe4W3Rwf1Dht7uPdCMQ_0",
+          "type": "IfcFlowTerminal",
+          "boundsMetresZUp": [
+            -22.294925000000497,
+            5.905237499999266,
+            0.4428500000000045,
+            -22.2250750000005,
+            5.963974999999268,
+            0.5571500000000115
+          ],
+          "triangles": 24
+        },
+        {
+          "guid": "0Oe4W3Rwf1Dht7uPdCMThc",
+          "type": "IfcFlowTerminal",
+          "boundsMetresZUp": [
+            -43.40797500000064,
+            14.7964438622641,
+            0.4428500000000045,
+            -43.34923750000064,
+            14.866293862264099,
+            0.5571500000000115
+          ],
+          "triangles": 24
+        },
+        {
+          "guid": "0Oe4W3Rwf1Dht7uPdCMXil",
+          "type": "IfcFlowTerminal",
+          "boundsMetresZUp": [
+            -24.374762500000568,
+            36.170074999999,
+            0.4428500000000045,
+            -24.316025000000565,
+            36.239924999999005,
+            0.5571500000000115
+          ],
+          "triangles": 24
+        },
+        {
+          "guid": "1k8p9C4S9CiONR7YL7KLbI",
+          "type": "IfcFlowTerminal",
+          "boundsMetresZUp": [
+            -7.834762500000514,
+            15.842988467965,
+            5.162850000004676,
+            -7.776025000000512,
+            15.912838467964999,
+            5.277150000004683
+          ],
+          "triangles": 24
+        },
+        {
+          "guid": "3e_9ViPQjBmuUesehp3TUV",
+          "type": "IfcFlowTerminal",
+          "boundsMetresZUp": [
+            -43.11476250000046,
+            11.829524609177701,
+            5.012850000004676,
+            -43.05602500000046,
+            11.8993746091777,
+            5.127150000004683
+          ],
+          "triangles": 24
+        },
+        {
+          "guid": "1ZhgLpwJLD8OCzRSS4hflH",
+          "type": "IfcFlowTerminal",
+          "boundsMetresZUp": [
+            -0.2347625000005316,
+            35.0750749999989,
+            5.012850000004676,
+            -0.1760250000005295,
+            35.1449249999989,
+            5.127150000004683
+          ],
+          "triangles": 24
+        },
+        {
+          "guid": "1ZhgLpwJLD8OCzRSS4hhBl",
+          "type": "IfcFlowTerminal",
+          "boundsMetresZUp": [
+            -34.6449250000005,
+            38.46446371025927,
+            5.012850000004676,
+            -34.575075000000496,
+            38.523201210259266,
+            5.127150000004683
+          ],
+          "triangles": 24
+        },
+        {
+          "guid": "30C8Tgpln5Khj3mpxiujUf",
+          "type": "IfcSpace",
+          "boundsMetresZUp": [
+            -52.14650000000067,
+            28.6099999999993,
+            0.0,
+            -48.08499986472194,
+            34.7799999999993,
+            4.57000000000496
+          ],
+          "triangles": 52
+        },
+        {
+          "guid": "30C8Tgpln5Khj3mpxiujhP",
+          "type": "IfcSpace",
+          "boundsMetresZUp": [
+            -14.40000000000061,
+            46.816438710259455,
+            4.57000000000449,
+            -11.1140000000006,
+            50.20299999999925,
+            9.25000000000448
+          ],
+          "triangles": 28
+        },
+        {
+          "guid": "2VHACsgD1E4Q6$j_TZzvLU",
+          "type": "IfcSpace",
+          "boundsMetresZUp": [
+            -8.94599995326611,
+            28.49299999999956,
+            6.763121221110779,
+            0.11299999999947019,
+            34.89699999999906,
+            13.25000000000448
+          ],
+          "triangles": 64
+        }
+      ],
+      "sampleErrors": [],
+      "sampleBoundsMetresZUp": [
+        -52.14650000000067,
+        5.905237499999266,
+        0.0,
+        0.11299999999947019,
+        55.9318000000001,
+        13.25000000000448
+      ],
+      "conversion": {
+        "objectCount": 2384,
+        "boundsMetresYUp": [
+          -52.200475000000736,
+          -1.2192,
+          -56.52476249999916,
+          0.3847624999993596,
+          13.25000000000448,
+          8.62785591446372
+        ],
+        "warnings": [],
+        "artifact": "processed/ifc/dental-recovery/Clinic_Electrical/model.mesh.json",
+        "artifactSha256": "a8de94e035915d35f33362ab0b6d4a3a33e656121e1c0e4fd25f451cde9a41a8",
+        "converter": "ifcopenshell-iterator-mesh-v2"
+      },
+      "seconds": 37.56
+    },
+    {
+      "name": "Clinic_HVAC.ifc",
+      "title": "Dental Clinic — Ventilation (buildingSMART)",
+      "discipline": "V",
+      "size": 26914597,
+      "sha256": "39c88a79f48fbe56da86afb0fb3ebd188f8930df3df7dbfbd9ecaa535aaeab9b",
+      "relativePath": "raw/buildingsmart-dental/7ddf57a201f88a0c213d5322b02ed15e94a60a40/Clinic_HVAC.ifc",
+      "downloadUrl": "https://media.githubusercontent.com/media/buildingsmart-community/Community-Sample-Test-Files/7ddf57a201f88a0c213d5322b02ed15e94a60a40/IFC%202.3.0.1%20(IFC%202x3)/Medical-Dental%20Clinic/Clinic_HVAC.ifc",
+      "sourceProvenance": {
+        "sourceSha256": "39c88a79f48fbe56da86afb0fb3ebd188f8930df3df7dbfbd9ecaa535aaeab9b",
+        "parsedSha256": "39c88a79f48fbe56da86afb0fb3ebd188f8930df3df7dbfbd9ecaa535aaeab9b",
+        "parser": "ifcopenshell-0.9.0.post1",
+        "repairs": []
+      },
+      "schema": "IFC2X3",
+      "lengthUnitToMetres": 0.001,
+      "projectIds": [
+        "3bBuD8vl95iwV9GcJKE3RR"
+      ],
+      "buildingIds": [
+        "3bBuD8vl95iwV9GcJKE3RQ"
+      ],
+      "productCount": 11363,
+      "representedProductCount": 3967,
+      "productClasses": {
+        "IfcEnergyConversionDevice": 3,
+        "IfcFlowController": 115,
+        "IfcFlowFitting": 1590,
+        "IfcFlowMovingDevice": 8,
+        "IfcFlowSegment": 1548,
+        "IfcFlowTerminal": 440,
+        "IfcDistributionPort": 7390,
+        "IfcBuilding": 1,
+        "IfcBuildingStorey": 4,
+        "IfcSite": 1,
+        "IfcSpace": 263
+      },
+      "levels": [
+        {
+          "guid": "3bBuD8vl95iwV9GcGhm7ur",
+          "name": "Roof - Mech",
+          "elevationMetres": 9.25
+        },
+        {
+          "guid": "3bBuD8vl95iwV9GcGhnyWS",
+          "name": "First Floor",
+          "elevationMetres": 0.0
+        },
+        {
+          "guid": "3bBuD8vl95iwV9GcGhnykT",
+          "name": "Second Floor",
+          "elevationMetres": 4.57
+        },
+        {
+          "guid": "3bBuD8vl95iwV9GcGhm7vk",
+          "name": "TOF Footing",
+          "elevationMetres": -1.0
+        }
+      ],
+      "sampleGeometry": [
+        {
+          "guid": "0rcx3NRlHCjxDJbhLB_yA3",
+          "type": "IfcEnergyConversionDevice",
+          "boundsMetresZUp": [
+            -43.0386289987443,
+            23.641319977130095,
+            4.57,
+            -36.1767539987443,
+            26.816319977130092,
+            6.37
+          ],
+          "triangles": 24
+        },
+        {
+          "guid": "17feEoBzz3lPZ8E5f8e9GB",
+          "type": "IfcFlowFitting",
+          "boundsMetresZUp": [
+            -36.5053399325837,
+            48.283846948535,
+            8.08905,
+            -36.2553399325837,
+            48.34420228759433,
+            8.289100000000065
+          ],
+          "triangles": 132
+        },
+        {
+          "guid": "1vcLKliHD66R66dMS0pvYu",
+          "type": "IfcFlowFitting",
+          "boundsMetresZUp": [
+            -50.3923442217766,
+            39.9252507850875,
+            2.7816,
+            -50.0923442217766,
+            40.225250785087496,
+            2.962666019153595
+          ],
+          "triangles": 300
+        },
+        {
+          "guid": "1VueUwnQjBMhnvJE48l1Ml",
+          "type": "IfcFlowFitting",
+          "boundsMetresZUp": [
+            -1.90831692986425,
+            15.3892743912182,
+            8.08904999999998,
+            -1.8479615908049225,
+            15.6392743912182,
+            8.289100000000046
+          ],
+          "triangles": 132
+        },
+        {
+          "guid": "31Wi8h84rAFhbjNsr8zAif",
+          "type": "IfcFlowFitting",
+          "boundsMetresZUp": [
+            -12.0035962335875,
+            36.957094043861964,
+            3.299999999999992,
+            -11.6535962335875,
+            37.254280888803756,
+            3.621638874800651
+          ],
+          "triangles": 20
+        },
+        {
+          "guid": "3KfLR2xmTAA97Sm$xS1ZRx",
+          "type": "IfcFlowFitting",
+          "boundsMetresZUp": [
+            -48.931381505091686,
+            10.3595124786513,
+            3.85,
+            -48.60638150509168,
+            10.709512478651302,
+            4.15
+          ],
+          "triangles": 56
+        },
+        {
+          "guid": "23z4C8XmPFJfvM1VkVYjY0",
+          "type": "IfcFlowFitting",
+          "boundsMetresZUp": [
+            -6.959434703582999,
+            43.89960412059239,
+            7.404467965644032,
+            -6.659434703582999,
+            44.21728179012205,
+            7.6592776695296445
+          ],
+          "triangles": 20
+        },
+        {
+          "guid": "33M4KP4XT5PA3MgKq$trJ0",
+          "type": "IfcFlowFitting",
+          "boundsMetresZUp": [
+            -40.5310542232452,
+            42.708098395617995,
+            3.9926107679811107,
+            -39.756054223245215,
+            43.48309839561799,
+            4.34261076798111
+          ],
+          "triangles": 20
+        },
+        {
+          "guid": "3H7QHoW7P1Tfsfo7uGKMwU",
+          "type": "IfcFlowFitting",
+          "boundsMetresZUp": [
+            -44.843628998744315,
+            23.7788199771301,
+            4.720000000000001,
+            -44.8186289987443,
+            26.6788199771301,
+            6.220000000000001
+          ],
+          "triangles": 36
+        },
+        {
+          "guid": "0Y7ffgm51ChP1MHnHpBZ9s",
+          "type": "IfcFlowFitting",
+          "boundsMetresZUp": [
+            -36.4095438707445,
+            7.587278985590001,
+            3.75,
+            -36.1095438707445,
+            7.887278985590001,
+            3.8560960000000044
+          ],
+          "triangles": 24
+        },
+        {
+          "guid": "1LjmpuUJ9En9lEdvTLiRMY",
+          "type": "IfcFlowSegment",
+          "boundsMetresZUp": [
+            -18.3658829479703,
+            12.9044648444752,
+            3.85,
+            -1.8946339581090985,
+            13.2044648444752,
+            4.15
+          ],
+          "triangles": 12
+        },
+        {
+          "guid": "1i8VmiVhTBJfZn39qjfOof",
+          "type": "IfcFlowSegment",
+          "boundsMetresZUp": [
+            -30.2986102801977,
+            14.521015209098499,
+            3.49409999999998,
+            -30.0486102801977,
+            15.53994922727587,
+            3.74409999999998
+          ],
+          "triangles": 140
+        },
+        {
+          "guid": "1VueUwnQjBMhnvJE48l1N0",
+          "type": "IfcFlowSegment",
+          "boundsMetresZUp": [
+            -12.3316947119012,
+            16.359658002232003,
+            8.0641,
+            -11.10669471190118,
+            16.609658002232003,
+            8.3141
+          ],
+          "triangles": 140
+        },
+        {
+          "guid": "0J3q8r36T0QQtYHes8eE2a",
+          "type": "IfcFlowSegment",
+          "boundsMetresZUp": [
+            -41.7803399325839,
+            49.3530796508618,
+            8.0891,
+            -41.38033993258389,
+            49.553079650861804,
+            8.2891
+          ],
+          "triangles": 124
+        },
+        {
+          "guid": "2WzPspHRfEKPwJyB55$NyQ",
+          "type": "IfcFlowSegment",
+          "boundsMetresZUp": [
+            -39.69241955614046,
+            15.755485595279401,
+            3.14289321881345,
+            -37.66464448040815,
+            16.0554855952794,
+            3.44289321881345
+          ],
+          "triangles": 12
+        },
+        {
+          "guid": "3CSAfi4Zn09exUD_brFZS1",
+          "type": "IfcFlowSegment",
+          "boundsMetresZUp": [
+            -30.2477602801977,
+            16.044703088672208,
+            3.5345000000138698,
+            -30.0977602801977,
+            17.34470597328759,
+            3.684524999986132
+          ],
+          "triangles": 108
+        },
+        {
+          "guid": "1i8VmiVhTBJfZn39qjfOwc",
+          "type": "IfcFlowSegment",
+          "boundsMetresZUp": [
+            -24.1348903719602,
+            16.581635886333398,
+            2.90231067811866,
+            -23.934890371960197,
+            16.7816358863334,
+            3.4191000000000327
+          ],
+          "triangles": 124
+        },
+        {
+          "guid": "1pT7e75LjAgh6lOpeitwZJ",
+          "type": "IfcFlowSegment",
+          "boundsMetresZUp": [
+            -10.2758167920242,
+            23.1808729714759,
+            8.1141,
+            -9.288849003765993,
+            23.3308729714759,
+            8.2641
+          ],
+          "triangles": 108
+        },
+        {
+          "guid": "23z4C8XmPFJfvM1VkVYjbI",
+          "type": "IfcFlowSegment",
+          "boundsMetresZUp": [
+            -13.779757783437601,
+            43.05790230745401,
+            7.3516,
+            -13.4797577834376,
+            43.357902307454005,
+            7.3573000000000075
+          ],
+          "triangles": 12
+        },
+        {
+          "guid": "270CRfYljClP3lAwmpBQiD",
+          "type": "IfcFlowTerminal",
+          "boundsMetresZUp": [
+            -20.7707099362534,
+            15.693554640978,
+            2.68,
+            -20.1707099362534,
+            16.293554640978,
+            2.7816
+          ],
+          "triangles": 12
+        },
+        {
+          "guid": "2APLVywBjFiBdr7tJLzvln",
+          "type": "IfcFlowTerminal",
+          "boundsMetresZUp": [
+            -14.788991079513401,
+            26.958457739390102,
+            2.68,
+            -14.1889910795134,
+            27.558457739390104,
+            2.7816
+          ],
+          "triangles": 12
+        },
+        {
+          "guid": "26A3asOO536v6t$peFDNmK",
+          "type": "IfcFlowTerminal",
+          "boundsMetresZUp": [
+            -21.8666894496764,
+            39.49573063118961,
+            2.68,
+            -21.2666894496764,
+            40.0957306311896,
+            2.7816
+          ],
+          "triangles": 12
+        },
+        {
+          "guid": "22wRXcsxb3fOQ$v31IublU",
+          "type": "IfcSpace",
+          "boundsMetresZUp": [
+            -31.48600000000066,
+            37.34443871025927,
+            4.57,
+            -29.12400000000063,
+            44.92043871025924,
+            9.25
+          ],
+          "triangles": 72
+        },
+        {
+          "guid": "0fnMpz1HLFAOQuQ9iNuvgw",
+          "type": "IfcSpace",
+          "boundsMetresZUp": [
+            -47.1130000000007,
+            9.9269999999993,
+            9.25,
+            0.11299999999940269,
+            56.2529999999992,
+            11.25
+          ],
+          "triangles": 108
+        }
+      ],
+      "sampleErrors": [],
+      "sampleBoundsMetresZUp": [
+        -50.3923442217766,
+        7.587278985590001,
+        2.68,
+        0.11299999999940269,
+        56.2529999999992,
+        11.25
+      ],
+      "conversion": {
+        "objectCount": 3967,
+        "boundsMetresYUp": [
+          -52.01300000000081,
+          -1.0,
+          -56.80907761493463,
+          0.698544384030815,
+          11.25,
+          9.554161741302563
+        ],
+        "warnings": [],
+        "artifact": "processed/ifc/dental-recovery/Clinic_HVAC/model.mesh.json",
+        "artifactSha256": "8380b7c45bf6d1d8899bc27bed2eed88ea0fc8ef431d9432b1495ad62a18b40a",
+        "converter": "ifcopenshell-iterator-mesh-v2"
+      },
+      "seconds": 61.64
+    },
+    {
+      "name": "Clinic_Plumbing.ifc",
+      "title": "Dental Clinic — VS (buildingSMART)",
+      "discipline": "VS",
+      "size": 55834520,
+      "sha256": "e662a8d0273694b745a313fc18ee8d4916db03453caa8f9d00d4d80b62bb6e23",
+      "relativePath": "raw/buildingsmart-dental/7ddf57a201f88a0c213d5322b02ed15e94a60a40/Clinic_Plumbing.ifc",
+      "downloadUrl": "https://media.githubusercontent.com/media/buildingsmart-community/Community-Sample-Test-Files/7ddf57a201f88a0c213d5322b02ed15e94a60a40/IFC%202.3.0.1%20(IFC%202x3)/Medical-Dental%20Clinic/Clinic_Plumbing.ifc",
+      "sourceProvenance": {
+        "sourceSha256": "e662a8d0273694b745a313fc18ee8d4916db03453caa8f9d00d4d80b62bb6e23",
+        "parsedSha256": "e662a8d0273694b745a313fc18ee8d4916db03453caa8f9d00d4d80b62bb6e23",
+        "parser": "ifcopenshell-0.9.0.post1",
+        "repairs": []
+      },
+      "schema": "IFC2X3",
+      "lengthUnitToMetres": 0.001,
+      "projectIds": [
+        "1VB9G8xuL3MArqCPnBKZuI"
+      ],
+      "buildingIds": [
+        "1VB9G8xuL3MArqCPnBKZuJ"
+      ],
+      "productCount": 19650,
+      "representedProductCount": 6587,
+      "productClasses": {
+        "IfcFlowController": 254,
+        "IfcFlowFitting": 3318,
+        "IfcFlowMovingDevice": 2,
+        "IfcFlowSegment": 2893,
+        "IfcFlowStorageDevice": 1,
+        "IfcFlowTerminal": 119,
+        "IfcDistributionPort": 13058,
+        "IfcBuilding": 1,
+        "IfcBuildingStorey": 3,
+        "IfcSite": 1
+      },
+      "levels": [
+        {
+          "guid": "1VB9G8xuL3MArqCPoqfRKT",
+          "name": "TOF Footing",
+          "elevationMetres": -1.00000000000028
+        },
+        {
+          "guid": "1VB9G8xuL3MArqCPoqhS3L",
+          "name": "Level 1",
+          "elevationMetres": -2.82086887182231e-13
+        },
+        {
+          "guid": "1VB9G8xuL3MArqCPoqhSDK",
+          "name": "Level 2",
+          "elevationMetres": 4.57000000000449
+        }
+      ],
+      "sampleGeometry": [
+        {
+          "guid": "0lVyGRcKLCa82ob5hI3HsA",
+          "type": "IfcFlowController",
+          "boundsMetresZUp": [
+            -42.851176064420244,
+            40.27874062793997,
+            0.9770999999999903,
+            -42.67382393558076,
+            40.52657500009402,
+            1.647749999999995
+          ],
+          "triangles": 11729
+        },
+        {
+          "guid": "2P_FsACuX5ih$XS73H9HSa",
+          "type": "IfcFlowFitting",
+          "boundsMetresZUp": [
+            -8.431641828745402,
+            17.08154600423208,
+            -0.5523875000000019,
+            -8.25277971574658,
+            17.33449523022973,
+            -0.4476125000000019
+          ],
+          "triangles": 840
+        },
+        {
+          "guid": "1r69XRoJnBMQFRmQ3J8BRs",
+          "type": "IfcFlowFitting",
+          "boundsMetresZUp": [
+            -39.91869463955951,
+            52.356524501406994,
+            -0.5333156739287689,
+            -39.86471963955951,
+            52.42319950140699,
+            -0.49204067392876893
+          ],
+          "triangles": 408
+        },
+        {
+          "guid": "2P_FsACuX5ih$XS73H9HUa",
+          "type": "IfcFlowFitting",
+          "boundsMetresZUp": [
+            -8.221369666328915,
+            27.97237833903794,
+            -0.5523875000000019,
+            -8.142792425269558,
+            28.079013210977404,
+            -0.4476125000000019
+          ],
+          "triangles": 400
+        },
+        {
+          "guid": "1Hu6LujXzFMwiInI4Zr27D",
+          "type": "IfcFlowFitting",
+          "boundsMetresZUp": [
+            -29.281949132007863,
+            43.99331815082241,
+            -0.46143592548162304,
+            -29.229577420182117,
+            44.04716167043519,
+            -0.44794217548160387
+          ],
+          "triangles": 208
+        },
+        {
+          "guid": "0Y1xTXHQHEUP8N$pZpAi9K",
+          "type": "IfcFlowFitting",
+          "boundsMetresZUp": [
+            -47.716311917411105,
+            18.051935211854808,
+            -0.5650656739287668,
+            -47.6051869174111,
+            18.16306021185481,
+            -0.4602906739287668
+          ],
+          "triangles": 728
+        },
+        {
+          "guid": "261ltlmYv6s9OfYxUn91Ef",
+          "type": "IfcFlowFitting",
+          "boundsMetresZUp": [
+            -29.163870511030694,
+            43.736434047996596,
+            0.7109437385915357,
+            -29.147995511030697,
+            43.758659047996595,
+            0.7331687385915358
+          ],
+          "triangles": 308
+        },
+        {
+          "guid": "12YtnfBhn16eH6_7erGtev",
+          "type": "IfcFlowFitting",
+          "boundsMetresZUp": [
+            -26.03452698332709,
+            46.24328341244969,
+            3.0525374999999904,
+            -25.999601983327093,
+            46.2520146624497,
+            3.0874624999999902
+          ],
+          "triangles": 132
+        },
+        {
+          "guid": "3o_VWLoCP2iBQPLYSOP0B5",
+          "type": "IfcFlowFitting",
+          "boundsMetresZUp": [
+            -41.103161242847605,
+            55.9506072547318,
+            0.18571250000000872,
+            -41.080936242847606,
+            55.9664822547318,
+            0.20793750000000874
+          ],
+          "triangles": 308
+        },
+        {
+          "guid": "2IOF7Zv$b9uevTdq3751PQ",
+          "type": "IfcFlowFitting",
+          "boundsMetresZUp": [
+            -43.213727681238296,
+            46.44614917304618,
+            3.1443333622664746,
+            -43.159752681238295,
+            46.459642923046204,
+            3.195666637733508
+          ],
+          "triangles": 176
+        },
+        {
+          "guid": "3Mhza6KITEwhlKWCk1XQEb",
+          "type": "IfcFlowFitting",
+          "boundsMetresZUp": [
+            -38.34275282875549,
+            7.356105696071209,
+            -0.35793750000000185,
+            -38.320527828755495,
+            7.378330696071209,
+            -0.3420625000000018
+          ],
+          "triangles": 308
+        },
+        {
+          "guid": "2bwVzqMwzE_9joFo9SJtv2",
+          "type": "IfcFlowFitting",
+          "boundsMetresZUp": [
+            -34.96033711696091,
+            17.0304515327983,
+            3.1430125000000033,
+            -34.91271211696091,
+            17.0717265327983,
+            3.1906375000000033
+          ],
+          "triangles": 720
+        },
+        {
+          "guid": "2AJsZH81fDT8_aKlrMvRkk",
+          "type": "IfcFlowFitting",
+          "boundsMetresZUp": [
+            -7.033434257616418,
+            20.740638083030092,
+            4.755712499999997,
+            -7.004859257616418,
+            20.775563083030093,
+            4.790637499999997
+          ],
+          "triangles": 744
+        },
+        {
+          "guid": "2y3eWpCAn4FQUqFf1OadIo",
+          "type": "IfcFlowSegment",
+          "boundsMetresZUp": [
+            -41.87289228073489,
+            40.12756674879143,
+            -0.45508642457525267,
+            -41.78398881554438,
+            40.21582201251944,
+            -0.020637000906384873
+          ],
+          "triangles": 100
+        },
+        {
+          "guid": "0Jzn6t_8v2DhC9kNhL9lKE",
+          "type": "IfcFlowSegment",
+          "boundsMetresZUp": [
+            -23.1642355000807,
+            27.8618699428276,
+            -0.32395406513198605,
+            -22.7338790347361,
+            27.9101299428276,
+            -0.27604593486801393
+          ],
+          "triangles": 100
+        },
+        {
+          "guid": "2Tc5sChHL3pvxfUeKYmrsr",
+          "type": "IfcFlowSegment",
+          "boundsMetresZUp": [
+            -39.25678289844362,
+            43.25031724453695,
+            2.8250666878454767,
+            -39.09874770218496,
+            43.40835244079561,
+            2.9385333121548842
+          ],
+          "triangles": 100
+        },
+        {
+          "guid": "1l9cg6txb7YQBuTkjGDM22",
+          "type": "IfcFlowSegment",
+          "boundsMetresZUp": [
+            -39.839319639559605,
+            11.318778279661899,
+            -0.5441966806813823,
+            -36.75603750000059,
+            11.3822782796619,
+            -0.4811596671761558
+          ],
+          "triangles": 100
+        },
+        {
+          "guid": "1r69XRoJnBMQFRmQ3J8BGu",
+          "type": "IfcFlowSegment",
+          "boundsMetresZUp": [
+            -23.927617890811923,
+            46.65112304358348,
+            0.36495880880947235,
+            -23.875283915036754,
+            46.72162487913581,
+            0.37756621151051767
+          ],
+          "triangles": 100
+        },
+        {
+          "guid": "14_yAMkvjD7RI4vzB4gPbU",
+          "type": "IfcFlowSegment",
+          "boundsMetresZUp": [
+            -21.1051198907273,
+            12.6745813286193,
+            -0.359455552025784,
+            -20.239288318448455,
+            12.6936313286193,
+            -0.34054444797421607
+          ],
+          "triangles": 100
+        },
+        {
+          "guid": "3o_VWLoCP2iBQPLYSOP00m",
+          "type": "IfcFlowSegment",
+          "boundsMetresZUp": [
+            -17.221573742847603,
+            49.0282315327555,
+            -0.30630370135052265,
+            -17.2088737428476,
+            49.49965653275551,
+            -0.2936962986494773
+          ],
+          "triangles": 100
+        },
+        {
+          "guid": "1puuVHrH92fv5kOMmIAsRW",
+          "type": "IfcFlowSegment",
+          "boundsMetresZUp": [
+            -32.1057365927946,
+            37.3296658108044,
+            3.1636962986494774,
+            -32.093036592794604,
+            37.665662955640265,
+            3.1763037013505224
+          ],
+          "triangles": 100
+        },
+        {
+          "guid": "34tA_50R1AOe8l4H25zwSY",
+          "type": "IfcFlowSegment",
+          "boundsMetresZUp": [
+            -50.48857414034575,
+            -0.01225014145507057,
+            -0.5239540651319861,
+            -50.313517460692175,
+            0.13653449164237874,
+            -0.47604593486801394
+          ],
+          "triangles": 100
+        },
+        {
+          "guid": "2y3eWpCAn4FQUqFf1Oad1p",
+          "type": "IfcFlowSegment",
+          "boundsMetresZUp": [
+            -42.3700341099527,
+            48.40780731263298,
+            -0.442386158553409,
+            -42.2557341099527,
+            48.52127566956819,
+            -0.020637266928215048
+          ],
+          "triangles": 100
+        },
+        {
+          "guid": "0Rj85J29L55uI7dAt1JRep",
+          "type": "IfcFlowTerminal",
+          "boundsMetresZUp": [
+            -0.94,
+            23.94,
+            4.57,
+            -0.23,
+            24.650000000000002,
+            4.900200000000029
+          ],
+          "triangles": 228
+        }
+      ],
+      "sampleErrors": [],
+      "sampleBoundsMetresZUp": [
+        -50.48857414034575,
+        -0.01225014145507057,
+        -0.5650656739287668,
+        -0.23,
+        55.9664822547318,
+        4.900200000000029
+      ],
+      "conversion": {
+        "objectCount": 6587,
+        "boundsMetresYUp": [
+          -53.75757441741111,
+          -0.684014105107899,
+          -57.96081873996155,
+          0.4347990361710641,
+          9.528749999999999,
+          7.018405914463684
+        ],
+        "warnings": [],
+        "artifact": "processed/ifc/dental-recovery/Clinic_Plumbing/model.mesh.json",
+        "artifactSha256": "f867c7d3576f0d0339549454fad7072a5e5c7153325bcfbf4816d4d0b89d41b7",
+        "converter": "ifcopenshell-iterator-mesh-v2"
+      },
+      "seconds": 304.49
+    }
+  ],
+  "existingReferences": [
+    {
+      "relativePath": "raw/ifc-bench/9ba471a3e38b353a81a1dc9ecb4aa56d2ce0a7fa/projects/dental_clinic/arc.ifc",
+      "sourceProvenance": {
+        "sourceSha256": "b90fe57b8aa9329d762a564770e697d4f7357677484e3a78ede4ab6d2163c0c0",
+        "parsedSha256": "b90fe57b8aa9329d762a564770e697d4f7357677484e3a78ede4ab6d2163c0c0",
+        "parser": "ifcopenshell-0.9.0.post1",
+        "repairs": []
+      },
+      "schema": "IFC2X3",
+      "lengthUnitToMetres": 1.0,
+      "projectIds": [
+        "3eM8WbY_59RR5TDWry5aRV"
+      ],
+      "buildingIds": [
+        "3eM8WbY_59RR5TDWry5aRU"
+      ],
+      "productCount": 3298,
+      "representedProductCount": 3258,
+      "productClasses": {
+        "IfcCovering": 250,
+        "IfcCurtainWall": 31,
+        "IfcDoor": 254,
+        "IfcMember": 534,
+        "IfcPlate": 172,
+        "IfcRailing": 9,
+        "IfcSlab": 3,
+        "IfcStair": 3,
+        "IfcStairFlight": 6,
+        "IfcWall": 15,
+        "IfcWallStandardCase": 1065,
+        "IfcWindow": 58,
+        "IfcFlowTerminal": 102,
+        "IfcOpeningElement": 403,
+        "IfcFurnishingElement": 118,
+        "IfcBuilding": 1,
+        "IfcBuildingStorey": 4,
+        "IfcSite": 1,
+        "IfcSpace": 269
+      },
+      "levels": [
+        {
+          "guid": "3eM8WbY_59RR5TDWs3wwJP",
+          "name": "First Floor",
+          "elevationMetres": -3.531500425424383e-13
+        },
+        {
+          "guid": "3eM8WbY_59RR5TDWs3wwJN",
+          "name": "Second Floor",
+          "elevationMetres": 4.570000000004098
+        },
+        {
+          "guid": "3eM8WbY_59RR5TDWs3wwJL",
+          "name": "Roof - Main",
+          "elevationMetres": 9.25000000000408
+        },
+        {
+          "guid": "3eM8WbY_59RR5TDWs3wwJR",
+          "name": "TOF Footing",
+          "elevationMetres": -1.000000000000353
+        }
+      ],
+      "sampleGeometry": [
+        {
+          "guid": "2_TmT90dD0x8tJSTjyTcsQ",
+          "type": "IfcCovering",
+          "boundsMetresZUp": [
+            -44.18500012277099,
+            5.919999999999213,
+            2.68,
+            -42.04000000000065,
+            10.16299999999919,
+            2.732
+          ],
+          "triangles": 32
+        },
+        {
+          "guid": "0hfBjSvBD7Axm4HbiOC2P6",
+          "type": "IfcCovering",
+          "boundsMetresZUp": [
+            -3.366000000000564,
+            14.99443871025936,
+            7.2500000000041,
+            0.1129999999993695,
+            17.84393871025945,
+            7.302000000004099
+          ],
+          "triangles": 12
+        },
+        {
+          "guid": "1eHJakbVPEdf9cGdMXVBAY",
+          "type": "IfcDoor",
+          "boundsMetresZUp": [
+            -25.92500000000058,
+            15.483999999999266,
+            0.2499999999996469,
+            -25.751000000000577,
+            16.550999999999267,
+            2.459999999999646
+          ],
+          "triangles": 68
+        },
+        {
+          "guid": "1byTDaqS91rBnWJlv$nnU$",
+          "type": "IfcDoor",
+          "boundsMetresZUp": [
+            -4.449000000000568,
+            47.257999999999285,
+            0.0,
+            -4.275000000000574,
+            48.324999999999285,
+            2.209999999999999
+          ],
+          "triangles": 68
+        },
+        {
+          "guid": "3MOOG5txfDyunpNn2Iq96V",
+          "type": "IfcMember",
+          "boundsMetresZUp": [
+            -2.5294999997277277,
+            31.049999999998903,
+            7.860580697985275,
+            -2.3794999997277277,
+            32.339999999999065,
+            7.954975067486117
+          ],
+          "triangles": 84
+        },
+        {
+          "guid": "2j55VthSj3Lu0J6fyrpG5U",
+          "type": "IfcMember",
+          "boundsMetresZUp": [
+            -23.731666666666666,
+            27.38059600991088,
+            12.067000000004079,
+            -22.509999999999998,
+            27.53059600991088,
+            12.11700000000408
+          ],
+          "triangles": 12
+        },
+        {
+          "guid": "0bpfxAz3XBrAx$RjFuHvoG",
+          "type": "IfcMember",
+          "boundsMetresZUp": [
+            -48.097999864721935,
+            30.979999999999222,
+            0.9999999999999999,
+            -47.94799986472193,
+            31.671999999999223,
+            1.0499999999999998
+          ],
+          "triangles": 12
+        },
+        {
+          "guid": "0bpfxAz3XBrAx$RjFuHvWT",
+          "type": "IfcMember",
+          "boundsMetresZUp": [
+            -38.67000000000062,
+            30.004999999999242,
+            2.374999999999999,
+            -37.85500000000062,
+            30.15499999999924,
+            2.424999999999999
+          ],
+          "triangles": 12
+        },
+        {
+          "guid": "0bpfxAz3XBrAx$RjFuHv$P",
+          "type": "IfcPlate",
+          "boundsMetresZUp": [
+            -37.85450000000063,
+            33.359999999999125,
+            2.4249999999999985,
+            -37.82950000000063,
+            34.72954814943814,
+            2.7499999999999987
+          ],
+          "triangles": 12
+        },
+        {
+          "guid": "3Egy$LBd99weR14rW4bnPB",
+          "type": "IfcWallStandardCase",
+          "boundsMetresZUp": [
+            -18.1200000000006,
+            42.28000069323366,
+            0.0,
+            -17.9960000000006,
+            49.976499999999234,
+            4.468000000004451
+          ],
+          "triangles": 60
+        },
+        {
+          "guid": "3Egy$LBd99weR14rW4bnoc",
+          "type": "IfcWallStandardCase",
+          "boundsMetresZUp": [
+            -38.59600000000066,
+            14.76599999999921,
+            0.0,
+            -34.87400000000063,
+            14.889999999999212,
+            4.46800000000445
+          ],
+          "triangles": 12
+        },
+        {
+          "guid": "3Egy$LBd99weR14rW4bqch",
+          "type": "IfcWallStandardCase",
+          "boundsMetresZUp": [
+            -7.455975000000544,
+            21.445999999999284,
+            0.0,
+            -4.843975000000539,
+            21.56999999999928,
+            4.46800000000445
+          ],
+          "triangles": 28
+        },
+        {
+          "guid": "2d8HbdSu9Fr9Na0iagzLCc",
+          "type": "IfcWallStandardCase",
+          "boundsMetresZUp": [
+            -25.994000000000607,
+            9.926999999999309,
+            4.570000000004098,
+            -25.940000000000612,
+            10.30699999999931,
+            9.250000000004082
+          ],
+          "triangles": 12
+        },
+        {
+          "guid": "1byTDaqS91rBnWJlv$nnCv",
+          "type": "IfcWallStandardCase",
+          "boundsMetresZUp": [
+            -26.08000000000062,
+            35.35599999999931,
+            0.0,
+            -24.370000000000616,
+            35.47999999999931,
+            4.46800000000445
+          ],
+          "triangles": 28
+        },
+        {
+          "guid": "3NhaIUfh12PAdrGa$S3ye4",
+          "type": "IfcWallStandardCase",
+          "boundsMetresZUp": [
+            -31.80000000000061,
+            18.22443871025929,
+            4.570000000004098,
+            -31.676000000000613,
+            19.320438710259317,
+            9.148000000004084
+          ],
+          "triangles": 12
+        },
+        {
+          "guid": "3Egy$LBd99weR14rW4bgUU",
+          "type": "IfcWallStandardCase",
+          "boundsMetresZUp": [
+            -17.70600000000059,
+            10.145999834206979,
+            4.570000000004098,
+            -11.673999859297318,
+            10.269999834206981,
+            9.148000000004082
+          ],
+          "triangles": 12
+        },
+        {
+          "guid": "3Egy$LBd99weR14rW4bqlE",
+          "type": "IfcWallStandardCase",
+          "boundsMetresZUp": [
+            -7.52597500000055,
+            18.379999999999278,
+            0.0,
+            -7.328475000000553,
+            18.43399999999928,
+            4.468000000004451
+          ],
+          "triangles": 12
+        },
+        {
+          "guid": "3Ftw9Fm$X4cRgPiOBJfyLi",
+          "type": "IfcFlowTerminal",
+          "boundsMetresZUp": [
+            -1.835975000000526,
+            26.826912499999228,
+            0.8753124999999068,
+            -1.76612499479108,
+            27.97308749999933,
+            0.9546875000000321
+          ],
+          "triangles": 977
+        },
+        {
+          "guid": "2NPCtUWc14WRSyp4y5Ei1_",
+          "type": "IfcOpeningElement",
+          "boundsMetresZUp": [
+            0.23433770491735717,
+            16.646837704917285,
+            0.8600000000003858,
+            0.8467377049173623,
+            17.05023770491729,
+            0.900000000000388
+          ],
+          "triangles": 124
+        },
+        {
+          "guid": "3eM8WbY_59RR5TDWs3wXm9",
+          "type": "IfcOpeningElement",
+          "boundsMetresZUp": [
+            -24.195000000000597,
+            23.684438710259297,
+            4.570000000004098,
+            -24.0710000000006,
+            24.599438710259296,
+            6.704000000004099
+          ],
+          "triangles": 12
+        },
+        {
+          "guid": "3eM8WbY_59RR5TDWs3wYs7",
+          "type": "IfcOpeningElement",
+          "boundsMetresZUp": [
+            -38.060000000000514,
+            49.89443871025933,
+            4.570000000004098,
+            -37.145000000000515,
+            50.01843871025933,
+            6.704000000004099
+          ],
+          "triangles": 12
+        },
+        {
+          "guid": "3bkZ8t9ef5YvmFg77LM9rs",
+          "type": "IfcFurnishingElement",
+          "boundsMetresZUp": [
+            -35.78900000000064,
+            14.88999999999921,
+            1.4,
+            -34.87400000000064,
+            15.23944999217908,
+            2.000000000000001
+          ],
+          "triangles": 732
+        },
+        {
+          "guid": "0ztdC3L1HAzhbhMHypqcBf",
+          "type": "IfcSpace",
+          "boundsMetresZUp": [
+            -25.916000000000622,
+            40.78399999999933,
+            0.0,
+            -23.81400000000062,
+            44.739999999999306,
+            2.8
+          ],
+          "triangles": 12
+        },
+        {
+          "guid": "0ztdC3L1HAzhbhMHypqcBW",
+          "type": "IfcSpace",
+          "boundsMetresZUp": [
+            -27.170000000000634,
+            36.90999999999929,
+            0.0,
+            -26.080000000000624,
+            38.82599999999926,
+            2.8
+          ],
+          "triangles": 12
+        }
+      ],
+      "sampleErrors": [],
+      "sampleBoundsMetresZUp": [
+        -48.097999864721935,
+        5.919999999999213,
+        0.0,
+        0.8467377049173623,
+        50.01843871025933,
+        12.11700000000408
+      ],
+      "seconds": 3.37
+    },
+    {
+      "relativePath": "raw/ifc-bench/9ba471a3e38b353a81a1dc9ecb4aa56d2ce0a7fa/projects/dental_clinic/str.ifc",
+      "sourceProvenance": {
+        "sourceSha256": "3351ee3bd19aea39167ba466237fe06de64ea391b0a31b0aacc017c84311e14d",
+        "parsedSha256": "3351ee3bd19aea39167ba466237fe06de64ea391b0a31b0aacc017c84311e14d",
+        "parser": "ifcopenshell-0.9.0.post1",
+        "repairs": []
+      },
+      "schema": "IFC2X3",
+      "lengthUnitToMetres": 1.0,
+      "projectIds": [
+        "050AJY0PT2cvfLDNPENU2_"
+      ],
+      "buildingIds": [
+        "050AJY0PT2cvfLDNPENU2$"
+      ],
+      "productCount": 1100,
+      "representedProductCount": 1085,
+      "productClasses": {
+        "IfcBeam": 738,
+        "IfcColumn": 195,
+        "IfcFooting": 96,
+        "IfcRailing": 3,
+        "IfcRamp": 1,
+        "IfcRampFlight": 1,
+        "IfcRoof": 12,
+        "IfcSlab": 13,
+        "IfcStair": 1,
+        "IfcStairFlight": 1,
+        "IfcWallStandardCase": 26,
+        "IfcOpeningElement": 7,
+        "IfcBuilding": 1,
+        "IfcBuildingStorey": 4,
+        "IfcSite": 1
+      },
+      "levels": [
+        {
+          "guid": "050AJY0PT2cvfLDNQne0nb",
+          "name": "Roof - Main",
+          "elevationMetres": 9.25000000000408
+        },
+        {
+          "guid": "050AJY0PT2cvfLDNQneXtu",
+          "name": "Second Floor",
+          "elevationMetres": 4.570000000004098
+        },
+        {
+          "guid": "050AJY0PT2cvfLDNQne17O",
+          "name": "TOF Footing",
+          "elevationMetres": -1.000000000000353
+        },
+        {
+          "guid": "050AJY0PT2cvfLDNQneXvv",
+          "name": "First Floor",
+          "elevationMetres": -3.531500425424383e-13
+        }
+      ],
+      "sampleGeometry": [
+        {
+          "guid": "2Uhw1he2z3UO$DBmBugLyy",
+          "type": "IfcBeam",
+          "boundsMetresZUp": [
+            -7.138800000000052,
+            18.5335,
+            8.731499999999647,
+            -5.062616992290714e-14,
+            18.686500000000002,
+            9.186499999999647
+          ],
+          "triangles": 156
+        },
+        {
+          "guid": "2t9idiDlv0ZBWxqSNhKbpe",
+          "type": "IfcBeam",
+          "boundsMetresZUp": [
+            -40.51880000000006,
+            18.533500000000092,
+            8.731499999999642,
+            -33.691200000000045,
+            18.68650000000009,
+            9.186499999999642
+          ],
+          "triangles": 156
+        },
+        {
+          "guid": "0NwXg6Ayr9z88KpqSjw_gd",
+          "type": "IfcBeam",
+          "boundsMetresZUp": [
+            -1.7466037999999646,
+            28.379999999999992,
+            4.0130000000044435,
+            -1.5936037999999646,
+            35.00999999999994,
+            4.4680000000044435
+          ],
+          "triangles": 156
+        },
+        {
+          "guid": "2t9idiDlv0ZBWxqSNhKbem",
+          "type": "IfcBeam",
+          "boundsMetresZUp": [
+            -19.918799999999973,
+            50.01349999999997,
+            8.731499999999642,
+            -15.021174999999896,
+            50.16649999999997,
+            9.186499999999642
+          ],
+          "triangles": 156
+        },
+        {
+          "guid": "2t9idiDlv0ZBWxqSNhKbLF",
+          "type": "IfcBeam",
+          "boundsMetresZUp": [
+            -40.736500000000056,
+            18.724700000000073,
+            8.795000000004627,
+            -40.58350000000005,
+            28.26530000000009,
+            9.250000000004627
+          ],
+          "triangles": 156
+        },
+        {
+          "guid": "2t9idiDlv0ZBWxqSNhKbLW",
+          "type": "IfcBeam",
+          "boundsMetresZUp": [
+            -40.73650000000003,
+            35.12470000000002,
+            8.795000000004075,
+            -40.58350000000003,
+            44.66530000000003,
+            9.250000000004077
+          ],
+          "triangles": 156
+        },
+        {
+          "guid": "2LX158HAHA$f07Y9Ra1FQV",
+          "type": "IfcBeam",
+          "boundsMetresZUp": [
+            -0.9467500000000492,
+            10.03999999999927,
+            4.112000000004437,
+            -0.8732500000000489,
+            18.609999999999264,
+            4.468000000004437
+          ],
+          "triangles": 664
+        },
+        {
+          "guid": "1LjG5joarCGOsly5yT5gaV",
+          "type": "IfcBeam",
+          "boundsMetresZUp": [
+            -38.91925000000001,
+            44.78050000000005,
+            8.893999999999995,
+            -38.84575000000001,
+            50.08950000000006,
+            9.249999999999995
+          ],
+          "triangles": 444
+        },
+        {
+          "guid": "2lH_RQeBDBG8rH6PWO_62i",
+          "type": "IfcBeam",
+          "boundsMetresZUp": [
+            -23.74246428571431,
+            18.61000000000036,
+            8.894000000001077,
+            -23.66896428571431,
+            27.585000000000356,
+            9.250000000001076
+          ],
+          "triangles": 708
+        },
+        {
+          "guid": "0NwXg6Ayr9z88KpqSjwzCH",
+          "type": "IfcBeam",
+          "boundsMetresZUp": [
+            -13.96672812499993,
+            44.78049999999996,
+            8.893999999999995,
+            -13.893228124999927,
+            50.08949999999996,
+            9.249999999999995
+          ],
+          "triangles": 444
+        },
+        {
+          "guid": "0NwXg6Ayr9z88KpqSjwzCD",
+          "type": "IfcBeam",
+          "boundsMetresZUp": [
+            -38.91925000000003,
+            35.01000000000005,
+            8.893999999999993,
+            -38.84575000000002,
+            44.78000000000006,
+            9.249999999999993
+          ],
+          "triangles": 752
+        },
+        {
+          "guid": "0NwXg6Ayr9z88KpqSjwzGQ",
+          "type": "IfcBeam",
+          "boundsMetresZUp": [
+            -43.41389285714285,
+            28.38050000000008,
+            8.893999999999995,
+            -43.34039285714284,
+            35.00950000000008,
+            9.249999999999995
+          ],
+          "triangles": 532
+        },
+        {
+          "guid": "0NwXg6Ayr9z88KpqSjwzIc",
+          "type": "IfcBeam",
+          "boundsMetresZUp": [
+            -46.13103571428565,
+            44.78050000000006,
+            8.893999999999995,
+            -46.057535714285635,
+            50.089500000000065,
+            9.249999999999995
+          ],
+          "triangles": 444
+        },
+        {
+          "guid": "2lH_RQeBDBG8rH6PWO_612",
+          "type": "IfcBeam",
+          "boundsMetresZUp": [
+            -30.9205,
+            35.8049818999999,
+            8.894000000001077,
+            -30.846999999999998,
+            44.77998189999989,
+            9.250000000001076
+          ],
+          "triangles": 708
+        },
+        {
+          "guid": "0NwXg6Ayr9z88KpqSjw_A1",
+          "type": "IfcBeam",
+          "boundsMetresZUp": [
+            -24.6538928571429,
+            10.04000000000001,
+            4.112000000000897,
+            -24.580392857142897,
+            18.61000000000001,
+            4.468000000000897
+          ],
+          "triangles": 664
+        },
+        {
+          "guid": "0NwXg6Ayr9z88KpqSjw_49",
+          "type": "IfcBeam",
+          "boundsMetresZUp": [
+            -21.91960714285712,
+            44.78049999999998,
+            4.112000000000898,
+            -21.846107142857118,
+            50.08949999999998,
+            4.468000000000898
+          ],
+          "triangles": 444
+        },
+        {
+          "guid": "3CGq687PzBuuySFo1Q5mwz",
+          "type": "IfcColumn",
+          "boundsMetresZUp": [
+            -8.916191999999967,
+            28.30399999999901,
+            4.468000000004096,
+            -8.764191999999966,
+            28.455999999999012,
+            6.641500000004097
+          ],
+          "triangles": 156
+        },
+        {
+          "guid": "2sNe4zweD6$gxBqyrJS0pC",
+          "type": "IfcColumn",
+          "boundsMetresZUp": [
+            -52.10000000000002,
+            28.180000000000142,
+            -1.0,
+            -51.70000000000002,
+            28.58000000000014,
+            -0.30499999999999994
+          ],
+          "triangles": 12
+        },
+        {
+          "guid": "3saVcraO9CJRqkF0xoeCtV",
+          "type": "IfcColumn",
+          "boundsMetresZUp": [
+            2.2089999999999708,
+            28.81899999999996,
+            -0.305000000000353,
+            2.360999999999971,
+            28.97099999999996,
+            4.570000000001626
+          ],
+          "triangles": 156
+        },
+        {
+          "guid": "3saVcraO9CJRqkF0xoeC1J",
+          "type": "IfcColumn",
+          "boundsMetresZUp": [
+            -40.788500000000056,
+            18.50800000000011,
+            -0.305000000000353,
+            -40.53150000000005,
+            18.71200000000011,
+            4.570000000004097
+          ],
+          "triangles": 156
+        },
+        {
+          "guid": "3saVcraO9CJRqkF0xoe8ZC",
+          "type": "IfcFooting",
+          "boundsMetresZUp": [
+            -20.26200000000069,
+            1.0000000000000062,
+            -1.299999999999647,
+            -19.36200000000069,
+            9.039999999999988,
+            -0.9999999999996467
+          ],
+          "triangles": 12
+        },
+        {
+          "guid": "2sNe4zweD6$gxBqyrJS0bx",
+          "type": "IfcFooting",
+          "boundsMetresZUp": [
+            -41.65999999999999,
+            55.140000000000086,
+            -1.3,
+            -39.65999999999999,
+            57.14000000000008,
+            -1.0
+          ],
+          "triangles": 12
+        },
+        {
+          "guid": "0rgLSgKBf54Qc3od1vyYy9",
+          "type": "IfcRoof",
+          "boundsMetresZUp": [
+            -22.34850000000055,
+            27.243215000184076,
+            10.345987423769278,
+            -13.548500000000548,
+            36.13688429981544,
+            11.963472145044229
+          ],
+          "triangles": 208
+        },
+        {
+          "guid": "0lrXUEBSTBrepRYeqEC_qB",
+          "type": "IfcOpeningElement",
+          "boundsMetresZUp": [
+            -39.7395618392176,
+            -9.004756921700704,
+            -1.0,
+            -39.4755618392176,
+            -7.456756921700707,
+            -0.17456213442642676
+          ],
+          "triangles": 8
+        }
+      ],
+      "sampleErrors": [],
+      "sampleBoundsMetresZUp": [
+        -52.10000000000002,
+        -9.004756921700704,
+        -1.3,
+        2.360999999999971,
+        57.14000000000008,
+        11.963472145044229
+      ],
+      "seconds": 2.93
+    }
+  ],
+  "originalPreserved": true
+}
