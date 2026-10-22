@@ -1,0 +1,61 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: bim
+      POSTGRES_USER: bim
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-bim-local}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U bim -d bim']
+      interval: 5s
+      timeout: 5s
+      retries: 15
+  api:
+    build: .
+    ports:
+      - '127.0.0.1:8000:8000'
+    environment: &workspace-env
+      DATABASE_URL: postgresql+psycopg://bim:${POSTGRES_PASSWORD:-bim-local}@postgres:5432/bim
+      PERSIST_DIR: /data
+      SITE_PASSWORD: ${SITE_PASSWORD:-}
+      WORKSPACE_AI_MODE: ${WORKSPACE_AI_MODE:-sources}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      CHAT_MODEL: ${CHAT_MODEL:-}
+      ANALYSIS_MODEL: ${ANALYSIS_MODEL:-}
+      WORKSPACE_S3_BUCKET: ${WORKSPACE_S3_BUCKET:-}
+      WORKSPACE_S3_PREFIX: ${WORKSPACE_S3_PREFIX:-workspace}
+      WORKSPACE_S3_ENDPOINT: ${WORKSPACE_S3_ENDPOINT:-}
+      AWS_REGION: ${AWS_REGION:-eu-north-1}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+      AWS_SESSION_TOKEN: ${AWS_SESSION_TOKEN:-}
+      WORKSPACE_JOB_TIMEOUT_SECONDS: ${WORKSPACE_JOB_TIMEOUT_SECONDS:-180}
+      WORKSPACE_MAX_UPLOAD_MB: ${WORKSPACE_MAX_UPLOAD_MB:-100}
+      WORKSPACE_RUN_WORKER: '0'
+      WORKSPACE_ENABLE_DEV_ENDPOINTS: ${WORKSPACE_ENABLE_DEV_ENDPOINTS:-0}
+    volumes:
+      - workspace-data:/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, python, -c, 'import urllib.request; urllib.request.urlopen("http://127.0.0.1:8000/status")']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+  worker:
+    build: .
+    mem_limit: 4g
+    cpus: 2
+    command: [python, -m, workspace.worker]
+    environment: *workspace-env
+    volumes:
+      - workspace-data:/data
+    depends_on:
+      api:
+        condition: service_healthy
+volumes:
+  postgres-data:
+  workspace-data:

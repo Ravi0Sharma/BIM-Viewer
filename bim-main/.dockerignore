@@ -1,0 +1,15 @@
+.env
+.git
+**/__pycache__
+**/.vite
+frontend/node_modules
+.runtime
+backend/.venv
+backend/.workspace-data
+backend/data
+backend/data_tagged
+backend/ffu.db*
+frontend/test-results
+frontend/playwright-report
+*.md
+!README.md
