@@ -212,6 +212,14 @@ P1/P2, R2.1–R2.3/R4.2/RAG1/T02/T11/T17: användarens begäran om kontextstyrt 
 
 Verifiering: test_issue_chat.py provar automatik via både HTTP-sök och sparat chattsvar, lokal formulering, objekt och tomt urval. chat-context.spec.ts och object-evidence.spec.ts provar borttagna reglage, automatiskt objekt, frysta utkast, explicit filurval och revisionskällor. issue-chat-live.spec.ts provar två underlag och sparad historisk källa i isolerad databas. Faktiskt körresultat i [protokollet](verification.md#d-075--automatisk-chattkontext). Generell språkförståelse, semantisk faktagranskning och visuell röranalys återstår.
 
+## Verkliga komplexa byggnader, D-076
+
+R1.3/R2.1–R2.3/R4.2/RAG1/RAG4/T02/T06/T11/T17: [protokollet](real-buildings-verification.md) skiljer manuella DigitalHub/Sixty5-fall från 13 original-/API-modeller, två PDF-original och separat AI-/regressionspaket. Statusfilter före antal/limit, svenska IFC-ord, tomt sista filurval och PDF-fortsättning vid textblocksgräns har riktade regressioner. `meshStream.test.ts` provar UTF-8/gränser/fel/avbrott; hela verkliga VS-filen och den färdiga 3D-vyn har också provats.
+
+GUID-/typ- och våningsjämförelsen omfattar 87 668 konverterade objekt; den godkänner inte komplett geometri, fysiska fel, helmodellmängdning eller B2–B5. Högt minne, söktid, OCR och parserblockerad Dental MEP redovisas som kvarvarande. Det läsande provet kan återköras med `bim-data/scripts/verify_chat_real_models.py`; maskinrapporter och faktiskt körresultat länkas från protokollet.
+
+T02/T06/R4.2 kompletteras av generationsbunden GUID-fokusering utan sparad punkt: ModelViewTarget är internt, medan IssueLocation kräver fysisk plats. Både mockad regression och skrivblockerat browserprov med verklig DigitalHub-dörr kontrollerar exakt objekt samt tomt nytt problemankare. Ingen API-/databasmigrering krävs.
+
 ## Gångläge och T18, D-080
 
 R3.1:s [walk mode-plan](walk-mode-plan.md) genomförs enligt [aktuellt frontendbeteende](frontend.md#gångläge-d-080). R1.3 berör modellplan/våningsval; R3.2/R3.4/R4.3 och T06/T07 bevarar exakta ankare, frysta bilder och kameraåtergång. Gång-/kartkontroller skapar inte problemplats eller byter objekturval genom navigation.

@@ -86,7 +86,7 @@ Första textinmatningen fryser utkastets revisionslista. Flikbyte, nya uppladdni
 
 Modellvisaren rapporterar faktiskt inlästa revisioner efter atomiskt lyckad modelländring genom `onLoadedVersionsChange` → `ViewportHost` → `App`. Misslyckad hämtning behåller både föregående fungerande modell och dess kontextbrickor. Byggnadsbyte, återstart och grafikförlust rensar inläst urval; en callback från föregående byggnad får inte skriva in gamla revisioner.
 
-× lämnar återstående brickor som eget urval; borttagning av sista brickan växlar synligt till hela projektinnehållet. Ett uttryckligt tomt eget urval breddas däremot aldrig och blockerar skickning om ingen problemkontext finns. Sökningen avgränsas av urvalet; det är inte enbart prioritering inom en bredare sökning.
+× lämnar återstående brickor som eget urval; borttagning av sista brickan ger enligt D-076 ett tomt eget urval. Det breddas aldrig och blockerar skickning om ingen problemkontext finns. Sökningen avgränsas av urvalet; det är inte enbart prioritering inom en bredare sökning.
 
 Modellcitation öppnar exakt modellrevision via `App.openSource`, rensar föregående geometriska platsval/bild och återställer synlighet/filter. Ett angivet objekt-ID väljs och fokuseras; en modellöversikt visar hela modellen. Bounds-centrum är en navigationspunkt och blir ingen ny problemplats. Dokumentcitationer behåller versions-/sidöppningen. Modellmetadata är nu lexikalt sökbar enligt [backendguiden](backend.md#sökning-och-chatt); semantisk IFC-sökning återstår. Kopplingar finns i [beroendeguiden](dependencies.md#separat-datakedja-för-utvärdering), verifiering i [protokollet](verification.md#d-059--chattkontext-och-modellsökning-22-oktober-2026).
 
@@ -177,6 +177,14 @@ Vid byggnadsbyte visas arkitekturmodeller (disciplin A) först, annars första m
 
 
 D-057 placerar alla modellproblem i en rullbar högerspalt. Gemensam trådform går från pricken upp en kort sträcka och böjer till kortets nederkant. Alla trådar ligger nu över canvasen och förblir sammanhängande. Ett öppet detaljkort ersätter sin bubbla; övriga kort hamnar nedanför. På smal vy visas detaljkortet ensamt tills det stängs. Objektlistan till vänster kräver ingen sidoflytt av problemen.
+## Verkliga stora modeller och tom kontext, D-076
+
+`ChatPanel.removeContext` behåller `manual` även när sista filen tas bort. Ny fil eller uttryckligt Allt projektinnehåll krävs för breddning. Utgå inte från att noll kontextbrickor betyder hela projektet.
+
+`ModelViewport` läser mesh-JSON via [meshStream](../bim-main/frontend/src/workspace/viewports/meshStream.ts), ett objekt i taget. Converter skriver metadata före avslutande objects-array; parsern kontrollerar format, objektgränser, strängescapes, UTF-8 och avslut. Reader stängs vid fel/avbrott. Staging och atomisk publicering samt tidigare fungerande vy bevaras. Ingen ny endpoint eller omkonvertering krävs. Geometrin finns fortfarande i minnet för rendering/ytträff; [verkliga gränser](real-buildings-verification.md) gäller fortsatt.
+
+`ModelViewTarget` är internt kamerafokus med valfri punkt. Exakt generation plus GUID kan fokuseras med det renderade objektets bounds, vilket behövs för verkliga IFC-källor utan sparad punkt. Detta anropar aldrig `onLocationSelected`; nytt problem får ingen plats/bild från ett källklick. Persistenta `ModelLocation`/`IssueLocation` kräver fortfarande punkt. Saknad generation öppnar fortsatt sparat utdrag/original; saknad punkt är inte i sig bevis för saknad geometri.
+
 ## Beräkningar och IFC-objekt utan geometri, D-083
 
 ChatPanel visar lokalt beräknade svar med läget Modellberäkning. Sök utan AI visar samma serverskapade beräkningstext (`calculationAnswer`) före källorna; en begränsad källista styr aldrig antalet/summan. `ModelSource.renderable:false` öppnar EvidenceDialog med sparat utdrag och exakt IFC-original. Den flaggan bygger på den frysta generationens faktiska renderingslista, inte på att IFC-objektet har en representation. Vanliga GUID-källor utan punkt fokuserar fortfarande verklig geometri. Inget semantiskt objekt blir automatiskt ett geometriskt problemankare.

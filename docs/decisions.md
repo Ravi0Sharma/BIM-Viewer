@@ -245,6 +245,8 @@ Bubblornas sidoplacering ersatt av D-057:s högerspalt.
 
 **D-059 — Koppla aktiv/öppen vy och allt projektinnehåll till dokument- och modellsökning.**
 
+- Kompletterat av D-076: sista borttagna kontextfilen lämnar nu tomt urval; generationsbunden GUID-källa kan fokuseras utan sparad punkt. Inget nytt problemankare skapas av källklick.
+
 - Status: implementerat 22 oktober 2026; faktisk verifiering i [protokollet](verification.md#d-059--chattkontext-och-modellsökning-22-oktober-2026).
 - Källa: användaren beställde implementation efter D-058 och förtydligade att öppna flikar, laddat underlag och allt i Projektinnehåll bör vara åtkomligt. Omfattning är vald byggnads/arbetsytas oarkiverade underlag.
 - Val och skäl: automatisk **Aktuell flik** med borttagbara revisionsbrickor, samt **Öppna flikar**, **Allt projektinnehåll** och **Eget urval**. Allt betyder aktuella färdiga dokument-/modellrevisioner även när de inte visas. Tidig utkastfrysning och snapshot före asynkrona anrop hindrar tysta revisionsbyten. Ett eget tomt urval breddas inte. Sista × väljer synligt hela projektet; ny konversation återställer automatik.
@@ -363,6 +365,7 @@ D-061–D-063 bevarar planeringsbesluten. B0/B1 är därefter implementerade enl
 
 **D-072 — Lista rapporterade ärenden strukturerat och kontrollera källnummer före visning.**
 
+- Kompletterat av D-076: uttrycklig ärendestatus filtreras före totalantal och limit.
 
 - Status: implementerat 22 oktober 2026. Källa: användarens ”fixa och testa”, D-071 och läsande audit av missade ärenden.
 - UI-reglagen nedan ersatta av [D-075](#automatisk-kontext-i-chatten); strukturerad listning och källkontroll består.
@@ -401,6 +404,8 @@ D-061–D-063 bevarar planeringsbesluten. B0/B1 är därefter implementerade enl
 
 **D-075 — Låt sammanhanget styra anteckningar och ärenden.**
 
+- Kompletterat av D-076:s tomma sista filurval och statusfilter; övrig automatisk scope-logik bevaras.
+
 - Status: implementerat 22 oktober 2026. Källa: användarens skärmbild och besked att valen känns oprofessionella och ska baseras på kontext.
 - Val/skäl: ersätt anteckningskryssruta, separat ärendeurval och listknapp med en diskret Kontext-rad. Anteckningar ingår automatiskt; valt objekt inkluderas när dess version ingår. Källrevisioner förblir synliga och manuellt filurval finns i popover för uttrycklig avgränsning. Det minskar inställningar utan att dölja underlaget.
 - Avgränsning: befintlig svensk ärendeavsikt återanvänds. Allmän listfråga söker byggnaden; lokal hänvisning eller valt objekt håller sökningen lokal. Vanlig textfråga, eget urval och öppna flikar använder länkade anteckningar. Reglerna är ingen generell språkförståelse; namngivna filer väljs fortsatt i filurvalet.
@@ -408,6 +413,9 @@ D-061–D-063 bevarar planeringsbesluten. B0/B1 är därefter implementerade enl
 - Kod/krav: ChatPanel.tsx, api.ts, schemas.py, chat_evidence.py och search.py; P1/P2, R2.1–R2.3/R4.2/RAG1/T02/T11/T17. [Kontrakt](data-and-api.md#automatisk-chattkontext-d-075), [spårning](traceability.md#automatisk-chattkontext-d-075), [verifiering](verification.md#d-075--automatisk-chattkontext).
 - Ersätter: D-067:s manuella antecknings-/objektaktivering och D-072:s separata ärendereglage. Deras källor, historik och övriga skydd består; D-059:s uttryckliga filurval behålls.
 
+## Verifiering på verkliga byggnader
+
+**D-076 — Rätta fel funna i stora verkliga modeller och skilj provtyperna åt.**
 
 - Status: implementerat 22 oktober 2026; verifiering och kvarvarande begränsningar i [protokollet](real-buildings-verification.md). Källa: användarens begäran om omfattande manuella prov och uttryckliga invändning mot gammalt demoprojekt.
 - Val/skäl: använd DigitalHub/Sixty5 i faktisk browser och jämför 13 IFC-revisioner från DigitalHub/Dental Clinic/Sixty5 mot original. Håll manuella observationer, läsande API, AI-svar och syntetiska regressioner isär; hållna Duplex-facit används inte för ändringar.
@@ -419,6 +427,7 @@ D-061–D-063 bevarar planeringsbesluten. B0/B1 är därefter implementerade enl
 - Krav/verifiering: R1.3/R2.1–R2.3/R4.2/RAG1/T02/T06/T11/T17; [spårning](traceability.md), [verkliga prov](real-buildings-verification.md), [regressioner](verification.md). Ingen generell fysisk felbedömning eller komplett geometri intygas.
 - AI-prov: det sista konkreta paketet stoppades först av automatisk granskning; användaren godkände därefter uttryckligen 14 lokala verifieringsdialoger och offentliga IFC-/OVK-utdrag till appens OpenAI-anslutning. Omprov stoppades separat och kördes först efter uttryckligt godkännande av nödvändiga omprov efter rättningar. Befintlig nyckel och AI-konfiguration bevaras.
 - Ersätter: D-072/D-075:s oavgränsade statuslistning och D-059:s breddning vid sista borttagna kontextfil. Deras övriga scopes, snapshots och historik bevaras.
+
 ## Walk mode med planöversikt
 
 **D-077 — Utveckla befintlig förstapersonsvy till ett tydligt gångflöde.**
@@ -510,6 +519,13 @@ D-061–D-063 bevarar planeringsbesluten. B0/B1 är därefter implementerade enl
 - Ersätter: D-059/D-067/D-070:s modellmetadata som enda sökunderlag och avsaknad av scope-beräkningar. Deras versionsurval, dokument-/anteckningssökning och källhistorik består. Full IFC-schemaförståelse, embeddings, geometrisk analys och generell språkförståelse ingår inte.
 
 ## D-090 — Lokal OCR med generationsbunden textkälla
+
+- Datum/status: 23 oktober 2026; implementerat, riktade tester och verklig extraktion körda. Källa: användarens begäran att åtgärda saknad OCR, Dental MEP och kollisions-/röranalys, med flera agenter.
+- Val/skäl: befintlig PyMuPDF/Tesseract läser helt textsaknade sidor med svenska/engelska språkdata. Lokal extraktion undviker ny molntjänst och bevarar original. Låst språkcommit/SHA och explicit motorstatus gör resultat reproducerbart.
+- Konsekvens/relationer: `pdf_extract` → worker → `Generation.config.pages` och chunks → search/API → OCR-märkta källor och täckning i klienten. Sidkoordinater och äldre generationer bevaras; nya index ersätter inte historiska källor. Docker behöver Tesseract/språkpaket; lokalt används setup-scriptets språkfiler. Inga nya Python-paket eller tabeller.
+- Gränser: OCR-text är inte verifierade mått eller tabellrelationer. Blandade sidor med befintlig text OCR-tolkas inte. Saknade språkdata/fel redovisas per sida; ready betyder inte full täckning.
+- Kod/krav/prov: [OCR-guide](ocr.md), R2.1–R2.3/RAG4/T02/T17/N06. 16/16 tidigare textsaknade verkliga sidor fick OCR-text; fem originalhashar oförändrade. Drift- och slutprov i [verifieringen](verification.md#d-090d-092--ocr-dental-och-modellanalys).
+- Ersätter: tidigare aktuell uppgift om helt saknad OCR; historiska D-053/D-060/D-076-resultat ändras inte.
 
 
 - Datum/status: 23 oktober 2026; implementerat. Parserdiagnos, full konvertering och appimport av tre separata exporter verifierade. Källa: samma användaruppdrag som D-090 och byggnadens [publicerade buildingSMART-källor](https://github.com/buildingsmart-community/Community-Sample-Test-Files/tree/7ddf57a201f88a0c213d5322b02ed15e94a60a40/IFC%202.3.0.1%20%28IFC%202x3%29/Medical-Dental%20Clinic).

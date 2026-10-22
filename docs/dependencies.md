@@ -174,6 +174,14 @@ Stora återanvända IFC-representationer kräver iteratorns geometricache, inte 
 
 
 D-057 återanvänder en gemensam thread-funktion för alla modelltrådar. Högerspaltens DOM-mått och öppna Kommentar-kortets nederkant är mål; kortutvidgning kräver ny layoutberäkning. Alla modelltrådar ligger över canvasen, under pins/kort. Detta ersätter D-054:s bakre trådlager.
+## Verklig chatt- och modellverifiering, D-076
+
+Ingen ny dependency. Browserns befintliga Response/ReadableStream/TextDecoder → `meshStream` → xeokit staging ersätter helfilens `Response.json()` för mesh-geometri. Converter-kontraktet metadata före objects-array, generations-URL, hashkontroller och atomiskt modellbyte måste bevaras tillsammans. Strömning minskar behovet av en enda mycket stor JSON-sträng; renderingsgeometrin finns fortfarande i minnet.
+
+Fryst issue-snapshot → frågans statusfilter → antal/limit → records-svar. Svenska objektord → befintlig lexikal manifeståtkomst. Frysta PDF-block → matchande fysisk sida → lägre rankade kontextblock → samma begränsade källista. Inga nya tabeller eller indexmotorer. Det läsande [original-/API-provet](../bim-data/scripts/verify_chat_real_models.py) använder redan installerade IfcOpenShell/httpx och kräver faktiska datakitets original; syntetiska CI-fixturer är separata. [Bevis](real-buildings-verification.md).
+
+Generationsbunden modellkälla/GUID → `App`/`ViewportHost` ModelViewTarget → renderat objekts bounds → kamerafokus. Den vägen får inte anropa platsval eller konstruera ModelLocation för ett nytt problem. Källöppning utan punkt måste därför provas separat från geometrisk ytträff, både i fixtur och verklig modell.
+
 ## Planritningens sidkoppling, D-084
 
 BuildingOverview → PlanPageEditor → api → main/plan_pages → Entity/EntityRevision → service.document_json → buildingContent/översikt. App håller editorn monterad och kopplar utkastgrind/exakt PDF-öppning. Inga nya paket eller tabeller; backup/restore omfattar befintliga tabeller. IFC-våningar och chatturval ändras inte. [Kontrakt](data-and-api.md#säker-sidkoppling-för-planritningar-d-084).

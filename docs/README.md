@@ -71,6 +71,10 @@ Kontext-raden ersätter separata val för anteckningar och ärenden. Fråga, und
 
 Varje svar visar sitt frysta urval och kända sökbegränsningar; ofullständig generering skiljs från begränsat underlag. Chatten får fortfarande ingen bild av den öppna 3D-vyn. [Beteende](frontend.md#chattens-underlag-och-ofullständiga-svar-d-081), [kontrakt](data-and-api.md#chattens-underlag-och-svarsslut-d-081), [aktuell körstatus](verification.md#d-081--chattens-underlag-och-ofullständiga-svar).
 
+## Verkliga komplexa byggnader, D-076
+
+[Manuella observationer och originalkontroll](real-buildings-verification.md) skiljer DigitalHub/Sixty5 i browser från API-/IFC-prov på 13 modeller och två OVK-underlag. Statusfilter, svenska objektord, tomt filurval, strömläsning av stor 3D-fil, tappad PDF-fortsättning och GUID-källor utan punkt har rättats. 14 AI-/chattfall är granskade, inklusive OVK-omprov. Hög minnesåtgång, söktid och geometrisk felanalys kvarstår; test med demo är inget godkännande av dessa frågor.
+
 ## Strukturerad IFC-sökning och beräkningar, D-083
 
 Nya IFC-importer får ett generationsbundet produktindex med typade egenskaper, enheter och stödda relationer. Antal/summor beräknas över hela valt modellurval före källimit. Äldre modeller märks ofullständiga tills [semantisk omindexering](development.md#semantiskt-ifc-index-för-befintliga-modeller-d-083) körts. [Kontrakt](data-and-api.md#strukturerad-modellsökning-d-083), [körbevis](verification.md#d-083--strukturerad-ifc-sökning).

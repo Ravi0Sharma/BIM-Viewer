@@ -166,6 +166,24 @@ PERSIST_DIR=/private/tmp/bim-issue-test DATABASE_URL=sqlite:////private/tmp/bim-
 ```
 
 Bygg frontend först. Från frontend: `WORKSPACE_E2E_URL=http://127.0.0.1:8014 npx playwright test tests/e2e/issue-chat-live.spec.ts`. Listvägen anropar ingen AI, även i openai-läge. Backendens `tests/test_issue_chat.py` provar providerfel med fake-klient. PostgreSQL-fullsvit kräver fortsatt separat databas med namn som slutar `_test`; testfixturerna raderar dess workspace-tabeller. [Körresultat](verification.md#d-072--ärendechatt-och-källkontroll-22-oktober-2026).
+## Läsande prov mot verklig dataprofil, D-076
+
+Med originalen och de 13 importerade DigitalHub-/Dental Clinic-/Sixty5-modellerna tillgängliga, kör från projektroten:
+
+```sh
+bim-main/backend/.venv/bin/python bim-data/scripts/verify_chat_real_models.py --output /private/tmp/chat-real-models.json
+```
+
+Provet jämför originalhash, konverterade GUID/typer och vånings-GUID samt 26 sökfrågor och sex urvalsgränser. Det skapar inga dialoger/ärenden och använder ingen extern AI. `--base-url` ändrar lokal API-adress, standard `http://127.0.0.1:8000`.
+
+Det särskilda browserprovet läser en redan sparad D076-dörrdialog och blockerar skrivande API-anrop. Från frontend:
+
+```sh
+WORKSPACE_REAL_E2E=1 WORKSPACE_E2E_URL=http://127.0.0.1:8000 npx playwright test tests/e2e/real-model-evidence.spec.ts
+```
+
+Det hoppas över utan opt-in och kräver den lokala importen samt provdialogen; det ersätter inte isolerade tester och ska inte blandas med den skrivande browser-sviten ovan. [Omfattning, resultat och begränsningar](real-buildings-verification.md).
+
 ## Prov av planritningens sidkoppling, D-084
 
 Ingen ny schemamigrering krävs från schema 2. Kör backend `.venv/bin/python -m pytest -q tests/test_plan_pages.py` och frontendens vanliga typkontroll/test/bygge. `tests/e2e/plan-pages.spec.ts` skapar syntetiska byggnader och PDF-revisioner; kör endast mot isolerad backend med worker och sources-läge. Vite kan använda BACKEND_URL för separat testport; WORKSPACE_E2E_URL väljer frontend. [Körstatus](verification.md#d-084--säker-sidkoppling-för-planritningar).

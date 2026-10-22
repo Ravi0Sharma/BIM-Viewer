@@ -133,6 +133,13 @@ Fokuserade tester finns för [versioner/API/racefall](../bim-main/backend/tests/
 ## Native PDF-runtime
 
 `pdf_engine.py` stänger av oanvänd layoutinference och ONNX-telemetri. PDF-/IFC-barnprocessen skriver och fsync:ar sitt resultat efter stängda filer och avslutas uttryckligen; förälderns timeout och generationspublicering gäller fortfarande. Detta undviker en observerad ONNX shutdown-loop efter redan färdig PDF-extraktion; D-048 och verifieringsprotokollet beskriver felet.
+
+## Verkliga sökfall, D-076
+
+`chat_evidence.issue_statuses` filtrerar igenkända ärendelistor före antal/limit. `search._query_terms` normaliserar avgränsade svenska dörr-/fönster-/rums-/väggord till IFC-typer samt rörformer till `rör`. Generiska IfcFlowSegment omklassas inte. Detta utökar lexikal sökning; det inför ingen generell språkförståelse eller helmodellberäkning.
+
+PDF-sökningen behåller frysta textblocks hela innehåll, även de sista 200 överlappstecknen. En träff ger också lägre rankad kontext från samma fysiska sida, så en rubrikträff kan följas av sin fortsatta anmärkning. Varje källa behåller eget chunk-ID, revision, generation och sida; andra sidor tillkommer inte utan egen träff. Samma totala limit gäller, så långa sidor/rapporter kan fortfarande vara ofullständigt representerade. Vanliga `finns`/`många` filtreras som frågeord. [Verkliga bevis och begränsningar](real-buildings-verification.md).
+
 ## Sidbundna planritningar, D-084
 
 plan_pages.py validerar byggnad, dokument, färdig PDF-version, verklig sida och registrerade våningar före skrivning. Dokumentlås serialiserar ändringar även på SQLite. Entity(kind=planPage) är aktuell head; history bevarar snapshotar. Borttagning behåller inaktiv head och revisionsnummer. service.document_json exponerar planPages; schema 2 och befintlig backup/restore återanvänds. Plansidesmetadata blir inte automatiskt chattkälla. [Kontrakt](data-and-api.md#säker-sidkoppling-för-planritningar-d-084).

@@ -258,6 +258,14 @@ För AI-svar skickas `citations` direkt; providertext buffras före `token` så 
 
 Explicit `versionIds:[]`, `includeNotes:false` och giltighetskontroll av `objectRef` består. Manuellt filurval övertrumfar frågeautomatiken; ingen ny endpoint, tabell, migrering eller extern AI-klassificering. Nuvarande käll- och begränsningsflöden är oförändrade.
 
+## Status och textblock, D-076
+
+Igenkänd ärendelistning läser explicit status från frågan: öppna/öppet, pågående/pågår och åtgärdade/lösta/avslutade. Enkel `inte/ej`-negation och kombinationer stöds; utan statusord listas alla statusar. `coverage.issueStatuses` är null eller en lista med API-statusar. `issueCount` räknas efter statusfiltret och före limit. Records-svaret visar valt statusurval. Fil-, byggnads-, objekt- och tomscope ändras inte.
+
+PDF-resultat kan även innehålla lägre rankade textblock på samma fysiska sida som en ordträff. Utdraget är hela det bevarade blocket, inte ytterligare avklippt till 1 200 tecken; chunk/version/generation/sida förblir exakta. Limit gäller fortsatt hela resultatlistan, vilket inte garanterar fullständig rapporttäckning. Inga nya endpoints eller databasfält tillkommer. [Verifiering](real-buildings-verification.md).
+
+Modellkällans befintliga valfria `point` krävs inte för GUID-fokus om `indexGenerationId` och `objectId` finns. Klienten hittar objektet i exakt laddad generation. Ett härlett bounds-centrum är endast visningsmål; problemets platskontrakt kräver fortsatt en verklig punkt och ändras inte.
+
 ## OCR och modellanalys, D-090–D-092
 
 PDF-sidlistan läser aktuell generations `config.pages`, med äldre Page-rader som reserv. Textkällor har valfritt `textSource:native|ocr|none`; söktäckning har `ocrPages` och `ocrGaps` (sida, motorstatus, språk/dpi/orsak), samt befintliga `pagesWithoutText`. OCR-källans filversion, fysisk sida, chunk och generation ändras inte när en ny generation publiceras. [Detaljer](ocr.md).
