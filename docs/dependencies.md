@@ -7,6 +7,14 @@ Indexet omfattar alla IFC-produkter, medan viewer och mesh fortsatt använder re
 
 `index_models` återanvänder BlobStore och schema 2. Standard är läsande inventering; `--apply` skapar semantiska generationer för befintliga IFC-versioner utan ny triangulering. Original och mesh kontrolleras mot SHA-256, sedan publiceras endast mot oförändrad versions-/jobbpekare. Gamla generationer behåller `manifest-only`-täckning och sparade källor fortsätter öppna dem. Nya importer skapar indexet automatiskt. Inga nya paket, databastabeller eller externa index-/AI-tjänster; API:s befintliga sök-/chattrequest utökas med `structuredQuery`. [Drift](development.md), [kontrakt](data-and-api.md), [verifiering](verification.md).
 
+## Byggnadsöversikt genomförd, D-079
+
+Befintligt Workspace → buildingContent → BuildingOverview/LibraryPanel → App:s exakta öppning → befintlig visare. App:s surface och aktiva flik styr active via ViewportHost; dold arbetsyta behåller komponenterna men stoppar modellnavigation. Ingen ny dependency, API-route eller schema. [Verifiering](verification.md#d-079--byggnadsöversikt).
+
+## Chatt i byggnadsöversikten, D-082
+
+App:s gemensamma `workspace-shell` → samma ChatPanel/breddreglage medan `surface` väljer BuildingOverview eller monterad `workspace-workarea`. Översiktens registerfilter kopplas inte till chattscope; befintliga flikrevisioner och valt objekt fortsätter styra urvalet. Källklick → `openSource`/`openDocument` och aktuellt ärende → `chooseIssue` gör arbetsytan synlig när visaren behövs. `active` stoppar fortfarande dold modellinput. Ingen ny dependency, API-route, modellscen eller chattinstans. [Beteende](frontend.md#chatt-i-byggnadsöversikten-d-082), [verifiering](verification.md#d-082--chatt-i-byggnadsöversikten).
+
 ## Föreslagen byggnadsöversikt, D-078
 
 [Planen](building-overview-plan.md#teknik-och-bevarat-arbete) återanvänder befintligt Workspace → grupperade metadata/statusrader → App:s exakta PDF-/modellöppning → befintlig viewport. Samma härledning återanvänds i LibraryPanel. Inga nya paket, backendroutes eller schema behövs för första leveransen. Manuella klienttyper kompletteras bara med behövliga redan returnerade versionsfält. Senare sidbunden planritningsklassning och eventuell beständig versions→jobbkoppling kräver eget kontraktsarbete.

@@ -1,6 +1,18 @@
 # Frontend: BIM-arbetsytan
+## Toppfältets vyval, D-095
+
+Logotypen följs av byggnadsväljaren. Den enda Arbetsyta-knappen ligger i Byggnadsvyer, med en dekorativ lodrät avdelare mellan Byggnadsöversikt och Arbetsyta även på mobil. Vald knapp får orange kant (`#f97316`) genom befintligt `aria-pressed`. App:s `surface` styr fortsatt samma vyer; endast markup och CSS ändras, utan nya paket eller API-beroenden. [Verifiering](verification.md#d-095--toppfältets-vyval).
+
+## Byggnadsöversikt, D-079
 
 Första leveransen av [D-078](building-overview-plan.md) är implementerad. App äger översikt/arbetsyta; BuildingOverview visar metadata, buildingContent härleder grupper/status/urval och LibraryPanel återanvänder reglerna. Arbetsytan döljs men hålls monterad, medan modellens active inkluderar surface. D-082 behåller chatten synlig enligt avsnittet nedan. Öppning binder exakt version/generation. Generisk uppladdning kräver typ; gruppknappar förväljer typ/plan. [Körresultat och gränser](verification.md#d-079--byggnadsöversikt). Förslagsavsnittet nedan är historik.
+
+## Chatt i byggnadsöversikten, D-082
+
+Samma ChatPanel och breddreglage ligger kvar i det gemensamma appskalet när Byggnadsöversikt visas. Endast bibliotek, arbetsflikar och problemformulär döljs i `workspace-workarea`; flikar, kamera och utkast förblir monterade med inaktiv modellinput. Chatthistorik, pågående svar, utkast och befintligt revisions-/objekturval behålls. Översiktens sök- och våningsfilter påverkar inte chattens urval. På mobil ligger chatten under den separat rullbara översikten; sidans minsta bredd är 320 px.
+
+Klick på PDF-/modellkälla som kan visas öppnar arbetsytan med källans exakta revision/generation. Sparade anteckningar och modellkällor utan visningsgeometri öppnar fortsatt EvidenceDialog; dess aktuella ärende öppnar arbetsytan via samma `chooseIssue` och utkastgrind som biblioteket. Ingen extra chatt, modellscen eller nytt chattscope skapas. [Verifiering](verification.md#d-082--chatt-i-byggnadsöversikten).
+
 ## Föreslagen byggnadsöversikt, D-078
 
 [Implementationsplanen](building-overview-plan.md) föreslår en synlig Byggnadsöversikt med BIM-filer, registrerade ritningar, övriga underlag och byggnadsplan. Modell förblir startvy. Lokalt shell-state växlar mellan översikt och arbetsyta; befintliga arbetsflikar, problemformulär och chatt hålls monterade men döljs tillsammans. Ingen ny router, tabtyp eller 3D-scen. Biblioteket delar gruppering/status där samma regler behövs.

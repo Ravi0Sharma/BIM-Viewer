@@ -446,6 +446,9 @@ D-061–D-063 bevarar planeringsbesluten. B0/B1 är därefter implementerade enl
 - Ersätter: inget implementerat beslut. Preciserar nästa UI-steg och bevarar D-039/D-049/D-050:s grundinriktning. Öppet: O0–O4:s implementation och faktisk acceptans; senare kontrakt för säker sidklassning.
 - Ersatt delvis av D-082: chatten ska förbli synlig i byggnadsöversikten; planens övriga avgränsningar består.
 
+## Implementerad byggnadsöversikt
+
+**D-079 — Genomför första leveransen av byggnadsöversikten.**
 
 - Datum/status: 23 oktober 2026, implementerad första etapp; verifiering och gränser i [protokollet](verification.md#d-079--byggnadsöversikt). Källa: användarens ”kör på implmentera” efter D-078.
 - Val/skäl: följ D-078 med en metadataöversikt, återanvänt appskal och grupperade biblioteksrader. Modell är fortsatt startvy. Ingen extra modellscen, ny route, dependency eller databasmigrering.
@@ -454,6 +457,7 @@ D-061–D-063 bevarar planeringsbesluten. B0/B1 är därefter implementerade enl
 - Kod/krav: App, BuildingOverview, buildingContent, LibraryPanel, Dialogs, klienttyper och CSS. R1.1–R1.3/P1–P3/R4.2; regressioner för revisionskällor, utkast och ankare. [Spårning](traceability.md#byggnadsöversikt-d-079).
 - Ersätter: genomför D-078:s första etapp. Säker sidbunden planritningsklassning och gemensam IFC-våningsmappning är fortsatt senare kontraktsarbete. Ingen full T19-acceptans påstås utan motsvarande prov.
 - Ersatt delvis av D-082: arbetsytan döljs fortsatt, medan samma chatt och breddreglage förblir synliga.
+
 
 - Datum/status: 23 oktober 2026, implementerat; slutlig verifiering redovisas i [protokollet](verification.md#d-080--gångläge). Källa: användarens ”kör på implementera” efter [D-077:s plan](walk-mode-plan.md) och oberoende reviewer.
 - Val/skäl: egen liten controller äger WASD/pilar, blickdrag och touch under gång. SDK styr orbit/placering. Publika bubblande keyup-event släpper registrerade SDK-tangenter/modifierare före avstängning; enbart active=false rensar inte SDK:s interna kartor. Rörelsen normaliseras i world XZ med deltatid/tak och fast Y. Ingen SDK-patch eller ny dependency.
@@ -475,6 +479,9 @@ D-061–D-063 bevarar planeringsbesluten. B0/B1 är därefter implementerade enl
 - Kod/krav: search.py, main.py, ChatPanel och klientens typer/API; P3/R2.1–R2.3/R4.2/RAG1/RAG4 samt T02/T03/T11/T17. [API](data-and-api.md#chattens-underlag-och-svarsslut-d-081), [frontend](frontend.md#chattens-underlag-och-ofullständiga-svar-d-081), [spårning](traceability.md#chattens-underlag-och-ofullständiga-svar-d-081).
 - Ersätter: inget urvals-/historikbeslut. Kompletterar D-059/D-067/D-072/D-075/D-076 med synlig avgränsning och sanningsenlig slutstatus. Representativ svarskvalitet och full söktäckning kvarstår som separata prov.
 
+## Chatt i byggnadsöversikten
+
+**D-082 — Behåll samma chatt synlig i byggnadsöversikten.**
 
 - Datum/status: 23 oktober 2026, implementerat; körresultat redovisas i [verifieringen](verification.md#d-082--chatt-i-byggnadsöversikten). Källa: användarens begäran ”i byggnad översikt bör chatten forfrande vara kvar som chatt versionen” med skärmbild av översikten.
 - Val/skäl: behåll befintlig ChatPanel och breddreglage i App:s gemensamma skal, så att chatt finns tillgänglig både vid filöversikt och arbete. Ingen separat chatt eller nytt kontextläge behövs.
@@ -484,6 +491,7 @@ D-061–D-063 bevarar planeringsbesluten. B0/B1 är därefter implementerade enl
 - Kod/beroenden: App och workspace-CSS; samma ChatPanel, BuildingOverview, EvidenceDialog och visare. Inga nya paket, API-routes, databasmigreringar eller modellscener. [Frontend](frontend.md#chatt-i-byggnadsöversikten-d-082), [beroenden](dependencies.md#chatt-i-byggnadsöversikten-d-082).
 - Krav/verifiering: R1.1–R1.3/R2.1–R2.3/R4.2/P1–P3 samt riktade T19/T02/T07/T17; [spårning](traceability.md#chatt-i-byggnadsöversikten-d-082). Inga tidigare öppna acceptansfall godkänns genom detta beslut.
 - Ersätter: D-078/D-079:s krav att gömma chatten tillsammans med arbetsytan. Övriga öppnings-, urvals- och livscykelregler består.
+
 ## Strukturerad IFC-sökning och beräkningar
 
 **D-083 — Beräkna över hela det frysta modellurvalet.**
@@ -548,6 +556,15 @@ Ersätter: D-… eller inget; uppdatera gamla posten med Ersatt av
 - Konsekvens/beroenden: fyra nya ready-generationer i lokal PostgreSQL med samma filversioner, meshvägar och meshhashar. Tidigare generationer, original och geometri bevaras. Befintlig chatt behåller gamla källor; omladdat underlag använder nya indexet. Inget schema-, paket- eller kodbyte behövdes.
 - Krav/verifiering: RAG1/R2.1–R2.3/T02/T11/T17. 13 677 produkter kontrollerade mot IFC-original, totalt även med limit=1. Levande sökendpoint returnerar samma antal; inga AI-anrop. [Uppdatering](../bim-data/reports/digitalhub-index-update.json), [kontroll](../bim-data/reports/digitalhub-index-verification.json), [körprotokoll](verification.md#d-093--digitalhub-index).
 - Ersätter: endast DigitalHubs äldre manifest som aktuellt sökunderlag; D-083:s historik och avgränsningar består. Andra befintliga modeller omindexerades inte.
+## Toppfältets vyval
+
+**D-095 — En Arbetsyta-knapp, avdelare mellan vyer och orange valkant.**
+
+- Datum/status: 23 oktober 2026, implementerat. Källa: användarens skärmbild och uttryckliga begäran i denna ändring.
+- Val/skäl: ta bort den dubblerade vänstra Arbetsyta-texten; placera en dekorativ avdelare mellan Byggnadsöversikt och högra Arbetsyta. Orange kant (`#f97316`) gör aktiv vy synlig enligt önskemålet. Avdelaren döljs för hjälpmedel och hålls synlig på smal skärm.
+- Konsekvens/beroenden: App:s befintliga `surface`/`aria-pressed` styr fortsatt navigering och montering; ändringen är markup/CSS utan nya paket, API:er eller datakontrakt. [Frontend](frontend.md#toppfältets-vyval-d-095).
+- Krav/verifiering: P1–P3/T19; [spårning](traceability.md#toppfältets-vyval-d-095), [körprotokoll](verification.md#d-095--toppfältets-vyval). Ersätter endast toppfältets tidigare visuella placering och svarta valkant.
+
 
 - Datum/status: 23 oktober 2026, driftuppdatering pågår; slutresultat i verifieringsprotokollet. Källa: användarens ”fixa det åt alla källor/modeler vi har”.
 - Val/skäl: inventera samtliga aktuella oarkiverade underlag, 29 IFC-modeller och sex PDF-versioner. Publicera semantiska generationer för 22 återstående äldre modeller; sju har redan aktuella index. Uppdatera den enda PDF-versionen med äldre parser; fem har redan OCR-index. Detta använder befintliga D-083/D-090-flöden utan ny datamodell eller kodändring.

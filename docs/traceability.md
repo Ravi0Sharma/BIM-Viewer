@@ -1,10 +1,23 @@
 # Kravspårbarhet
+## Toppfältets vyval, D-095
+
+P1–P3/T19: användarens bild och begäran den 23 oktober 2026 preciserar W2:s toppfält: ta bort vänstra Arbetsyta-texten, flytta avdelaren mellan vyknapparna och ge vald vy orange kant. [App](../bim-main/frontend/src/workspace/App.tsx) och [CSS](../bim-main/frontend/src/styles.css) återanvänder befintligt surface/aria-pressed. [Beteende och relationer](frontend.md#toppfältets-vyval-d-095), [körresultat](verification.md#d-095--toppfältets-vyval).
+
+## Chatt i byggnadsöversikten, D-082
+
+R1.1–R1.3/R2.1–R2.3/R4.2/P1–P3: användarens begäran den 23 oktober 2026 att behålla chattversionen i byggnadsöversikten genomförs i W2:s App och layout. Samma synliga ChatPanel bevarar samtal, utkast och befintligt urval vid ytbyte. Översiktsfilter ändrar bara registret. Källor och aktuella ärenden öppnar arbetsytan genom befintlig revisionsöppning och utkastgrind; dolda modellvyer förblir inaktiva.
+
+Riktade T19/T02/T07/T17-prov ska täcka synlig chatt och bevarat utkast/urval över ytbyte, sök-/våningsfiltrering utan scopebyte samt PDF-/modellkälla och aktuellt ärende från översikten. Faktiska körresultat redovisas i [protokollet](verification.md#d-082--chatt-i-byggnadsöversikten); nya prov räknas inte som godkända genom dokumentationen.
+
+Verifierat: 9/9 fokuserade browserprov, 32/32 enhetstester, typkontroll och produktionsbygge. Se protokollet för omkörningar och avgränsningar.
+
 ## Chattens underlag och ofullständiga svar, D-081
 
 P3/R2.1–R2.3/R4.2/RAG1/RAG4: användarens förtydligande den 23 oktober 2026 konkretiserar krav på synligt underlag och osäkerhet. W1 fryser filmetadata och täckning samt bevarar ofullständig genereringsstatus; W2 visar detta för respektive svar och förklarar att öppna 3D-vyn inte skickas som bild. Nuvarande urval får inte ersätta ett äldre svars metadata. Normal slutstatus ger inget nytt löfte om söktäckning eller svarskvalitet.
 
 Riktade T02/T03/T11/T17-prov ska täcka fryst fil/revision/objekt/anteckningsurval efter namn-/flikbyte och reload, samma metadata före första texten och vid återspelning, avkortad lista kontra heltäckande svar, PDF utan text, vald problemkälla, äldre meddelanden utan metadata samt längdgräns/filter/tappat normalt stopp. Avbrutna/felade deltexter ska fortsatt vara synligt ofullständiga. Faktiska körresultat förs in [protokollet](verification.md#d-081--chattens-underlag-och-ofullständiga-svar); inga nya kvalitetsprov räknas som godkända genom dokumentationen.
 
+## Byggnadsöversikt, D-079
 
 R1.1–R1.3/P1–P3/R4.2: första D-078-etappen är implementerad i BuildingOverview/buildingContent, App, LibraryPanel och Dialogs. Registergrupper, strikt revisionsstatus, exakt öppning och byggnadsbunden uppladdning återanvänder befintligt Workspace. T19:s körda delprov redovisas i [verifieringen](verification.md#d-079--byggnadsöversikt); övriga acceptansfall förblir öppna. Ingen verifierad sidklassning eller IFC-våningsmappning tillkommer.
 

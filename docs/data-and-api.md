@@ -42,6 +42,10 @@ Svar har `scope.structuredQuery`, begränsad `results`, `coverage` och vid berä
 
 Modellcitationer får `renderable:false` när GUID finns i semantiskt index men saknar konverterad geometri. Klienten visar då sparat utdrag och exakt original. Servern bestämmer flaggan när källan sparas. Sådana objekt accepteras som källor/sökurval men inte som geometriskt problemankare.
 
+## Registerpresentation, D-079
+
+Första översikten använder befintligt Workspace/API/schema. Klientens versionstyper anger redan returnerade indexStatus/indexGenerationId/sequence där de behövs. Ingen versions→jobbkoppling har införts; UI visar känd fil-/indexstatus och byggnadens jobb. Dokumenttyp är fortsatt registrerad typ, inte verifierad planritning. [Implementation och gränser](verification.md#d-079--byggnadsöversikt).
+
 ## Föreslagen registerpresentation, D-078
 
 [Byggnadsöversikten](building-overview-plan.md#innehåll-och-tillstånd) kan använda befintligt Workspace utan schema/API-ändring: `models`, dokumentens `kind`, valfritt `levelId`, `currentVersionId`, revisioner och jobb. Aktuell publicerad revision och senaste filversions kända status hålls isär; null-våning betyder ingen registrerad koppling. Registrerad Ritning är inte verifierad Planritning. Versions→jobbkoppling saknas i serialiseringen; första UI:t får visa filstatus och byggnadens jobblista, inte gissa rätt jobbfel/avbrott per fil.

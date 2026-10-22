@@ -283,8 +283,39 @@ Första browser-/serverförsöket blockerades av sandboxens process-/socketbegr�
 
 Slutkontroll: 359 lokala dokumentlänkar/ankare och `git diff --check` godkända. Isolerade testservern 8015 stoppad efter proverna; vanliga API/worker 8000 kvar med slutversionen.
 
+## D-079 — Byggnadsöversikt
 
 23 oktober 2026. Första etappen av D-078 är implementerad; inga backendkontrakt eller databasscheman har ändrats. Tre agenter delade komponentbygge, bibliotek/dialoger och oberoende browsergranskning; App och dokumentation integrerades separat.
+
+- `npm run typecheck`: godkänd. `npm test`: 32/32, varav 9 register-/statusprov. `npm run build`: godkänd med befintliga varningar om modulernas use-client-direktiv och stor modellchunk.
+- Route-mockade översiktsprov kontrollerar riktiga App/översikt, grupper, A/B-status, våningsfilter, exakt historik-/generationsöppning, chattutkast och inaktiv dold viewer. De bevisar inte verklig WebGL-kamera eller PDF-rendering.
+- Befintligt walk-mode-harness: 4/4 med riktig WebGL och syntetisk modell. Detta ersätter inte kundmodellprov eller full T19-acceptans.
+- Mobilbild 390 px granskad: långt byggnads-/filnamn radbryts, status läsbar och ingen horisontell overflow.
+
+Miljöfel under verifieringen: första sandboxade server-/Chrome-start tilläts inte; isolerade lokala prov kunde därefter startas. Samtidiga Playwright-körningar krockade i gemensam artifacts-katalog, och ett ombyggt dist under PDF-prov gav tappad worker-asset. Omprov använder separata resultatmappar och färdigbyggda assets. Ingen vanlig dataprofil används för skrivande tester.
+
+Kvar: verklig Sixty5 och geometri-/minnes-/prestandamätning, full T19-matris (inklusive alla A→B→A-uppladdningsrace och osparade problemutkast över översiktsbyte). Säker planritningsklassning per version/sida och gemensam IFC-våningsmappning kvarstår enligt planen. Ingen ny AI-/extern dataöverföring testades.
+
+Slutliga isolerade PDF-prov på port 8017: `workspace.spec.ts` 1/1 och `draft-navigation.spec.ts` 1/1. Det senare utökades med riktig osparad PDF-kommentar och sida 2 över översikt→arbetsyta. Helprovet verifierar uppladdning/kalibrering/mått/markering/problem/bilaga/chatt samt exakt A-källa efter B och misslyckad C. Äldre testantaganden om förvald ritning och att första chattkällan alltid är PDF ersattes med uttryckligt typ- och dokumentkällval; anteckningskällor kan komma först. Isolerad testserver avslutad efter proven.
+
+Dokumentationskontroll: 550 lokala länkmål utan saknade filer, `git diff --check` utan fel samt whitespacekontroll av nya komponent-/testfiler. Full backend-/PostgreSQL-/containersvit kördes inte om; implementationen ändrar endast frontend.
+
+Oberoende slutreview godkänd. `building-overview.spec.ts`: fyra godkända fall (stabil körning 3/3 och slutligt uppladdningsfall 1/1), utan oväntade API-/filanrop eller pageerrors. Fjärde fallet verifierar generiskt tomt typval och gruppstyrd Ritning/Plan 1. Desktop och 390 px visuellt granskade. Verklig DigitalHub läsande: fyra BIM-filer, noll registrerade ritningar/övriga underlag och samtliga fyra faktiska titlar matchade Workspace. Alla mutationer och initial modellhämtning blockerade; översikt/filter gav noll extra filanrop. Detta är metadata-/UI-bevis, inte verklig geometriverifiering. Inga blockerare kvar i granskad App/översikt/bibliotek/dialoger.
+
+
+## D-082 — Chatt i byggnadsöversikten
+
+23 oktober 2026. Samma ChatPanel och breddreglage används i båda vyerna. Arbetsflikar/problemformulär hålls monterade i dold `workspace-workarea`; modellinput är inaktiv i översikten. Källöppning visar arbetsytan med befintlig exakt revision/generation.
+
+Verifiering använder `building-overview.spec.ts` och `chat-context.spec.ts` mot lokal Vite på port 5175. Alla API-anrop fångas av fixturer; inga projektdata skrivs och ingen extern AI anropas. Översiktsprovet använder stubvisare; chattprovet använder riktig PDF-/WebGL-rendering med syntetiska underlag.
+
+- Typkontroll passerade. Vitest: 32/32 godkända även vid omkörning. Produktionsbygget passerade; befintliga varningar om `use client` och stora JS-paket kvarstår.
+- Ett tidigt browserförsök stördes av samtidiga app-/teständringar: timeout, ändrad testtitel och översikt som ännu saknade `active`-hantering. Typkontrollen fångade också den tillfälligt ofärdiga komponentkopplingen. Slutkörning redovisas separat nedan.
+- Slutprov mot fryst frontendkopia på port 5176: 9/9 fokuserade browserprov passerade (sju översiktsprov och två chattprov). Samma textarea-nod, samtal och utkast består över vybyte; skickad payload behåller exakt fryst PDF-revision trots översiktsfilter. Modellkällan öppnar synlig arbetsyta med historisk revision och utan återanvänt problemankare. 1512, 960, 390 och 320 px saknar sidscroll och har hela skrivfältet/skicka-knappen inom viewport. Skärmbilder på dator och mobil granskades. 320 px-provet hittade sidans äldre minbredd 360 px; den är rättad till 320 px. Kopians initiala typsnitts-403 rättades i dess lokala Vite-konfiguration före godkänd omkörning.
+- Granskning: prefixad React-key skiljer översikt från chatt i det gemensamma skalet. Befintliga chattprops och modellens `active`-villkor bevaras.
+
+Full browser-/backendsvit, externa AI-svar och manuell mobiltest med skärmtangentbord ingår inte i denna ändring.
+
 ## D-083 — Strukturerad IFC-sökning
 
 23 oktober 2026. Fyra agenter arbetade med plan/granskning, IFC-extraktion, frågemotor och integration. Inga AI-anrop, driftomindexeringar eller ändringar av IFC-original gjordes.
@@ -297,6 +328,8 @@ Slutkontroll: 359 lokala dokumentlänkar/ankare och `git diff --check` godkända
 Begränsningar: PostgreSQL, Docker och extern AI kördes inte för denna ändring. Befintliga driftmodeller använder fortsatt äldre manifest tills det dokumenterade omindexeringskommandot körs. Inga generella prestandagarantier eller fullt IFC-schema/hybridrankning påstås. Samtidiga andra kodändringar i arbetsmappen har bevarats.
 
 Browserstatus: de första två proven kunde inte starta Chrome i sandboxen. Efter tillåten körning utanför sandboxen startade Chrome, men den äldre WebGL-fixturen stannade på `0 modeller · 0 objekt`; samtidiga Playwright-körningar gav även artefaktkonflikter. Det nya semantiska källprovet frikopplades därför från geometriladdning och fick separat resultatmapp. Slutresultat nedan. Dessa försök är inte ett godkänt generellt WebGL-regressionsprov.
+
+Dokumentationskontroll: gångleveransens lokala fil-/ankarlänkar finns och git diff --check gav inga whitespacefel. Pågående D-082/D-083-dokumentation hade separata ännu saknade ankare vid den gemensamma länkkontrollen; de ändrades inte av gångleveransen.
 
 ## D-084 — Säker sidkoppling för planritningar
 
@@ -360,3 +393,9 @@ Appjobbet succeeded och publicerade **100 pending-förslag**, inga godkända pro
 ### Ej körda prov
 
 Docker/Compose-bygge, full PostgreSQL-testsuite mot separat testdatabas, live-S3, OCR-kvalitetsfacit, visuell federation av Dental, alla 872 DigitalHub-fynd mot projekteringsfacit, full hydraulisk analys och A/B-utvärdering är inte körda. Inga externa AI-anrop behövdes för denna leverans.
+
+## D-095 — Toppfältets vyval
+
+23 oktober 2026: `npm run typecheck`, `npm test` (38/38) och `npm run build` godkända. Bygget rapporterar ignorerade paketdirektiv (`use client`) och chunk över 500 kB. Befintliga `tests/e2e/building-overview.spec.ts`: 7/7 godkända med mockat API och stubbad visare, inklusive 1512/960/390/320 px. Första försöket stoppades före appstart av Chrome-launch/SIGABRT i sandboxen; omkörning med tillåten browserstart godkänd.
+
+Skärmbilder på 1512 och 320 px granskade: vänstra Arbetsyta-texten borta, avdelare mellan vyknapparna och orange kant på vald Byggnadsöversikt. Samma `aria-pressed`-regel gäller Arbetsyta. Proven verifierar layout och befintliga vybyten, inte verklig WebGL/PDF-rendering. Backendtester och full skrivande E2E-svit kördes inte för denna markup-/CSS-ändring. Beslut och krav: [D-095](decisions.md#toppfältets-vyval), [spårning](traceability.md#toppfältets-vyval-d-095).
