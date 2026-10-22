@@ -4,8 +4,9 @@ import type { Point3 } from './types'
  * SDK 2.6.114's GPU depth pick does not honour pickSurfacePrecision. Refinement
  * also rejects triangles removed by the active xeokit clipping planes.
  */
-export function intersectTriangles(positions: ArrayLike<number>, indices: ArrayLike<number>, origin: number[], direction: number[], planes: { pos: number[]; dir: number[] }[] = []): Point3 | null {
-  let nearest = Infinity; let result: Point3 | null = null
+export type SurfaceHit = { point: Point3; normal: Point3; distance: number }
+export function intersectSurface(positions: ArrayLike<number>, indices: ArrayLike<number>, origin: number[], direction: number[], planes: { pos: number[]; dir: number[] }[] = [], minNormalY = -1): SurfaceHit | null {
+  let nearest = Infinity; let result: SurfaceHit | null = null
   for (let index = 0; index < indices.length; index += 3) {
     const a = indices[index] * 3; const b = indices[index + 1] * 3; const c = indices[index + 2] * 3
     const ex = positions[b] - positions[a]; const ey = positions[b + 1] - positions[a + 1]; const ez = positions[b + 2] - positions[a + 2]
@@ -23,7 +24,14 @@ export function intersectTriangles(positions: ArrayLike<number>, indices: ArrayL
     if (t < 0 || t >= nearest) continue
     const point = [origin[0] + t * direction[0], origin[1] + t * direction[1], origin[2] + t * direction[2]] as Point3
     if (planes.some(plane => plane.dir.reduce((sum, value, axis) => sum + value * (point[axis] - plane.pos[axis]), 0) < -1e-6)) continue
-    nearest = t; result = point
+    const normal = [ey * fz - ez * fy, ez * fx - ex * fz, ex * fy - ey * fx] as Point3
+    const length = Math.hypot(...normal)
+    if (!length || normal[1] / length < minNormalY) continue
+    nearest = t; result = { point, normal: normal.map(value => value / length) as Point3, distance: t }
   }
   return result
+}
+
+export function intersectTriangles(...args: Parameters<typeof intersectSurface>): Point3 | null {
+  return intersectSurface(...args)?.point ?? null
 }
