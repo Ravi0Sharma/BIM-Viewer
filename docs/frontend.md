@@ -1,0 +1,140 @@
+# Frontend: BIM-arbetsytan
+
+Implementerat 22 oktober 2026 i `bim-main/frontend/src/workspace`. [main.tsx](../bim-main/frontend/src/main.tsx) monterar nu den nya arbetsytan. De äldre komponenterna finns kvar under `src/components`; de är inte den aktuella appens ingång.
+
+Arbetsytan använder API:t `/api/v1`. Byggnad, dokumentrevisioner, problem, bilagor, jobb och konversationer hämtas från servern. Ingen produktdata eller svarstext hittas på i klienten. Syntetiskt demounderlag skapas endast genom en uttrycklig åtgärd när serverns `devEndpoints` är aktiverat.
+
+## Komponenter och tillstånd
+
+| Fil | Ansvar och livscykel |
+| --- | --- |
+| [main.tsx](../bim-main/frontend/src/main.tsx) | Kontrollerar `/auth/session`; visar anslutningsfel, inloggning eller arbetsytan. `/auth/login` använder serverns cookie. |
+| [App.tsx](../bim-main/frontend/src/workspace/App.tsx) | Byggnadsval, biblioteksbredd/visning, öppna flikar, aktiv vy, problemurval, problemutkast, chattbredd och gemensamt skydd mot att kasta osparat arbete. |
+| [types.ts](../bim-main/frontend/src/workspace/types.ts) | Manuellt skrivna TypeScript-kontrakt för den nya servern. UUID-identiteter och camelCase. De genereras inte från OpenAPI. |
+| [api.ts](../bim-main/frontend/src/workspace/api.ts) | HTTP, multipart, typade fel och POST-baserad SSE. Alla workspacevägar börjar med `/api/v1` även i produktionsbygget. |
+| [LibraryPanel.tsx](../bim-main/frontend/src/workspace/LibraryPanel.tsx) | Dokument och revisioner, modeller, synlighetsval, vånings-/disciplinfilter, problemsökning och jobb med avbryt/återförsök. Lokal bearbetningsknapp visas endast med utvecklingskapabilitet. |
+| [ChatPanel.tsx](../bim-main/frontend/src/workspace/ChatPanel.tsx) | Sparade konversationer, meddelanden, strömning, avbrott, exakt revisionsscope och källklick. Monterad när dokument- och modellflikar växlar. |
+| [IssuePanel.tsx](../bim-main/frontend/src/workspace/IssuePanel.tsx) | Informationskort, bilagor, versionsbundna källor och problemformulär. Sparning fångar ett utkast och bevarar senare ändringar. |
+| [Dialogs.tsx](../bim-main/frontend/src/workspace/Dialogs.tsx) | Uppladdning av PDF/IFC och nya PDF-revisioner, analysjobb och granskning av rapport-/modellförslag. Native `dialog` ger modalt fokus och Escape. |
+| [ModelProposal.tsx](../bim-main/frontend/src/workspace/ModelProposal.tsx) | Schematisk plan, verklig 3D-förhandsvisning, korrigering av väggsegment och våningshöjd före godkännande. |
+| [ViewportHost.tsx](../bim-main/frontend/src/workspace/viewports/ViewportHost.tsx) | Kopplar serverdata och sparfunktioner till visarna. Hämtar sidmetadata, annotationer, kalibrering, mått och revisionsinpassning. |
+
+State ligger i små React-komponenter med props och callbacks. Den tidigare föreslagna `WorkspaceProvider`/reducer behövdes inte för denna implementation. Ingen router eller extern stateplattform har tillkommit. Öppna flikar hålls monterade men döljs när de är inaktiva, så PDF-zoom, kamera och verktygstillstånd kan bevaras.
+
+Byggnadsval, biblioteksvisning och chattbredd lagras i `localStorage`. Projektdata och konversationer sparas på servern. Öppna flikar och ett osparat problemutkast återskapas inte efter omladdning; webbläsaren varnar när arbetsytan har osparade ändringar. Filobjekt väntar i minnet tills uppladdningen har kvitterats.
+
+## Chatt och exakta källor
+
+1. Ett sparat samtal öppnas med `GET /conversations/{id}/messages`. Ett nytt skapas på servern innan första frågan.
+2. Frågan får ett nytt `requestId`. Dokument-/modellval fryses till uttryckliga `versionIds` från aktiv flik, öppna flikar, hela projektinnehållet eller eget urval enligt D-059. Ett valt problem kan följa som `issueId`.
+3. POST-strömmen läser `citations`, `token`, `error` och terminalt `done`. Parsern hanterar delad UTF-8, CRLF, flera datarader och en sista frame utan tom slutrad. EOF före `done` rapporteras som ofullständigt svar.
+4. Aktuell ström har egen controller och identitet. Sena event efter stopp eller samtalsbyte ignoreras. Stop försöker också kvittera serverns `/messages/{id}/cancel`; misslyckad serverkvittens visas.
+5. Klick på `[N]` eller ett källkort öppnar exakt `documentId + versionId + page`. En ny interaktion får ett nytt `requestId` även om samma källa klickas igen.
+6. Fliknyckel, fil-URL och PDF-visare är versionsbundna. En källa från revision A fortsätter öppna A när revision B blir aktuell.
+
+D-072 visar separat Ärenden i: Valda underlag / Hela byggnaden samt Visa rapporterade problem. Valet fryses med utkastet, kan ändras uttryckligt och är oberoende av dokumentfliken; vid objektfilter visas objektbegränsningen och väljaren låses. Avstängda Anteckningar inaktiverar listkontrollerna. `records` märks Rapporterade problem. Ogiltiga eller äldre påhittade källnummer visas som text, utan vanlig ankarlänk. AI-textens första token väntar på serverns referenskontroll; källor/stopp finns direkt. Se [kontrakt](data-and-api.md#ärendelista-och-källkontroll-d-072).
+
+Serverns standardläge `sources` visas som **Källutdrag**. Det är sökta textutdrag, inget AI-genererat svar. `openai` är separat konfiguration. Svar och källor sparas av backend; en sidomladdning återläser dem. Sökningen i nya backend är lexikal, inte den gamla appens embeddings/FTS-hybrid.
+
+D-067 tillför **Sök** utan AI via samma backendfunktion som chatten, synligt val för anteckningar och **Sök om objektet** efter verkligt objektval. Objektref går via separat callback från modellvyn; den ersätter ingen geometriskt verifierad problemplats. Objekt-/fil-/anteckningsurval fryses med frågeutkastet och rensas enligt vald automatik vid nytt val, utan att en redan skriven fråga tyst ändras. Projektsökning kan inkludera Ej placerade; övriga urval söker uttryckligt länkade anteckningar.
+
+Anteckningskällor öppnar skrivskyddad sparad revision med dåvarande bilagelänkar, även efter ändring/radering. Modellkällor och sparade modellplatser använder exakt generation. En ny scen stage:as före byte, även vid omkonvertering av samma version; hämtfel behåller föregående fungerande geometri. Äldre modellkälla utan generation visas som sparat utdrag/original med okänd generation. Modellpicking/capture sparar faktisk visad generation och gamla geometriska val återanvänds inte vid källklick. Källunionen omfattar även sparade problems underlag. Efter bilageuppladdning läser redigeraren ny problemrevision före nästa sparning.
+
+Arkiverad modellkälla får en tillfällig skrivskyddad visningspost; arkiverad PDF kan öppna exakt källflik direkt. Dessa poster återinförs inte i aktivt projekt-/sökurval. Sent träfflistsvar avbryts vid konversationsbyte, så det inte visas i ett annat samtal.
+
+## Föreslagen valfri chattkontext från aktiv flik
+
+[D-058](decisions.md#valfri-chattkontext-från-aktiv-flik) dokumenterar det tidigare UX-förslaget. Implementationen nedan enligt D-059 ersätter förslaget; dess ursprungliga kodobservationer är historik.
+
+## Chattkontext och projektinnehåll
+
+D-059 visar dokument-/modellnamn och exakta revisioner som borttagbara brickor ovanför skrivfältet. Väljaren listar alla projektinnehållets dokument och modeller med revisionsstatus, även oöppnade filer och modeller vars geometri inte laddats. Fyra lägen finns:
+
+- **Aktuell flik** är standard: dokumentflikens exakta revision, båda revisionerna i jämförelse eller den samordnade modellvyns faktiskt laddade revisioner.
+- **Öppna flikar** förenar och deduplicerar dessa revisioner över alla öppna flikar.
+- **Allt projektinnehåll** använder aktuella färdiga dokument- och modellrevisioner i vald arbetsyta oberoende av synlighet/laddning. Saknad aktuell pekare kan i klienten använda senaste färdiga revision; en uttrycklig aktuell pekare ersätts inte tyst.
+- **Eget urval** väljer exakta färdiga revisioner. Ofärdigt/misslyckat underlag syns men kan inte väljas.
+
+Första textinmatningen fryser utkastets revisionslista. Flikbyte, nya uppladdningar och uppdatering ändrar då inte frågans urval; ett uttryckligt val i väljaren får ändra det. Även ett nytt klick på **Aktuell flik** uppdaterar ett fryst utkast till aktuell vy. Vid skickning fångas versioner och valt problem före asynkron samtalsskapning. Tomt skrivfält följer åter valt läge. Ny konversation återställer automatiskt läge.
+
+Modellvisaren rapporterar faktiskt inlästa revisioner efter atomiskt lyckad modelländring genom `onLoadedVersionsChange` → `ViewportHost` → `App`. Misslyckad hämtning behåller både föregående fungerande modell och dess kontextbrickor. Byggnadsbyte, återstart och grafikförlust rensar inläst urval; en callback från föregående byggnad får inte skriva in gamla revisioner.
+
+× lämnar återstående brickor som eget urval; borttagning av sista brickan växlar synligt till hela projektinnehållet. Ett uttryckligt tomt eget urval breddas däremot aldrig och blockerar skickning om ingen problemkontext finns. Sökningen avgränsas av urvalet; det är inte enbart prioritering inom en bredare sökning.
+
+Modellcitation öppnar exakt modellrevision via `App.openSource`, rensar föregående geometriska platsval/bild och återställer synlighet/filter. Ett angivet objekt-ID väljs och fokuseras; en modellöversikt visar hela modellen. Bounds-centrum är en navigationspunkt och blir ingen ny problemplats. Dokumentcitationer behåller versions-/sidöppningen. Modellmetadata är nu lexikalt sökbar enligt [backendguiden](backend.md#sökning-och-chatt); semantisk IFC-sökning återstår. Kopplingar finns i [beroendeguiden](dependencies.md#separat-datakedja-för-utvärdering), verifiering i [protokollet](verification.md#d-059--chattkontext-och-modellsökning-22-oktober-2026).
+
+## PDF, markeringar och mätning
+
+[PdfViewport.tsx](../bim-main/frontend/src/workspace/viewports/PdfViewport.tsx) använder react-pdf/PDF.js, en separat SVG-yta och en lokalt paketerad worker. Visaren har sidbyte, zoom, rotation, frihand, rektangel, kommentar, räkning, platsval samt längd/area/omkrets och kalibrering. Original-PDF ändras inte. Ett käll- eller biblioteksklick som byter sida i en redan öppen revision går genom Spara/Kassera/Avbryt om sidan har ett utkast. Avbryt behåller sida och kommentar; Kassera rensar ofärdig geometri/text vid sidbytet. Ett klick som stannar på samma sida kan uppdatera källmarkeringen utan att tömma utkastet. Detta verifieras i [sidnavigeringstestet](../bim-main/frontend/tests/e2e/draft-navigation.spec.ts).
+
+[PDF-adaptern](../bim-main/frontend/src/workspace/viewports/pdf.ts) översätter mellan PDF.js viewport och backendens oroterade PyMuPDF-sidrymd: fysiska PDF-punkter, origo uppe till vänster, 1-baserade sidor. Serverns `pdfToPage` används när den finns. CropBox, rotation och UserUnit hanteras av adapter/viewport; skärmpixlar lagras inte som projektgeometri.
+
+Annotationer har stabila klient-ID:n för återförsök. Sparning och ångra/gör om använder ett separat lager. Mått skickas till servern, som räknar slutligt värde mot kalibreringsrevisionen. Okalibrerade sidor får inget påhittat verkligt mått. Ändrad kalibrering kan göra tidigare mått inaktuella.
+
+[CompareViewport.tsx](../bim-main/frontend/src/workspace/viewports/CompareViewport.tsx) visar två uttryckliga revisioner och sidor. Opacitet, translation, rotation och enhetlig skala kan ändras. Två motsvarande punktpar kan beräkna inpassningen. Inpassningen sparas med revisionsparet; annotationer flyttas inte mellan revisioner.
+
+## Modell, problem och granskning
+
+[ModelViewport.tsx](../bim-main/frontend/src/workspace/viewports/ModelViewport.tsx) laddas separat från appskalet. Xeokit renderar verkliga mesh-/XKT-manifest. Serverns nuvarande uppladdningsväg accepterar **IFC**, som IfcOpenShell konverterar till `mesh-json`. XKT-loadern är inte en uppladdningsfunktion.
+
+Visaren hanterar flera modeller, kamera, objektval, döljning, snitt, våningsfilter, förstapersons-/gångläge, pins och återställning. Tangentbord gäller när modellens canvas har fokus. Drag/panorering ska inte skapa platsval. Synliga och bortklippta ytor ingår i faktisk SDK-picking; backend-ID:n används för beständig plats.
+
+Modellrevisionerna i ett sparat problem väljs uttryckligen vid återställning. Ett problem bär punkt, valfritt objekt, kamera, filter och synliga revisioner. Ett 2D-ankare återanvänder inte en gammal 3D-objektkoppling. Modellens egna vånings-ID:n kan skilja sig från byggnadens: ett externt filter tillämpas bara när ID:n matchar. I övrigt används modellens egen våningslista. Gemensam våningsmappning mellan discipliner behöver verifieras med riktiga projekt.
+
+Knappen **Anteckningar** öppnar D-052:s översikt över sparade problem i exakt laddade modellrevisioner. [ModelNotes.tsx](../bim-main/frontend/src/workspace/viewports/ModelNotes.tsx) visar små, rundade och rullbara bubblor med titel, plan, disciplin, status och mjuk skugga enligt D-054. Numrerade pins kopplas till helt synliga bubblor med tunna, dämpat röda SVG-linjer; dolda eller utanförliggande pins får ingen linje. SVG-lagret monteras med React-portal direkt i modellens stage, bakom den transparenta WebGL-canvasen. Modellens täckande bildpunkter skymmer därmed linjerna; pins, kort och kontroller ligger ovanpå. Detta är skärmkomposition, inte djupberäknade 3D-linjer. Klick på bubbla eller pin använder befintligt problemurval och informationskort.
+
+D-055 flyttar bubblorna åt höger när **Objekt** är öppet, så objektlistan inte täcker anteckningarna. Vid högst 480 px viewportbredd ligger bubblorna längs högerkanten och objektlistan blir smalare med radbrutna etiketter. Objektlistans höjd begränsas så den rullar ovanför anteckningsfiltren. Båda kan vara öppna och klickbara samtidigt. Stängning återställer bubblornas vanliga vänsterposition. `ModelViewport` skickar `objectsOpen` till `ModelNotes`, som då räknar om ledlinjernas ändpunkter även utan kamerarörelse eller storleksändring. Körstatus: [D-055 i protokollet](verification.md#d-055--anteckningar-bredvid-objektlistan-22-oktober-2026).
+
+Översikten filtreras per plan, disciplin och status (Öppet/Pågår/Åtgärdat) och har **Visa alla**. Plan bygger på det ankrade objektets `levelId` och modellmanifestets våningar, med samma höjdmatchning mellan modeller som geometrins våningsfilter. Utan känd objektvåning visas anteckningen bara i Alla. Disciplin kommer från den ägande modellen; dolda objekt och ej laddade modellrevisioner ingår inte. **Visa alla** rensar även ett kopplat byggnadsplanfilter via callbackkedjan App → ViewportHost → ModelViewport. Alla gäller fortfarande visade modeller; bibliotekets separata modell-/disciplinurval styr vilka modeller som laddas. PDF-kommentarer, ritningsproblem och Ej placerade flyttas inte in i denna vy. Visning och filter bevaras medan modellvyn är monterad men återskapas inte efter omladdning. [Fokuserat browserprov](../bim-main/frontend/tests/e2e/model-notes.spec.ts) är tillagt; aktuellt körresultat finns i [protokollet](verification.md#d-052--anteckningsöversikt-22-oktober-2026).
+
+D-054 gör det valda problemets informationskort smalare med rundade hörn, ljus bakgrund och mjuk skugga. Rubriken **Kommentar**, status uppe till höger, eventuell bildminiatyr och en kompakt **Visa sparad plats** följer användarens nya referens. Källor och bilagor samlas under en enda **Underlag**-rubrik i både kort och formulär. En tom underlagsdel visas inte i kortet. Dokumentklick behåller exakt revision/sida och filer behåller sina befintliga länkar. `sources` och `attachments` är fortfarande skilda datatyper; grupperingen ändrar presentationen, inte lagring, uppladdning eller sparskydd.
+
+Problemformuläret har en stabil `createRequestId`, en lokal utkastrevision och serverns `entityRevision`. Tappad skapandekvittens kan återförsökas utan ett nytt problem. Bilagor får stabila uppladdnings-ID:n. Ett modellklick kan fånga en PNG från samma synkrona kameravy som punktankaret; bilden följer utkastet utan senare omtagning. Nytt platsval ersätter föregående osparade platsbild och behåller manuella bilagor. Serverkvittensen gäller den skickade kopian; senare redigeringar hålls kvar. Konflikt 409 lämnar utkastet synligt. Stängning, byggnadsbyte och ersättning av ett smutsigt utkast använder Spara/Kassera/Avbryt.
+
+Rapportanalys skapar granskningsbara förslag. Ej placerade rapportförslag kan godkännas med tydlig platsstatus. Ritning-till-modell är ett uttryckligt genomförbarhetsprov: exakt en kalibrerad sida och antagen våningshöjd. Väggsegment kan korrigeras och förhandsvisas före godkännande. Resultatet märks som schematiskt; det är inte en verifierad fullständig BIM-rekonstruktion.
+
+## Layout, verifiering och gränser
+
+[styles.css](../bim-main/frontend/src/styles.css) ger en ljus arbetsyta med bibliotek till vänster, flikar i mitten och justerbar högerchatt. Normal text och kontroller ligger huvudsakligen på 12–13 px. Under 960 px fälls biblioteket automatiskt ihop. Under 700 px ligger chatten under visaren; full modellredigering på mobil är inte pilotens huvudflöde.
+
+Genomfört av frontendbyggaren: `npm run typecheck`, `npm run build` och fem fokuserade [API-/SSE-tester](../bim-main/frontend/src/workspace/api.test.ts). En verklig lokal webbläsare visade arbetsytan vid 1440×960 och 390×844 utan sidfel eller horisontellt overflow; demomodell med tio objekt renderades. Rotens och viewportbyggarens ytterligare helflödesresultat redovisas i [utvecklingsguiden](development.md)/[kravspårningen](traceability.md).
+
+Kvarstående gränser: inga live-AI-anrop eller representativa stora IFC-projekt är verifierade av dessa kontroller. Ingen samtidig redigering i realtid, full offlinefunktion eller återställning av osparade filbilagor efter omladdning. Sessionen kontrolleras vid start; senare 401 visas som API-fel, inte automatisk återinloggning. Modellmotorns större separata JS-chunk ger en byggvarning, men appskalet och PDF laddas separat.
+
+## UX-inriktning för fortsatt arbete
+
+Användarens tillägg den 22 oktober 2026 har prioritet **Hög**: visa modellen först och fler objektspecifika detaljer efter objekt-/problemval; ett klick bör förklara objekt, plats, problem och underlag. Se [P07/P08 och kodgrund](bim-rag-analysis.md#ux-prioriteringar-för-huvudflödet), D-039 och [föreslaget T16](traceability.md#föreslaget-ux-prov-t16). Detta är önskat beteende, inte en UI-ändring eller körverifiering. Modellurval, informationskort och källöppning måste dela rätt modell-/objekt-/versionsidentitet och rensa inaktuell information vid valbyte. Inga nya paket behövs för att dokumentera inriktningen.
+
+[LazyViewport.tsx](../bim-main/frontend/src/workspace/LazyViewport.tsx) avgränsar laddnings- och renderfel till den aktuella visaren eller modellförhandsvisningen. Bibliotek, chatt och problemformulär ligger kvar. Lokal återstart skapar en ny lazy-instans med samma flik och dokumentrevision. Om visaren hade osparat arbete går återstarten genom samma Spara/Kassera/Avbryt-skydd som flikstängning. Ett permanent saknat byggpaket kan fortfarande kräva en rättad driftsättning. Ett fokuserat [webbläsartest](../bim-main/frontend/tests/e2e/error-boundary.spec.ts) kastar ett verkligt renderfel i visarmodulen och verifierar lokal återstart med bibliotek, chattinmatning och ett osparat problemutkast kvar; testet passerade.
+
+## Äldre frontend
+
+`src/components/Chat.tsx`, `PdfViewer.tsx`, `References.tsx`, `Timeline.tsx`, `src/api.ts` och de gamla PDF-hjälparna finns kvar som migrerings-/återställningsunderlag. De använder numeriska dokument-ID:n och gamla rotvägar. Deras CDN-worker, minneschatt, filnamnsmetadata och gamla highlightflöde beskriver inte den nya arbetsytan. Blanda inte gamla typer eller fil-URL:er med `/api/v1`-versionerna.
+
+Dokument med misslyckad första bearbetning visar ett uttryckligt fel i visaren och hänvisar till Jobb eller tidigare revision. Det utökade revisionsprovet verifierar att trasig C inte ersätter färdig B och att äldre källa A fortsatt öppnas.
+
+## Visuell uppdatering efter användarreferens
+
+D-049 flyttar modell-/rit-/inpassningsverktyg till flytande dockor i nederkant, centrerade inom själva visaren. Modellens navigeringshjälp ligger ovanför dockan. PDF har ritverktyg längst ned, sid-/zoomkontroller strax ovanför och aktiva verktygsfält ovanför dessa. Alla ligger i viewport-rymd; öppnat verktygsfält förskjuter inte ritningen eller ändrar sparade koordinater. I revisionsjämförelsen visar dockan kompakta uttryckliga revisionsetiketter medan dokumentnamnet finns i kontextkort/flik.
+
+Det nya skalet har rundad infälld ram på desktop, kompakt header/flikrad, ett flytande kontextkort uppe vänster och problemknapp uppe höger. Status finns endast en gång i visaren; osparat arbete markeras i kontextkort och formulär. Bibliotekets nya standard är infällt, men tidigare sparat val respekteras. Det öppnas från flikradens biblioteksikon. Granskning och uppladdning ligger som namngivna ikonknappar i flikraden. Högerchatten är kvar med neutralare text, tunnare ramar och lugnare bakgrund.
+
+Vid smal modellvy blir knapparna ikoner med bibehållna tillgängliga namn/titlar. Våningsvalet finns kvar och alla dockknappar ryms på 390 px. På mobil döljs kontextkortet när problemformuläret är öppet. Visuella kontroller omfattar 1512×982, 960×800 och 390×844 samt öppet bibliotek och problemformulär. Backendkontrakt, källbindningar, kalibrering och osparat-skydd är oförändrade. Browserproven anger uttryckligt öppet bibliotek för redigeringsflöden; de förlitar sig inte på ett gammalt standardval.
+
+## Färg och typografi enligt DESIGN.md
+
+D-050 ersätter gröna tematoner med varmvit/beige bakgrund, marinblå text och sparsam röd accent. Tektur Variable laddas från appens egna byggda fontfiler, inte Google Fonts vid runtime. Röda markörer, aktiv fliklinje och CTA ger accent; små CTA använder mörkare röd för vit text. Kort är rakare och skuggor mer diskreta. Flytande verktyg och responsiv layout från D-049 är kvar. Visuell kontroll vid 1512×982 och 390×844 visar att typsnittet laddas och att verktygsdockan ryms utan sidscroll.
+
+[D-065](decisions.md#tydligare-byggnadsval) ersätter D-064:s röda pil med ett neutralt byggnadsfält: diskret ram, beige bakgrund, hovermarkering och större grå pil. Den befintliga native-väljaren fyller fältet; byggnadsikon och pil ligger ovanpå med `pointer-events:none`, så även klick vid ikonerna når väljaren. Befintliga responsiva maxbredder och tillgängligt namn behålls. Visuell kontroll och menyöppning i Chrome godkända 22 oktober 2026.
+
+D-051 tar bort de dekorativa röda b-symbolerna i sidhuvudet och chattsvaren. Varumärkestext och källetiketter finns kvar.
+
+
+D-056 kopplar den valda modellanteckningens prick direkt till det öppna Kommentar-kortets nederkant. Den dubbla vänsterbubblan utelämnas medan tråden visas; stängning återställer den. Tråden börjar med en tydlig kort sträcka uppåt och fortsätter som en svagare kurva över canvasen, så modellen inte bryter förbindelsen. Övriga anteckningar behåller sina bakre linjer. Kortets `data-issue-id` avgränsar rätt mål.
+
+## Första modellurval med riktiga filer, D-060
+
+Vid byggnadsbyte visas arkitekturmodeller (disciplin A) först, annars första modellen. Alla övriga modeller finns i biblioteket och slås på uttryckligen. Detta begränsar första laddningen av stora flerdisciplinprojekt; det arkiverar inte modeller och ändrar inte sparade versions-/platsankare. Den generella tomvyn hänvisar till IFC-uppladdning, inte ett demoprojekt. [Riktiga källarbetsytor](../bim-data/docs/browser-guide.md).
+
+
+D-057 placerar alla modellproblem i en rullbar högerspalt. Gemensam trådform går från pricken upp en kort sträcka och böjer till kortets nederkant. Alla trådar ligger nu över canvasen och förblir sammanhängande. Ett öppet detaljkort ersätter sin bubbla; övriga kort hamnar nedanför. På smal vy visas detaljkortet ensamt tills det stängs. Objektlistan till vänster kräver ingen sidoflytt av problemen.

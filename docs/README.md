@@ -1,0 +1,65 @@
+# Projektdokumentation
+
+Guiderna beskriver kod, krav och plan med angiven omfattning. Den ursprungliga kartläggningen avsåg främst den äldre dokumentappen; flera guider har därefter uppdaterats mot `backend/workspace`. Den avgränsade [BIM-RAG-analysen](bim-rag-analysis.md) kopplar källbelagda påståenden till sökning, IFC-import, AI-förslag och krav. Läs status och kodväg innan du bygger vidare; plan eller kodnärvaro är inte ett verifierat krav.
+
+| Behöver förstå | Läs |
+| --- | --- |
+| Systemets delar, flöden och målarkitektur | [Arkitektur](architecture.md) |
+| Komponenter, state, citationer, PDF och stil | [Frontend](frontend.md) |
+| Extraktion, indexering, sökning, AI och lagring | [Backend](backend.md) |
+| Datamodell, relationer, HTTP och SSE | [Data och API](data-and-api.md) |
+| Stack, paket och beroenden mellan funktioner | [Beroenden](dependencies.md) |
+| Lokal start, miljövariabler, drift och verifiering | [Utveckling](development.md) |
+| Fallgropar och konsekvenser vid ändringar | [Gotchas](gotchas.md) |
+| Beslut, konsekvenser, preliminära val och öppna frågor | [Beslutslogg](decisions.md) |
+| Krav → aktuell kod → status → verifiering | [Kravspårning](traceability.md) |
+| Artikelns påståenden → källor → BIM-RAG → krav och implementation | [BIM-RAG-analys](bim-rag-analysis.md) |
+| Nästa sökbatch: BIM-objekt, anteckningar, historik och PDF/filer | [Granskad byggplan B0–B5](bim-rag-analysis.md#byggplan-för-objekt-anteckningar-och-utveckling) |
+
+## Källor och status
+
+Koden visar nuvarande beteende. [req.md](../req.md) beskriver önskat resultat. [IMPLEMENTATION_PLAN.md](../IMPLEMENTATION_PLAN.md) beskriver genomförande och rekommenderade val. Planeringsinriktning betyder inte färdig implementation eller verifierad drift. [DESIGN.md](../DESIGN.md) gäller en äldre landningssidereferens; faktisk CSS finns i [styles.css](../bim-main/frontend/src/styles.css).
+
+Beslutsloggen återskapar endast beslut och inriktningar som går att belägga i dessa källor. Historiska samtal, okända motiv och tidigare överskrivna revisioner går inte att återskapa från den här mappen. Märk sådant som okänt.
+
+## Håll dokumentationen aktuell
+
+1. Läs berörd kod, docs och krav före ändringen.
+2. Logga varje nytt beslut med stabilt ID, datum, status, motiv, konsekvens och källor enligt [beslutsloggen](decisions.md). Länka ersatta beslut; radera inte deras historik.
+3. Uppdatera rätt fackguide när beteende, kontrakt, stack, relationer eller gotchas ändras. Länka till den guide som äger detaljen i stället för att kopiera text.
+4. Koppla berörda krav till faktisk kod och verifiering i [kravspårningen](traceability.md). Ett föreslaget test är inte ett godkänt test.
+5. Kontrollera lokala länkar och beskrivningarnas överensstämmelse med koden. Redovisa genomförd verifiering och kvarvarande osäkerhet.
+
+Dokumentera sådant som påverkar förståelse eller framtida ändringar: beständighet, identiteter, koordinater, sena svar, felvägar, externa tjänster, drift och dolda beroenden. Vanliga lokala implementationsteg behöver ingen egen beslutsrad om de inte innebär ett nytt beslut.
+
+## Agentinstruktioner och skills
+
+[AGENTS.md](../AGENTS.md) håller de gemensamma reglerna korta och är skriven på engelska, liksom de lokala skillsen. Svarsspråket följer caveman-skillen och användarens språkval. Repoägda skills finns i [skills folder](<../skills folder/>). Caveman aktiveras vid varje svar, Karpathy vid planering/design/granskning eller oklara krav, ponytail vid kodändringar och RTK före shellkommandon. Läs respektive `SKILL.md` när triggern gäller; en mapp i repot är inte en installerad RTK-binär eller en automatisk hook.
+
+Triggerindelningen följer mönstret som granskades i `Projects/TC/AGENTS.md`. TC är referens, inte ett runtimeberoende. Instruktionsfilens placering följer [OpenAI Docs om AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md). Öppna arbetsytan från projektroten `bim/`; flyttas appen till ett fristående repo måste instruktioner och relevanta docs följa med.
+
+## Kontroll av den ursprungliga dokumentationsleveransen
+
+Den 22 oktober 2026 kontrollerades lokala länkar, rubrikankare, källradreferenser, alla 12 uttryckliga API-routes, de sju direkta frontendberoendenas deklarerade/låsta versioner samt unika besluts- och krav-ID. Kravmatrisen täcker samtliga 27 punkter i req.md; beslutsloggen har nu 37 poster efter språkbeslutet D-037. Källkod och konfiguration jämfördes med en hashbaslinje för 36 filer och var oförändrade. Arbetsmappen saknar `.git`, så någon Git-diff användes inte som bevis.
+
+Detta var en dokumentationsleverans med tre granskande subagenter. Inga apptester, AI-anrop, importjobb eller driftsättningar kördes. Testkatalogen i kravspårningen beskriver framtida verifiering, inte godkända körresultat.
+
+## Implementationsverifiering
+
+Se [körda tester och återstående prov](verification.md). D-040–D-047 beskriver de genomförda teknikvalen och avvikelserna från tidigare planering. De tidigare dokumentationskontrollerna ovan är historik, inte aktuell funktionsstatus.
+
+## Verkliga utvecklingsdata
+
+[Datakitet](../bim-data/README.md), D-053, innehåller 54 hämtade originalfiler om 1 085 792 227 byte, fyra huvudprojekt och separata svenska underlag enligt [AGENT_BIM_DATA.md](../AGENT_BIM_DATA.md). Källguiderna beskriver innehåll, motiv, lokala filer, test och begränsning. 27 av 28 IFC parsas; Dental Clinic MEP har ett sparat parserfel. [A/B-protokollet](../bim-data/docs/ab-test.md) för nuvarande chatt mot förbättrad BIM-sökning är förberett, inte kört. Dataimport i appen och variant B har inte implementerats av dataleveransen.
+
+## Rensad app med riktiga underlag
+
+D-060 tar bort automatisk demoseedning och rensar 50 verifierade demo-/testbyggnader med provad återställningskopia. 32 användbara IFC-/PDF-original är färdigbearbetade i 19 källseparerade arbetsytor; original- och artefakthashar godkända. [Börja i webbläsaren](../bim-data/docs/browser-guide.md); [importrapporten](../bim-data/reports/workspace-import.md) skiljer uppladdat från färdigkonverterat. Arkitektur visas först för att undvika samtidig laddning av stora discipliner. D-059 tillför lexikal sökning i PDF-text och konverterad modellmetadata; full BIM-sökning och A/B återstår.
+
+## Objekt- och anteckningssökning, B0–B1
+
+D-066–D-068 implementerar schema 2, bevarade anteckningsrevisioner/bilagor, modellgenerationer samt gemensam lexikal sökning i PDF/modellmetadata/anteckningar. Objektval kan användas som synligt sökurval. Gamla källor öppnar sparat underlag även efter ändring/radering; okänd äldre generation märks. [Körbevis](verification.md#d-066d-068--b0b1-22-oktober-2026), [uppgradering](development.md#uppgradering-till-schema-2) och [kvarvarande B2–B5](bim-rag-analysis.md#byggpaket-och-agentansvar). Full IFC-semantik, revisionsdiff, OCR/bilageindex och hybrid återstår.
+
+## Rapporterade ärenden i chatten, D-072
+
+D-071:s granskning följdes av strukturerad ärendelista, separat synligt ärendeurval, revisionskälla för valt problem och källnummerkontroll före AI-text. [Kontrakt](data-and-api.md#ärendelista-och-källkontroll-d-072), [körbevis](verification.md#d-072--ärendechatt-och-källkontroll-22-oktober-2026). Referensidentitet kontrolleras; generell semantisk faktagranskning och visuell röranalys återstår.

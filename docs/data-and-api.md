@@ -1,0 +1,188 @@
+# Data och API: workspace
+
+Aktuellt kontrakt den 22 oktober 2026: [workspace/main.py](../bim-main/backend/workspace/main.py), [schemas.py](../bim-main/backend/workspace/schemas.py), [db.py](../bim-main/backend/workspace/db.py). Detta gäller den nya arbetsytan. Äldre [main.py](../bim-main/backend/main.py) är en separat legacy-app med numeriska dokument-ID:n, rot-routes och andra SSE-payloads; de kontrakten kan inte användas mot workspace.
+
+[Backend](backend.md) beskriver bearbetning och begränsningar. [Utveckling](development.md) beskriver start, miljö och verifiering.
+
+## Identiteter och databas
+
+Nya objekt får UUID-strängar. De uttryckliga testseed-ID:na är `demo-building`, `plan1` och `plan2`; vanlig migrering skapar dem inte (D-060). Filnamn är presentation. API-fält använder camelCase; databasens kolumnnamn använder snake_case.
+
+| Tabell | Innehåll och relationer |
+| --- | --- |
+| `workspace_schema_version` | Schema 2 för nya databaser; explicit 1→2 via maintenance upgrade. |
+| `workspace_buildings` | Byggnadsnamn och nivålista. |
+| `workspace_documents` | Stabil dokument-/modellidentitet, byggnads-FK, typ, disciplin, valfri nivå, arkivflagga, `entity_revision` och aktuell färdig versionssekvens. |
+| `workspace_versions` | Dokument-FK, unik sekvens inom dokument, revision, filnamn, SHA-256, blobnyckel, status, aktuell generation, aktivt bearbetningsjobb och valfritt modellmanifest. |
+| `workspace_pages` | Versions-FK och unikt sidnummer inom version; sidmått, rotation, transform och textstatus i JSON. |
+| `workspace_generations` | Versions-FK, parserkonfiguration, status och skapandetid. |
+| `workspace_chunks` | Versions-/generations-FK, verklig sida och text. Ingen embeddingkolumn. |
+| `workspace_entities` | Byggnads-FK, typ, parent-ID, JSON-data, ändringsrevision och unik requestnyckel per byggnad/typ. Används för problem, bilaga, annotation, kalibrering, mått, inpassning, konversation, meddelande, förslag och importmapping. |
+| `workspace_entity_revisions` | Byggnads-FK, entity-ID utan FK till raderbar head, unik entity/revision, typ, operation, snapshot och registreringstid. Problem/annotationer samt dåvarande bilagor bevaras. |
+| `workspace_jobs` | Byggnads-FK, typ, payload, status, steg, försök, resultat/fel, claimtoken och lease. |
+
+`parent_id` är en applikationsvaliderad relation, inte en generell databas-FK. PDF-sidans barn använder parentnyckeln `versionId:page`. En problemfil har problemets ID som parent; ett meddelande har konversationens ID. SQLite aktiverar främmande nycklar. Relationskontroll mellan byggnad, dokument, version och källa ligger även i service-lagret.
+
+`entityRevision` skyddar samtidiga redigeringar. En gammal revision ger 409. `versionId` och `indexGenerationId` identifierar underlaget; `requestId`, `createRequestId` och valfritt annotations-`clientId` skyddar konkreta inskickade operationer. Dessa identiteter har olika roller.
+
+**D-066/D-067, implementerat:** `Entity` är aktuell head; `EntityRevision` bevarar problem-/annotationssnapshotar även efter radering. Filgenerationers `config.manifest` bevarar modellmanifest/artefakt. `Generation.version_id` kräver fortsatt filversion; anteckningar använder egen revisionsidentitet. Separat full IFC-semantik, revisionsdiff och nya dokumentformat är kvarvarande delar av [byggplanen](bim-rag-analysis.md#minsta-data-och-källkontrakt).
+
+## Huvudsakliga svar
+
+`GET /api/v1/buildings/{id}/workspace` ger:
+
+```text
+{building:{id,name}, levels:[{id,name,elevation?}],
+ documents:Document[], models:Document[], issues:Issue[],
+ conversations:Conversation[], jobs:Job[]}
+```
+
+| Typ | Fält |
+| --- | --- |
+| `Document` | `id,title,kind,discipline,levelId,currentVersionId,entityRevision,versions[]`. `kind`: `drawing`, `report`, `document` eller `model`. |
+| `Version` | `id,documentId,revision,sequence,filename,sha256,pageCount,status,indexStatus,indexGenerationId,createdAt`. |
+| `Issue` | `id,title,description,status,location,sources[],attachments[],createRequestId,entityRevision,createdAt`. Status: `open`, `in_progress`, `resolved`. |
+| `Job` | `id,type,status,step,attempts,error,result,createdAt`. Status: `queued`, `running`, `succeeded`, `failed`, `cancelled`. |
+| `Message` | `id,role,content,status,citations[],requestId,entityRevision,createdAt`; assistenten sparar även scope och mode. |
+| `Proposal` | `id,title,description,status,sources[],location,placementStatus,method,proposalType,entityRevision,createdAt` samt eventuell problem-/modellkoppling. |
+
+Versionsstatus är `uploaded`, `processing`, `ready` eller `failed`. Indexstatus är `queued`, `running`, `ready` eller `failed`. Ett omindexeringsfel kan lämna `status:ready` med äldre giltig generation och `indexStatus:failed`. Aktuell version är null tills en version har publicerats. Filåtkomst kräver inte att textindexet är färdigt.
+
+**Chatt och sparade problem** använder samma källunion enligt D-067: dokumentkälla, `{kind:"model",documentId,versionId,indexGenerationId,objectId?,point?,excerpt?}` eller `{kind:"entityRevision",buildingId,entityId,entityRevision,entityKind:"issue"|"annotation",excerpt?}`. Modellkälla har ingen PDF-sida. `point` kommer från verkliga bounds och är navigation, ingen verifierad ytträff. Nya modellkällor kräver generation; äldre saknat generations-ID uppfinns inte. Resultatmetadata (`index,title,revision,filename,sourceVersionId,sourceObjectId,provenance`) är inte skrivbara källfält.
+
+En sparad källa innehåller `documentId,versionId,page` och valfritt `excerpt,chunkId,indexGenerationId`. Sökresultat/citationer innehåller dessutom `index,filename,title,revision`. `index` är 1-baserad position i svarets källista; sida är alltid 1-baserad. Historiska källor binder till sina ursprungliga versioner och generationer.
+
+## URL och transport
+
+Alla domän-routes nedan ligger under **`/api/v1`**. Klienten använder samma prefix i utveckling och byggd app. [Vite](../bim-main/frontend/vite.config.js) skickar `/api/v1` vidare utan att ta bort prefixet; äldre `/api`-rewrite gäller endast legacy. In- och utdata är JSON om inte multipart, fil eller SSE anges.
+
+### Byggnader, dokument och modeller
+
+| Metod och väg | Kontrakt |
+| --- | --- |
+| `GET /capabilities` | Faktiskt käll-/AI-läge, analysmetod, modellformat, koordinatram och devflagga. `drawingToModel:true` avser det begränsade modellprovet. |
+| `GET /buildings` | Byggnadslista med nivåer. |
+| `POST /buildings` | `{name,levels?}` → ny byggnad, 201. Ingen motsvarande rename-/delete-route finns. |
+| `GET /buildings/{id}/workspace` | Arbetsytans register enligt ovan; arkiverade dokument/förhandsvisningar utelämnas. |
+| `POST /buildings/{id}/documents` | Multipart `file`, valfria `title,kind,discipline,levelId,revision`. Endast PDF. |
+| `POST /buildings/{id}/models` | Multipart `file`, valfria `title,discipline,levelId,revision`. Endast IFC. |
+| `POST /documents/{id}/versions` och `/models/{id}/versions` | Multipart `file,revision?`; dokumentets typ och byggnad bevaras. |
+| `GET /documents/{id}/versions` och `/models/{id}/versions` | Hela versionshistoriken i sekvensordning. |
+| `PATCH /documents/{id}` | `{entityRevision,title?,discipline?,levelId?}`. |
+| `DELETE /documents/{id}?entityRevision=N` | Arkiverar registerposten; historiska original och versioner bevaras. |
+| `GET /document-versions/{id}/file` och `/model-versions/{id}/file` | Exakta hashkontrollerade originalbyte. Demo-/förslagsversioner har uttrycklig meshfil i stället för påhittat IFC-original. |
+| `GET /document-versions/{id}/pages` | Sidmetadata: `page,width,height,rotation,cropBox,userUnit,pdfToPage,coordinateSpace,textStatus`. |
+| `GET /document-versions/{id}/pages/{page}/text` | Text från versionens aktuella indexgeneration, med versions-/generations-ID. |
+| `GET /model-versions/{id}/manifest?generationId=…` | Valfri exakt generation; annars aktuell. Metadata, `indexGenerationId` och generationsbunden `artifactUrl`; ingen intern lagringsnyckel. Okänd/fel generation avvisas. |
+| `GET /model-versions/{id}/artifact?generationId=…` | Hashkontrollerad `mesh-json` för vald generation; tidigare artefakter bevaras. |
+| `POST /document-versions/{id}/reindex` | Nytt bearbetningsjobb och ny generation, 202; gamla chunks bevaras. |
+
+Filuppladdningar svarar **202** med `{document,version,versionId,jobId}`. Det betyder kölagt, inte färdig indexering. Nytt filnamn ersätter aldrig tidigare versionsbyte.
+
+### Problem och bilagor
+
+| Metod och väg | Kontrakt |
+| --- | --- |
+| `GET /buildings/{id}/issues` | Problem inklusive aktuella bilagor. |
+| `POST /buildings/{id}/issues` | `{title,description?,status?,location?,sources?,createRequestId}` → 201. Samma nyckel och innehåll ger samma problem; ändrat innehåll ger 409. |
+| `GET /issues/{id}` | Ett problem. |
+| `GET /buildings/{bid}/entities/{id}/revisions` | Kronologiska revisionssnapshotar, inklusive tombstone och eventuell migrationsbaslinje. |
+| `GET /buildings/{bid}/entities/{id}/revisions/{revision}` | Exakt sparad problem-/annotationsrevision även när aktuell post raderats; `{buildingId,entityId,entityRevision,entityKind,operation,recordedAt,snapshot}`. |
+| `GET /buildings/{bid}/entities/{id}/revisions/{revision}/attachments/{aid}/file` | Snapshotens hashkontrollerade historiska bilaga. Genereras som bilagans `url` i revisionssvaret. |
+| `PATCH /issues/{id}` | `{entityRevision,title?,description?,status?,location?,sources?}`. `location:null` är tillåtet; titel/status/källista får inte sättas till null. |
+| `DELETE /issues/{id}?entityRevision=N` | Tar bort aktuell problempost/bilagekopplingar; sparar tombstone och tidigare snapshots. |
+| `POST /issues/{id}/document-attachments` | `{kind:"document"\|"documentVersionReference",versionId,page?,requestId?}` → revisionsreferens, 201. Samma request/innehåll återspelas; identisk aktiv referens eller ändrat requestinnehåll ger 409. Ny avsikt efter unlink kräver nytt ID. |
+| `POST /issues/{id}/attachments` | Multipart `file,requestId?` → `uploadedBlob`, 201. Stabilt request-ID ger idempotent retry; ändrad fil/namn med samma ID ger 409. Utan ID finns inget retrylöfte. |
+| `GET /attachments/{id}/file` | Hashkontrollerad uppladdad fil eller exakt refererad dokumentrevision. |
+| `DELETE /attachments/{id}?entityRevision=N` | Tar bort kopplingen. |
+
+En ritningsplats är `{kind:"drawing",versionId,page,point:[x,y]}`. En modellplats är `{kind:"model",modelVersionId,indexGenerationId?,objectId?,point:[x,y,z],camera?,visibleModelVersionIds?,filters?}`. Servern fryser den validerade modellgenerationen när en ny plats skickas utan ID. Kamera är `{eye:[x,y,z],look:[x,y,z],up:[x,y,z]}`. Modellgenerationen måste vara färdig, valfritt objekt-ID finnas där och refererade versioner höra till samma byggnad.
+
+### Ritningsarbete
+
+Prefixet `P` i tabellen är `/document-versions/{versionId}/pages/{page}`.
+
+| Metod och väg | Kontrakt |
+| --- | --- |
+| `GET P/annotations` | Separata annotationer för exakt version/sida. |
+| `POST P/annotations` | `{clientId?,type,geometry,text?,color?}` → 201. `clientId` binder identiskt retry-innehåll; annat innehåll ger 409. |
+| `PATCH /annotations/{id}` | Samma annotationsfält och obligatorisk `entityRevision`. |
+| `DELETE /annotations/{id}?entityRevision=N` | Tar bort annotationen. |
+| `GET P/calibration` | Kalibrering eller null. |
+| `PUT P/calibration` | `{points:[[x,y],[x,y]],realLength,unit:"mm"\|"cm"\|"m",entityRevision?}`. Ersättning kräver aktuell revision; returnerar `metresPerPoint`. |
+| `GET P/measurements` | Sparade mått med värde, enhet, kalibreringsrevision och `needsRecalculation`. |
+| `POST P/measurements` | `{type:"length"\|"area"\|"perimeter"\|"count",points,label?,calibrationRevision?}` → slutligt serverberäknat resultat, 201. |
+| `DELETE /measurements/{id}?entityRevision=N` | Tar bort ett mått. |
+| `POST /revision-alignments` | Se inpassning nedan, 201. |
+| `GET /revision-alignments` | Query `baseVersionId,basePage?`, valfria `overlayVersionId,overlayPage`. Returnerar matchande sparade inpassningar. |
+
+Annotationstyp är `pen,line,rectangle,polygon,comment,highlight,freehand,text,count`. Geometri har `points`, `point` eller `x,y,width,height`. Punkter valideras i sidans oroterade punktkoordinater. `pdfToPage:[a,b,c,d,e,f]` mappar råa PDF-koordinater till dessa punkter; UserUnit ska inte multipliceras igen. Zoom och visningsrotation är klienttransformationer.
+
+Inpassning skickar `baseVersionId,basePage,overlayVersionId,overlayPage,opacity?` och antingen `basePoints` plus `overlayPoints` med två olika punktpar, **eller** `transform:{translation:[x,y],rotation,scale}`. Rotation anges i radianer och skala måste vara positiv. Transformen mappar överlagring till bas. Ersättning av ett tidigare sparat par kräver dess `entityRevision`. Sammanfallande referenspunkter, icke-finita tal och blandning av transform/punktpar avvisas.
+
+### Konversationer och SSE
+
+`POST /buildings/{id}/search` tar `{question,versionIds?,objectRef?,includeNotes?,noteScope?,limit?}` och ger `{scope,results,coverage}` utan AI-anrop. `objectRef` är `{versionId,objectId,indexGenerationId?}` och måste finnas i valt filscope. `noteScope` är `linked` (standard) eller `project`; `includeNotes` är true som standard och `limit` 1–50 (standard 6). `scope` fryser filgenerationer och anteckningsrevisioner före ranking. `coverage` skiljer manifestmetadata, PDF-sidor utan text och oindexerat bilageinnehåll. Sökningen är lexikal utom D-072:s strukturerade ärendelista.
+
+| Metod och väg | Kontrakt |
+| --- | --- |
+| `POST /buildings/{id}/conversations` | `{title?}` → sparad konversation, 201. |
+| `GET /conversations/{id}/messages` | Sparad historik och exakta citationer. |
+| `POST /conversations/{id}/messages/stream` | `{message,requestId,versionIds?,issueId?,objectRef?,includeNotes?,noteScope?}` → SSE. Samma sökfunktion som search; fryst `searchScope/searchCoverage` sparas med svaret. Tidigare användarfrågor ger samtalskontext; äldre assistentutdrag förs inte in i nytt källscope. |
+| `POST /messages/{id}/cancel` | Idempotent stopp för assistentmeddelande. Returnerar sparat meddelande. |
+
+Utelämnad `versionIds` väljer byggnadens aktuella färdiga PDF- och modellversioner i oarkiverat projektinnehåll, oberoende av öppna flikar, laddad 3D-geometri och valt problem. Samma lista kan innehålla exakta PDF- och modellrevisioner. En explicit lista vinner; främmande byggnadsrelation eller arkiverat underlag avvisas för nya frågor. **En tom lista väljer inga källversioner**. Scope, historik och vald problemrevision fryses före streaming. Problemkontexten sparar titel, beskrivning, status, plats och källreferenser som användaruppgifter; bilagors text eller källutdrag utanför explicit scope läses inte in. Ett redan terminalt request-ID med identiskt innehåll kan återspelas med sina sparade citationer; ändrat innehåll eller en redan pågående request ger 409. Requestskapandet serialiseras per konversation så samtidiga retry inte skapar dubbla meddelandepar.
+
+SSE skickas med Fetch POST, `Content-Type:text/event-stream`, `Cache-Control:no-cache` och `X-Accel-Buffering:no`. Varje `data` är ett JSON-objekt med `conversationId,messageId,requestId` plus fälten nedan.
+
+| Event | Ytterligare payload |
+| --- | --- |
+| `citations` | `{citations:Source[]}`; först, kan vara tom. |
+| `token` | `{token:string}`; noll eller flera textdelar. |
+| `error` | `{error:string}` vid fångat genereringsfel. |
+| `done` | `{status,message}` med det slutligt lagrade meddelandet. |
+
+Meddelandestatus är `streaming`, `completed`, `interrupted` eller `failed`. Stoppa sparar terminal status; ett tidigare färdigt svar blir inte avbrutet i efterhand. Sena token får inte återöppna terminalt tillstånd. Transport-/HTTP-fel före SSE behöver hanteras separat. Nätfrånkoppling kan innebära att inget sista `done` når klienten; återöppnad historik är serverns lagrade tillstånd.
+
+`WORKSPACE_AI_MODE=sources` ger märkta lokala utdrag, utan AI-genererat svar. Molnläge kräver uttrycklig `openai`-konfiguration och nyckel; live-leverantören har inte verifierats av lokala tester.
+
+### Jobb och granskning
+
+| Metod och väg | Kontrakt |
+| --- | --- |
+| `GET /buildings/{id}/jobs` | Senaste högst 100 jobb. |
+| `GET /jobs/{id}` | Ett beständigt jobb. |
+| `POST /jobs/{id}/retry` | Misslyckat jobb under gränsen tre försök; 409 annars. |
+| `POST /jobs/{id}/cancel` | Idempotent avbryt; redan terminal status bevaras. |
+| `POST /buildings/{id}/analysis-jobs` | `{versionIds,type:"report"\|"drawing-to-model",parameters?:{page?,heightMetres?}}` → 202 med Job och `jobId`. |
+| `GET /analysis-jobs/{id}/proposals` | Förslag skapade av jobbet. |
+| `GET /buildings/{id}/proposals` | Byggnadens beständiga förslag. |
+| `PATCH /proposals/{id}` | `{entityRevision,title?,description?,location?,modelDefinition?}`; endast pending förslag. |
+| `POST /proposals/{id}/accept` | `{entityRevision}`; godkänner exakt sparad revision. Identiskt retry av beslutet returnerar samma problem/modell. |
+| `POST /proposals/{id}/reject` | `{entityRevision}`; avvisar pending förslag. |
+| `POST /jobs/process-pending` | Lokal explicit jobbkörning; endast med `WORKSPACE_ENABLE_DEV_ENDPOINTS=1`. |
+| `POST /buildings/{id}/demo-seed` | Uttrycklig märkt demo-PDF och mesh; samma devflagga krävs. |
+
+Analys fryser källgenerationerna vid enqueue. Ritningsprovet kräver exakt en indexerad revision och kalibrerad vald sida; kalibreringen fryses också. Rapportförslag har initialt `location:null` och kan godkännas utan påhittad placering.
+
+Modellförslag innehåller `modelDefinition,previewModelDocumentId,previewModelVersionId,calibrationSnapshot`. Definitionen anger `versionId,page,width,height,metresPerPoint,heightMetres,segments,method,observations`; varje segment har `start,end,widthMetres`. Källbindning och proveniens är låsta. Höjd/segment kan korrigeras; varje korrigering skapar en ny meshversion. Förhandsvisningsdokumentet är arkiverat tills godkännande. Modellförslagets godkännande returnerar `modelVersionId`; rapportförslagets returnerar `issueId`.
+
+## Inloggning och fel
+
+Utanför API-prefixet finns `GET /status`, `GET /auth/session`, `POST /auth/login` och `POST /auth/logout`. Status ger `{status:"ok",application:"workspace",schemaVersion:2}`; det testar inte AI, S3 eller filintegritet. Session ger `{required,authenticated}`. Login tar `{password}` och sätter `workspace_auth`; logout tar bort cookien.
+
+Tom `SITE_PASSWORD` betyder öppen installation. Annars skyddas `/api/v1` av en gemensam HMAC-cookie: 30 dagar, `HttpOnly`, `SameSite=Lax`, `Path=/`, `Secure` vid HTTPS. Ingen individuell identitet, RBAC eller byggnadsbehörighet finns. Alla inloggade delar installationens åtkomst. `/docs`, `/redoc`, `/openapi.json`, status, auth och statiska frontendfiler omfattas inte av denna API-grind. Workspace har inte legacy-appens särskilda login-rate-limit.
+
+Normala fel använder `{detail}`: 401 för auth, 404 för okänd/fel byggnadskoppling, 409 för stale revision eller tillståndskonflikt, 413 för för stor uppladdning, 422 för ogiltig indata. Valideringsfel ekar inte privata indata eller icke-finita tal. Bakgrundsfel läses i jobbets `status,error`; ett lyckat 202-svar innebär inte att jobbet senare lyckas. Saknade eller korrupta lagringsobjekt kan fortfarande ge serverfel; det finns ingen generell reparationsendpoint.
+
+CORS tillåter cookies från `http://localhost:5173` och `http://127.0.0.1:5173`. Produktion använder normalt samma origin. Legacy-cookie, legacy-SSE, datumtaggar och regexreferens-routes överförs inte automatiskt till nya workspace-API:t.
+
+## Ärendelista och källkontroll, D-072
+
+Inga nya indataparametrar eller tabeller. `noteScope` styr nu också den separata synliga ärendeväljaren, oberoende av dokumentflik. `linked` begränsar till valda versioner; `project` väljer byggnadens aktuella anteckningar. `objectRef`, explicit `versionIds:[]` och `includeNotes:false` har fortsatt företräde. Ett explicit `issueId` är separat vald problemkontext, inte en tyst breddning av listurvalet.
+
+Igenkända listfrågor (t.ex. ”vilka raporterad problem ser du?” eller ”jag rapporterad ett problem ser du det”) ger en strukturerad issue-lista, inte rankad modellmetadata. `coverage.queryKind:issues` och `coverage.issueCount` anger operation och totalt antal i scope. Search använder angivet limit; chatt använder 50, uppger totalantal och avkortning. Källorna har `kind:entityRevision` med befintligt buildingId/entityId/entityRevision/entityKind samt title/excerpt/statusLabel/locationLabel. Listan skrivs från frysta snapshots utan AI; assistentmeddelandet har `mode:records`.
+
+Vanliga frågor med explicit valt problem får dess revisionskälla numrerad, även utan ordträff eller vid tomt filscope. Problemets egna dokumentlänkar breddar inte automatiskt dokumenttexturvalet. Äldre chattsvar behåller tidigare källor/revisioner vid återspelning.
+
+För AI-svar skickas `citations` direkt; providertext buffras före `token` så ogiltiga numeriska hänvisningar aldrig publiceras som AI-text. Fallback använder lokala utdrag med `mode:sources,citationValidation:fallback`. Utan evidens och utan valt problem sker inget AI-anrop (`citationValidation:no-support`). Frontend renderar okända nummer/icke-kanoniska källänkar som text även i äldre svar. Cancel/terminalstatus kontrolleras under buffringen. Kontrollen verifierar nummer/länkidentitet; semantiskt stöd för varje påstående kräver fortsatt granskning.

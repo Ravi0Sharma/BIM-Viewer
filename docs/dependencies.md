@@ -1,0 +1,149 @@
+# Stack, beroenden och ändringspåverkan
+
+## Versionshantering, D-073
+
+Projektrot → gemensamt Git-repo → `origin` på GitHub omfattar båda appdelarnas kod och datakitets reproduktionskedja. Git/GitHub är utvecklingsverktyg, inget nytt runtimeberoende. Miljöhemligheter, databaser och stora rå-/konverteringsdata ingår inte i ett klonat repo; [utvecklingsguiden](development.md#git-och-importhistorik) beskriver gränsen och återuppbyggnaden. D-074 flyttar backendimporten till föregående dag utan nya paket eller API-/datakontrakt. GitHub-historiken uppdateras endast mot den uttryckligen kontrollerade tidigare fjärrcommitten.
+
+Workspace har en separat [requirements-workspace.txt](../bim-main/backend/requirements-workspace.txt). Den avgränsade [BIM-RAG-analysen](bim-rag-analysis.md#nuvarande-implementation-och-konkreta-gap) granskar sök-/modellkedjan och kompletterar stackinventeringen nedan med preliminära förslag.
+
+## Föreslagna BIM-RAG-beroenden
+
+D-038 är en preliminär rekommendation: workspace-indexering → embeddings och konfiguration per generation → hybrid retrieval → typade dokument-/modellcitationer → SSE, sparad historik och klientens källöppning. IFC-semantik och relationer ska kunna indexeras separat från viewertriangulering. Dessa kontrakt måste ändras tillsammans; se [P02–P06 och arbetsordning](bim-rag-analysis.md#föreslagen-datakedja). Separat grafdatabas, LlamaIndex, pgvector och lokal GPU-stack är inte införda genom analysen. Inga beroendefiler ändras.
+
+D-066–D-068 implementerar B0/B1 från D-061–D-063:s [byggplan](bim-rag-analysis.md#byggpaket-och-agentansvar): `EntityRevision`/`history.py` → gemensam `search.py`/källunion → SSE/problem → klientens sparade revisionsvy. `Generation.config.manifest`/`model_generations.py` → generationsbundna modellkällor/platser → manifest-/artefakt-API → staged modellscen. `maintenance` samlar båda kedjornas historiska blobbar och kan återställa schema-1-backup till uppgraderat nytt mål. Separat objektcallback bär metadataurval utan uppfunnen problemplats. Inga nya paket; befintlig SQLAlchemy/JSON och BlobStore används. Full IFC-semantik, explicita revisionsjämförelser, dokument/OCR och hybrid återstår i B2–B5.
+
+Verifierat mot manifest och källkod 22 oktober 2026. Aktuell runtime är den separata `workspace`-applikationen. Äldre `backend/main.py` och `requirements.txt` finns kvar för migration och återställning; de är inte standard i Docker.
+
+## Aktuell kedja
+
+```mermaid
+flowchart LR
+  UI[React + TypeScript + Vite] -->|/api/v1, samma origin| API[FastAPI workspace.main]
+  UI --> PDF[PDF.js + lokal worker]
+  UI --> VIEW[Xeokit SDK]
+  API --> DB[(PostgreSQL / SQLAlchemy)]
+  API --> BLOB[BlobStore: lokal disk / S3]
+  DB --> JOB[Beständiga jobb med lease och heartbeat]
+  JOB --> WORKER[Python worker]
+  WORKER --> IFC[IfcOpenShell: IFC till mesh-json]
+  WORKER --> PARSE[PyMuPDF: fysisk sida till text/geometri]
+  API --> SEARCH[Lexikal revisionsbunden retrieval]
+  API --> AI[Valfritt OpenAI-läge]
+  WORKER --> REVIEW[Rapportförslag / schematiskt modellprov]
+```
+
+Den implementerade kön ligger i egna SQLAlchemy-tabeller med claim-token, lease, heartbeat och retry. Procrastinate var ett preliminärt val i planen och används inte. API och worker delar databas och BlobStore. SQLite stöds för isolerade tester; delad pilot kör PostgreSQL. Se [utvecklingsguiden](development.md) för kommandon och faktisk verifiering.
+
+## Frontend: direkt deklarerat och låst
+
+[package.json](../bim-main/frontend/package.json) och [package-lock.json](../bim-main/frontend/package-lock.json) är källorna. Lockfilformat 3; Docker använder `npm ci`.
+
+| Paket | Deklaration | Låst version | Ansvar |
+| --- | --- | --- | --- |
+| `react` | `^19.2.0` | `19.3.1` | Komponenter och hooks. |
+| `react-dom` | `^19.2.0` | `19.3.1` | Browserroot. |
+| `react-markdown` | `^9.0.1` | `9.1.0` | Svarstext och versionsbundna källknappar. |
+| `react-pdf` | `^9.1.1` | `9.2.1` | PDF-rendering; transitivt `pdfjs-dist 4.8.69`. |
+| `@xeokit/xeokit-sdk` | `^2.6.114` | `2.6.114` | Modellrendering, kamera, picking, snitt och XKT-loader. |
+| `lucide-react` | `^1.61.0` | `1.61.0` | UI-ikoner. |
+| `typescript` (dev) | `^7.0.2` | `7.0.2` | Separat typkontroll. |
+| `vite` (dev) | `^7.0.0` | `7.3.7` | Dev-/previewproxy, bundling och lokala PDF-workerbyte. |
+| `vitest` (dev) | `^4.1.12` | `4.1.12` | Fokuserade enhetstester. |
+| `@playwright/test` (dev) | `^1.64.1` | `1.64.1` | Webbläsartester. Installerad browser krävs separat. |
+| `@types/react` (dev) | `^19.2.2` | `19.3.0` | Typer. |
+| `@types/react-dom` (dev) | `^19.2.2` | `19.3.0` | Typer. |
+
+Vite kräver Node `^20.19.0 || >=22.12.0`; Docker använder Node 22. `npm run typecheck` kör `tsc --noEmit`, `npm run build` kör Vite och `npm test` kör Vitest. Dessa kontroller är separata. `npm run test:e2e` kräver en tillgänglig Playwrightmiljö och relevanta testfiler.
+
+PDF-workern paketeras från samma installerade `pdfjs-dist` i [pdf.ts](../bim-main/frontend/src/workspace/viewports/pdf.ts). Den nya visaren hämtar ingen worker från unpkg. Modellvisare och PDF-host laddas dynamiskt. Ett lokalt bygge gav ungefär 417 kB app-JS, 374 kB PDF/host och 923 kB modell-JS före gzip; stor modellchunk ger varning men är separerad från appskalet. Måtten beror på den slutliga byggversionen.
+
+Xeokit-SDK:s licensvillkor och distribution måste bedömas för den valda installationen; en fungerande teknisk integration är inte ett licensbesked. Nuvarande import använder IfcOpenShell och `mesh-json`, inte xeoIFC eller xeokit-convert. XKT-loader finns, men API accepterar för närvarande IFC-uppladdning.
+
+## Backend: separat pinnad runtime
+
+[requirements-workspace.txt](../bim-main/backend/requirements-workspace.txt) pinnar direktberoenden. Det är inte en komplett hashbaserad transitiv lockfil. [Dockerfile](../bim-main/Dockerfile) använder Python 3.12 och systembiblioteken `libgomp1`/`libgl1` för modellkedjan.
+
+| Paket | Pinnad version | Ansvar |
+| --- | --- | --- |
+| `fastapi` | `0.159.1` | API och middleware. |
+| `uvicorn` | `0.54.0` | ASGI-server. |
+| `SQLAlchemy` | `2.1.6` | Domän-/jobbtabeller, transaktioner, revisioner och scope. |
+| `psycopg[binary]` | `3.3.6` | PostgreSQL-adapter. Lokal compose använder PostgreSQL 16. |
+| `pydantic` | `2.14.1` | Strikta requestschemas och finita koordinater. |
+| `python-multipart` | `0.0.32` | Original och bilagor. |
+| `python-dotenv` | `1.2.4` | Konfiguration. |
+| `pymupdf` | `2.0` | Fysisk sidextraktion, text, sidtransform och schematisk ritningsgeometri. |
+| `openai` | `3.36.1` | Valfria AI-svar och rapport-/ritningsanalys. |
+| `ifcopenshell` | `0.9.0.post1` | IFC-geometri, GUID:er, metadata och våningar. |
+| `boto3` | `1.43.117` | S3-kompatibel BlobStore. |
+| `httpx` / `pytest` | `0.28.1` / `9.1.1` | API-/beteendetester. |
+
+Backendens PyMuPDF-schema är oroterade fysiska PDF-punkter med origo uppe till vänster. PDF.js sidtransform och serverns `pdfToPage` måste ändras tillsammans. Modellmanifest anger enhet, axlar, koordinater och objekt-ID:n; viewer och konverterare hör ihop.
+
+D-052:s anteckningsöversikt använder befintliga relationer: `Issue.location.modelVersionId/objectId` → laddad modellrevision/`ModelObject` → manifestets våning; revision → ägande modells disciplin. Xeokits projicerade pinpositioner och bubbellistans skärmpositioner ger SVG-ledlinjer. Problemurvalet går via `ViewportHost` till samma informationskort som tidigare. Ändras dessa identiteter, metadata eller viewportmått måste urval och linjer verifieras tillsammans. Ingen ny lagring, API-route eller paketberoende; se [frontend](frontend.md#modell-problem-och-granskning) och [D-052](decisions.md#anteckningsöversikt-i-modellen).
+
+D-054 kopplar dessutom ledlinjernas synlighet till modellens lagerordning: React-portalen placerar SVG bakom transparent WebGL-canvas men under pins, kort och kontroller. Ändrad canvasbakgrund, alpha eller stacking context kräver gemensam visuell kontroll. Problemkortets gemensamma **Underlag** visar både `sources` med dokument/version/sida och `attachments` med fil- eller versionslänk. De behåller sina egna spar-/öppningsvägar; samlad rubrik innebär ingen schemamigrering. Inga nya paket.
+
+D-055 kopplar bubbellistans CSS-position till den öppna objektlistan och skickar dess `objectsOpen` från `ModelViewport` till `ModelNotes`. När panelen öppnas eller stängs räknas SVG-ändpunkterna om; enbart `ResizeObserver` fångar inte en positionsändring utan ändrad storlek. Verifiera därför panelplacering, klick och ledlinjer tillsammans på desktop och smal vy, även med stillastående kamera. Ankare, urval, lagerordning och paketberoenden är oförändrade.
+
+## Sökning och AI-lägen
+
+D-072 genomför D-071:s kedja Entity/EntityRevision → uttryckligt ärendescope → fryst strukturerad lista → numrerade revisionskällor → EvidenceDialog. `chat_evidence.py` delar avsiktsigenkänning, formattering och källnummerkontroll med search/main. AI/SSE buffrar providertext före publicering; cancel kontrolleras i buffertloopen. ChatPanel visar separat ärendeurval och renderar okända källnummer som text. Inga nya paket/schemaändringar; se [kontrakt](data-and-api.md#ärendelista-och-källkontroll-d-072) och [verifiering](verification.md#d-072--ärendechatt-och-källkontroll-22-oktober-2026).
+
+Ny retrieval är lexikal och revisionsbunden. Det gamla embedding-/FTS-indexet läses inte direkt av arbetsytans chatt. Parsern använder PyMuPDF per fysisk sida; LlamaParse är inte ett nytt standardberoende.
+
+D-070 normaliserar svenska frågetermer i gemensamma `search.py` före befintlig PDF-/modell-/anteckningsrankning. Frågeord filtreras och uttryckliga rörformer utökas med två IFC-typer; versalt `DU` kan fortfarande sökas som teknisk egenskap. Scope, källgenerationer och SSE använder samma kontrakt. Inga nya paket, embeddings eller fullständigt IFC-index; [verifiering](verification.md#d-070--svenska-rörfrågor-22-oktober-2026).
+
+Standard `WORKSPACE_AI_MODE=sources` ger lokala källutdrag utan AI-anrop. `openai` kräver konfigurerad nyckel och rätt modelltillgång. Chatt/analys måste skilja faktiskt genererad text från källutdrag. Befintligt `CHAT_MODEL` används för modellval; inga liveanrop eller modellpriser verifieras av ett frontendbygge.
+
+D-069 kopplar lokalt startscript → processmiljö/`bim-main/.env` → backendens AI-gren → OpenAI → SSE/sparat svar. Startscriptet tvingar inget AI-läge; processmiljön vinner över `.env`, därefter gäller standard `sources`. Både läge och nyckel krävs, och konfigurationsändringar kräver omstart; se [utveckling](development.md#konfiguration) och [körstatus](verification.md#d-069--ai-läge-från-konfiguration-22-oktober-2026). Inga nya paket, scheman eller retrievalfunktioner. Chatten skickar textutdrag, ingen viewportbild eller geometri för kollisionsanalys.
+
+Rapportanalys har en lokal regelväg och en valfri AI-väg. Ritning-till-modell är ett begränsat prov som spårar vektorgeometri eller använder konfigurerad analys för en kalibrerad sida. Resultatet granskas som ett separat förslag; det ersätter inte representativ BIM-kvalitetsverifiering.
+
+## Drift, kopplingar och ändringsrisk
+
+- Vite dev och preview proxar `/api/v1` utan att ta bort prefixet och `/auth` till backend. Klienten använder samma vägar i produktion. Den äldre `/api`-rewritevägen finns kvar för legacykod.
+- `workspace.main:app` monterar byggda statiska filer efter API-/authvägarna. Docker startar denna app, inte gamla `main:app`.
+- API, worker, PostgreSQL och BlobStore måste dela samma schema och original/artefakter. Beständig lagring och backup är separata driftskrav. S3-kod finns, men en verklig S3-installation är inte verifierad av lokala diskprov.
+- En gammal `entityRevision` ska ge 409. Originalrevisioner och historiska källor ska bevaras även när ett nytt index eller en modellkonvertering misslyckas.
+- Vid PDF.js-/PyMuPDF-byte: verifiera rotation, CropBox, UserUnit, verklig källsida och mätning. Vid IfcOpenShell-/xeokit-byte: verifiera koordinater, GUID:er, våningar, dolda/snittade ytträffar och återställd kamera.
+- Vid SSE-/proxybyte: verifiera partial frames, Unicode, terminalstatus, avbrutna anrop och att sena event inte uppdaterar fel konversation.
+- Vid ändrat auth-/originupplägg: både vanlig fetch, PDF-byte och modellartefakter måste bära rätt åtkomst.
+
+## Legacyberoenden
+
+[requirements.txt](../bim-main/backend/requirements.txt) är den äldre opinnade miljön med LlamaParse, NumPy, pypdf, OpenAI och SQLite/FTS. Äldre datumtaggning och DOM-highlights finns kvar i källträdet. Installera inte denna kravfil som om den ensam startade den nya arbetsytan. Legacyimport kopierar verifierbara original och köar ny indexering; den gör inte gamla överlagrade filer eller historiska revisioner återskapbara.
+
+Frontendens aktuella state- och livscykelkontrakt finns i [frontendguiden](frontend.md). Resultat för riktiga IFC-filer, live-AI, objektlager och driftsättning redovisas separat i [utveckling](development.md) och [kravspårning](traceability.md).
+
+## Paketgranskning vid implementation
+
+`npm audit` den 22 oktober 2026 rapporterade sju transitiva träffar (fem high, två moderate) via xeokit → loaders.gl → texture-compressor: image-size och sprintf-js. Dessa paket tillhör även CLI-verktyg i beroendeträdet; applikationen använder IFC/mesh-JSON och kör inte texture-compressor. Ingen tillräcklig kompatibel korrigering verifierades. Audits föreslagna automatiska byte till xeokit 2.2.5 genomfördes inte. Separat dependencyuppföljning behövs inför distribution; kör audit igen i målbygget och bedöm faktisk exponerad kod. Testresultat innebär inte att paketgranskningen är helt ren.
+
+PyMuPDF 2:s medföljande layout/ONNX används inte för arbetsytans plain-page-kontrakt. `workspace/pdf_engine.py` stänger av layout och ONNX-telemetri. Den disponibla konverteringsprocessen avslutar explicit efter fsync:at resultat för att undvika observerad native shutdown-loop; D-048.
+
+## Lokalt designtypsnitt
+
+@fontsource-variable/tektur 5.3.0 är tillagt och låst för D-050. Fonten importeras i main.tsx och Vite paketerar WOFF2-filer lokalt. Ingen font-CDN används. Tekturs SIL Open Font License följer med bygget på /licenses/Tektur-OFL.txt. Övriga paket och tidigare auditfynd är oförändrade.
+
+## Separat datakedja för utvärdering
+
+D-053:s [bim-data](../bim-data/README.md) använder egen venv och [pinnad miljö](../bim-data/requirements-data.txt): Python 3.11.15, huggingface_hub 2.2.0, IfcOpenShell 0.9.0.post1, pypdf 6.21.2 och PyMuPDF 2.0. Exakta transitiva versioner finns i kravfilen; inga appkravfiler ändrades av dataleveransen. PyMuPDF används för läsbilder och vektorkontroll utan layout/OCR, med explicit processavslut enligt D-048.
+
+Kedjan är datauppdrag → källregister/låst SHA → oförändrade original/manifest → IFC-/PDF-/CSV-kontroller → separata objekt-/sidregister och granskningar → frågor utan facit + A/B-bedömningsmall. Hash, GUID, modellversion och fysisk PDF-sida förbinder delarna. LTU:s CSV→fil→GUID kräver explicit mappning; SKR/OVK är inte underlag för huvudbyggnaderna. Rådata, cache och stora bearbetningar hålls utanför Git; OVK:s public_access_only skiljer sig från övriga källlicenser.
+
+Datakitets objektrader matas inte automatiskt in i workspace eller chatt. D-059 söker nu även i appimportens befintliga modellmanifest; datakitets separata objektregister används inte. Variant B behöver fortfarande D-038:s bredare index-/retrievaländringar. Några filer överskrider standardgränsen 100 MB; större testmiljö kräver separat konfigurations-/resursprov. Inget sådant prov kördes av dataleveransen.
+
+D-059:s chattkedja är `App`-flikernas exakta revisions-ID → `chatContext`/utkastets frysta urval → blandad `versionIds`-lista → byggnadsvaliderad PDF-/manifestretrieval → sparad dokument-/modellcitation → `App.openSource`. Allt projektinnehåll använder aktuella färdiga revisioner även när fil eller modell inte är öppnad/laddad. Modellkällor öppnas via befintliga manifest-/artefaktvägar och objekt-ID; 3D-synlighet styr inte åtkomst till sökningen. Inga paket, nya tabeller eller externa tjänster tillkommer.
+
+
+D-056: IssueInspector exponerar `data-issue-id`; ModelNotes binder endast matchande öppet kort till vald modellprick. Kortets DOM-mått och xeokits canvasPos ger den tillfälliga förbindelsen. Den valda tråden ligger över canvasen, under pins och kort; övriga linjer ligger fortsatt bakom.
+
+## Lokal import och demostädning, D-060
+
+Ingen ny runtime-dependency: importskriptet använder backendens httpx, städning/audit befintlig SQLAlchemy/psycopg och backup/restore. Flöde: validerat original/manifest → normal multipart-API → versionsblob och jobb → samma worker/IfcOpenShell/PyMuPDF → färdigt manifest/sidindex → UI. Källhash och versions-ID sparas i separat importrapport. Frågor/facit matas inte in i retrieval. LTU-komponenter får egen arbetsyta; SKR/OVK ligger inte på internationella byggnader. Database.migrate:s syntetiska seed är nu explicit testval; testfixturer uppdaterades samtidigt. Ingen API-/schemaändring.
+
+Stora återanvända IFC-representationer kräver iteratorns geometricache, inte `create_shape` med world-coords för varje produkt. IfcOpenShells befintliga Numpy-beroende används för lokal → gemensam meterplacering → Y-up. Geometrins enheter, instansmatris, GUID/våning/egenskaper och viewer-kontrakt måste ändras/valideras tillsammans. Missade former ska synas som varningar; färdig status är inget kompletthetsintyg.
+
+
+D-057 återanvänder en gemensam thread-funktion för alla modelltrådar. Högerspaltens DOM-mått och öppna Kommentar-kortets nederkant är mål; kortutvidgning kräver ny layoutberäkning. Alla modelltrådar ligger över canvasen, under pins/kort. Detta ersätter D-054:s bakre trådlager.
