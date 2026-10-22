@@ -75,6 +75,10 @@ Varje svar visar sitt frysta urval och kända sökbegränsningar; ofullständig 
 
 Nya IFC-importer får ett generationsbundet produktindex med typade egenskaper, enheter och stödda relationer. Antal/summor beräknas över hela valt modellurval före källimit. Äldre modeller märks ofullständiga tills [semantisk omindexering](development.md#semantiskt-ifc-index-för-befintliga-modeller-d-083) körts. [Kontrakt](data-and-api.md#strukturerad-modellsökning-d-083), [körbevis](verification.md#d-083--strukturerad-ifc-sökning).
 
+## Säker sidkoppling för planritningar, D-084
+
+Byggnadsöversikten kan bekräfta en exakt PDF-revision/sida för registrerade våningar. Ny revision ärver inget; ändringar och borttagningar bevarar historik. [Kontrakt](data-and-api.md#säker-sidkoppling-för-planritningar-d-084), [verifiering](verification.md#d-084--säker-sidkoppling-för-planritningar).
+
 ## OCR och geometriska underlag, D-090–D-092
 
 [Lokal OCR](ocr.md) ger generationsbunden text från tidigare textsaknade sidor, med synlig provenance och OCR-luckor. Dental MEP:s korrupta original bevaras; separata verifierade buildingSMART-exporter tillför el, ventilation och VS. [Kollisions-/röranalys](model-analysis.md) nås i Granska underlag och skapar källbundna förslag med täckning och tydliga gränser. Historiska uppgifter ovan om saknad OCR/analys gäller de dåvarande leveranserna. [Faktiskt körresultat och kvarstående gränser](verification.md#d-090d-092--ocr-dental-och-modellanalys).

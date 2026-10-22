@@ -1,4 +1,22 @@
 # Data och API: workspace
+## Säker sidkoppling för planritningar, D-084
+
+En planritningskoppling gäller exakt `buildingId + documentId + versionId + page` och en eller flera registrerade byggnadsvåningar. Dokumentets `kind` och filövergripande `levelId` ändras inte. Ny filrevision får inga kopplingar automatiskt; tidigare versioners kopplingar förblir historiska. Omindexering av samma originalversion behåller sididentiteten.
+
+`/api/v1/buildings/{buildingId}/documents/{documentId}/versions/{versionId}/plan-pages/{page}`:
+
+| Metod | Kontrakt |
+| --- | --- |
+| GET | Aktuellt kopplingstillstånd eller `null` om sidan aldrig kopplats. |
+| PUT | `{levelIds:[...], confirmed:true, entityRevision:N}`. `N=0` vid första skapande; annars senast lästa revision. Kräver uttrycklig bekräftelse och minst en giltig våning. |
+| DELETE | `?entityRevision=N`. Sparar borttaget tillstånd med `confirmed:false`, tom `levelIds` och höjd revision. Raderar inte historiken. |
+
+Svaret innehåller `id, buildingId, documentId, versionId, page, levelIds, confirmed, entityRevision, confirmedAt`. Dokumentens `planPages[]` i workspace innehåller samtliga versioners aktuella kopplingstillstånd, även borttagna heads. UI använder endast bekräftade kopplingar som planritningar och skiljer exakt aktuell version från historiska.
+
+Vid skrivning kontrollerar servern byggnadsägarskap, att dokumentet är en oarkiverad PDF, att revisionen är färdig, sidgräns och existerande sidmetadata samt giltiga vånings-ID:n. Skrivning låser dokumentet och jämför revisionsnumret. Samtidiga första skapanden kan inte ge dubbla kopplingar. Gammal revision eller fördröjd omsändning ger 409; klienten måste läsa aktuellt tillstånd och bekräfta igen. En unik intern nyckel `versionId:page` identifierar kopplingsplatsen, inte en användaroperation.
+
+Lagring återanvänder schema 2: `Entity(kind='planPage')` och oföränderliga `EntityRevision`-snapshotar. Befintligt byggnadsbundet revisions-API läser historiken. Backup/restore omfattar båda tabellerna. Ingen automatisk klassificering, namngissning, IFC-våningskoppling eller ny personbehörighet ingår. [Verifiering](verification.md#d-084--säker-sidkoppling-för-planritningar).
+
 ## Strukturerad modellsökning, D-083
 
 `POST /buildings/{id}/search` och `POST /conversations/{id}/messages/stream` accepterar valfritt `structuredQuery`. Befintligt `versionIds`, tomt urval, `objectRef` och exakta generationer gäller fortsatt. Utelämnad query använder avgränsad svensk beräkningsavsikt eller vanlig sökning; explicit `{}` väljer alla indexerade objekt inom scope. Filter kombineras med OCH, flera `objectTypes` med ELLER. Typ-/egenskapsnamn jämförs utan skiftlägeskrav; objekt-, vånings- och relationens target-ID är exakta.
@@ -27,6 +45,8 @@ Modellcitationer får `renderable:false` när GUID finns i semantiskt index men 
 ## Föreslagen registerpresentation, D-078
 
 [Byggnadsöversikten](building-overview-plan.md#innehåll-och-tillstånd) kan använda befintligt Workspace utan schema/API-ändring: `models`, dokumentens `kind`, valfritt `levelId`, `currentVersionId`, revisioner och jobb. Aktuell publicerad revision och senaste filversions kända status hålls isär; null-våning betyder ingen registrerad koppling. Registrerad Ritning är inte verifierad Planritning. Versions→jobbkoppling saknas i serialiseringen; första UI:t får visa filstatus och byggnadens jobblista, inte gissa rätt jobbfel/avbrott per fil.
+
+Sidbunden planritningsklassning genomförs av D-084 ovan. Generell typkorrigering återstår; dagens metadata-PATCH saknar `kind`. D-078-avsnittet är planeringshistorik.
 
 Aktuellt kontrakt den 22 oktober 2026: [workspace/main.py](../bim-main/backend/workspace/main.py), [schemas.py](../bim-main/backend/workspace/schemas.py), [db.py](../bim-main/backend/workspace/db.py). Detta gäller den nya arbetsytan. Äldre [main.py](../bim-main/backend/main.py) är en separat legacy-app med numeriska dokument-ID:n, rot-routes och andra SSE-payloads; de kontrakten kan inte användas mot workspace.
 

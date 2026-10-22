@@ -162,6 +162,10 @@ Stora återanvända IFC-representationer kräver iteratorns geometricache, inte 
 
 
 D-057 återanvänder en gemensam thread-funktion för alla modelltrådar. Högerspaltens DOM-mått och öppna Kommentar-kortets nederkant är mål; kortutvidgning kräver ny layoutberäkning. Alla modelltrådar ligger över canvasen, under pins/kort. Detta ersätter D-054:s bakre trådlager.
+## Planritningens sidkoppling, D-084
+
+BuildingOverview → PlanPageEditor → api → main/plan_pages → Entity/EntityRevision → service.document_json → buildingContent/översikt. App håller editorn monterad och kopplar utkastgrind/exakt PDF-öppning. Inga nya paket eller tabeller; backup/restore omfattar befintliga tabeller. IFC-våningar och chatturval ändras inte. [Kontrakt](data-and-api.md#säker-sidkoppling-för-planritningar-d-084).
+
 ## OCR, parserdiagnos och modellanalys, D-090–D-092
 
 PyMuPDFs befintliga OCR-API → Tesseract `swe+eng` → generationsbundna chunks/sidmetadata → gemensam sökning/API/klientens OCR-märkning. Lokalt hämtar `setup_ocr.py` hash- och revisionslåsta officiella språkdata; Docker installerar Tesseract/språkpaket. Inga nya Python-dependencies. [Konfiguration](ocr.md).

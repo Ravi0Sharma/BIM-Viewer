@@ -157,6 +157,12 @@ D-057 placerar alla modellproblem i en rullbar högerspalt. Gemensam trådform g
 
 ChatPanel visar lokalt beräknade svar med läget Modellberäkning. Sök utan AI visar samma serverskapade beräkningstext (`calculationAnswer`) före källorna; en begränsad källista styr aldrig antalet/summan. `ModelSource.renderable:false` öppnar EvidenceDialog med sparat utdrag och exakt IFC-original. Den flaggan bygger på den frysta generationens faktiska renderingslista, inte på att IFC-objektet har en representation. Vanliga GUID-källor utan punkt fokuserar fortfarande verklig geometri. Inget semantiskt objekt blir automatiskt ett geometriskt problemankare.
 
+## Säker sidkoppling för planritningar, D-084
+
+PDF-radens Koppla planritning öppnar PlanPageEditor för exakt revision/sida och en eller flera byggnadsvåningar. Även rapporter kan innehålla en plansida; filtypen ändras inte. Öppna vald PDF-sida återanvänder App:s exakta öppning med sidgränskontroll. Aktuella och historiska planlänkar märks separat. Endast aktuella bekräftade sidkopplingar utökar våningsfilter/räknare.
+
+Översikten hålls monterad men dold i arbetsytan. Editor ligger utanför filfiltret; utkast överlever PDF-öppning och filterbyte. Byggnadsbyte och omladdning omfattas av befintligt utkastskydd. 409 behåller egna val, läser serverns aktuella head och kräver uttrycklig granskning samt ny bekräftelse. Sena svar från avmonterad editor ignoreras. [API](data-and-api.md#säker-sidkoppling-för-planritningar-d-084), [prov](verification.md#d-084--säker-sidkoppling-för-planritningar).
+
 ## OCR-källor och modellanalys, D-090/D-092
 
 Dokumentkällor med `textSource:ocr` märks OCR i gemensamma `sourceLabel`. Chattens sparade täckning visar OCR-sidor och kända OCR-luckor; texten behöver kontrolleras mot originalet. [Extraktionskontrakt](ocr.md).

@@ -213,6 +213,10 @@ RAG1/R2.1–R2.3/R4.2/T02/T11/T17: `model_index` inventerar IFC-produkter inklus
 
 Verifiering: `test_model_index`, `test_structured_search`, `test_structured_api`, `test_index_models` samt metadata-/versionsregressioner och browserprov i `object-evidence.spec.ts`. Fallen täcker fler objekt än källimit, flera revisioner, historisk återspelning, tomt scope, typade filter, SI-konvertering, okända/motstridiga enheter, saknade/tvetydiga egenskaper, null-generation, kvarvarande kvalificerare och samtidig omindexering. [Körresultat](verification.md#d-083--strukturerad-ifc-sökning). Generell språkförståelse, fullständigt IFC-schema, hybridrankning och deduplicering av fysisk byggnad återstår.
 
+## Säker sidkoppling för planritningar, D-084
+
+R1.3/P1–P3/R4.2/R6.1 och T19 preciseras med explicit koppling mellan byggnadsvåning och fysisk PDF-sida i exakt version. Kod: plan_pages.py, history.py, schemas.py, service.py/main.py, PlanPageEditor, BuildingOverview/buildingContent och App. Backendprov test_plan_pages.py täcker validering, samtidighet, ny revision, omindexering, tombstone, rollback och backup/restore. Browserprov plan-pages.spec.ts täcker verklig PDF, bevarat utkast, konflikt och historisk öppning. [Faktiska resultat och gränser](verification.md#d-084--säker-sidkoppling-för-planritningar). Ingen IFC-mappning eller generell planigenkänning påstås.
+
 ## OCR, Dental och modellanalys, D-090–D-092
 
 | Krav/prov | Aktuell förändring | Kod och gräns |

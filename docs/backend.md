@@ -133,3 +133,6 @@ Fokuserade tester finns för [versioner/API/racefall](../bim-main/backend/tests/
 ## Native PDF-runtime
 
 `pdf_engine.py` stänger av oanvänd layoutinference och ONNX-telemetri. PDF-/IFC-barnprocessen skriver och fsync:ar sitt resultat efter stängda filer och avslutas uttryckligen; förälderns timeout och generationspublicering gäller fortfarande. Detta undviker en observerad ONNX shutdown-loop efter redan färdig PDF-extraktion; D-048 och verifieringsprotokollet beskriver felet.
+## Sidbundna planritningar, D-084
+
+plan_pages.py validerar byggnad, dokument, färdig PDF-version, verklig sida och registrerade våningar före skrivning. Dokumentlås serialiserar ändringar även på SQLite. Entity(kind=planPage) är aktuell head; history bevarar snapshotar. Borttagning behåller inaktiv head och revisionsnummer. service.document_json exponerar planPages; schema 2 och befintlig backup/restore återanvänds. Plansidesmetadata blir inte automatiskt chattkälla. [Kontrakt](data-and-api.md#säker-sidkoppling-för-planritningar-d-084).

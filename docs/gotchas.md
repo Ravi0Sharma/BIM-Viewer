@@ -84,3 +84,5 @@ D-056:s valda tråd behöver ett synligt Kommentar-kort med matchande issue-id. 
 
 
 D-057 ersätter tidigare bakre trådlager: även översiktens trådar ska vara sammanhängande över canvasen. Listan ligger till höger och följer öppet detaljkort vertikalt. På smal vy döljs listan medan detaljkortet är öppet; stängning måste återställa alla matchande problem.
+
+**Sidkoppling, D-084:** ny PDF-version får aldrig ärva sidkoppling från tidigare version. Kopplingen gäller version+sidnummer, inte den återskapningsbara Page-radens ID. Historiska och borttagna kopplingar får inte påverka aktuellt våningsfilter. Behåll inaktiv head vid borttagning; annars kan gammal create återuppliva metadata. En 409 kräver granskning och ny bekräftelse. Utkast måste överleva jobbpollning, PDF-öppning och registerfilter. Bekräftad betyder användarbekräftad, inte geometriskt eller maskinellt verifierad.

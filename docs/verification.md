@@ -298,6 +298,26 @@ Begränsningar: PostgreSQL, Docker och extern AI kördes inte för denna ändrin
 
 Browserstatus: de första två proven kunde inte starta Chrome i sandboxen. Efter tillåten körning utanför sandboxen startade Chrome, men den äldre WebGL-fixturen stannade på `0 modeller · 0 objekt`; samtidiga Playwright-körningar gav även artefaktkonflikter. Det nya semantiska källprovet frikopplades därför från geometriladdning och fick separat resultatmapp. Slutresultat nedan. Dessa försök är inte ett godkänt generellt WebGL-regressionsprov.
 
+## D-084 — Säker sidkoppling för planritningar
+
+23 oktober 2026. Isolerad SQLite och syntetiska PDF:er; verkliga byggnader, original och .env ändrades inte. Backend/frontend/review delades mellan tre agenter; huvudagenten slutförde efter agenternas användningsgräns.
+
+- `tests/test_plan_pages.py`: **5/5 passerade** (48,21 s). Ägarskap, strikt bekräftelse/revision, fysisk sida, flera våningar, samtidiga create/edit, ny PDF-revision utan arv, omindexering, tombstone, atomär rollback och backup/restore.
+- Frontend: **33/33 Vitest**, typkontroll och produktionsbygge passerade. Befintliga varningar om use-client och stor modellchunk kvar.
+- Full SQLite-backend: **185 passerade, 1 överhoppat**, 8 varningar (204,54 s). Logg: `/private/tmp/bim-plan-pages-backend.log`. Produktionsbrowserprov **1/1 passerade** (39,4 s), se nedan. Första browseromgången fick Playwright-spårfilskollision samt 320 px chattknapp delvis utanför viewport. Separat planprov i Vite fick dubbla React-kopior vid PDF-rendering; körs om med produktionsbygge och egen resultatmapp. Dessa körningar räknas inte som godkända.
+
+PostgreSQL, externa tjänster, verkliga kundplaner och full browser-svit ingår inte i denna verifiering. Användarbekräftelse är ingen automatisk geometrisk kontroll eller IFC-inpassning.
+
+Slutstatus: full typkontroll och produktionsbygge godkända; sju isolerade gångprov och DigitalHub godkända. Sixty5-staging och två äldre PDF-prov har kvarstående timeout. Testserver 8018 används endast för denna leverans och stängs efter körningarna.
+
+Slutligt browserprov: **1 godkänt** (`object-evidence.spec.ts`, IFC-objekt utan visningsgeometri, 28,1 s). Dialogen innehöll redan korrekt utdrag/originallänk i felögonblickets snapshot; testet använde en generisk `getByLabel`-locator som inte hittade innehållet. Korrigerat till `getByRole('dialog')` och körverifierat med tom aktiv modelllista och separat artefaktmapp. Logg: `/private/tmp/bim-semantic-dialog-final.log`. Befintligt GUID/WebGL-prov är fortfarande inte godkänt av denna körning. Lokala dokumentlänkar och `git diff --check` godkända.
+
+Slutligt riktat browserprov `plan-pages.spec.ts` kördes mot isolerad FastAPI på 8016 med produktionsbygget: verklig PDF sida 2, bevarat utkast vid PDF-öppning, avbrutet byggnadsbyte, explicit bekräftelse, samtidig ändring med 409 och bevarade val, ny bekräftelse, ny filrevision utan arv, exakt historisk PDF-öppning samt borttagning passerade. 390 px gav ingen sidscroll; skärmbilden `/private/tmp/bim-plan-pages-mobile.png` granskades. Resultat `/private/tmp/bim-plan-pages-production-results`. Första produktionsprovet hade felaktig testselektor för dialogens namn; korrigerad selektor verifierar den befintliga synliga dialogen.
+
+Bredare översiktssvit behövde omprov: gruppering och exakt revisions-/modellöppning passerade, men Vite-körningar fick spårfilskollision, delvis skymd chattknapp vid 320 px samt timeout vid browserstängning. Den isolerade omkörningen avslutades med **6/7 passerade**: även 960/390/320 px och uppladdningskontext passerade. Endast 1512 px fick timeout vid browserstängning; separat omprov **1/1 passerade** (12,7 s). Alla sju fall har därmed passerat, men ingen gemensam 7/7-körning påstås. Detta ersätter inte full acceptans med verkliga kundunderlag. Diffkontroll och lokala dokumentlänkar passerade.
+
+Efter sista fokusförbättringen i sidkopplingseditorn passerade typkontroll och produktionsbygge igen (12,80 s). Tidigare byggvarningar kvar.
+
 
 Inga original/geometrier, andra byggnader eller gamla chattkällor ändrades. Inga AI-anrop eller nya chattmeddelanden skapades. Apptestsuiten kördes inte om för denna dataåtgärd; D-083:s tidigare tester kompletteras här med verkliga data- och API-kontroller.
 ## D-090–D-092 — OCR, Dental och modellanalys

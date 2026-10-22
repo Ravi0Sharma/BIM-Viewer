@@ -530,6 +530,9 @@ Verifiering: T…; föreslagen/körd, datum och faktiskt resultat
 Ersätter: D-… eller inget; uppdatera gamla posten med Ersatt av
 Öppet: återstående fråga, nödvändigt underlag och nästa steg
 ```
+## Säker sidkoppling för planritningar
+
+**D-084 — Bekräfta planritning per exakt PDF-revision och sida.**
 
 - Datum/status: 23 oktober 2026, implementerat och riktat verifierat; omkörningar och återstående kundacceptans redovisas i protokollet. Källa: användarens begäran om säker sidkoppling i byggnadsöversikt med flera agenter samt D-078/D-079:s fortsättning.
 - Val/skäl: explicit mänsklig bekräftelse binder byggnad, dokument, PDF-version, fysisk sida och en eller flera registrerade våningar. Dokumenttyp/filvåning ändras inte; blandade PDF:er kan innehålla plansidor. Ny filrevision ärver aldrig kopplingar; omindexering av samma original behåller dem.
@@ -538,6 +541,7 @@ Ersätter: D-… eller inget; uppdatera gamla posten med Ersatt av
 - Relationer: PlanPageEditor → byggnadsbundet API → plan_pages/history → document.planPages → översiktens urval och exakt PDF-öppning. Inga nya paket, AI-anrop eller ändringar i verkliga projektdata.
 - Krav/verifiering: R1.3/P1–P3/R4.2/R6.1/T19; [spårning](traceability.md#säker-sidkoppling-för-planritningar-d-084), [körstatus](verification.md#d-084--säker-sidkoppling-för-planritningar). Tre subagenter byggde/granskade backend och förberedde frontend; huvudagenten slutförde integration och browserprov.
 - Ersätter: D-078/D-079:s uppskjutna sidkoppling. Generell typkorrigering, personbehörigheter, IFC-mappning och PDF→modell-inpassning ingår inte.
+
 
 - Datum/status: 23 oktober 2026, genomfört och verifierat i den lokala arbetsytan. Källa: användarens ”fixa digital hyb ksk” och uttryckliga val ”Uppdatera DigitalHubs sökindex”.
 - Val/skäl: använd D-083:s befintliga `workspace.index_models --building 44bfa66c-bc7f-42a4-bbbb-b95e39b37a93 --apply` för endast DigitalHubs fyra aktuella modellrevisioner. Det aktiverar strukturerad sökning över originalens produkter utan ny geometrikonvertering eller ändring av andra byggnader.

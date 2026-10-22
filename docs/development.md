@@ -166,6 +166,10 @@ PERSIST_DIR=/private/tmp/bim-issue-test DATABASE_URL=sqlite:////private/tmp/bim-
 ```
 
 Bygg frontend först. Från frontend: `WORKSPACE_E2E_URL=http://127.0.0.1:8014 npx playwright test tests/e2e/issue-chat-live.spec.ts`. Listvägen anropar ingen AI, även i openai-läge. Backendens `tests/test_issue_chat.py` provar providerfel med fake-klient. PostgreSQL-fullsvit kräver fortsatt separat databas med namn som slutar `_test`; testfixturerna raderar dess workspace-tabeller. [Körresultat](verification.md#d-072--ärendechatt-och-källkontroll-22-oktober-2026).
+## Prov av planritningens sidkoppling, D-084
+
+Ingen ny schemamigrering krävs från schema 2. Kör backend `.venv/bin/python -m pytest -q tests/test_plan_pages.py` och frontendens vanliga typkontroll/test/bygge. `tests/e2e/plan-pages.spec.ts` skapar syntetiska byggnader och PDF-revisioner; kör endast mot isolerad backend med worker och sources-läge. Vite kan använda BACKEND_URL för separat testport; WORKSPACE_E2E_URL väljer frontend. [Körstatus](verification.md#d-084--säker-sidkoppling-för-planritningar).
+
 ## Åtgärdade underlagsluckor, D-090–D-092
 
 Installera/verifiera språkdata enligt [OCR-guiden](ocr.md). Den vanliga lokala profilen tar därefter `TESSDATA_PREFIX` från runtime-katalogen om ingen extern variabel satts. Starta om API/worker; befintliga PDF-index kräver omindexering.
