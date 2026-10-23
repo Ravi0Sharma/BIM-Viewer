@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 
 // Run only against an isolated workspace with dev endpoints enabled.
@@ -59,6 +59,7 @@ test('saved issues reach chat across file scopes and preserve clickable revision
   expect((await request.patch(`/api/v1/issues/${original.id}`, { data: { entityRevision: 1, title: 'ändrad' } })).ok()).toBeTruthy()
   expect((await request.delete(`/api/v1/issues/${original.id}?entityRevision=2`)).ok()).toBeTruthy()
   await page.reload()
+  await openChatSources(page)
   await page.locator('.chat-message.assistant .source-card').filter({ hasText: /^test/ }).first().click()
   await expect(page.getByRole('dialog')).toContainText('Sparad anteckning · revision 1')
   await expect(page.getByRole('dialog')).toContainText('test')
@@ -77,3 +78,8 @@ test('saved issues reach chat across file scopes and preserve clickable revision
   await page.screenshot({ path: '/private/tmp/bim-d071-issue-chat-mobile.png', fullPage: true })
   expect(errors).toEqual([])
 })
+
+async function openChatSources(page: Page) {
+  await expect(page.locator('.chat-message.assistant details.message-sources > summary').first()).toBeVisible()
+  for (const summary of await page.locator('.chat-message.assistant details.message-sources:not([open]) > summary').all()) await summary.click()
+}

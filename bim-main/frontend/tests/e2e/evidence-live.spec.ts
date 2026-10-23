@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 
 // Real API and WebGL, isolated synthetic data. The fixture's bounds centre is
 // only a synthetic note anchor; this test makes no claim about a surface pick.
@@ -62,6 +62,7 @@ test('live object search keeps a cited note revision after edit, delete and relo
   const sent = page.waitForRequest(req => req.url().endsWith('/messages/stream') && req.method() === 'POST')
   await page.getByRole('button', { name: 'Skicka meddelande', exact: true }).click()
   expect((await sent).postDataJSON().objectRef).toEqual({ versionId: version.id, objectId: object.id, indexGenerationId: version.indexGenerationId })
+  await openChatSources(page)
   const savedSource = page.locator('.chat-message.assistant .source-card').filter({ hasText: title })
   await expect(savedSource).toContainText('sparad revision 1')
   await expect(page.locator('.chat-message.assistant .message-content')).toContainText(originalText)
@@ -90,3 +91,8 @@ test('live object search keeps a cited note revision after edit, delete and relo
   await page.screenshot({ path: '/private/tmp/bim-b1-live-api.png', fullPage: true })
   expect(errors).toEqual([])
 })
+
+async function openChatSources(page: Page) {
+  await expect(page.locator('.chat-message.assistant details.message-sources > summary').first()).toBeVisible()
+  for (const summary of await page.locator('.chat-message.assistant details.message-sources:not([open]) > summary').all()) await summary.click()
+}

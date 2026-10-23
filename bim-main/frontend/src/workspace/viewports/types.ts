@@ -1,3 +1,4 @@
+import type { VisualCapture } from '../types'
 export type Point2 = [number, number]
 export type Point3 = [number, number, number]
 export type CameraState = { eye: number[]; look: number[]; up: number[] }
@@ -23,6 +24,7 @@ export type DrawingIssue = { id: string; title: string; page: number; point: Poi
 export type PdfPageMetadata = { page: number; width?: number; height?: number; rotation?: number; userUnit?: number; pdfToPage?: number[] }
 export type ModelIssue = { id: string; title: string; description?: string; status?: 'open' | 'in_progress' | 'resolved'; location: { modelVersionId: string; point: Point3; objectId?: string; indexGenerationId?: string } }
 export type PdfViewportProps = {
+  indexGenerationId?: string; onVisualCaptureReady?: (capture: VisualCapture | null) => void
   versionId: string; fileUrl: string; title?: string; initialPage?: number; focusPoint?: Point2
   highlight?: string; requestId?: string
   pageMetadata?: PdfPageMetadata[]
@@ -51,7 +53,7 @@ export type CompareViewportProps = {
 }
 export type ModelObject = {
   id: string; globalId?: string; name: string; type: string; levelId?: string | null
-  properties?: Record<string, unknown>; positions?: number[]; normals?: number[]; indices?: number[]
+  properties?: Record<string, unknown>; positions?: number[] | Float64Array; normals?: number[]; indices?: number[] | Uint16Array | Uint32Array
   color?: number[]; opacity?: number; matrix?: number[]
 }
 export type ModelManifest = {
@@ -63,7 +65,9 @@ export type ModelManifest = {
 }
 export type ModelSource = { id: string; name: string; discipline?: string; manifestUrl?: string; artifactUrl?: string; manifest?: ModelManifest }
 export type ModelViewportProps = {
+  onVisualCaptureReady?: (capture: VisualCapture | null) => void
   active?: boolean
+  totalModelCount?: number
   models: ModelSource[]; issues?: ModelIssue[]; selectedIssueId?: string | null; levelId?: string | null
   restoreLocation?: ModelViewTarget | null
   onClearLevelFilter?: () => void

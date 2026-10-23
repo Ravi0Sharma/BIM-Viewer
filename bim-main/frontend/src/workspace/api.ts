@@ -1,4 +1,4 @@
-import { isEntitySource, isModelSource, type Attachment, type Building, type ChatSource, type Conversation, type DocumentVersion, type EntityRevision, type Issue, type IssueDraft, type Job, type Message, type ObjectRef, type PlanPageLink, type Proposal, type SearchCoverage, type SearchScope, type Workspace, type WorkspaceDocument } from './types'
+import { isEntitySource, isModelSource, isVisualSource, type VisualCaptureInput, type VisualContext, type Attachment, type Building, type ChatSource, type Conversation, type DocumentVersion, type EntityRevision, type Issue, type IssueDraft, type Job, type Message, type ObjectRef, type PlanPageLink, type Proposal, type SearchCoverage, type SearchScope, type Workspace, type WorkspaceDocument } from './types'
 
 const ROOT = '/api/v1'
 export class ApiError extends Error {
@@ -28,6 +28,7 @@ export const processJobs = () => request<unknown>('/jobs/process-pending', json(
 export const retryJob = (id: string) => request<Job>(`/jobs/${id}/retry`, json('POST', {}))
 export const cancelJob = (id: string) => request<Job>(`/jobs/${id}/cancel`, json('POST', {}))
 export const getJobs = (id: string) => request<Job[]>(`/buildings/${id}/jobs`)
+export const getJob = (id: string, signal?: AbortSignal) => request<Job>(`/jobs/${id}`, { signal })
 export const documentFileUrl = (id: string) => `${ROOT}/document-versions/${id}/file`
 export const modelManifestUrl = (id: string, generationId?: string) => `${ROOT}/model-versions/${id}/manifest${generationId ? `?generationId=${encodeURIComponent(generationId)}` : ''}`
 export const modelArtifactUrl = (id: string, generationId?: string) => `${ROOT}/model-versions/${id}/artifact${generationId ? `?generationId=${encodeURIComponent(generationId)}` : ''}`
@@ -47,6 +48,7 @@ export const saveIssue = (buildingId: string, draft: IssueDraft) => {
   const { id, createRequestId, entityRevision, ...fields } = draft
   const sources = fields.sources.map(source => {
     if (isModelSource(source)) { const { kind, documentId, versionId, objectId, point, excerpt, indexGenerationId, renderable } = source; return { kind, documentId, versionId, objectId, point, excerpt, indexGenerationId, renderable } }
+    if (isVisualSource(source)) return { kind: source.kind, visualContextId: source.visualContextId }
     if (isEntitySource(source)) { const { kind, buildingId, entityId, entityRevision, entityKind, excerpt } = source; return { kind, buildingId, entityId, entityRevision, entityKind, excerpt } }
     const { documentId, versionId, page, excerpt, chunkId, indexGenerationId, textSource } = source; return { documentId, versionId, page, excerpt, chunkId, indexGenerationId, textSource }
   })
@@ -66,6 +68,9 @@ export async function uploadAttachment(issueId: string, file: File, requestId?: 
 export const attachDocument = (issueId: string, versionId: string, page = 1, requestId?: string) => request<Attachment>(`/issues/${issueId}/document-attachments`, json('POST', { kind: 'document', versionId, page, requestId }))
 export const createConversation = (id: string) => request<Conversation>(`/buildings/${id}/conversations`, json('POST', { title: 'Ny konversation' }))
 export const getMessages = (id: string, signal?: AbortSignal) => request<Message[]>(`/conversations/${id}/messages`, { signal })
+export const createVisualContext = (buildingId: string, body: VisualCaptureInput, signal?: AbortSignal) => request<VisualContext>(`/buildings/${buildingId}/visual-context`, { ...json('POST', body), signal })
+export const getVisualContext = (id: string, signal?: AbortSignal) => request<VisualContext>(`/visual-context/${id}`, { signal })
+export const visualContextImageUrl = (id: string) => `${ROOT}/visual-context/${encodeURIComponent(id)}/image`
 export const cancelMessage = (id: string) => request<Message>(`/messages/${id}/cancel`, json('POST', {}))
 export const getProposals = (id: string) => request<Proposal[]>(`/buildings/${id}/proposals`)
 export const analyzeDocuments = (id: string, versionIds: string[], type: 'report' | 'drawing-to-model' | 'model-analysis', parameters?: Record<string, unknown>) => request<Job>(`/buildings/${id}/analysis-jobs`, json('POST', { versionIds, type, ...(parameters ? { parameters } : {}) }))
@@ -83,9 +88,9 @@ export const getMeasurements = <T>(versionId: string, page: number) => request<T
 export const getAlignments = <T>(baseId: string, overlayId: string, basePage = 1, overlayPage = 1) => request<T[]>(`/revision-alignments?baseVersionId=${encodeURIComponent(baseId)}&overlayVersionId=${encodeURIComponent(overlayId)}&basePage=${basePage}&overlayPage=${overlayPage}`)
 export const saveAlignment = <T>(draft: unknown) => request<T>('/revision-alignments', json('POST', draft))
 
-export type StreamEvent = { conversationId: string; messageId: string; requestId: string; citations?: ChatSource[]; token?: string; error?: string; status?: string; message?: Message; mode?: string; searchScope?: SearchScope; searchCoverage?: SearchCoverage; issueContext?: Message['issueContext'] }
+export type StreamEvent = { conversationId: string; messageId: string; requestId: string; citations?: ChatSource[]; token?: string; error?: string; status?: string; message?: Message; mode?: string; searchScope?: SearchScope; searchCoverage?: SearchCoverage; issueContext?: Message['issueContext']; visualContext?: VisualContext }
 /** Handles CRLF, multi-line SSE, partial UTF-8 and a final frame without a blank line. */
-export async function streamMessage(conversationId: string, body: { message: string; requestId: string; versionIds?: string[]; issueId?: string; objectRef?: ObjectRef; includeNotes?: boolean; noteScope?: 'auto' | 'linked' | 'project' }, onEvent: (event: string, data: StreamEvent) => void, signal: AbortSignal) {
+export async function streamMessage(conversationId: string, body: { message: string; requestId: string; versionIds?: string[]; issueId?: string; visualContextId?: string; objectRef?: ObjectRef; includeNotes?: boolean; noteScope?: 'auto' | 'linked' | 'project' }, onEvent: (event: string, data: StreamEvent) => void, signal: AbortSignal) {
   const response = await fetch(`${ROOT}/conversations/${conversationId}/messages/stream`, { credentials: 'include', ...json('POST', body), signal })
   if (!response.ok || !response.body) {
     const error = await response.json().catch(() => ({}))

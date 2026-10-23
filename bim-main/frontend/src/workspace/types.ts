@@ -22,7 +22,7 @@ export type ModelLocation = {
   filters?: { levelId?: string; hiddenObjectIds?: string[]; sectionPlanes?: { pos: number[]; dir: number[] }[]; projection?: string }
 }
 export type IssueLocation = DrawingLocation | ModelLocation
-// Camera focus may resolve an object's bounds; saved issue anchors still require a surface point.
+// Camera focus may resolve an object's bounds; manual anchors require a surface point; IFC findings use measured analysis points.
 export type ModelViewTarget = Omit<ModelLocation, 'point'> & { point?: [number, number, number] }
 export type DocumentSource = { textSource?: 'native' | 'ocr' | 'none'; documentId: string; versionId: string; page: number; excerpt?: string; chunkId?: string; index?: number; filename?: string; title?: string; revision?: string; indexGenerationId?: string }
 export type ModelSource = {
@@ -34,7 +34,19 @@ export type EntitySource = {
   kind: 'entityRevision'; buildingId: string; entityId: string; entityRevision: number; entityKind: 'issue' | 'annotation'
   excerpt: string; title?: string; index?: number; statusLabel?: string; locationLabel?: string; sourceVersionId?: string; sourceObjectId?: string
 }
-export type EvidenceSource = DocumentSource | ModelSource | EntitySource
+export type VisualCaptureInput = {
+  kind: 'model' | 'drawing'; captureId: string; capturedAt: string; imageDataUrl: string
+  models: { versionId: string; indexGenerationId: string }[]
+  camera?: Camera & { projection: 'perspective' | 'orthographic'; fov?: number; scale?: number }
+  filters: Record<string, unknown>; selectedObject?: ObjectRef
+  drawing?: { versionId: string; indexGenerationId?: string; page: number; rotation: number; crop: [number, number, number, number] }
+}
+export type VisualContext = Omit<VisualCaptureInput, 'imageDataUrl'> & {
+  id: string; image: { sha256: string; mimeType: string; width: number; height: number; byteSize: number; url: string }
+}
+export type VisualCapture = () => VisualCaptureInput | Promise<VisualCaptureInput>
+export type VisualSource = { kind: 'visual'; visualContextId: string; title?: string; revision?: string; excerpt?: string; index?: number }
+export type EvidenceSource = DocumentSource | ModelSource | EntitySource | VisualSource
 export type Source = EvidenceSource
 export type ChatSource = EvidenceSource
 export type ObjectRef = { versionId: string; objectId: string; indexGenerationId?: string }
@@ -45,7 +57,9 @@ export type EntityRevision = {
 }
 export const isModelSource = (source: EvidenceSource): source is ModelSource => 'kind' in source && source.kind === 'model'
 export const isEntitySource = (source: EvidenceSource): source is EntitySource => 'kind' in source && source.kind === 'entityRevision'
+export const isVisualSource = (source: EvidenceSource): source is VisualSource => 'kind' in source && source.kind === 'visual'
 export function sourceLabel(source: EvidenceSource, documents: WorkspaceDocument[] = [], models: Model[] = []): string {
+  if (isVisualSource(source)) return source.title ?? 'Fryst vybild'
   if (isEntitySource(source)) return `${source.title ?? 'Anteckning'} · sparad revision ${source.entityRevision}`
   const owner = isModelSource(source) ? models.find(item => item.id === source.documentId) : documents.find(item => item.id === source.documentId)
   const revision = owner?.versions.find(item => item.id === source.versionId)?.revision ?? source.revision ?? 'Revision'
@@ -55,8 +69,10 @@ export type Attachment = { id: string; kind: 'file' | 'document' | 'uploadedBlob
 export type Issue = {
   id: string; title: string; description: string; status: 'open' | 'in_progress' | 'resolved'
   location: IssueLocation | null; sources: Source[]; attachments: Attachment[]; entityRevision: number
+  analysisLocation?: ModelLocation | null
   createdAt?: string
 }
+export const issueLocation = (issue: Issue): IssueLocation | null => issue.location ?? issue.analysisLocation ?? null
 export type ModelVersion = {
   id: string; modelId: string; revision: string; filename: string; status: string
   indexGenerationId?: string | null; indexStatus?: string; sequence?: number
@@ -77,7 +93,9 @@ export type Message = {
   id: string; role: 'user' | 'assistant'; content: string; status: string
   citations: ChatSource[]; createdAt?: string; requestId?: string; mode?: string
   searchScope?: SearchScope; searchCoverage?: SearchCoverage; incompleteReason?: string
+  visualContext?: VisualContext | null
   issueContext?: { id?: string; title?: string; entityRevision?: number } | null
+  retryInput?: { message: string; versionIds?: string[]; issueId?: string; visualContextId?: string; objectRef?: ObjectRef; includeNotes?: boolean; noteScope?: 'auto' | 'linked' | 'project'; structuredQuery?: Record<string, unknown> }
 }
 export type Job = { id: string; type: string; status: string; step?: string; error?: string | null; result?: unknown; attempts?: number }
 export type Proposal = {

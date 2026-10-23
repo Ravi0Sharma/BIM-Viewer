@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import ReactMarkdown from 'react-markdown'
-import { ArrowUp, Box, ChevronDown, FileText, MessageSquare, Plus, Search, Square, X } from 'lucide-react'
+import { ArrowUp, Box, ChevronDown, FileText, Image as ImageIcon, MessageSquare, Plus, Search, Square, X } from 'lucide-react'
 import * as api from './api'
 import { chatContextItems, chatContextStatus, resolveChatScope, type ChatScope } from './chatContext'
-import { isModelSource, requestId, sourceLabel, type ChatSource, type Conversation, type Issue, type Message, type Model, type ObjectRef, type ObjectSelection, type WorkspaceDocument } from './types'
+import { chatRetryInput } from './chatRetry'
+import { objectRefForQuestion } from './visualContext'
+import { isModelSource, requestId, sourceLabel, type ChatSource, type Conversation, type Issue, type Message, type Model, type ObjectRef, type ObjectSelection, type WorkspaceDocument, type VisualCaptureInput, type VisualContext } from './types'
 
 type Props = {
+  visual?: { key: string; label: string; revision: number; capture: (versionIds?: string[], objectRef?: ObjectRef) => Promise<VisualCaptureInput> }
   buildingId: string; conversations: Conversation[]; documents: WorkspaceDocument[]; models: Model[]; selectedIssue: Issue | null
   activeVersionIds: string[]; openVersionIds: string[]; selectedObject: ObjectSelection | null; aiMode: string; onSource: (source: ChatSource) => void; onRefresh: () => Promise<void>
 }
@@ -16,7 +19,7 @@ type DraftFilters = { objectRef?: ObjectRef; includeNotes: boolean; noteScope: N
 function MessageEvidence({ message }: { message: Message }) {
   const scope = message.searchScope; const coverage = message.searchCoverage
   const unfinished = ['interrupted', 'failed', 'incomplete'].includes(message.status)
-  const reason = message.status === 'interrupted' ? 'Svaret stoppades.' : message.status === 'failed' ? 'Svaret kunde inte slutföras.'
+  const reason = message.status === 'interrupted' ? message.incompleteReason === 'stream-abandoned' ? 'Svaret avbröts.' : 'Svaret stoppades.' : message.status === 'failed' ? 'Svaret kunde inte slutföras.'
     : message.incompleteReason === 'length' ? 'Svaret nådde sin längdgräns.'
     : message.incompleteReason === 'empty-response' ? 'AI-tjänsten lämnade inget svar.'
     : message.incompleteReason === 'content_filter' ? 'Svaret avbröts av AI-tjänstens innehållsfilter.' : 'AI-tjänsten avslutade inte svaret.'
@@ -27,12 +30,13 @@ function MessageEvidence({ message }: { message: Message }) {
   }
   return <div className="message-evidence">
     {unfinished && <p className="message-evidence-warning"><strong>Ofullständigt svar.</strong> {reason}</p>}
+    {(coverage?.files?.some(file => file.status === 'index-unavailable') || pagesWithoutText > 0 && !message.visualContext) && <p className="message-evidence-warning">Delar av urvalet saknar sökbart underlag. Se begränsningar nedan.</p>}
+    <details className="message-evidence-details"><summary>Underlag och begränsningar</summary>
     {message.status !== 'streaming' && !message.citations.length && !message.issueContext && message.mode !== 'calculation' && <p className="message-evidence-warning">Inga källutdrag är sparade för svaret.</p>}
     {coverage?.truncated && <p className="message-evidence-warning">Källistan är begränsad: {coverage.returnedCount ?? message.citations.length} {(coverage.returnedCount ?? message.citations.length) === 1 ? 'träff visas' : 'träffar visas'}{coverage.queryKind === 'issues' && coverage.issueCount !== undefined ? ` av ${coverage.issueCount}` : ''}. Fler träffar finns.</p>}
     {pagesWithoutText > 0 && <p className="message-evidence-warning">{pagesWithoutText} {pagesWithoutText === 1 ? 'sida saknar' : 'sidor saknar'} sökbar text.</p>}
     {coverage?.files?.some(file => file.status === 'index-unavailable') && <p className="message-evidence-warning">Sökindex saknas för delar av underlaget.</p>}
     {coverage ? <p>Sökningen ger ett urval. Svarets fullständighet är inte verifierad.</p> : message.status !== 'streaming' && <p>Täckning okänd för detta svar.</p>}
-    {(scope || coverage || message.issueContext) && <details className="message-evidence-details"><summary>Sökningens underlag och begränsningar</summary>
       {scope && <><p>Fryst sökurval. En vald fil behöver inte ha gett källutdrag.</p>
         {scope.versionIds.length ? <ul>{scope.versionIds.map(versionId => <li key={versionId}>{fileLabel(versionId)}</li>)}</ul> : <p>Inga filer i sökurvalet.</p>}
         {scope.objectRef && <p>Valt objekt: {scope.objectRef.objectId}</p>}
@@ -44,11 +48,11 @@ function MessageEvidence({ message }: { message: Message }) {
       {coverage?.files?.map(file => <p key={file.versionId}><strong>{fileLabel(file.versionId)}</strong>: {file.limitation ?? (file.status === 'index-unavailable' ? 'Sökindex saknas.' : file.kind === 'model' ? 'Modelluppgifter; ingen geometrisk felanalys.' : 'Sökbar dokumenttext; bilder analyseras inte.')}{!!file.ocrPages?.length && ` ${file.ocrPages.length} sidor med OCR-text; kontrollera mot original.`}{!!file.ocrGaps?.length && ` OCR-luckor på ${file.ocrGaps.length} sidor.`}{!!file.pagesWithoutText?.length && ` ${file.pagesWithoutText.length} sidor saknar sökbar text.`}</p>)}
       {coverage?.noteContent && <p>{coverage.noteContent}</p>}
       {coverage?.attachmentContent && <p>{coverage.attachmentContent}</p>}
-    </details>}
+    </details>
   </div>
 }
 
-export function ChatPanel({ buildingId, conversations, documents, models, selectedIssue, selectedObject, activeVersionIds, openVersionIds, aiMode, onSource, onRefresh }: Props) {
+export function ChatPanel({ visual, buildingId, conversations, documents, models, selectedIssue, selectedObject, activeVersionIds, openVersionIds, aiMode, onSource, onRefresh }: Props) {
   const [conversationId, setConversationId] = useState<string | null>(conversations[0]?.id ?? null)
   const [messages, setMessages] = useState<Message[]>([])
   const [input, setInput] = useState(''); const [error, setError] = useState('')
@@ -59,6 +63,16 @@ export function ChatPanel({ buildingId, conversations, documents, models, select
   const [dismissedObject, setDismissedObject] = useState<string | null>(null)
   const [draftFilters, setDraftFilters] = useState<DraftFilters | null>(null)
   const [searchResult, setSearchResult] = useState<{ question: string; data: api.SearchResult } | null>(null)
+  const [dismissedVisual, setDismissedVisual] = useState<string | null>(null)
+  const [preview, setPreview] = useState<string | null>(null)
+  const [frozenVisual, setFrozenVisual] = useState<VisualContext | null>(null)
+  const captureController = useRef<AbortController | null>(null)
+  const visualEnabled = !!visual && dismissedVisual !== visual.key
+  useEffect(() => {
+    let cancelled = false; setPreview(null)
+    if (visualEnabled && visual) void visual.capture().then(capture => { if (!cancelled) setPreview(capture.imageDataUrl) }).catch(() => {})
+    return () => { cancelled = true }
+  }, [visual?.key, visual?.revision, visualEnabled])
   const [searching, setSearching] = useState(false)
   const searchController = useRef<AbortController | null>(null)
   const active = useRef<{ controller: AbortController; requestId: string; conversationId: string; messageId?: string } | null>(null)
@@ -73,7 +87,7 @@ export function ChatPanel({ buildingId, conversations, documents, models, select
   const automaticNoteScope = (mode: ChatScope): NoteScope => mode === 'active' ? 'auto' : mode === 'all' ? 'project' : 'linked'
   const filters: DraftFilters = draftFilters ?? { objectRef: objectContext, includeNotes: true, noteScope: automaticNoteScope(scopeMode) }
   const hasContext = versionIds.length > 0 || Boolean(selectedIssue && issueContext) || (scopeMode === 'all' && filters.includeNotes)
-  const requestScope = () => ({ versionIds: !versionIds.length && scopeMode === 'all' ? undefined : [...versionIds], ...structuredClone(filters) })
+  const requestScope = () => ({ versionIds: !versionIds.length && scopeMode === 'all' ? undefined : [...versionIds], ...structuredClone(filters), objectRef: objectRefForQuestion(input, filters.objectRef) })
   const label = (source: ChatSource) => sourceLabel(source, source.title && 'revision' in source && source.revision ? [] : documents, source.title && 'revision' in source && source.revision ? [] : models)
 
   const updateInput = (value: string) => {
@@ -108,7 +122,7 @@ export function ChatPanel({ buildingId, conversations, documents, models, select
   }, [conversationId])
   useEffect(() => { scroll.current?.scrollTo({ top: scroll.current.scrollHeight, behavior: streaming ? 'instant' : 'smooth' }) }, [messages, streaming])
   useEffect(() => () => {
-    searchController.current?.abort()
+    searchController.current?.abort(); captureController.current?.abort()
     const pending = active.current
     pending?.controller.abort()
     if (pending?.messageId) void api.cancelMessage(pending.messageId).catch(() => {})
@@ -116,7 +130,8 @@ export function ChatPanel({ buildingId, conversations, documents, models, select
 
   const stop = async () => {
     const pending = active.current
-    if (!pending) return
+    captureController.current?.abort(); captureController.current = null; setFrozenVisual(null)
+    if (!pending) { epoch.current++; setStreaming(false); return }
     active.current = null; epoch.current++; pending.controller.abort(); setStreaming(false)
     setMessages(items => items.map(message => message.requestId === pending.requestId && message.role === 'assistant' ? { ...message, status: 'interrupted' } : message))
     try {
@@ -129,7 +144,7 @@ export function ChatPanel({ buildingId, conversations, documents, models, select
     await stop(); setError('')
     try {
       const conversation = await api.createConversation(buildingId)
-      setConversationId(conversation.id); setInput(''); setScopeMode('active'); setDismissedObject(null); setManualScope([]); setDraftScope(null); setDraftFilters(null); setSearchResult(null); setShowScope(false)
+      setConversationId(conversation.id); setInput(''); setScopeMode('active'); setDismissedObject(null); setManualScope([]); setDraftScope(null); setDraftFilters(null); setSearchResult(null); setShowScope(false); setFrozenVisual(null)
       await onRefresh(); textarea.current?.focus()
     } catch (error) { setError((error as Error).message) }
   }
@@ -137,25 +152,55 @@ export function ChatPanel({ buildingId, conversations, documents, models, select
     event.preventDefault(); const text = input.trim(); if (!text || streaming || loading || !hasContext) return
     // Capture the draft before conversation creation or refresh can change tabs or revisions.
     const sentScope = requestScope(); const sentIssueId = issueContext ? selectedIssue?.id : undefined
+    await sendMessage({ message: text, ...sentScope, issueId: sentIssueId })
+  }
+  const sendMessage = async (body: NonNullable<Message['retryInput']>, retry?: Message) => {
+    if (streaming || loading) return
+    const text = body.message
     setError(''); setStreaming(true)
-    const id = requestId(); const controller = new AbortController(); const generation = ++epoch.current
+    const id = requestId(); const controller = new AbortController(); captureController.current = controller; const generation = ++epoch.current
+    let sentVisual = retry?.visualContext ?? null
     let targetConversation = conversationId
     try {
+      if (!retry && visualEnabled && visual) {
+        const capture = await visual.capture(body.versionIds, body.objectRef)
+        if (controller.signal.aborted || generation !== epoch.current) return
+        sentVisual = await api.createVisualContext(buildingId, capture, controller.signal)
+        if (controller.signal.aborted || generation !== epoch.current) return
+        setFrozenVisual(sentVisual)
+        body = { ...body, visualContextId: sentVisual.id }
+      }
+      if (retry && targetConversation) {
+        const pending = { controller, requestId: id, conversationId: targetConversation }
+        active.current = pending
+        const history = await api.getMessages(targetConversation, controller.signal)
+        if (active.current !== pending || controller.signal.aborted) return
+        const saved = history.find(message => message.role === 'assistant' && message.requestId === retry.requestId)
+        if (saved) {
+          body = chatRetryInput(saved, history) ?? body
+          const previous = saved.status === 'streaming' ? await api.cancelMessage(saved.id) : saved
+          if (active.current !== pending || controller.signal.aborted) return
+          setMessages(items => items.map(message => message.id === retry.id ? previous : message))
+        }
+        if (active.current !== pending || controller.signal.aborted) return
+      }
       if (!targetConversation) {
         const conversation = await api.createConversation(buildingId); targetConversation = conversation.id
         // No active conversation fetch should overwrite the newly streamed messages.
         skipConversationFetch.current = conversation.id; setConversationId(conversation.id); await onRefresh()
       }
+      if (controller.signal.aborted) return
       const pending = { controller, requestId: id, conversationId: targetConversation, messageId: undefined as string | undefined }
       active.current = pending
       const assistantId = `pending-${id}`
-      setInput(''); setDraftScope(null); setDraftFilters(null); setSearchResult(null); setMessages(items => [...items, { id: `user-${id}`, role: 'user', content: text, status: 'completed', citations: [], requestId: id }, { id: assistantId, role: 'assistant', content: '', status: 'streaming', citations: [], requestId: id }])
-      await api.streamMessage(targetConversation, { message: text, requestId: id, ...sentScope, issueId: sentIssueId }, (eventName, data) => {
+      if (!retry) { setInput(''); setDraftScope(null); setDraftFilters(null); setSearchResult(null); setFrozenVisual(null) }
+      setMessages(items => [...items, { id: `user-${id}`, role: 'user', content: text, status: 'completed', citations: [], requestId: id, visualContext: sentVisual }, { id: assistantId, role: 'assistant', content: '', status: 'streaming', citations: [], requestId: id, retryInput: body, visualContext: sentVisual }])
+      await api.streamMessage(targetConversation, { ...body, requestId: id }, (eventName, data) => {
         if (active.current !== pending || controller.signal.aborted || data.requestId && data.requestId !== id) return
         if (data.messageId) pending.messageId = data.messageId
         setMessages(items => items.map(message => message.requestId === id && message.role === 'assistant' ? {
           ...message, id: data.messageId ?? message.id,
-          ...(eventName === 'citations' ? { citations: data.citations ?? [], mode: data.mode ?? message.mode, searchScope: data.searchScope, searchCoverage: data.searchCoverage, issueContext: data.issueContext } : {}),
+          ...(eventName === 'citations' ? { citations: data.citations ?? [], mode: data.mode ?? message.mode, searchScope: data.searchScope, searchCoverage: data.searchCoverage, issueContext: data.issueContext, visualContext: data.visualContext ?? message.visualContext } : {}),
           ...(eventName === 'token' ? { content: message.content + (data.token ?? '') } : {}),
           ...(eventName === 'done' && data.message ? data.message : {}),
           ...(eventName === 'done' ? { status: data.status ?? data.message?.status ?? 'completed' } : {}),
@@ -165,6 +210,7 @@ export function ChatPanel({ buildingId, conversations, documents, models, select
       }, controller.signal)
       if (active.current === pending) { active.current = null; setStreaming(false); await onRefresh() }
     } catch (error) {
+      setFrozenVisual(null)
       if ((error as Error).name !== 'AbortError') {
         setError((error as Error).message)
         setMessages(items => items.map(message => message.requestId === id && message.role === 'assistant' ? { ...message, status: 'failed' } : message))
@@ -185,15 +231,20 @@ export function ChatPanel({ buildingId, conversations, documents, models, select
   return <aside className="chat-panel" aria-label="Dokumentchatt">
     <header className="chat-header"><div><MessageSquare size={15} /><strong>Chatt</strong><span className="muted">med dina underlag</span></div><button className="icon-button" title="Ny konversation" aria-label="Ny konversation" onClick={newConversation}><Plus size={16} /></button></header>
     <div className="conversation-bar"><select aria-label="Konversation" value={conversationId ?? ''} disabled={loading} onChange={event => void chooseConversation(event.target.value)}><option value="" disabled>Ny konversation</option>{conversations.map(conversation => <option key={conversation.id} value={conversation.id}>{conversation.title || 'Konversation'}</option>)}</select><ChevronDown size={12} /></div>
-    <p className="chat-knowledge">Söker i text, modelluppgifter och anteckningar. <strong>Ingen bild av den öppna 3D-vyn skickas till chatten.</strong></p>
+
     <div className="chat-messages" ref={scroll} aria-live="polite" aria-busy={streaming}>
       {loading ? <div className="quiet-state">Hämtar konversation…</div> : !messages.length ? <div className="chat-empty"><span className="empty-chat-icon"><MessageSquare size={23} strokeWidth={1.4} /></span><h2>Fråga dina underlag.</h2><p>Sök i text från rapporter och ritningar, modelluppgifter och sparade anteckningar. Källorna öppnas i rätt revision.</p><div className="chat-suggestions"><button onClick={() => { updateInput('Vilka problem beskrivs i rapporterna?'); textarea.current?.focus() }}>Hitta problem i rapporterna <ArrowUp size={13} /></button><button onClick={() => { updateInput('Sammanfatta underlagen och ange källor.'); textarea.current?.focus() }}>Sammanfatta med källor <ArrowUp size={13} /></button></div></div> : messages.map(message => <article className={`chat-message ${message.role}`} key={message.id}>
-        {message.role === 'user' ? <div className="user-message">{message.content}</div> : <><div className="assistant-label"><span>{(message.mode ?? aiMode) === 'sources' || message.mode === 'source_only' || message.mode === 'extracts' || message.mode === 'retrieval' ? 'Källutdrag' : message.mode === 'records' ? 'Rapporterade problem' : message.mode === 'calculation' ? 'Modellberäkning' : 'Byggblick'}</span>{message.status === 'streaming' && <span className="typing-dot" />}</div><MessageEvidence message={message} /><div className="message-content"><ReactMarkdown components={{ a: ({ href, children }) => { const match = href?.match(/^#source-(\d+)$/); const source = match ? message.citations[Number(match[1]) - 1] : null; const isCitation = Boolean(match || href?.includes('#source-') || /^\d+$/.test(String(children))); return source ? <button className="inline-citation" onClick={() => onSource(source)} title={label(source)}>{children}</button> : isCitation ? <span title="Hänvisningen saknar giltig källa">{children}</span> : <a href={href} target="_blank" rel="noreferrer">{children}</a> } }}>{message.content.replace(/\[(\d+)\](?!\()/g, '[$1](#source-$1)') || (message.status === 'streaming' ? 'Söker i underlagen…' : message.status === 'interrupted' ? 'Svaret stoppades.' : ['failed', 'incomplete'].includes(message.status) ? 'Svaret kunde inte slutföras.' : 'Inget svar returnerades.')}</ReactMarkdown></div>{message.citations.length > 0 && <div className="message-sources"><span className="eyebrow">Källunderlag för svaret · {message.citations.length}</span>{message.citations.map((source, index) => <button className="source-card" key={index} onClick={() => onSource(source)}>{'kind' in source && source.kind === 'model' ? <Box size={14} /> : <FileText size={14} />}<span>{label(source)}</span><span className="source-number">{index + 1}</span></button>)}</div>}</>}
+        {message.role === 'user' ? <div className="user-message">{message.content}{message.visualContext && <button className="message-visual" aria-label="Öppna bild från frågan" onClick={() => onSource({ kind: 'visual', visualContextId: message.visualContext!.id, title: message.visualContext?.drawing ? `Ritning · sida ${message.visualContext.drawing.page}` : 'Fryst modellvy' })}><img src={api.visualContextImageUrl(message.visualContext.id)} alt="Fryst bild från frågan" /><span>{message.visualContext.drawing ? `Sida ${message.visualContext.drawing.page}` : 'Modellvy'} · fryst vid frågan</span></button>}</div> : <><div className="assistant-label"><span>{(message.mode ?? aiMode) === 'sources' || message.mode === 'source_only' || message.mode === 'extracts' || message.mode === 'retrieval' ? 'Källutdrag' : message.mode === 'records' ? 'Rapporterade problem' : message.mode === 'calculation' ? 'Modellberäkning' : 'Byggblick'}</span>{message.status === 'streaming' && <span className="typing-dot" />}</div><div className="message-content"><ReactMarkdown components={{ a: ({ href, children }) => { const match = href?.match(/^#source-(\d+)$/); const source = match ? message.citations[Number(match[1]) - 1] : null; const isCitation = Boolean(match || href?.includes('#source-') || /^\d+$/.test(String(children))); return source ? <button className="inline-citation" onClick={() => onSource(source)} title={label(source)}>{children}</button> : isCitation ? <span title="Hänvisningen saknar giltig källa">{children}</span> : <a href={href} target="_blank" rel="noreferrer">{children}</a> } }}>{message.content.replace(/\[(\d+)\](?!\()/g, '[$1](#source-$1)') || (message.status === 'streaming' ? 'Söker i underlagen…' : message.status === 'interrupted' ? 'Svaret stoppades.' : ['failed', 'incomplete'].includes(message.status) ? 'Svaret kunde inte slutföras.' : 'Inget svar returnerades.')}</ReactMarkdown></div><MessageEvidence message={message} />{message.citations.length > 0 && <details className="message-sources"><summary>Källor · {message.citations.length}</summary>{message.citations.map((source, index) => <button className="source-card" key={index} onClick={() => onSource(source)}>{'kind' in source && source.kind === 'model' ? <Box size={14} /> : <FileText size={14} />}<span>{label(source)}</span><span className="source-number">{index + 1}</span></button>)}</details>}</>}
+        {message.role === 'assistant' && ['streaming', 'interrupted', 'failed', 'incomplete'].includes(message.status) && !streaming && <div className="message-evidence">
+          {chatRetryInput(message, messages) ? <><button className="text-button" disabled={loading} onClick={() => { const body = chatRetryInput(message, messages); if (body) void sendMessage(body, message) }}>{message.status === 'streaming' ? 'Avbryt och försök igen' : 'Försök igen'}</button><p>Nytt försök gör en ny sökning. Ändrade anteckningar kan ge andra källor. Bifogad bild och dess modellgenerationer bevaras. Det gamla svaret sparas.</p></> : <p>Frågans ursprungliga urval saknas. Skriv frågan igen och välj underlag.</p>}
+        </div>}
       </article>)}
       {searchResult && <section className="chat-message assistant" aria-label="Sökträffar utan AI"><div className="assistant-label">Sökträffar · utan AI</div><p>{searchResult.question}</p>{searchResult.data.calculationAnswer && <div className="message-content"><ReactMarkdown>{searchResult.data.calculationAnswer}</ReactMarkdown></div>}{searchResult.data.coverage?.queryKind === 'issues' && <p>Rapporterade problem i urvalet: {searchResult.data.coverage.issueCount}. Visar {searchResult.data.results.length}.</p>}{searchResult.data.coverage && <details><summary>Urval och täckning</summary><p>{searchResult.data.coverage.noteCount ?? 0} anteckningsrevisioner i urvalet.</p><p>{searchResult.data.coverage.noteContent}</p><p>{searchResult.data.coverage.attachmentContent}</p>{searchResult.data.coverage.files?.map(file => <p key={file.versionId}>{contextItems.find(item => item.id === file.versionId)?.title ?? 'Underlag'}: {file.limitation ?? 'Sökning i textlagret.'}{!!file.ocrPages?.length && ` ${file.ocrPages.length} sidor med OCR-text; kontrollera mot original.`}{!!file.ocrGaps?.length && ` OCR-luckor på ${file.ocrGaps.length} sidor.`}{!!file.pagesWithoutText?.length && ` ${file.pagesWithoutText.length} sidor saknar sökbar text.`}</p>)}</details>}{searchResult.data.results.length ? <div className="message-sources">{searchResult.data.results.map((source, index) => <button className="source-card" key={index} onClick={() => onSource(source)}>{isModelSource(source) ? <Box size={14} /> : <FileText size={14} />}<span>{label(source)}<small style={{ display: 'block', whiteSpace: 'pre-wrap' }}>{source.excerpt}</small></span></button>)}</div> : <p>Inga matchande källor i urvalet.</p>}</section>}
     </div>
     {error && <div className="inline-error" role="alert">{error}<button className="icon-button" aria-label="Stäng felmeddelande" onClick={() => setError('')}><X size={13} /></button></div>}
     <div className="chat-compose-wrap">
+      {visual && <div className="chat-visual-context" aria-label="Bildkontext">{visualEnabled ? <>{preview ? <img src={preview} alt="Förhandsbild av aktuell vy" /> : <ImageIcon size={22} />}<span>{visual.label}<small>Förhandsbild · ny bild tas vid Skicka</small></span><button className="icon-button" aria-label="Ta bort bilden från frågan" onClick={() => setDismissedVisual(visual.key)}><X size={13} /></button></> : <button className="text-button" onClick={() => setDismissedVisual(null)}><ImageIcon size={14} />Bifoga {visual.label.toLocaleLowerCase('sv-SE')}</button>}</div>}
+      {frozenVisual && <div className="chat-visual-context"><img src={api.visualContextImageUrl(frozenVisual.id)} alt="Fryst bild" /><span>Fryst bild bifogad</span></div>}
       <div className="chat-context chat-context-bar"><button className="context-button" aria-label="Välj underlag för frågan" aria-expanded={showScope} aria-controls="chat-scope-picker" onClick={() => setShowScope(!showScope)}><FileText size={12} />Kontext<ChevronDown size={11} /></button><span className="chat-context-hint">{scopeMode === 'active' ? 'Frågan, valda filer och valt objekt' : scopeLabels[scopeMode]}</span></div>
       {(selectedIssue || filters.objectRef) && <div className="chat-context chat-context-selection">{selectedIssue && issueContext && <span className="context-chip" title={selectedIssue.title}>Valt problem<button aria-label="Ta bort problem från chattkontext" onClick={() => setIssueContext(false)}><X size={11} /></button></span>}{selectedIssue && !issueContext && <button className="text-button" onClick={() => setIssueContext(true)}>+ valt problem</button>}{filters.objectRef && <span className="context-chip" title={filters.objectRef.objectId}>Objekt: {filters.objectRef.objectId}<button aria-label="Ta bort objekt från sökurval" onClick={removeObject}><X size={11} /></button></span>}</div>}
       <div className="chat-context-sources" aria-label="Filer i sökurvalet">{scopedItems.map(item => <span className="context-chip context-source-chip" key={item.id} title={`${item.title} · ${item.revision}`}>

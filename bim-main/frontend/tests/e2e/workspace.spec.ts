@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test'
+import { test, expect, type Page } from '@playwright/test'
 import { fileURLToPath } from 'node:url'
 
 // Editing workflows explicitly open the optional library.
@@ -50,6 +50,7 @@ test('PDF A → kalibrering, markering, problem och chatt → B → exakt A efte
   expect(saved.issues[0].location.versionId).toBe(a.versionId); expect(saved.issues[0].attachments).toHaveLength(1)
   await page.getByLabel('Meddelande', { exact: true }).fill('Spricka')
   await page.getByRole('button', { name: 'Skicka meddelande', exact: true }).click()
+  await openChatSources(page)
   const source = page.locator('.chat-panel .source-card').filter({ hasText: 'Verifieringsritning' }).first(); await expect(source).toBeVisible()
   const conversationId = await page.getByLabel('Konversation', { exact: true }).inputValue()
   await page.getByRole('button', { name: 'Visa revisioner för Verifieringsritning', exact: true }).click()
@@ -61,6 +62,7 @@ test('PDF A → kalibrering, markering, problem och chatt → B → exakt A efte
   const b = await (await uploadB).json()
   await expect.poll(async () => (await (await request.get(`/api/v1/buildings/${building.id}/workspace`)).json()).documents[0].currentVersionId).toBe(b.versionId)
   await page.reload(); await page.getByLabel('Konversation', { exact: true }).selectOption(conversationId)
+  await openChatSources(page)
   await page.locator('.chat-panel .source-card').filter({ hasText: 'Verifieringsritning' }).first().click()
   await expect(page.locator('.wb-pdf canvas')).toBeVisible()
   await expect(page.locator('.react-pdf__Page__textContent')).toContainText('REVISION A')
@@ -78,7 +80,13 @@ test('PDF A → kalibrering, markering, problem och chatt → B → exakt A efte
   await expect.poll(async () => (await (await request.get(`/api/v1/buildings/${building.id}/workspace`)).json()).documents[0].versions.at(-1).status).toBe('failed')
   await page.getByRole('button', { name: 'Arbetsyta', exact: true }).click()
   expect((await (await request.get(`/api/v1/buildings/${building.id}/workspace`)).json()).documents[0].currentVersionId).toBe(b.versionId)
+  await openChatSources(page)
   await page.locator('.chat-panel .source-card').filter({ hasText: 'Verifieringsritning' }).first().click()
   await expect(page.locator('.react-pdf__Page__textContent')).toContainText('REVISION A')
   expect(errors).toEqual([])
 })
+
+async function openChatSources(page: Page) {
+  await expect(page.locator('.chat-message.assistant details.message-sources > summary').first()).toBeVisible()
+  for (const summary of await page.locator('.chat-message.assistant details.message-sources:not([open]) > summary').all()) await summary.click()
+}

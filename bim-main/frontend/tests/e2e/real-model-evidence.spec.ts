@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 
 // Opt-in, read-only browser check against the actual imported public model.
@@ -25,6 +25,7 @@ test('verklig DigitalHub-källa utan punkt öppnar rätt GUID utan nytt problema
   await page.goto('/')
   await expect(page.locator('.wb-model .wb-viewport-footer')).toContainText('1013', { timeout: 90_000 })
   await page.getByRole('combobox', { name: 'Konversation', exact: true }).selectOption(conversation.id)
+  await openChatSources(page)
   await page.locator('.chat-panel .source-card').filter({ hasText: source.objectId }).click()
   await expect(page.locator('.wb-model-selection')).toContainText(source.objectId)
   await expect(page.getByLabel('Sparad källrevision', { exact: true })).toHaveCount(0)
@@ -36,3 +37,8 @@ test('verklig DigitalHub-källa utan punkt öppnar rätt GUID utan nytt problema
   expect(writes).toEqual([]); expect(errors).toEqual([])
   await page.screenshot({ path: '/private/tmp/bim-d076-real-object-source.png' })
 })
+
+async function openChatSources(page: Page) {
+  await expect(page.locator('.chat-message.assistant details.message-sources > summary').first()).toBeVisible()
+  for (const summary of await page.locator('.chat-message.assistant details.message-sources:not([open]) > summary').all()) await summary.click()
+}

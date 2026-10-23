@@ -66,7 +66,7 @@ def _about_object(snapshot, reference):
                and source.get('objectId') == reference['objectId'] for source in snapshot.get('sources', []))
 
 
-def freeze_scope(session, building_id, version_ids, object_ref=None, include_notes=True, note_scope='linked'):
+def freeze_scope(session, building_id, version_ids, object_ref=None, include_notes=True, note_scope='linked', generation_map=None):
     """Read current heads once; subsequent ranking uses only these immutable copies."""
     D.required(session, Building, building_id)
     explicit_empty = version_ids == []
@@ -82,13 +82,17 @@ def freeze_scope(session, building_id, version_ids, object_ref=None, include_not
         document = D.required(session, Document, version.document_id)
         if object_ref and document.kind == 'model' and version_id != object_ref['versionId']:
             continue
-        manifest, generation_id = None, version.generation_id
+        manifest, generation_id = None, (generation_map or {}).get(version_id, version.generation_id)
         if document.kind == 'model':
-            requested_generation = object_ref.get('indexGenerationId') if object_ref else None
+            requested_generation = (generation_map or {}).get(version_id) or (object_ref.get('indexGenerationId') if object_ref else None)
             generation, manifest = model_generation(session, version, requested_generation)
             generation_id = generation.id
             if object_ref and not any(obj['id'] == object_ref['objectId'] for obj in semantic_index(manifest)['objects']):
                 raise HTTPException(404, 'Object not found in model generation')
+        elif generation_id:
+            generation = D.required(session, Generation, generation_id)
+            if generation.version_id != version_id or generation.status != 'ready':
+                raise HTTPException(422, 'Search generation does not match ready version')
         chunks = [] if document.kind == 'model' or not generation_id else [
             {'id': chunk.id, 'page': chunk.page, 'content': chunk.content}
             for chunk in session.scalars(select(Chunk).where(Chunk.generation_id == generation_id,
@@ -229,8 +233,8 @@ def rank_frozen(frozen, question, limit=6, structured_query=None):
                          'attachmentContent': 'Innehåll i filbilagor är ännu inte indexerat.'}}
 
 
-def search(session, building_id, version_ids, question, limit=6, object_ref=None, include_notes=True, note_scope='linked', structured_query=None):
+def search(session, building_id, version_ids, question, limit=6, object_ref=None, include_notes=True, note_scope='linked', structured_query=None, generation_map=None):
     if note_scope == 'auto':
         note_scope = contextual_note_scope(question, object_ref)
-    frozen = freeze_scope(session, building_id, version_ids, object_ref, include_notes, note_scope)
+    frozen = freeze_scope(session, building_id, version_ids, object_ref, include_notes, note_scope, generation_map)
     return rank_frozen(frozen, question, limit, structured_query)

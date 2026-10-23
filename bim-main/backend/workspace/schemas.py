@@ -60,7 +60,13 @@ class RevisionSource(Input):
     excerpt: str | None = None
 
 
-EvidenceSource = Source | ModelSource | RevisionSource
+class VisualSource(Input):
+    kind: Literal['visual']
+    visualContextId: str
+    excerpt: str | None = None
+
+
+EvidenceSource = Source | ModelSource | RevisionSource | VisualSource
 
 
 class ObjectRef(Input):
@@ -243,6 +249,48 @@ class MessageInput(Input):
     includeNotes: bool = True
     noteScope: Literal['auto', 'linked', 'project'] = 'linked'
     structuredQuery: StructuredQuery | None = None
+    visualContextId: str | None = Field(default=None, min_length=1, max_length=100)
+
+
+class VisualModel(Input):
+    versionId: str = Field(min_length=1, max_length=100)
+    indexGenerationId: str = Field(min_length=1, max_length=100)
+
+
+class VisualCamera(Camera):
+    projection: Literal['perspective', 'orthographic']
+    fov: float | None = Field(default=None, gt=0, lt=180)
+    scale: float | None = Field(default=None, gt=0)
+
+
+class VisualDrawing(Input):
+    versionId: str = Field(min_length=1, max_length=100)
+    indexGenerationId: str | None = Field(default=None, min_length=1, max_length=100)
+    page: int = Field(ge=1)
+    rotation: Literal[0, 90, 180, 270] = 0
+    crop: tuple[float, float, float, float]
+
+
+class VisualContextInput(Input):
+    kind: Literal['model', 'drawing']
+    captureId: str = Field(min_length=1, max_length=100)
+    capturedAt: str = Field(min_length=1, max_length=100)
+    imageDataUrl: str = Field(min_length=1, max_length=8_388_630)
+    models: list[VisualModel] = Field(default_factory=list, max_length=20)
+    camera: VisualCamera | None = None
+    filters: dict = Field(default_factory=dict)
+    selectedObject: ObjectRef | None = None
+    drawing: VisualDrawing | None = None
+
+    @model_validator(mode='after')
+    def capture_shape(self):
+        if self.kind == 'model' and (not self.models or self.camera is None or self.drawing is not None):
+            raise ValueError('Model capture requires rendered models and camera')
+        if self.kind == 'drawing' and (self.drawing is None or self.models or self.camera is not None or self.selectedObject is not None):
+            raise ValueError('Drawing capture requires only drawing metadata')
+        if len({item.versionId for item in self.models}) != len(self.models):
+            raise ValueError('Duplicate rendered model version')
+        return self
 
 
 class AttachmentReference(Input):
