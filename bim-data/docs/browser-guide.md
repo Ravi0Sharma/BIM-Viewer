@@ -55,3 +55,7 @@ Malung och SKR kan sökas i chatten efter OCR-omindexeringen; källkort märks O
 ## DigitalHub: uppdaterat sökindex, D-093
 
 DigitalHubs arkitektur, ventilation, värme och vatten/avlopp har nu strukturerade IFC-index. Ladda om arbetsytan och välj önskade modeller i chattkontexten. ”Hur många objekt finns?” räknar alla indexerade produkter i valt urval, oberoende av antalet visade källor. Alla fyra modeller ger tillsammans 13 677 versionsbundna produkter; detta är inte deduplicerade fysiska byggnadsobjekt. Original, geometri och gamla källor är bevarade. [Verifiering](../../docs/verification.md#d-093--digitalhub-index).
+
+## Alla aktiva underlag har aktuella index, D-095
+
+Ladda om appen. Samtliga 29 modeller har strukturerade IFC-index och alla sex PDF-källor har text-/OCR-index. Modellantal beräknas över hela valt modellurval före källimit. 241 101 produkter finns totalt över modellversionerna; samma fysiska objekt kan förekomma i flera discipliner. PDF:ernas 20 sidor har sökbar text, varav 16 genom OCR. Egenskapsvarningar i sex modeller kan fortfarande begränsa filter och summor. Gamla källor öppnar sina tidigare generationer. [Körbevis](../../docs/verification.md#d-095--index-för-alla-aktiva-underlag).

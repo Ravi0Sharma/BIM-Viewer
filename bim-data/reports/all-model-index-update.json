@@ -164,6 +164,140 @@
       "title": "Digital Hub — Vatten och avlopp",
       "status": "already-indexed",
       "seconds": 0.0
+    },
+    {
+      "versionId": "b2bfab08-c3e2-4f1f-8799-d465b6a0be3a",
+      "documentId": "922acdcb-3504-40ba-9742-3893bbb2bb36",
+      "buildingId": "a588109c-92d5-4c83-a053-185e6b604e1d",
+      "title": "Sixty5 — Arkitektur",
+      "status": "indexed",
+      "indexGenerationId": "06662d7a-18d0-4948-bdc6-fbfd15620177",
+      "sourceGenerationId": "632dbd3e-d5e8-4b98-a047-bc10414ff1c1",
+      "objectCount": 16784,
+      "seconds": 176.91
+    },
+    {
+      "versionId": "37956217-eb05-448b-af71-4f5c0d520d72",
+      "documentId": "ac202604-886a-422b-9e2b-8216bd39db33",
+      "buildingId": "116ce5c5-0aad-4674-8d90-18179f831940",
+      "title": "Window s01 o01",
+      "status": "indexed",
+      "indexGenerationId": "b864723d-8d1f-40c7-bfdb-11d897f258b5",
+      "sourceGenerationId": "46d84cc8-0dcf-4446-9368-0b7b3e829708",
+      "objectCount": 4,
+      "seconds": 0.09
+    },
+    {
+      "versionId": "1490a057-aec3-42ae-98ff-f6a7b88e4e69",
+      "documentId": "b732f589-63aa-4ccb-8573-ec09a79bc882",
+      "buildingId": "13bd6a46-f81a-4bc6-9c8c-b60dd6db5f64",
+      "title": "Door Leaf s02 o01",
+      "status": "indexed",
+      "indexGenerationId": "c709207c-6b79-4508-84d5-55a4028269f2",
+      "sourceGenerationId": "ec7df869-41b6-4a78-85a2-bf434418e85b",
+      "objectCount": 4,
+      "seconds": 0.09
+    },
+    {
+      "versionId": "16c857e0-976c-4047-a1da-752780e25b8b",
+      "documentId": "bb9c7bae-3205-4844-b416-761581ac0948",
+      "buildingId": "a588109c-92d5-4c83-a053-185e6b604e1d",
+      "title": "Sixty5 — El",
+      "status": "indexed",
+      "indexGenerationId": "b4d66adc-347c-4fb6-8e1a-74514dbea2c8",
+      "sourceGenerationId": "3754e9a9-1cf1-40f8-b727-1e49982e0489",
+      "objectCount": 56978,
+      "seconds": 75.61
+    },
+    {
+      "versionId": "b5fe1547-3bda-4646-aca7-073909c7e6b8",
+      "documentId": "c848bdd7-3a10-4b27-9282-bdeaeed1f1dd",
+      "buildingId": "493a51b9-2999-426c-adeb-c597c76cb216",
+      "title": "Dental Clinic — El (buildingSMART)",
+      "status": "already-indexed",
+      "seconds": 0.0
+    },
+    {
+      "versionId": "060b98af-4820-4e47-b461-2d6154c7e313",
+      "documentId": "cd1b2787-2449-4ee7-90c0-cf6812a8b68b",
+      "buildingId": "a588109c-92d5-4c83-a053-185e6b604e1d",
+      "title": "Sixty5 — Kök",
+      "status": "indexed",
+      "indexGenerationId": "8eb97acb-2b0c-44cb-b19b-7d296daa81d5",
+      "sourceGenerationId": "64a1b890-f4e0-4db1-a63b-ed6b0156ce5c",
+      "objectCount": 3117,
+      "seconds": 8.1
+    },
+    {
+      "versionId": "005fdf55-28ec-407d-a35e-69c754a35e7b",
+      "documentId": "d1f2a3a3-425c-4e79-9aeb-4821a8a6bf88",
+      "buildingId": "493a51b9-2999-426c-adeb-c597c76cb216",
+      "title": "Dental Clinic — VS (buildingSMART)",
+      "status": "already-indexed",
+      "seconds": 0.0
+    },
+    {
+      "versionId": "b3891c78-da31-448b-a6d9-d4152778d9ae",
+      "documentId": "de74304c-ee63-4274-8eb6-6f2e72ffe522",
+      "buildingId": "b5f7509f-7454-4d42-80bd-ac7f9e382025",
+      "title": "Duplex — Installationer",
+      "status": "indexed",
+      "indexGenerationId": "2404e101-481a-4d6e-b644-ac25f416dc22",
+      "sourceGenerationId": "ee47ed48-3922-4f1c-aa28-0deaf6ab0f8c",
+      "objectCount": 973,
+      "seconds": 3.09
+    },
+    {
+      "versionId": "3001c4bf-9a7c-4d24-ab14-682b86b73114",
+      "documentId": "ea6ee9d3-42e2-4e8a-8d9a-3a085a657e4c",
+      "buildingId": "b5f7509f-7454-4d42-80bd-ac7f9e382025",
+      "title": "Duplex — Arkitektur",
+      "status": "indexed",
+      "indexGenerationId": "8c96552e-ce70-42a3-a3e3-97cedd752228",
+      "sourceGenerationId": "6b0baa77-9b31-4e30-b2e1-13eb273dbc11",
+      "objectCount": 295,
+      "seconds": 0.67
+    },
+    {
+      "versionId": "6aa3c3bd-c364-4acf-a684-e3b6aa22c5cc",
+      "documentId": "eb771cb8-8afe-4f27-922a-3266d08addc4",
+      "buildingId": "caf9546c-fa0b-4784-ba9d-b45b1ce31b40",
+      "title": "Doorframe s02 o02",
+      "status": "indexed",
+      "indexGenerationId": "5876bcc6-70da-4fe0-a457-d6dc02875f84",
+      "sourceGenerationId": "b662b0b4-e4a7-466f-b47c-595ed91d5283",
+      "objectCount": 4,
+      "seconds": 0.02
+    },
+    {
+      "versionId": "1d59982b-0e4e-4af7-850c-c8396aea73f1",
+      "documentId": "ef004212-568a-4208-a0f2-17632e75e207",
+      "buildingId": "d4b719e4-884b-477a-aae5-9908ecdd01ec",
+      "title": "Window s01 o04",
+      "status": "indexed",
+      "indexGenerationId": "3905a8df-70bc-40e9-9952-84a70de06fb2",
+      "sourceGenerationId": "d2bba5ee-dd52-445f-a0ae-5ef100a2b3d8",
+      "objectCount": 4,
+      "seconds": 0.03
+    },
+    {
+      "versionId": "fa1d6d68-646c-4941-883e-6a7f91a5744d",
+      "documentId": "f0bfd6e8-67ce-43a2-8be7-da4f25854894",
+      "buildingId": "44bfa66c-bc7f-42a4-bbbb-b95e39b37a93",
+      "title": "Digital Hub — Arkitektur",
+      "status": "already-indexed",
+      "seconds": 0.0
+    },
+    {
+      "versionId": "17249510-d08e-4315-b1fa-2b0b10019c10",
+      "documentId": "fc367c25-3b9e-47c6-aebd-9c07b7b39a9b",
+      "buildingId": "628c4707-ee87-4ae0-8518-2e60ee683102",
+      "title": "Window s01 o03",
+      "status": "indexed",
+      "indexGenerationId": "a9fbf3de-1e59-4f7f-8f32-fb7c82456133",
+      "sourceGenerationId": "64170f64-3c38-4d80-8bee-d815d0c4c340",
+      "objectCount": 4,
+      "seconds": 0.01
     }
   ]
 }
