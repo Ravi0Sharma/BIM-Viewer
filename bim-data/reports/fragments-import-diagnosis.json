@@ -1,0 +1,412 @@
+{
+  "createdAt": "2026-10-23T10:12:16.879925+00:00",
+  "scope": "Bounded diagnosis of seven missing Sixty5 architecture wall geometries; source review of disposal. No production changes.",
+  "versions": {
+    "fragments": "3.6.0",
+    "webIfc": "0.0.78",
+    "three": "0.186.1"
+  },
+  "source": {
+    "modelKey": "sixty5-arc",
+    "path": "bim-data/raw/ifc-bench/9ba471a3e38b353a81a1dc9ecb4aa56d2ce0a7fa/projects/sixty5/arc.ifc",
+    "sha256": "e91ddbbd672bbde946af14631de4c732f0cf8a7cfae5dbbf06fbeab03b5c46df",
+    "hashSource": ".runtime/fragments/expected.json, independently prepared by verifier"
+  },
+  "primarySources": [
+    "https://registry.npmjs.org/@thatopen/fragments/-/fragments-3.6.0.tgz",
+    "https://registry.npmjs.org/web-ifc/-/web-ifc-0.0.78.tgz",
+    "https://github.com/ThatOpen/engine_fragment/blob/main/packages/fragments/src/Importers/IfcImporter/src/geometry/ifc-file-reader.ts"
+  ],
+  "method": {
+    "baseline": "Fresh web-ifc OpenModelFromCallback(COORDINATE_TO_ORIGIN=true), StreamMeshes only seven specified expressIDs. Read/copy index and vertex buffers before disposing each geometry.",
+    "counterfactual": "Fresh parse; DeleteLine for relations [114075,321017,322947,325851,326807] and ResetCache BEFORE first StreamMeshes. Only disposable in-memory model changed. Original IFC and original Fragments artifacts unchanged.",
+    "shellEncoding": "For nonempty counterfactual meshes, run distributed GeomsFbUtils.getShellData with default settings, threshold=0, and raw=true.",
+    "independentComparator": "Verifier IfcOpenShell: use-world-coords=True, convert-back-units=False, disable-opening-subtractions=False. Five walls have 8 vertices/12 triangles; two other walls have zero triangles."
+  },
+  "baseline": {
+    "elapsedMs": 4075.337167,
+    "peakRssBytes": 1042071552,
+    "items": [
+      {
+        "expressId": 326744,
+        "guid": "0jks0FwSrDtQFkUg4pZBba",
+        "meshes": [
+          {
+            "geometryId": 326721,
+            "vertices": 0,
+            "triangles": 0,
+            "shellTests": []
+          },
+          {
+            "geometryId": 326734,
+            "vertices": 0,
+            "triangles": 0,
+            "shellTests": []
+          }
+        ]
+      },
+      {
+        "expressId": 320954,
+        "guid": "18ByotjoLEXRTS9Fi8dbUf",
+        "meshes": [
+          {
+            "geometryId": 320931,
+            "vertices": 0,
+            "triangles": 0,
+            "shellTests": []
+          },
+          {
+            "geometryId": 320944,
+            "vertices": 0,
+            "triangles": 0,
+            "shellTests": []
+          }
+        ]
+      },
+      {
+        "expressId": 322884,
+        "guid": "3NvWdwUuHCBBpmIP2upKQO",
+        "meshes": [
+          {
+            "geometryId": 322861,
+            "vertices": 0,
+            "triangles": 0,
+            "shellTests": []
+          },
+          {
+            "geometryId": 322874,
+            "vertices": 0,
+            "triangles": 0,
+            "shellTests": []
+          }
+        ]
+      },
+      {
+        "expressId": 325788,
+        "guid": "3XN3qbTznDKRuTsDafQTwK",
+        "meshes": [
+          {
+            "geometryId": 325765,
+            "vertices": 0,
+            "triangles": 0,
+            "shellTests": []
+          },
+          {
+            "geometryId": 325778,
+            "vertices": 0,
+            "triangles": 0,
+            "shellTests": []
+          }
+        ]
+      },
+      {
+        "expressId": 114012,
+        "guid": "3hets_q3r3BxsjwoYg0OUo",
+        "meshes": [
+          {
+            "geometryId": 113989,
+            "vertices": 0,
+            "triangles": 0,
+            "shellTests": []
+          },
+          {
+            "geometryId": 114002,
+            "vertices": 0,
+            "triangles": 0,
+            "shellTests": []
+          }
+        ]
+      },
+      {
+        "expressId": 5752815,
+        "guid": "13nkT6fW0xaxdiezGUvIwL",
+        "meshes": [
+          {
+            "geometryId": 5752792,
+            "vertices": 0,
+            "triangles": 0,
+            "shellTests": []
+          },
+          {
+            "geometryId": 5752805,
+            "vertices": 0,
+            "triangles": 0,
+            "shellTests": []
+          }
+        ]
+      },
+      {
+        "expressId": 5801642,
+        "guid": "1oBW$doWgLI5mNhRoeAClm",
+        "meshes": [
+          {
+            "geometryId": 5801619,
+            "vertices": 0,
+            "triangles": 0,
+            "shellTests": []
+          },
+          {
+            "geometryId": 5801632,
+            "vertices": 0,
+            "triangles": 0,
+            "shellTests": []
+          }
+        ]
+      }
+    ]
+  },
+  "withoutVoidsBeforeFirstMesh": {
+    "elapsedMs": 4394.6253750000005,
+    "peakRssBytes": 1020739584,
+    "items": [
+      {
+        "expressId": 326744,
+        "guid": "0jks0FwSrDtQFkUg4pZBba",
+        "meshes": [
+          {
+            "geometryId": 326721,
+            "vertices": 34,
+            "triangles": 12,
+            "shellTests": [
+              {
+                "mode": "default",
+                "points": 8,
+                "profiles": 6,
+                "holes": 0
+              },
+              {
+                "mode": "threshold0",
+                "points": 8,
+                "profiles": 12,
+                "holes": 0
+              },
+              {
+                "mode": "raw",
+                "points": 8,
+                "profiles": 12,
+                "holes": 0
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "expressId": 320954,
+        "guid": "18ByotjoLEXRTS9Fi8dbUf",
+        "meshes": [
+          {
+            "geometryId": 320931,
+            "vertices": 34,
+            "triangles": 12,
+            "shellTests": [
+              {
+                "mode": "default",
+                "points": 8,
+                "profiles": 6,
+                "holes": 0
+              },
+              {
+                "mode": "threshold0",
+                "points": 8,
+                "profiles": 12,
+                "holes": 0
+              },
+              {
+                "mode": "raw",
+                "points": 8,
+                "profiles": 12,
+                "holes": 0
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "expressId": 322884,
+        "guid": "3NvWdwUuHCBBpmIP2upKQO",
+        "meshes": [
+          {
+            "geometryId": 322861,
+            "vertices": 34,
+            "triangles": 12,
+            "shellTests": [
+              {
+                "mode": "default",
+                "points": 8,
+                "profiles": 6,
+                "holes": 0
+              },
+              {
+                "mode": "threshold0",
+                "points": 8,
+                "profiles": 12,
+                "holes": 0
+              },
+              {
+                "mode": "raw",
+                "points": 8,
+                "profiles": 12,
+                "holes": 0
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "expressId": 325788,
+        "guid": "3XN3qbTznDKRuTsDafQTwK",
+        "meshes": [
+          {
+            "geometryId": 325765,
+            "vertices": 34,
+            "triangles": 12,
+            "shellTests": [
+              {
+                "mode": "default",
+                "points": 8,
+                "profiles": 6,
+                "holes": 0
+              },
+              {
+                "mode": "threshold0",
+                "points": 8,
+                "profiles": 12,
+                "holes": 0
+              },
+              {
+                "mode": "raw",
+                "points": 8,
+                "profiles": 12,
+                "holes": 0
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "expressId": 114012,
+        "guid": "3hets_q3r3BxsjwoYg0OUo",
+        "meshes": [
+          {
+            "geometryId": 113989,
+            "vertices": 34,
+            "triangles": 12,
+            "shellTests": [
+              {
+                "mode": "default",
+                "points": 8,
+                "profiles": 6,
+                "holes": 0
+              },
+              {
+                "mode": "threshold0",
+                "points": 8,
+                "profiles": 12,
+                "holes": 0
+              },
+              {
+                "mode": "raw",
+                "points": 8,
+                "profiles": 12,
+                "holes": 0
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "expressId": 5752815,
+        "guid": "13nkT6fW0xaxdiezGUvIwL",
+        "meshes": [
+          {
+            "geometryId": 5752792,
+            "vertices": 0,
+            "triangles": 0,
+            "shellTests": []
+          },
+          {
+            "geometryId": 5752805,
+            "vertices": 0,
+            "triangles": 0,
+            "shellTests": []
+          }
+        ]
+      },
+      {
+        "expressId": 5801642,
+        "guid": "1oBW$doWgLI5mNhRoeAClm",
+        "meshes": [
+          {
+            "geometryId": 5801619,
+            "vertices": 0,
+            "triangles": 0,
+            "shellTests": []
+          },
+          {
+            "geometryId": 5801632,
+            "vertices": 0,
+            "triangles": 0,
+            "shellTests": []
+          }
+        ]
+      }
+    ]
+  },
+  "finding": {
+    "status": "localized-to-web-ifc-opening-subtraction",
+    "detail": "All five comparator-visible walls produce zero triangles in direct web-ifc, before Fragments shell encoding. Removing their IFC void relations before first triangulation produces 34 vertices/12 triangles each. Default Fragments shell encoding then succeeds with six profiles; raw/threshold=0 produce twelve.",
+    "booleanAmbiguity": "This is a pipeline geometry discrepancy, not an established missing physical wall. For #326744, original body profile is approximately 2619.999999 by 10 mm, extruded 3905 mm. Opening #326804 contains approximately 2670 by 4274.219780 mm profiles extruded 35 mm in opposite directions. It appears able to cover the whole thin body. IfcOpenShell retains a body with matching full bounds despite enabled opening subtraction. Physical correctness was not independently established.",
+    "otherWalls": "The two fake-wall GUIDs produce zero triangles in both original pipelines; their void relations were not changed in the counterfactual.",
+    "settingsConclusion": "Fragments threshold/raw encoding changes cannot recover triangles absent from web-ifc. No tolerance setting was changed or verified to resolve this discrepancy.",
+    "fallbackConclusion": "The distributed API supports geometry representations from BufferGeometry and edit requests. Exact IfcOpenShell geometry injection is technically plausible but was not implemented or tested. Blindly injecting the pre-subtraction body could undo a valid full opening; establish intended boolean result first."
+  },
+  "disposalSourceReview": {
+    "status": "no-proven-retention-cause",
+    "verifiedPaths": [
+      "Normal disposal removes model registry entry, requests worker deletion, removes object, deletes tile geometries and model materials, and disposes alignment/grid data.",
+      "Last model on a worker decrements its count to zero and terminates that worker.",
+      "Response handlers delete their entries when a response arrives; per-model view sequence maps clear on model removal; empty scenes drain queued tile requests."
+    ],
+    "unprovenConcerns": [
+      "Worker teardown removes the MessagePort reference and terminates the worker, but does not explicitly call MessagePort.close or clear its onmessage callback.",
+      "Pending RPC handlers are not explicitly rejected or cleared at worker termination; normal successful/error responses remove them."
+    ],
+    "limitation": "Source review alone cannot attribute renderer-process RSS growth to a retained object or establish a leak. Root runtime plateau experiment was still in progress; no threshold or runtime result is changed by this report."
+  },
+  "evidence": [
+    {
+      "path": "bim-data/experiments/fragments/inspect_missing.mjs",
+      "sha256": "b55fb8163f24eb390f138fe4b3c31b05e79bea12b3e01a2097439f9314367621"
+    },
+    {
+      "path": ".runtime/fragments/missing-walls-webifc.json",
+      "sha256": "e630b739bcf70c1626273be1652efe995a22935937d9adf9b194c28c3da93d76"
+    },
+    {
+      "path": ".runtime/fragments/missing-walls-webifc-without-voids.json",
+      "sha256": "5c5dcac0aa6c26640688df54639aaacae40e0b706f50ec3c9d452b7bda28da42"
+    },
+    {
+      "path": "bim-data/experiments/fragments/node_modules/@thatopen/fragments/dist/Importers/IfcImporter/src/geometry/ifc-file-reader.mjs",
+      "sha256": "0d673ac2136ee0612299a9b1bb6eeab1a8c75ec0c2d9934e9008b9ad279e2fa0"
+    },
+    {
+      "path": "bim-data/experiments/fragments/node_modules/@thatopen/fragments/dist/FragmentsModels/src/model/data-manager.mjs",
+      "sha256": "938375aa6858e2dc5964b2b61c26f0c587a89a46c5d8c162bb066545e335fce7"
+    },
+    {
+      "path": "bim-data/experiments/fragments/node_modules/@thatopen/fragments/dist/FragmentsModels/src/multithreading/threads-data.mjs",
+      "sha256": "81eb9d9a234eea9b3815b193d891e0696348ed90b9c844a7200427ec414b145b"
+    },
+    {
+      "path": "bim-data/experiments/fragments/node_modules/@thatopen/fragments/dist/FragmentsModels/src/multithreading/connection-handlers.mjs",
+      "sha256": "c59d9fdfb3b0602488d6bd4756c5813509a79f1a039b8a6e2788d78236be6b17"
+    }
+  ],
+  "notRun": [
+    "No full reconversion after diagnosis.",
+    "No tolerance sweep.",
+    "No exact-geometry injection.",
+    "No runtime memory-attribution experiment by this agent."
+  ]
+}

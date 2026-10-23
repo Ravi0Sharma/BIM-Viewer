@@ -1,0 +1,223 @@
+{
+  "createdAt": "2026-10-23T10:53:14.326Z",
+  "artifactSha256": "96bffebc301f51e2df83f1ada2b9074ffe1b8e9b9e4ab4f5afdae2add786c0a5",
+  "method": "Playwright fulfills only digital_hub-arc.frag with six-object bridge artifact; existing measured viewer code unchanged.",
+  "errors": [],
+  "load": {
+    "id": "digital_hub-arc",
+    "bytes": 36023,
+    "fetchMs": 7.400000095367432,
+    "setupMs": 154.20000004768372,
+    "readyMs": 286.80000019073486,
+    "geometryCount": 6,
+    "coordinates": [
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "box": [
+      24.95639170867952,
+      -0.23450096186668612,
+      -54.74997684805391,
+      32.08001281946272,
+      3.8899999856948853,
+      -16.402338804812494
+    ],
+    "ids": [
+      "digital_hub-arc"
+    ],
+    "registryIds": [
+      "digital_hub-arc"
+    ],
+    "tiles": [
+      {
+        "id": "digital_hub-arc",
+        "count": 6,
+        "residentItems": 6
+      }
+    ],
+    "renderer": {
+      "geometries": 6,
+      "textures": 0,
+      "calls": 6,
+      "triangles": 3484
+    },
+    "maxHeartbeatGapMs": 101.10000014305115,
+    "errors": []
+  },
+  "readback": {
+    "key": "bridge",
+    "id": "digital_hub-arc",
+    "guids": [
+      "0jks0FwSrDtQFkUg4pZBba",
+      "18ByotjoLEXRTS9Fi8dbUf",
+      "3NvWdwUuHCBBpmIP2upKQO",
+      "3XN3qbTznDKRuTsDafQTwK",
+      "3hets_q3r3BxsjwoYg0OUo",
+      "14kK71eAf9rB9EcRWJPn5K"
+    ],
+    "geometryCount": 6,
+    "samples": [
+      {
+        "guid": "0jks0FwSrDtQFkUg4pZBba",
+        "localId": 326744,
+        "bounds": [
+          32.070011819445796,
+          -0.014999985694885254,
+          -50.99997684805391,
+          32.08001181922228,
+          3.8899999856948853,
+          -48.37997696249483
+        ],
+        "vertices": 36,
+        "triangles": 12
+      },
+      {
+        "guid": "18ByotjoLEXRTS9Fi8dbUf",
+        "localId": 320954,
+        "bounds": [
+          32.070011819445796,
+          -0.014999985694885254,
+          -28.499976848053905,
+          32.08001181922228,
+          3.8899999856948853,
+          -25.879976962494823
+        ],
+        "vertices": 36,
+        "triangles": 12
+      },
+      {
+        "guid": "3NvWdwUuHCBBpmIP2upKQO",
+        "localId": 322884,
+        "bounds": [
+          32.070011819445796,
+          -0.014999985694885254,
+          -35.99997684805391,
+          32.08001181922228,
+          3.8899999856948853,
+          -33.37997696249483
+        ],
+        "vertices": 36,
+        "triangles": 12
+      },
+      {
+        "guid": "3XN3qbTznDKRuTsDafQTwK",
+        "localId": 325788,
+        "bounds": [
+          32.070011819445796,
+          -0.014999985694885254,
+          -54.74997684805391,
+          32.08001181922228,
+          3.8899999856948853,
+          -52.12997696249483
+        ],
+        "vertices": 36,
+        "triangles": 12
+      },
+      {
+        "guid": "3hets_q3r3BxsjwoYg0OUo",
+        "localId": 114012,
+        "bounds": [
+          32.070011819445796,
+          -0.014999985694885254,
+          -43.49997684805391,
+          32.08001181922228,
+          3.8899999856948853,
+          -40.87997696249483
+        ],
+        "vertices": 36,
+        "triangles": 12
+      },
+      {
+        "guid": "14kK71eAf9rB9EcRWJPn5K",
+        "localId": 122902,
+        "bounds": [
+          24.95639170867952,
+          -0.2345000081923697,
+          -16.528533803434435,
+          25.443517701454482,
+          1.0955000347229746,
+          -16.402339803190294
+        ],
+        "vertices": 10272,
+        "triangles": 3424
+      }
+    ]
+  },
+  "identityPassed": true,
+  "samples": [
+    {
+      "guid": "0jks0FwSrDtQFkUg4pZBba",
+      "maxBoundsDeltaMetres": 5.649609136071376e-8,
+      "triangles": 12,
+      "expectedTriangles": 12,
+      "passed": true
+    },
+    {
+      "guid": "18ByotjoLEXRTS9Fi8dbUf",
+      "maxBoundsDeltaMetres": 5.649609491342744e-8,
+      "triangles": 12,
+      "expectedTriangles": 12,
+      "passed": true
+    },
+    {
+      "guid": "3NvWdwUuHCBBpmIP2upKQO",
+      "maxBoundsDeltaMetres": 5.649609136071376e-8,
+      "triangles": 12,
+      "expectedTriangles": 12,
+      "passed": true
+    },
+    {
+      "guid": "3XN3qbTznDKRuTsDafQTwK",
+      "maxBoundsDeltaMetres": 5.649609136071376e-8,
+      "triangles": 12,
+      "expectedTriangles": 12,
+      "passed": true
+    },
+    {
+      "guid": "3hets_q3r3BxsjwoYg0OUo",
+      "maxBoundsDeltaMetres": 5.649609136071376e-8,
+      "triangles": 12,
+      "expectedTriangles": 12,
+      "passed": true
+    },
+    {
+      "guid": "14kK71eAf9rB9EcRWJPn5K",
+      "maxBoundsDeltaMetres": 3.2573254671319773e-7,
+      "triangles": 3424,
+      "expectedTriangles": 3424,
+      "passed": true
+    }
+  ],
+  "pick": {
+    "modelId": "digital_hub-arc",
+    "localId": 114012,
+    "guid": "3hets_q3r3BxsjwoYg0OUo",
+    "point": [
+      32.08001181922228,
+      0.585232713426997,
+      -42.68801537726567
+    ],
+    "distance": 59.64974732923588
+  },
+  "cleared": {
+    "ids": [],
+    "registryIds": [],
+    "tiles": [],
+    "renderer": {
+      "geometries": 0,
+      "textures": 0,
+      "calls": 6,
+      "triangles": 3484
+    },
+    "maxHeartbeatGapMs": 101.10000014305115,
+    "errors": []
+  },
+  "passed": true
+}

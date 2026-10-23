@@ -1,0 +1,346 @@
+{
+  "createdAt": "2026-10-23T10:16:07.092Z",
+  "artifact": ".runtime/fragments/bridge.frag",
+  "expected": ".runtime/fragments/bridge-expected.json",
+  "method": "Public EditUtils.newModel/solveIds/edit plus GeomsFbUtils.representationFromGeometry threshold=0; Float32 local positions and Float64 center transforms. Readback computes world bounds and compares every ordered triangle corner from decoded shell points/indices to the original input mesh indices/positions. Vertex renumbering is allowed; triangle/corner order and winding must match.",
+  "scope": "Six actual IfcOpenShell meshes; proves bounded mesh transport. Five walls differ between geometry pipelines; this does not establish which Boolean interpretation describes physical truth. No full adapter or full-model test.",
+  "verificationOnly": true,
+  "settings": {
+    "threshold": 0,
+    "precision": 1000000,
+    "normalPrecision": 10000000,
+    "planePrecision": 1000,
+    "faceThreshold": 0.6,
+    "forceTransparentSpaces": true
+  },
+  "outputBytes": 36023,
+  "outputSha256": "96bffebc301f51e2df83f1ada2b9074ffe1b8e9b9e4ab4f5afdae2add786c0a5",
+  "seconds": 0.03188104200000003,
+  "guidCount": 6,
+  "samples": 6,
+  "representations": 6,
+  "toleranceMetres": 1e-05,
+  "passed": true,
+  "items": [
+    {
+      "guid": "0jks0FwSrDtQFkUg4pZBba",
+      "expressId": 326744,
+      "bounds": [
+        32.070011819445796,
+        -0.014999985694885254,
+        -50.99997684805391,
+        32.08001181922228,
+        3.8899999856948853,
+        -48.37997696249483
+      ],
+      "maxBoundsDeltaMetres": 5.649609136071376e-08,
+      "triangles": 12,
+      "expectedTriangles": 12,
+      "rawTriangleStructureMatches": true,
+      "triangleCornerComparisons": 36,
+      "cornerMismatchCount": 0,
+      "maxWorldTriangleCornerDeltaMetres": 5.649609136071376e-08,
+      "maxWorldTriangleCornerDistanceMetres": 5.827904931385302e-08,
+      "triangleGeometryPassed": true,
+      "passed": true
+    },
+    {
+      "guid": "18ByotjoLEXRTS9Fi8dbUf",
+      "expressId": 320954,
+      "bounds": [
+        32.070011819445796,
+        -0.014999985694885254,
+        -28.499976848053905,
+        32.08001181922228,
+        3.8899999856948853,
+        -25.879976962494823
+      ],
+      "maxBoundsDeltaMetres": 5.649609491342744e-08,
+      "triangles": 12,
+      "expectedTriangles": 12,
+      "rawTriangleStructureMatches": true,
+      "triangleCornerComparisons": 36,
+      "cornerMismatchCount": 0,
+      "maxWorldTriangleCornerDeltaMetres": 5.649609491342744e-08,
+      "maxWorldTriangleCornerDistanceMetres": 5.827905275126833e-08,
+      "triangleGeometryPassed": true,
+      "passed": true
+    },
+    {
+      "guid": "3NvWdwUuHCBBpmIP2upKQO",
+      "expressId": 322884,
+      "bounds": [
+        32.070011819445796,
+        -0.014999985694885254,
+        -35.99997684805391,
+        32.08001181922228,
+        3.8899999856948853,
+        -33.37997696249483
+      ],
+      "maxBoundsDeltaMetres": 5.649609136071376e-08,
+      "triangles": 12,
+      "expectedTriangles": 12,
+      "rawTriangleStructureMatches": true,
+      "triangleCornerComparisons": 36,
+      "cornerMismatchCount": 0,
+      "maxWorldTriangleCornerDeltaMetres": 5.649609136071376e-08,
+      "maxWorldTriangleCornerDistanceMetres": 5.827904931385302e-08,
+      "triangleGeometryPassed": true,
+      "passed": true
+    },
+    {
+      "guid": "3XN3qbTznDKRuTsDafQTwK",
+      "expressId": 325788,
+      "bounds": [
+        32.070011819445796,
+        -0.014999985694885254,
+        -54.74997684805391,
+        32.08001181922228,
+        3.8899999856948853,
+        -52.12997696249483
+      ],
+      "maxBoundsDeltaMetres": 5.649609136071376e-08,
+      "triangles": 12,
+      "expectedTriangles": 12,
+      "rawTriangleStructureMatches": true,
+      "triangleCornerComparisons": 36,
+      "cornerMismatchCount": 0,
+      "maxWorldTriangleCornerDeltaMetres": 5.649609136071376e-08,
+      "maxWorldTriangleCornerDistanceMetres": 5.827904931385302e-08,
+      "triangleGeometryPassed": true,
+      "passed": true
+    },
+    {
+      "guid": "3hets_q3r3BxsjwoYg0OUo",
+      "expressId": 114012,
+      "bounds": [
+        32.070011819445796,
+        -0.014999985694885254,
+        -43.49997684805391,
+        32.08001181922228,
+        3.8899999856948853,
+        -40.87997696249483
+      ],
+      "maxBoundsDeltaMetres": 5.649609136071376e-08,
+      "triangles": 12,
+      "expectedTriangles": 12,
+      "rawTriangleStructureMatches": true,
+      "triangleCornerComparisons": 36,
+      "cornerMismatchCount": 0,
+      "maxWorldTriangleCornerDeltaMetres": 5.649609136071376e-08,
+      "maxWorldTriangleCornerDistanceMetres": 5.827904931385302e-08,
+      "triangleGeometryPassed": true,
+      "passed": true
+    },
+    {
+      "guid": "14kK71eAf9rB9EcRWJPn5K",
+      "expressId": 122902,
+      "bounds": [
+        24.95639170867952,
+        -0.2345000081923697,
+        -16.528533803434435,
+        25.443517701454482,
+        1.0955000347229746,
+        -16.402339803190294
+      ],
+      "maxBoundsDeltaMetres": 3.2573254671319773e-07,
+      "triangles": 3424,
+      "expectedTriangles": 3424,
+      "rawTriangleStructureMatches": true,
+      "triangleCornerComparisons": 10272,
+      "cornerMismatchCount": 0,
+      "maxWorldTriangleCornerDeltaMetres": 4.988027973995557e-07,
+      "maxWorldTriangleCornerDistanceMetres": 7.409607905199143e-07,
+      "triangleGeometryPassed": true,
+      "passed": true
+    }
+  ],
+  "originalGenerationSeconds": 0.06919308300000006,
+  "sourceGeometry": {
+    "createdAt": "2026-10-23T10:14:02.615021+00:00",
+    "seconds": 11.83811187488027,
+    "ifcopenshellVersion": "0.9.0.post1",
+    "coordinateFrame": "IFC engineering Y-up metres; (x,y,z)->(x,z,-y)",
+    "method": "Six create_shape(use-world-coords=true) meshes, local positions centered before Float32 conversion; no web-ifc geometry.",
+    "items": [
+      {
+        "sourceKey": "sixty5-arc",
+        "sourcePath": "bim-data/raw/ifc-bench/9ba471a3e38b353a81a1dc9ecb4aa56d2ce0a7fa/projects/sixty5/arc.ifc",
+        "originalSha256": "e91ddbbd672bbde946af14631de4c732f0cf8a7cfae5dbbf06fbeab03b5c46df",
+        "versionId": "b2bfab08-c3e2-4f1f-8799-d465b6a0be3a",
+        "generationId": "06662d7a-18d0-4948-bdc6-fbfd15620177",
+        "guid": "0jks0FwSrDtQFkUg4pZBba",
+        "expressId": 326744,
+        "category": "IFCWALLSTANDARDCASE",
+        "name": "31-dd-wand tbv buitenkozijnen",
+        "bounds": [
+          32.07001181916808,
+          -0.015,
+          -50.99997690455,
+          32.0800118195,
+          3.89,
+          -48.37997690599874
+        ],
+        "center": [
+          32.07501181933404,
+          1.9375,
+          -49.68997690527437
+        ],
+        "vertexCount": 8,
+        "triangleCount": 12,
+        "worldPositionSha256": "ca702894a6c636d240538e4b666fbb4e2461d9e31438459089ae6916e1000db1",
+        "triangleIndexSha256": "949521e025aae5a9f00663b03897e4292f4055370993b6ed154afbb1f3e5421b"
+      },
+      {
+        "sourceKey": "sixty5-arc",
+        "sourcePath": "bim-data/raw/ifc-bench/9ba471a3e38b353a81a1dc9ecb4aa56d2ce0a7fa/projects/sixty5/arc.ifc",
+        "originalSha256": "e91ddbbd672bbde946af14631de4c732f0cf8a7cfae5dbbf06fbeab03b5c46df",
+        "versionId": "b2bfab08-c3e2-4f1f-8799-d465b6a0be3a",
+        "generationId": "06662d7a-18d0-4948-bdc6-fbfd15620177",
+        "guid": "18ByotjoLEXRTS9Fi8dbUf",
+        "expressId": 320954,
+        "category": "IFCWALLSTANDARDCASE",
+        "name": "31-dd-wand tbv buitenkozijnen",
+        "bounds": [
+          32.07001181916808,
+          -0.015,
+          -28.49997690455,
+          32.0800118195,
+          3.89,
+          -25.87997690599873
+        ],
+        "center": [
+          32.07501181933404,
+          1.9375,
+          -27.189976905274364
+        ],
+        "vertexCount": 8,
+        "triangleCount": 12,
+        "worldPositionSha256": "4874e3879b912c3ca9afb31e361f41e9287267110e46aeb375128349db968244",
+        "triangleIndexSha256": "949521e025aae5a9f00663b03897e4292f4055370993b6ed154afbb1f3e5421b"
+      },
+      {
+        "sourceKey": "sixty5-arc",
+        "sourcePath": "bim-data/raw/ifc-bench/9ba471a3e38b353a81a1dc9ecb4aa56d2ce0a7fa/projects/sixty5/arc.ifc",
+        "originalSha256": "e91ddbbd672bbde946af14631de4c732f0cf8a7cfae5dbbf06fbeab03b5c46df",
+        "versionId": "b2bfab08-c3e2-4f1f-8799-d465b6a0be3a",
+        "generationId": "06662d7a-18d0-4948-bdc6-fbfd15620177",
+        "guid": "3NvWdwUuHCBBpmIP2upKQO",
+        "expressId": 322884,
+        "category": "IFCWALLSTANDARDCASE",
+        "name": "31-dd-wand tbv buitenkozijnen",
+        "bounds": [
+          32.07001181916808,
+          -0.015,
+          -35.99997690455,
+          32.0800118195,
+          3.89,
+          -33.37997690599874
+        ],
+        "center": [
+          32.07501181933404,
+          1.9375,
+          -34.68997690527437
+        ],
+        "vertexCount": 8,
+        "triangleCount": 12,
+        "worldPositionSha256": "b12365f5b3bd14e9368875d054a40a5197a4b8a26629113e9d41d8dd007fb773",
+        "triangleIndexSha256": "949521e025aae5a9f00663b03897e4292f4055370993b6ed154afbb1f3e5421b"
+      },
+      {
+        "sourceKey": "sixty5-arc",
+        "sourcePath": "bim-data/raw/ifc-bench/9ba471a3e38b353a81a1dc9ecb4aa56d2ce0a7fa/projects/sixty5/arc.ifc",
+        "originalSha256": "e91ddbbd672bbde946af14631de4c732f0cf8a7cfae5dbbf06fbeab03b5c46df",
+        "versionId": "b2bfab08-c3e2-4f1f-8799-d465b6a0be3a",
+        "generationId": "06662d7a-18d0-4948-bdc6-fbfd15620177",
+        "guid": "3XN3qbTznDKRuTsDafQTwK",
+        "expressId": 325788,
+        "category": "IFCWALLSTANDARDCASE",
+        "name": "31-dd-wand tbv buitenkozijnen",
+        "bounds": [
+          32.07001181916808,
+          -0.015,
+          -54.74997690455,
+          32.0800118195,
+          3.89,
+          -52.12997690599874
+        ],
+        "center": [
+          32.07501181933404,
+          1.9375,
+          -53.43997690527437
+        ],
+        "vertexCount": 8,
+        "triangleCount": 12,
+        "worldPositionSha256": "6683a662eb9568cf80307a69707ac0675ceda1c0c91f6a011704c672b3fb169c",
+        "triangleIndexSha256": "949521e025aae5a9f00663b03897e4292f4055370993b6ed154afbb1f3e5421b"
+      },
+      {
+        "sourceKey": "sixty5-arc",
+        "sourcePath": "bim-data/raw/ifc-bench/9ba471a3e38b353a81a1dc9ecb4aa56d2ce0a7fa/projects/sixty5/arc.ifc",
+        "originalSha256": "e91ddbbd672bbde946af14631de4c732f0cf8a7cfae5dbbf06fbeab03b5c46df",
+        "versionId": "b2bfab08-c3e2-4f1f-8799-d465b6a0be3a",
+        "generationId": "06662d7a-18d0-4948-bdc6-fbfd15620177",
+        "guid": "3hets_q3r3BxsjwoYg0OUo",
+        "expressId": 114012,
+        "category": "IFCWALLSTANDARDCASE",
+        "name": "31-dd-wand tbv buitenkozijnen",
+        "bounds": [
+          32.07001181916808,
+          -0.015,
+          -43.49997690455,
+          32.0800118195,
+          3.89,
+          -40.87997690599874
+        ],
+        "center": [
+          32.07501181933404,
+          1.9375,
+          -42.18997690527437
+        ],
+        "vertexCount": 8,
+        "triangleCount": 12,
+        "worldPositionSha256": "1ce852b3c6a38590cb8ba9522e6adcd85e6071e9bcb059c9d56b983c1cf18ce4",
+        "triangleIndexSha256": "949521e025aae5a9f00663b03897e4292f4055370993b6ed154afbb1f3e5421b"
+      },
+      {
+        "sourceKey": "digital_hub-plumbing",
+        "sourcePath": "bim-data/raw/ifc-bench/9ba471a3e38b353a81a1dc9ecb4aa56d2ce0a7fa/projects/digital_hub/plumbing.ifc",
+        "originalSha256": "0b1d6b0abd8d4cc3f5f798c7581bed2b39b40110ba6348d5470bbef646cfed79",
+        "versionId": "0d09d08c-a2be-4c77-883b-9f2f076ffc7e",
+        "generationId": "1087c4e7-1d4e-4788-aa91-8b5bab9799fd",
+        "guid": "14kK71eAf9rB9EcRWJPn5K",
+        "expressId": 122902,
+        "category": "IFCSANITARYTERMINAL",
+        "name": "Viega Eco-Waschtisch-Element, 1130x490 Viega 670986 #33o1lvo#:Standard:7343795",
+        "bounds": [
+          24.956392034412065,
+          -0.2345,
+          -16.528534126054403,
+          25.443517375721935,
+          1.0955000265306047,
+          -16.402339480570326
+        ],
+        "center": [
+          25.199954705067,
+          0.4305000132653024,
+          -16.465436803312365
+        ],
+        "vertexCount": 1708,
+        "triangleCount": 3424,
+        "worldPositionSha256": "fe6ba811a75c280b6deec4c1971317762bbbb2e5aff612ad7f0a60b61fc1492e",
+        "triangleIndexSha256": "6e5d2988dce5f753e2c1e0d7010404e6edcdbdaecdd76f306fafbb755393e8eb"
+      }
+    ]
+  },
+  "scripts": [
+    "bim-data/experiments/fragments/mesh_bridge.py",
+    "bim-data/experiments/fragments/bridge.mjs"
+  ],
+  "versions": {
+    "fragments": "3.6.0",
+    "three": "0.186.1",
+    "webIfc": "0.0.78",
+    "node": "v25.2.1"
+  }
+}
