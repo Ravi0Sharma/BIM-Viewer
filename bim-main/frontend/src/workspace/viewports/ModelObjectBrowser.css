@@ -1,0 +1,10 @@
+.wb-object-browser > strong,
+.wb-object-browser > input,
+.wb-object-browser > .wb-object-count,
+.wb-object-browser > .wb-object-pages { flex-shrink: 0; }
+.wb-object-browser > .wb-object-count { margin: 0; font-size: 10px; color: #626979; }
+.wb-object-browser > .wb-object-results { min-height: 0; overflow: auto; }
+.wb-object-browser button span { min-width: 0; overflow-wrap: anywhere; }
+.wb-object-guid { font-family: monospace; }
+.wb-object-pages { display: flex; align-items: center; justify-content: space-between; gap: 4px; font-size: 10px; }
+.wb-object-pages button { min-width: 32px; }

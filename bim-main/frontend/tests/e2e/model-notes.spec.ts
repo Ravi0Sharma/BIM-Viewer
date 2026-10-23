@@ -113,13 +113,18 @@ test('modellanteckningar visar linjer, filtreras och öppnar sparat problem', as
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy()
   await page.screenshot({ path: '/private/tmp/bim-compact-overview.png', fullPage: true })
 
-  const floor = page.getByRole('combobox', { name: 'Anteckningar per våningsplan', exact: true })
+  const floor = page.getByRole('combobox', { name: 'Modellens våningsplan', exact: true })
   const discipline = page.getByRole('combobox', { name: 'Anteckningar per disciplin', exact: true })
   const status = page.getByRole('combobox', { name: 'Anteckningar per status', exact: true })
-  await floor.selectOption(placed[0].object.levelId!)
+  const selectFloor = async (id: string) => {
+    const value = await floor.locator('option').evaluateAll((options, id) => options.map(option => (option as HTMLOptionElement).value).find(value => { try { return JSON.parse(value)[2] === id } catch { return false } }), id)
+    expect(value).toBeTruthy()
+    await floor.selectOption(value!)
+  }
+  await selectFloor(placed[0].object.levelId!)
   await expect(notes).toHaveCount(1)
   await expect(page.getByRole('button', { name: `Öppna anteckning: ${placed[0].title}`, exact: true })).toBeVisible()
-  await floor.selectOption(upperFloor.id)
+  await selectFloor(upperFloor.id)
   await expect(notes).toHaveCount(1)
   await expect(page.getByRole('button', { name: `Öppna anteckning: ${placed[1].title}`, exact: true })).toBeVisible()
   await floor.selectOption('')
