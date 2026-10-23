@@ -40,6 +40,34 @@ async function place(page: Page) {
   await expect(page.getByRole('toolbar', { name: 'Gångläge', exact: true })).toBeVisible()
 }
 
+test('placement stays compact and requires floor confirmation before starting', async ({ page }) => {
+  const errors = await harness(page); const initial = await state(page)
+  await page.getByRole('button', { name: 'Gå i modellen', exact: true }).click()
+  const panel = page.getByRole('region', { name: 'Välj startplats', exact: true })
+  await expect(panel.getByText('Klicka på ett golv i modellen.')).toBeVisible()
+  await expect(panel.getByRole('button', { name: 'Starta här', exact: true })).toHaveCount(0)
+  expect((await panel.boundingBox())!.height).toBeLessThan(150)
+  expect(await panel.evaluate(node => getComputedStyle(node).fontFamily)).not.toContain('Tektur')
+  await page.screenshot({ path: '/private/tmp/bim-walk-placement-desktop.png' })
+  await chooseFloor(page)
+  const confirm = panel.getByRole('checkbox')
+  await confirm.uncheck()
+  await expect(panel.getByRole('button', { name: 'Starta här', exact: true })).toBeDisabled()
+  await confirm.check()
+  await expect(panel.getByRole('button', { name: 'Starta här', exact: true })).toBeEnabled()
+  await expect(panel.getByRole('status')).toContainText('Entrégolv')
+  await page.screenshot({ path: '/private/tmp/bim-walk-placement-selected.png' })
+  await page.setViewportSize({ width: 390, height: 844 })
+  const bounds = (await panel.boundingBox())!
+  expect(bounds.x).toBeGreaterThanOrEqual(0); expect(bounds.x + bounds.width).toBeLessThanOrEqual(390)
+  await page.screenshot({ path: '/private/tmp/bim-walk-placement-mobile.png' })
+  await panel.getByRole('button', { name: 'Avbryt', exact: true }).click()
+  await expect(panel).toHaveCount(0)
+  expect(await state(page)).toEqual(initial)
+  expect(await page.evaluate(async () => (await import('/tests/e2e/walkHarness.tsx')).picked.length)).toBe(0)
+  expect(errors).toEqual([])
+})
+
 test('W0: plansnapshot restores full state and canvas on success and failure', async ({ page }) => {
   const errors = await harness(page)
   const result = await page.evaluate(async () => {
