@@ -10,7 +10,8 @@ WORKDIR /app/backend
 RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 libgl1 tesseract-ocr tesseract-ocr-swe tesseract-ocr-eng \
     && rm -rf /var/lib/apt/lists/*
 COPY backend/requirements-workspace.txt ./requirements-workspace.txt
-RUN pip install --no-cache-dir -r requirements-workspace.txt
+COPY backend/requirements-workspace-observability.txt ./requirements-workspace-observability.txt
+RUN pip install --no-cache-dir -r requirements-workspace-observability.txt
 COPY backend/workspace/ ./workspace/
 COPY --from=frontend /app/frontend/dist /app/frontend/dist
 RUN useradd --uid 10001 --create-home bim && mkdir -p /data && chown bim:bim /data

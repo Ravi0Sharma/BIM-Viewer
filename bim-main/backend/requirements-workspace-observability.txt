@@ -1,0 +1,3 @@
+# Optional, explicit external metadata export; base runtime needs no account/SDK.
+-r requirements-workspace.txt
+langfuse==4.18.0
