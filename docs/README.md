@@ -1,13 +1,29 @@
 # Projektdokumentation
 
+[Langfuse, D-115](langfuse.md): installerad backendintegration, aktivering, token/kostnad och granskade kvalitetspoäng. Export kräver projektnycklar; [körbevis](verification.md#d-115--langfuse).
+
+D-114 tillför frysta modell-/PDF-bilder i chatten; se [aktuellt bildkontrakt](visual-chat.md). Äldre beskrivningar av text-only-chatten nedan gäller flödet utan bifogad bild.
+
+[Sammanhörande testkällor, D-112](correlated-test-sources.md): IFC, planritningar och övriga handlingar från samma byggnad. [Testplanen](cross-document-test-plan.md) skiljer textsamband och geometrisk matchning. [Mercellanalysen](mercell-value.md) beskriver värdet av nordiska upphandlingshandlingar samt åtkomst och återanvändning. Research och planering; inga nya appresultat godkänns genom dokumentationen.
+
+[Visuell BIM-chatt, D-114](visual-chat.md): fryst 3D-/PDF-bild, renare svar, avgränsad verktygsrouting och utvecklarspårning. [Ursprunglig byggplan D-111](visual-chat-plan.md) skiljer fortsatt arbete från genomförd funktion.
+
+[Fragments-prov, D-108](fragments-experiment.md): separat verklig IFC-konvertering, browserprov och geometrikontroll efter LinkedIn-demonstrationen. Produktionsvisaren och dess datakontrakt är oförändrade.
+
+[Stora modeller, D-102](large-models.md): samlad rendering, mindre visningsmanifest, avbrytbar laddning, komprimeringsutredning och målmaskinens mätprotokoll. Historiska 2,7–3 GB-observationer skiljs från nya kontrollerade prov.
+
+D-105 säkrar [restore och vanlig start](development.md#återställning-och-chattomstart-d-105) samt [återförsök efter chattavbrott](data-and-api.md#avbruten-chatt-och-återförsök-d-105). [Verifieringen](verification.md#d-105--återställning-och-chattomstart) skiljer isolerade process-/browserprov från produktionsdrift.
+
 Guiderna beskriver kod, krav och plan med angiven omfattning. Den ursprungliga kartläggningen avsåg främst den äldre dokumentappen; flera guider har därefter uppdaterats mot `backend/workspace`. Den avgränsade [BIM-RAG-analysen](bim-rag-analysis.md) kopplar källbelagda påståenden till sökning, IFC-import, AI-förslag och krav. Läs status och kodväg innan du bygger vidare; plan eller kodnärvaro är inte ett verifierat krav.
 
 | Behöver förstå | Läs |
 | --- | --- |
 | Systemets delar, flöden och målarkitektur | [Arkitektur](architecture.md) |
 | Komponenter, state, citationer, PDF och stil | [Frontend](frontend.md) |
+| Våningsväljare, Dalux-jämförelse och föreslagen UX-byggordning | [Viewerbedömning](viewer-usability-review.md) |
 | Byggnadsöversikt: första implementation och fortsatt plan | [Byggnadsöversikt](building-overview-plan.md) |
 | Gångläge, trappor, touch och modellplan | [Aktuellt beteende](frontend.md#gångläge-d-080), [trappstöd](frontend.md#trappor-och-golvföljning-d-094), [ursprunglig plan](walk-mode-plan.md) |
+| Våningsurval, modellplan, objektgranskning och helskärm | [Aktuell implementation D-101](frontend.md#modellnavigation-och-våningsurval-d-101), [historisk Dalux-/viewerbedömning](viewer-usability-review.md) |
 | Extraktion, indexering, sökning, AI och lagring | [Backend](backend.md) |
 | Datamodell, relationer, HTTP och SSE | [Data och API](data-and-api.md) |
 | Stack, paket och beroenden mellan funktioner | [Beroenden](dependencies.md) |
@@ -90,3 +106,12 @@ Byggnadsöversikten kan bekräfta en exakt PDF-revision/sida för registrerade v
 ## OCR och geometriska underlag, D-090–D-092
 
 [Lokal OCR](ocr.md) ger generationsbunden text från tidigare textsaknade sidor, med synlig provenance och OCR-luckor. Dental MEP:s korrupta original bevaras; separata verifierade buildingSMART-exporter tillför el, ventilation och VS. [Kollisions-/röranalys](model-analysis.md) nås i Granska underlag och skapar källbundna förslag med täckning och tydliga gränser. Historiska uppgifter ovan om saknad OCR/analys gäller de dåvarande leveranserna. [Faktiskt körresultat och kvarstående gränser](verification.md#d-090d-092--ocr-dental-och-modellanalys).
+
+## Aktuella index i samtliga underlag, D-095
+
+29 modeller och sex PDF-källor är nu indexerade i den lokala appen. 241 101 modellprodukter verifierade per original och via sök-API; 20/20 PDF-sidor har text, 16 genom OCR. [Körbevis och egenskapsbegränsningar](verification.md#d-095--index-för-alla-aktiva-underlag), [slutrapport](../bim-data/reports/all-index-verification.json). Tidigare uppgifter om enbart DigitalHubs aktivering är historik.
+
+
+## Rapportanalysens faktiska täckning, D-103
+
+Rapportanalys visar nu granskade och utelämnade block/tecken samt sidstatus per fryst revision. D-106 utökar analysen till all indexerad text i automatiska delar, med synlig förloppsräknare; noll fynd döljer inte luckor. [Kontrakt](data-and-api.md#rapportanalysens-täckning-d-103), [körstatus](verification.md#d-103--rapportanalysens-täckning).

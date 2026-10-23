@@ -1,12 +1,72 @@
 # Kravspårbarhet
 
-## Commitindelning, D-097
+## Env-aktivering, D-116
 
-Användarens beställning den 23 oktober 2026 gäller exakt 20 nya lokala commits av befintliga ändringar. Ingen ny funktionsstatus tillkommer: krav, kodberoenden och begränsningar följer respektive avsnitt nedan. [Beslut](decisions.md#versionshantering-av-befintliga-ändringar), [Gitflöde](development.md#git-och-importhistorik) och [kontroll](verification.md#d-097--commitindelning). Tidigare commits och ignorerade filer bevaras.
+Användarens env-begäran kompletterar D-115:s utvecklarmätning: befintliga hemligheter i aktiv .env → exportflagga/miljö → backendens redan befintliga dotenv-laddning. Workspace-exemplet förblir installationsmall. tests/conftest.py isolerar alla tester från extern traceexport och den vanliga tracefilen; SDK-provens explicita testkonfiguration beror på den fixturen. [Beslut](decisions.md#aktiv-env-och-isolerad-testspårning), [env-guide](development.md#env-filer-d-116), [verifiering](verification.md#d-116--env-aktivering).
+
+## Langfuse, D-115
+
+Utvecklarmätning och R2.1–R2.5/P3/R4.2/RAG1/RAG4/T02/T03/T11/T13/T17: chatt/geometry-worker → observability.py → Langfuse. Modell, cachetoken, latens, fel och valfria versionerade kostnader kopplas till trace-ID. CLI kopplar granskad korrekthet/källstöd till samma ID. SDK/livscykel, Docker, Compose och miljöexempel ingår. test_observability.py och test_observability_api.py provar datagräns, SDK-kontrakt, token/kostnad och fel. [Drift](langfuse.md), [körresultat](verification.md#d-115--langfuse). Inget automatiskt kvalitetsgodkännande, extern kontoaktivering eller nytt representativt A/B-resultat.
+
+## Visuell chatt, D-114
+
+R2.1–R2.3/P3/R4.2/RAG1/RAG4: generationsbunden modellbild eller exakt PDF-sida kopplas till chatt, historik, retry och backup. R2.4–R2.5 får åtkomst till uttrycklig helmodellkontroll via befintligt granskningsjobb; bilden ensam godkänner inget fysiskt fel. [Aktuell funktion och gränser](visual-chat.md). T02/T03/T06/T07/T11/T17 täcks av nya kontrakts-/browserprov; utvärderings-CLI provar bara syntetisk deterministisk routing. [Faktiska körresultat](verification.md#d-114--visuell-chatt). Representativ bildförståelse och förbättring mot verkligt A/B-facit är fortsatt ej verifierade.
+
+D-114 tillför frysta modell-/PDF-bilder i chatten; se [aktuellt bildkontrakt](visual-chat.md). Äldre beskrivningar av text-only-chatten nedan gäller flödet utan bifogad bild.
+
+## Samband mellan underlag, D-112
+
+R1.1–R1.3/R2.1–R2.3/R4.2/RAG1/RAG4 och T02/T05/T11/T17/T19 får [prioriterade källor](correlated-test-sources.md) och en [föreslagen testplan](cross-document-test-plan.md) för IFC, planritningar och övriga handlingar från samma byggnad. Kraven behåller sina befintliga funktionsstatusar. Nytt prov ska visa att flera oberoende källor stödjer samma svar och att fel byggnad/revision, saknat underlag och manuellt objektscope hanteras korrekt. Fullständiga källhänvisningar bedöms separat från svarsriktighet.
+
+Text-/metadatarelationer kan provas med nuvarande sökning och OCR. Automatisk visuell/geometrisk ritningsmatchning förutsätts inte; D-084:s bekräftade sidkoppling är en manuell registerrelation. [Mercellanalysen](mercell-value.md) är ett datakälleunderlag, ingen ny produktfunktion eller bekräftad åtkomst. [Beslut](decisions.md#sammanhörande-testunderlag-och-mercell), [faktiskt kontrollerat och kvarstående](verification.md#d-112--källor-och-testplan).
+
+## Standardkonfiguration, D-113
+
+Användarens begäran att rensa oanvänd konfiguration kopplas till `compose.yaml` och `.env.workspace.example`: AWS-/S3-rader tas bort, medan använda jobb-/uppladdnings-/worker-/devvariabler och Dockerpaketering behålls. API och worker delar lokal datavolym; backendens valfria S3-stöd är oförändrat. Inget nytt req.md-krav eller höjd funktionsstatus. [Beslut](decisions.md#rensad-standardkonfiguration), [drift](development.md#rensad-standardkonfiguration-d-113), [kontroller och gränser](verification.md#d-113--rensad-standardkonfiguration).
+
+## Föreslagen visuell chatt, D-111
+
+R2.1–R2.5/P3/R4.2/RAG1/RAG4 preciseras av användarens krav på renare svar, verkligt visuellt ritnings-/modellunderlag och mätbar effektivitet. [Plan V0–V3 och acceptansfall](visual-chat-plan.md) binder W2/W3:s capture till W1/W4:s bildkälla, typade IFC-frågor, befintlig geometrikontroll och requestspårning. T02/T03/T05/T06/T07/T11/T13/T17 får föreslagna prov för synlig vy, scope, historik, källstöd, fel och kvalitet/tid/kostnad.
+
+**Planerad, inte implementerad.** D-081:s frysta evidens och D-105:s retry ska bevaras; rutinvarningarnas presentation föreslås ändrad. Kravmatrisens funktionsstatus höjs inte. Tre delgranskningar och 63 befintliga backendprov styrker kodinventeringen, inte multimodal funktion eller förbättrad svarskvalitet. [Beslut](decisions.md#föreslagen-visuell-chatt-och-utvecklarspårning), [faktisk verifiering](verification.md#d-111--visuell-chatt-och-utvecklarspårning).
+
+## Våningsfilter, D-110
+
+R1.1–R1.3/P1–P3/T19: användarens UI-önskemål genomförs i BuildingOverview.tsx/CSS med tydligare native dropdown, **Alla underlag** och borttagna stödtexter. `levelId`, exakta registerkopplingar och uppladdningens förval återanvänds. Befintligt `building-overview.spec.ts` täcker filtrering och 1512/960/390/320 px. [Beslut](decisions.md#renare-våningsfilter-i-byggnadsöversikten), [faktisk verifiering](verification.md#d-110--våningsfilter).
+
+## Startplatspanel, D-107
+
+R3.1/P1–P3/T18: ModelViewport och viewports.css ger kompakt instruktion, vald yta och startknapp efter ytträff. Befintlig golvbekräftelse och kameraåterställning bevaras. `walk-mode.spec.ts` provar inledande panel, bekräftelsegrind, 390 px bredd och avbryt utan kamera-/problemändring; befintliga gång-/modellplansprov täcker fortsatt start och återgång. [Beteende](frontend.md#gångläge-d-080), [körresultat och gränser](verification.md#d-107--startplatspanel).
+
+## Stora modeller, D-102
+
+R1.2/R1.3/R3.1/R3.2/R3.4 och användarens acceptans ”upprepade modellbyten, flera discipliner och avbruten laddning utan låsning eller växande minne” kopplas till ModelViewport/meshGeometry/meshStream och backendens visningsmanifest/metadatafrågor. T05/T06/T07/T18 kompletteras med [läsande målmaskinbenchmark](../bim-data/scripts/benchmark_viewer.mjs), exakta stora-koordinat-/indexprov, abortprov och generationsbundna API-regressioner. [Aktuell mätning och stödd omfattning](large-models.md), [beslut](decisions.md#stora-modeller-och-avbrytbar-laddning). Ändlig repetition, renderer-RSS och JS-heap får inte beskrivas som obegränsat stöd eller totalt GPU-minne.
+
+## Återställning och chattomstart, D-105
+
+Användarens acceptans: backup → restore → vanlig start öppnar rätt data; avbrutna svar kan försöka igen. Implementerat i `maintenance.py`, `chat_recovery.py`, `main.py` samt ChatPanel/`chatRetry`. R2.1–R2.3/T11/T12 kopplas till normalstart med samma `PERSIST_DIR`, bevarade original/källor, hårt processavslut, annan levande API-instans, sen token och nytt request-ID med bevarat utkast. [Körresultat och gränser](verification.md#d-105--återställning-och-chattomstart), [beslut](decisions.md#säker-återställning-och-avbruten-chatt). Återförsök gör ny sökning; det fortsätter inte leverantörens gamla generering. Produktionsrestore/PostgreSQL/S3 och liveAI/proxyavbrott godkänns inte av dessa isolerade prov.
+
+## Självläkande worker, D-104
+
+Användarens felrapport den 23 oktober 2026 preciserar importens driftskrav: tillfälligt databasavbrott får inte kräva manuell workeromstart. R1.1/R1.2/R2.1–R2.3 stöds av W1:s worker/main och befintliga beständiga jobb. `test_worker_recovery.py` provar samma tråds fortsatta PDF-import efter fel i claim, bearbetning, publicering och felregistrering; dessutom commit-osäkerhet, backoff/stopp, heartbeat, lease-utgång efter låsväntan, cancel och status 503→200. [Beslut](decisions.md#självläkande-bakgrundsjobb), [körbevis](verification.md#d-104--självläkande-worker). Separat workerhälsa och verkligt PostgreSQL-avbrott ingår inte i dessa isolerade prov.
 
 ## Toppfältets vyval, D-095
 
 P1–P3/T19: användarens bild och begäran den 23 oktober 2026 preciserar W2:s toppfält: ta bort vänstra Arbetsyta-texten, flytta avdelaren mellan vyknapparna och ge vald vy orange kant. [App](../bim-main/frontend/src/workspace/App.tsx) och [CSS](../bim-main/frontend/src/styles.css) återanvänder befintligt surface/aria-pressed. [Beteende och relationer](frontend.md#toppfältets-vyval-d-095), [körresultat](verification.md#d-095--toppfältets-vyval).
+
+## Föreslagen viewerförenkling, D-099
+
+Historisk bedömning, ersatt för aktuellt runtimebeteende av D-101 nedan. R1.2/R1.3/R3.1/R3.4/P1–P3: [viewerbedömningen](viewer-usability-review.md) kopplade användarens fråga om dubbla våningsval till dåvarande App/LibraryPanel/ViewportHost/ModelViewport och en föreslagen byggordning. Ingen kravstatus höjdes av granskningen. [Ursprungligt beslut](decisions.md#föreslagen-förenkling-av-modellnavigation).
+
+## Modellnavigation och våningsurval, D-101
+
+R1.2/R1.3/R3.1/R3.4/P1–P3: App/LibraryPanel skiljer underlagsfilter från explicit modellval. ModelViewport/storeys tillför ett generationsbundet våningsurval för geometri och anteckningar, lokal återanvändning av uttryckliga kombinationer och frysning i problemets `filters.levelId`. Visa hela modellen rensar visningsfilter; modellbyte bevarar giltigt tillstånd. Helskärm inkluderar docka och snitt. ModelViewport/planImage/WalkMap ger fristående modellplan och ytkontrollerad, bekräftad gångstart. ModelObjectBrowser söker namn/typ/GUID, paginerar samtliga laddade objekt och visar alla tillgängliga egenskapsgrupper. [Beteende och beroenden](frontend.md#modellnavigation-och-våningsurval-d-101), [beslut](decisions.md#genomförd-förenkling-av-modellnavigation).
+
+T04/T06/T07/T16/T18/T19: kontrollera separata register-/modellfilter, samma våningsnamn i olika modeller, nytt generations-ID, gamla problemfilter, återställning, tillägg/borttagning av disciplin under snitt/gång, helskärm, planklick utan giltigt golv och tangentbordsval. WalkMap.test.ts täcker invers world-transform, bildmarginaler och ogiltigt underlag; storeys- och browserprov kompletterar integrationen. Faktiska körresultat ägs av [verifieringsprotokollet](verification.md); dokumentation eller testkod betyder inte godkänd körning. PDF→3D-inpassning, projektgemensam våningsmappning, generell fysisk gångbarhet och prestanda i stora modeller är fortsatt avgränsningar.
+
+## Toppfältets projektåtkomstindikator, D-098
+
+Användarens begäran 23 oktober 2026 tar bort texten Gemensam projektåtkomst och punktindikatorn från toppfältet. Detta ändrar endast presentationen; åtkomst- och sessionsbeteende påverkas inte. [Beslut](decisions.md#toppfältets-projektåtkomstindikator), [frontend](frontend.md#toppfältets-vyval-d-095), [App](../bim-main/frontend/src/workspace/App.tsx) och [CSS](../bim-main/frontend/src/styles.css).
 
 ## Chatt i byggnadsöversikten, D-082
 
@@ -51,7 +111,7 @@ D-071 identifierade en brist i R2.1/R2.2: ärenden kan ingå i scope utan att n�
 | P3 | Klick visar stödjande underlag. | Implementerat | Problemkällor och versionsbundna dokumentreferenser. | W1/W2 | T02/T07 |
 | R1.1 | Flera PDF-ritningar/våningsplan i en byggnad. | Implementerat | Byggnad, levelId, flera dokument och revisioner. | W1/W2 | T01/T03/T04 |
 | R1.2 | Flera BIM-filer/discipliner per byggnad. | Implementerat; kundprov kvar | IFC-import, world placements och samläsning; ingen gissad CRS-inpassning. | W1/W3 | T05 |
-| R1.3 | Växla plan, ritningar och disciplinmodeller. | Implementerat | Bibliotek/filter/flikar, modellens egen våningsväljare; byggnadsplan→IFC-ID kräver explicit match. | W2/W3 | T04/T06 |
+| R1.3 | Växla plan, ritningar och disciplinmodeller. | Implementerat; D-101:s aktuella provstatus separat | Bibliotek/flikar, separata registerfilter, explicit generationsbundet modellvåningsurval och modellplan. Ingen automatisk byggnadsplan→IFC-mappning. | W2/W3 | T04/T06 |
 | R1.4 | Visa byggnad, avlopp och dränering. | Delvis verifierat | Visaren återger tillgänglig IFC-geometri; faktisk kundgeometri för ledningar saknas i verifieringen. | W3 | T05 |
 | R2.1 | Högerchatt besvarar dokument-/ritningsfrågor. | Delvis verifierat | Sparad högerchatt, lexikala källutdrag och OpenAI-chatt. D-069: [verkliga AI-anrop med syntetiskt och publikt DigitalHub-underlag godkända](verification.md#d-069--ai-läge-från-konfiguration-22-oktober-2026). D-070 rättar [svenska rörträffar](verification.md#d-070--svenska-rörfrågor-22-oktober-2026). Chatten får text, ingen modellvy/geometrisk felanalys. Skannad ritningsförståelse och representativ svarskvalitet ej verifierade. | W1/W2/W4 | T02/T03/T11 |
 | R2.2 | Svar har dokumentversion och sida. | Implementerat | Citations binder chunk, generation, version och verklig sida. | W1/W2 | T02 |
@@ -194,12 +254,6 @@ R3.1/R4/T06 har verklig DigitalHub-geometri synlig i desktopbrowsern. Detta är 
 
 D-057/P1/P2/R4.1: alla modellproblem listas till höger och delar samma mjuka tråd från pricken. Öppnat problem visas en gång, andra kort ordnas nedanför; mobil visar detaljen separat. ModelNotes.tsx och viewports.css; utökat model-notes.spec.ts verifierar högerplacering, trådlager och tidigare urvalsflöden. Typkontroll, 9/9 Vitest, bygge och riktat browserprov 1/1 passerade; resultat i verification.md.
 
-## Versionshantering av leveransen, D-073
-
-Användarens begäran om 40–50 korta commits, hela repot inklusive backend och koppling till `Ravi0Sharma/Byggblick` gav först 45 importcommits. Preciseringen att 20 backendcommits ska dateras igår ersätter fördelningen enligt D-074: 20 den 21 oktober och 27 den 22 oktober, totalt 47 på `main`. Befintliga funktionskrav behåller sina statusar; import är inget nytt funktionsbevis. `req.md` och `DESIGN.md` inkluderas så guiderna även kan läsas efter kloning. Frontend, backend, tester, driftfiler, docs och datakitets kod följer med; lokal konfiguration, databaser och stora original/artefakter hålls utanför. Samband och återuppbyggnad finns i [utveckling](development.md#git-och-importhistorik) och [beroenden](dependencies.md#versionshantering-d-073).
-
-Kontroller: filindelning utan överlapp/utelämnad versionshanterbar fil, nyckelsökning utan utskrivna värden, ignore-regler, antal/datum på commits och Git-status. Appregression: 71 backendtester, 15 frontendtester, typkontroll och bygge godkända; [omfattning](verification.md#d-073--git-import-22-oktober-2026). Browser, separat PostgreSQL, externa AI-anrop och containerdrift kördes inte om för Git-importen.
-
 ## Föreslagen förbättring efter missade ärenden, D-071
 
 R2.1–R2.3/R4.2/RAG1/T02/T11/T17: [D-071](decisions.md#lärdom-från-missade-rapporterade-problem) genomförs av D-072 i W1:s sökning/chatt och W2:s ChatPanel. Acceptansfall kopplade till test_issue_chat.py och issue-chat-live.spec.ts:
@@ -270,3 +324,25 @@ RAG1/R2.1–R2.3/T02/T11/T17: D-083:s semantiska index är nu aktiverat för Dig
 ## Trappor och golvföljning, D-094
 
 R3.1/R1.3: verkligt synligt triangelstöd håller ögonhöjden vid gång upp/ned för trappor och på ramper. Höjd-/lutningsgränser, saknat stöd och dold avsats stoppar gång. R3.2/R3.4: navigation skapar inga problemankare; kartan märker annan höjd utan att byta startvåningsbild. ground.test.ts och walk-mode.spec.ts verifierar syntetiska trappor, hinder och oförändrade ankare. Detta godkänner inte verkliga kundtrappor, generell kroppskollision eller stora modellers gångprestanda. [Beslut](decisions.md#gå-i-trappor-och-följa-golv), [beteende](frontend.md#trappor-och-golvföljning-d-094), [körprotokoll](verification.md#d-094--trappor-och-golvföljning).
+
+## Alla aktiva index, D-095
+
+RAG1/R2.1–R2.3/T02/T11/T17: 29 aktuella IFC-modeller har strukturerat produktindex, sex PDF-källor aktuell text-/OCR-generation. 241 101 modellprodukter kontrollerade per original och levande sök-API med limit=1; 20/20 PDF-sidor har text och verifierade textträffar. Gamla generationer/geometri bevarade. Egenskapsvarningar i sex modeller begränsar fortfarande filter/summor. [Faktiskt körresultat](verification.md#d-095--index-för-alla-aktiva-underlag).
+
+## Automatisk fyndplacering, D-100
+
+P1/R3.2/R3.4/R4.1/R6.1: geometriska IFC-fynd får mätpunkt, objekt-ID och fryst generation via `analysis_placement`, modelljobb och accept. App öppnar problemet direkt; ViewportHost, bibliotek och kort använder samma plats. Äldre accepterade fynd får läsberäknad `analysisLocation`, manuell ändring vinner. Textförslag utan säker geometri förblir oplacerade. Backendprov: koordinater, generation efter omindexering, accept/retry, äldre null-plats, avplacering och otillräckligt underlag. Browserprov: nya/äldre fynd, synlig röd markör och exakt generation. [Körresultat](verification.md#d-100--automatisk-fyndplacering).
+
+
+## Rapportanalysens täckning, D-103
+
+R2.4/R2.5/P3/T13 och användarens uttryckliga täckningskrav: `intelligence.py`, `report_coverage.py`, `worker.py` och `ReportAnalysisResults` visar granskat/utelämnat underlag per fryst revision, sida och block. D-106 ersätter totalgränsen: all indexerad text granskas i delar, utan anspråk på full visuell granskning eller alla upptäckta fel. `test_report_coverage.py`/`test_intelligence.py` täcker faktisk providerinput, sena filer/block, långa block med överlapp, textsaknade sidor, frysta generationer, begränsad parallellism, deduplicering, lokal metod, noll fynd och fel/avbrott. Frontendprov täcker presentation, äldre jobb och källöppning. [Körstatus](verification.md#d-103--rapportanalysens-täckning).
+
+D-106 verifierar även begränsad parallellism, sena fynd, överlapp, deduplicering, atomiskt fel/återförsök och detaljhämtning först vid öppning. [Aktuellt körresultat](verification.md#d-106--hela-rapporter-i-delar).
+## Fragments-prov, D-108
+
+R1.2/R1.3/R3.1/R3.2/R3.4 och T05/T06/T07/T18 får ett separat teknikprov: [konvertering och browserharness](../bim-data/experiments/fragments), [oberoende IFC-kontroll](../bim-data/experiments/fragments/verify_ifc.py), [resultat](fragments-experiment.md). Tid, minne och fungerande rendering är skilda från full GUID-/geometrimatchning. Provet innebär inget nytt godkännande av produktens gångläge, historiska källor eller sparade problemplatser med Fragments.
+
+## Modellplaner i filregistret, D-109
+
+Användaren återtog önskemålet att visa BIM-genererade modellplaner i ritningslistorna efter förtydligandet att bilden inte är en separat fil. Tillägget borttaget; R3.1/T18:s befintliga modellnavigation och D-079/D-084:s filregister behålls. Inget nytt produktkrav eller datakontrakt. [Beslut och källa](decisions.md#modellplaner-i-filregistret).

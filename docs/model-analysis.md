@@ -14,7 +14,7 @@ Rör kräver `IfcPipeSegment`/`IfcPipeFitting` eller generisk IFC2X3-instans med
 
 ## Källor, gränser och lagring
 
-Varje fynd har båda objektens `documentId/versionId/indexGenerationId/objectId`. Källklick öppnar exakta generationer genom befintlig modellöppning. Mätpunkter blir inte automatiska problemankare: `location=null` tills användaren valt en verifierad modellträff. En senare omkonvertering ändrar inte analysens källor.
+Varje fynd har båda objektens `documentId/versionId/indexGenerationId/objectId`. Källklick öppnar exakta generationer genom befintlig modellöppning. D-100 placerar fynd automatiskt vid `points[0]`, med första källans exakta filversion, generation och renderade objekt-ID. Punkten kommer från triangelanalysen eller portens modellerade ursprung; den är ingen manuellt verifierad ytträff. Portursprung kan ligga inne i röret. Saknad/ogiltig punkt, okänd analysmetod eller otillgängligt objekt ger ingen placering. En senare omkonvertering ändrar inte analysens källor.
 
 Högst 20 modeller, 20 000 geometriska objekt och 2 000 000 trianglar analyseras per jobb; högst 100 fynd och 100 rörmätningar returneras. Räknare och separata avkortningsflaggor visar bortfall. Saknad geometri, dubblett-GUID eller objekt utanför visningsgenerationen gör täckningen ofullständig. `complete` avser denna geometriska täckning, inte fullständig IFC-semantik, korrekt samordning eller felfri byggnad.
 
@@ -25,3 +25,11 @@ Chatten ser fortsatt inte den öppna 3D-vyn och startar inte denna analys automa
 ## Verifiering
 
 [Geometritester](../bim-main/backend/tests/test_model_analysis.py) provar motorns positiva/negativa fall, enheter, placeringar, IFC-portar och begränsningar. [Jobbtester](../bim-main/backend/tests/test_model_analysis_jobs.py) provar fryst generation, godkännande, scope, parametrar, cancel och felaktiga källor. [Browserprov](../bim-main/frontend/tests/e2e/model-analysis.spec.ts) provar formulär, täckning och exakt källöppning med simulerat API. Faktiska körresultat och verkliga modeller redovisas i [protokollet](verification.md#d-090d-092--ocr-dental-och-modellanalys).
+
+## Automatisk öppning och äldre fynd, D-100
+
+Godkänn sparar platsen och öppnar problemkort, rätt modellgeneration, objektval och röd markör. Endast ankarets modell visas automatiskt; den andra objektkällan kan öppnas via Underlag. Manuell korrigering har företräde, även uttryckligt borttagen plats. Vanliga PDF-/textförslag får ingen gissad modellplats.
+
+Äldre godkända IFC-fynd med tom sparad plats får ett separat `analysisLocation` i aktuellt problem-API från sitt accepterade ursprungsförslag. Läsningen skriver inte om problem eller revisionshistorik. UI använder sparad plats först, annars analysplatsen; redigering kan spara den som vanlig plats. En uttrycklig platsändring stänger av denna reserv. Äldre väntande förslag får beräknad plats i granskningssvaret och sparar den vid Godkänn. Historiska analysrapporter kan fortfarande innehålla den gamla texten om att välja plats manuellt.
+
+Objektfokus utan sparad kamera använder minst 0,5 m omfång per axel, så små rördelar inte hamnar innanför kamerans närklipp. Markörens mätpunkt ändras inte.

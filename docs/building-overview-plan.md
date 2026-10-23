@@ -62,7 +62,7 @@ Registrerade filer i denna byggnad           [Öppna i 3D]
 - Räkna en fil per stabilt dokument-/modell-ID, inte per revision. Visa exempelvis visade/registrerade när ett filter används. Sök titel och versionsfilnamn på samma sätt i alla tre grupper; sökträff på en äldre revision märks och länkar till just den revisionen.
 - Våningslistan kommer från `workspace.levels`. Valt byggnadsplan matchar endast exakt registrerat `levelId`. Okopplade filer visas separat som **Utan våningskoppling**, inte som träffar på varje våning. Modeller utan byggnadsvåning kan fortfarande omfatta flera IFC-våningar; etiketten beskriver registreringen.
 - Valt byggnadsplan filtrerar översiktens register. Det sätter inte tyst modellvisarens IFC-filter. Modellvyns egna planval behålls; gemensam våningsmappning är ett senare kontrakt.
-- Saknade byggnadsplan ger **Inga registrerade våningsplan** och användbara filer. Inga matchningar ger ett eget tomläge med Rensa filter. Datan hämtas om vid byggnadsbyte; query/expansion/översiktsfilter återställs per byggnad.
+- Ursprunglig plan: saknade byggnadsplan ger **Inga registrerade våningsplan** och användbara filer. D-110 tar bort denna stödtext; **Alla underlag** och **Utan våningskoppling** finns fortsatt i dropdownen. Inga matchningar ger ett eget tomläge med Rensa filter. Datan hämtas om vid byggnadsbyte; query/expansion/översiktsfilter återställs per byggnad.
 
 ### Revision och status
 

@@ -1,17 +1,143 @@
 # Verifiering av workspace-piloten
 
-## D-097 — Commitindelning
+## D-116 — Env-aktivering
 
-23 oktober 2026, inför 20 lokala commits av befintliga ändringar:
+23 oktober 2026. Aktiv .env fick WORKSPACE_TRACE_LANGFUSE=1 och development-miljö. Befintliga Langfuse-nycklar, serveradress och övriga inställningar bevarades och jämfördes programmatiskt utan att värden skrevs ut. git check-ignore bekräftar att .env inte versionshanteras.
 
-- Backend: `.venv/bin/python -m pytest -q tests` — 185 godkända, 1 överhoppat, 8 varningar. Det överhoppade native OCR-provet kräver svenska/engelska Tesseract-språkdata. Ingen separat PostgreSQL-testprofil sattes för körningen.
-- Frontend: `npm run typecheck`, `npm test` och `npm run build` — godkända; 38 tester i åtta filer. Bygget varnar fortsatt för stora JavaScript-chunks.
-- `git diff --check`, JSON-tolkning av ändrade rapporter och kontroll efter vanliga nyckelmönster — utan anmärkning. Kontrollerna är ingen fullständig säkerhetsgranskning.
-- Browser/E2E, Docker, externa AI-anrop och driftimport kördes inte om för commitindelningen. Tidigare körbevis nedan behåller sin ursprungliga omfattning. Mellancommits är inte separat testade releaser.
+- Verklig `.venv/bin/python -m workspace.observability check`: **autentisering godkänd**. Nätverksåtkomst behövde godkänd sandboxeskalering.
+- **Liveexport och återläsning bekräftade** för ett nytt syntetiskt trace utan källtext, prompt eller bild. Återläsning använde endast exakt skapat trace-ID och core-fält i observations-API. Inga användarsvar bedömdes eller poängsattes.
+- Första återläsningsförsöket via äldre trace-API kunde inte bekräfta leverans. Förslag om bredare observationssökning avvisades av automatisk granskning eftersom andra projekts privata metadata kunde följa med. Det kördes inte. Det godkända, snävare provet ovan läste bara sitt eget nya test-ID.
+- Efter isolering av testexport: hela backend **282 passerade, 1 överhoppat, 8 befintliga varningar**, 64,56 s; logg `/private/tmp/bim-langfuse-env-backend.log`. .env var aktiverad under körningen men testfixturen stängde av extern export och lokal tracefil per test.
+- Ingen backend lyssnade på lokal port 8000 vid kontrollen. Miljöändringen används vid nästa start; ingen driftprocess startades eller stoppades. Docker-/browserprov och produktionsfråga inte körda för denna ändring.
 
-Beslut och relationer: [D-097](decisions.md#versionshantering-av-befintliga-ändringar), [Gitflöde](development.md#git-och-importhistorik), [spårning](traceability.md#commitindelning-d-097). Antal, dagens datum och exakt filinnehåll kontrolleras efter sista commit; nya samtidiga ändringar ska lämnas kvar i arbetskatalogen.
+[Beslut](decisions.md#aktiv-env-och-isolerad-testspårning), [env-guide](development.md#env-filer-d-116), [kravspårning](traceability.md#env-aktivering-d-116).
 
-Datum: 22 oktober 2026. Implementationen utfördes med parallella backend-, frontend- och viewportbyggare som därefter granskade felvägar och integration. Prioritet: fungerande helflöden och datakorrekthet. Detta protokoll avser ny `workspace.main:app`, inte äldre `backend/main.py`.
+## D-115 — Langfuse
+
+23 oktober 2026. [Implementation och aktivering](langfuse.md), [beslut](decisions.md#langfuse-integration), [kravspårning](traceability.md#langfuse-d-115).
+
+- SDK 4.18.0 installerat i backendens befintliga venv; pip check godkänd. Vid kodleveransen ändrades ingen privat .env och projektnycklar saknades då; efterföljande aktivering redovisas i D-116 ovan.
+- Hela backend: `.venv/bin/python -m pytest -q tests` från backendkatalogen: **282 passerade, 1 överhoppat, 8 varningar**, 65,12 s. OCR-provet kräver swe+eng-språkdata. Logg: `/private/tmp/bim-langfuse-backend.log`.
+- Efter skärpt kontroll av SDK-fabriken/filter: test_observability.py och test_observability_api.py: **18 passerade, 7 varningar**, 2,94 s. Logg: `/private/tmp/bim-langfuse-sdk.log`. Riktiga SDK:t med minnesexportör verifierar trace-ID, förälder/barn, modell, usage, tokentid, felstatus, separat provider och att andra bibliotekssteg filtreras bort. Inga externa anrop.
+- Appproven verifierar identiskt sparat svar med trasig export, eget trace-ID för cacheåterspelning och ingen ny generation. Enhetsprov täcker okänd usage/kostnad, separata cachetoken, explicita priser, sekretessfilter, fel vid metadata/avslut samt validerade, stabila kvalitetspoäng.
+- CLI-hjälp verifierad. Avstängd anslutningskontroll ger förväntad exitkod 1 med neutral feltext. Autentisering/poängflöde provas med stubbar. `docker compose config --quiet` och `git diff --check` godkända. Varningarna gäller befintliga PyMuPDF/Swig/fitz-API:er.
+- Första riktade körningen hade ett fel i testets antagande om SDK-metadataformat. Förväntan rättades till SDK:ts fält per metadatanyckel; efterföljande riktad körning och fullsvit godkända. Inledande pakethämtning blockerades av nätverkssandbox; installationen genomfördes därefter med godkänd nätverksåtkomst.
+- Inte kört: liveexport, verklig kontoautentisering, leverans av kvalitetspoäng eller verifiering av Langfuses priskatalog, eftersom projektnycklar saknas. Dockerbild/Compose-start, PostgreSQL-prov, frontend-/browserprov och representativt kvalitets-/A/B-prov ingår inte i denna backendändring.
+
+## D-114 — Visuell chatt
+
+23 oktober 2026. Tre implementerande subagenter med hög resonemangsnivå och separat reviewer. [Levererad funktion, konfiguration och gränser](visual-chat.md).
+
+- Full isolerad backend: **274 passerade, 1 överhoppat, 8 befintliga beroendevarningar**, 99,67 s. `WORKSPACE_TEST_DATABASE_URL` borttagen ur testprocessen; fixturer använder egen SQLite. Full logg `/private/tmp/bim-d114-backend-final.log`.
+- Nya bildprov verifierar avkodad PNG i providerinput även utan textträff, flera historiska modellgenerationer, scope/byggnadsvalidering, felaktig bild/NaN, PDF-sidområde, idempotens, retry och hashkontrollerad backup/restore. Provider är testdubbel.
+- Spårnings-/verktygsprov täcker providerfel vid start/ström, generationens slut före validering, exporterfel, verkligt rapporterad usage och konfigurerad kostnad samt worker-föräldrakorrelation. Offlineverktygsutvärdering **6/6**: `/private/tmp/bim-visual-chat-eval-tools.json`.
+- Första fullkörningen avbröts av ett integrationsindrag; rättat. Nästa körning gav 269 passerade/1 överhoppat/1 fel i gammal requesthash-fixtur. Fixturen återskapar nu det faktiska äldre schemat utan senare bildfält; reviewer granskade rättningen. Slutkörningen ovan är grön.
+
+Frontend: typkontroll, **74 enhetstester** och produktionsbygge godkända. Browser: 19 godkända i första 20-fallskörningen; en gammal rubrikförväntan rättad. Slutligt riktat omprov **3/3 godkänt**, inklusive rättat fall och nytt lokalt/blandat objekturval. Tillsammans 21 unika fall godkända; ingen gemensam 21/21-körning påstås. Alla API-anrop interceptades på egen Vite-server, utan produktionsskrivningar. Modell-/PDF-capture, scope, historik, retry och dold översikt ingår. Desktop/390 px-bilder visuellt granskade: `/private/tmp/bim-visual-chat-desktop.png`, `/private/tmp/bim-visual-chat-mobile.png`, `/private/tmp/bim-visual-chat-history.png`. Befintliga byggevarningar om beroendedirektiv och chunkstorlek kvarstår.
+
+Separat reviewer hittade och följde rättning av generationsspan, missvisande fryst bildindikator och objektfilter vid lokala/blandade frågor. Slutlig avgränsad review godkänd, fem riktade scopeprov gröna. Ett extra omprov godkände bildhistorik och äldre objektkällöppning, **2/2**, varav ett ytterligare unikt objekt-evidensfall; logg `/private/tmp/bim-source-compat-browser.log`. Tidigare parallell Playwright-kollision i artefaktutdata hanterades genom egna utdatamappar. Egen testserver stoppad. Dokumentationsguide: 22 lokala länkar/ankare och `git diff --check` godkända. LiveAI, verklig Langfuse-export, full PostgreSQL-/containersvit och representativ visuell A/B-utvärdering har inte körts. Ingen förbättrad AI-korrekthet eller kostnadsbesparing påstås från stubbarna.
+
+## D-112 — Källor och testplan
+
+23 oktober 2026. Tre subagenter har granskat [sammanhörande källor](correlated-test-sources.md), [Mercells möjliga värde](mercell-value.md) och [ett avgränsat testupplägg](cross-document-test-plan.md). Detta är research och planering, inte ett godkänt sambandsprov i appen.
+
+- Dental: sju PDF-original extraherade med HTTP Range 206 ur utgivarens låsta ClinicOM-arkiv. Separat omkontroll godkänner filsignatur, storlek, SHA-256 och CRC32 för samtliga sju: **1 529 987 byte, 42 PDF-sidor**. Två befintliga IFC-original matchar hashvärdena i identitetskontrollen. [Hämtning](../bim-data/research/correlated-sources/dental-clinic/download-evidence.json), [IFC-identitet](../bim-data/research/correlated-sources/dental-clinic/ifc-identity-check.json).
+- PDF: 42 sidor renderade med befintlig PyMuPDF eftersom Poppler saknades; tre sidor visuellt granskade. Huvudagenten har även granskat detaljritningens 1E15-beteckning och provrapportens första sida. Rumsbelägg stöder samma byggnad; gemensam revision, geometrisk inpassning och direkt AHU-1-objektidentitet är inte bevisade. [Visuellt granskat urval](../bim-data/research/correlated-sources/dental-clinic/visual-qa.json).
+- Extraktion: gles text på planbladen och skannade installations-/rapportsidor kräver fortsatt kontroll. Ingen ny OCR körd. Befintlig OCR för helt textsaknade sidor garanterar inte rumskoder på blandade sidor. [Sid-/textinventarium](../bim-data/research/correlated-sources/dental-clinic/pdf-inventory.json).
+- Externa källor: Mercells produktsidor/support och Østmarkveiens fillista granskade. Haukeland är ett sökindexerat exempel med lägre kontrollnivå; bilagor ej hämtade. Nordic BIM4LCA:s utgivarsida/förteckning kontrollerad, paket ej hämtade. S1:s tre provade Trimble-länkar gav HTTP 404 vid HEAD; GET och eventuell alternativ åtkomst är inte kontrollerade.
+- Dokument: 698 lokala länkmål och 286 rubrikankare kontrollerade i 11 dokument, utan fel. Källpåståenden och aktuell kod hålls åtskilda från planer; D-112 har en beslutsdefinition. Whitespacekontroll godkänd och rådatans ignore-regel provad. D-053:s manifest och appdata är oförändrade.
+
+Hela ClinicOM-arkivet har inte hämtats eller SHA-verifierats; CRC-kontrollen gäller utvalda poster. Ingen Mercell-registrering, kontakt, betalning, API-körning, ny appimport, chatt-/AI-utvärdering, OCR-körning eller appregression utförd. Backend-/frontendtester och bygge har inte körts för denna dokumentationsleverans. Pilotgränserna i testplanen är föreslagna och har inga körresultat.
+
+## D-111 — Visuell chatt och utvecklarspårning
+
+23 oktober 2026. Dokumentations-/planeringsleverans efter tre read-only-delgranskningar: frontendkontext/UX, backendens IFC-/bild-/geometrivägar och `Desktop/bygg`/Dalux-referenser. [Fynd, belägg, rekommendation och kommande acceptans](visual-chat-plan.md). Ingen appkod ändrad av denna leverans; befintliga ändringar i arbetskopian bevaras.
+
+Riktade befintliga backendprov enligt utvecklingsguiden: `test_structured_search.py`, `test_issue_chat.py`, `test_intelligence.py` — **63 passerade, 8 varningar, 5,52 s**. `WORKSPACE_TEST_DATABASE_URL` togs bort ur testprocessens miljö så fixturerna använde isolerad SQLite; AI-klienter är lokala testdubblar. Varningarna gäller befintliga beroende-/API-deprecations. Full logg `/private/tmp/bim-chat-investigation-tests.log`.
+
+Dokumentationskontroll godkänd: 29 nya lokala länkar/ankare, sex externa lokala referensfiler, unikt D-111-ID och whitespace inklusive `git diff --check`. Snapshotjämförelse visar endast tillägg i de fem befintliga dokumentationsfilerna; tidigare innehåll bevarat. Dessa prov godkänner inte den föreslagna bildchatten. Inga nya frontend-/browserprov, full backend-/PostgreSQL-svit, liveAI, telemetryexport, verklig modellbenchmark eller A/B-utvärdering har körts i denna leverans.
+
+## D-110 — Våningsfilter
+
+23 oktober 2026. Typkontroll, **69/69 frontendtester**, produktionsbygge och **7/7 befintliga isolerade browserprov** i `building-overview.spec.ts` godkända. Browserproven verifierar filtrering, exakta revisionsöppningar, uppladdningsförval och 1512/960/390/320 px. Befintliga `use client`-/chunkvarningar kvarstår.
+
+Separat engångsprov med tom våningslista godkänner båda dropdownvalen, borttagna stödtexter, tangentbordsval, synlig fokus, 44 px minsta höjd och mobil utan sidscroll. Skärmbilder visuellt granskade: `/private/tmp/bim-overview-d110-filter.png` och `/private/tmp/bim-overview-d110-empty-mobile.png`. Inga backendanrop skrivs; API/visare ersätts av syntetiska fixtures.
+
+Första browserförsöket stoppades av sandboxens Chrome-start, nästa av stängd devserver på 5173. Slutprovet kördes utanför sandboxen mot egen loopbackserver på 5186. Engångsskriptets tangentbords-/fokussekvens korrigerades före godkänt slutprov. Diffens whitespacekontroll godkänd. Backendfullsvit och verklig WebGL/PDF-regression inte körda; ändringen gäller endast register-UI, inga backend-/datakontrakt.
+
+## D-108 — Fragments-prototyp
+
+23 oktober 2026. [Metod, resultat, versionsval och gränser](fragments-experiment.md). Fem verkliga IFC-filer konverterade till ett separat låst paket; inga ändringar i produktionspaket, appdatabas eller original. Tre Sol-agenter arbetade med import, oberoende verifiering och käll-/API-granskning.
+
+- Browser: 108/108 steg, 12 avbrott, sex varv per byggnad inom deklarerade tid-/heartbeat-/endpoint-RSS-gränser. Samtliga rotationer genomförda; Sixty5 cirka 39–41 FPS. Källa/lås oförändrade, inga pageerrors. [Rårapport](../bim-data/reports/fragments-browser.json).
+- Minne: 2,34 GiB topp renderer-RSS. Första trevarvsprovet underkände retention, slutprovets sex varv klarade vald 128 MiB-gräns men visade fortsatt tillväxt/variation. Ingen belagd minnesplatå eller minnesvinst.
+- Geometrilikhet **underkänd**: 39/40 bounds inom 1 cm; sanitär 24,3 mm avvikelse och åtta GUID-skillnader i Sixty5 arkitektur. Fem väggskillnader lokaliserade till IFC-motorernas boolean-hantering; fysisk korrekthet inte fastställd. Fem original och fem artefakter omhashade. [Verifiering](../bim-data/reports/fragments-geometry-verification.json).
+- Alternativ IfcOpenShell-mesh→Fragments: 6/6 verkliga objekt; 3 484 trianglar och samtliga hörn återlästa med max 0,000741 mm avvikelse. Browserprov godkänner GUID/bounds/triangelantal, ytträff och tömning. Detta är sexobjektsbevis, inte full adapter.
+- Vektorsnitt: hela DigitalHub-arkitekturen, 11 012 linjesegment på 48,9 ms; planet och ändliga koordinater kontrollerade. Exporterad SVG renderad och visuellt granskad, liksom båda modellbilderna och bryggbilden.
+
+Scriptens syntax, konverterarens överskrivningsskydd och verifierarens riktade negativa kontroller provade. Produktionsfrontend-/backendfullsvit inte körd i detta experiment: produktkod ändras inte. Ingen mobil, WAN, tusenmodellsdemo, full arkitekturmigration, långvarigt FPS-/minnesprov eller komplett ritningsmiljö verifierad.
+
+## D-102 — Stora modeller och avbrytbar laddning
+
+23 oktober 2026. [Implementation, komprimeringsutredning, målmaskin och mätgränser](large-models.md). Typkontroll, produktionsbygge och **69 frontend-enhetsprov** godkända; befintliga beroendevarningar om `use client` och stora chunks kvarstår. **19/19 generations-/projektions-/cacheprov** passerar på slutlig backendkod. Tidigare riktat workspace-/generationspaket gav 35 godkända före sista projektionen/cachen; senare 19-provssvit täcker de ändrade vägarna. Fem skrivskyddade PostgreSQL-projektionsfixturer och faktiska Sixty5-projektions-/cacheanrop godkända.
+
+**16 syntetiska browserprov godkända**, två verkliga opt-in-gångprov överhoppade. Livscykelprovet kör tre avbrott/byten, återladdar samma generation, kontrollerar scenregister och att destroy sker exakt en gång. Buffrade 4 096 mesh avbryts efter minst 64 skapade men före hela strömmen. Simulerad DOM-webglcontextlost med efterföljande återstart är grön; det bevisar inte återhämtning från varje fysisk GPU-/drivrutinskrasch. Det första provet hittade SDK:s automatiska destroy följt av appens dubbla destroy; implementationen rättades. En testtimer behövde invänta React-knappen och ett modelplanprov hade samtidigt ändrad yttext; riktade omprov är gröna. Artefakter: `/private/tmp/bim-builder-e2e-final` och `/private/tmp/bim-builder-e2e-recheck`.
+
+Den första avsedda före-mätningen blev **ogiltig** när dist byttes före lazy-chunkens hämtning. Timeouten räknas inte som tidigare produktprestanda. Ett mellanprov hittade två separata serverväntor på Sixty5: visningsmanifest cirka 36,7 s och artefaktens metadatakontroll cirka 37,4 s. Slutimplementationen delar den begränsade generationscachen mellan vägarna. Historiska D-076-observationer och nya renderer-RSS-mått är olika mätmetoder; ingen exakt minskningsfaktor mellan dem hävdas.
+
+Verkligt slutprov: **32/32 steg, 6/6 orbit-/zoomprov och sex avbrott/återhämtningar godkända**, tre varv vardera i DigitalHub och Sixty5 på M4/16 GiB. Sixty5 tre discipliner: 51 497 objekt/2,15 GB mesh-JSON; 71–73 s tilläggsladdning, högsta samplade renderer-RSS 2,21 GiB, heap+backing efter återgång ökade 0,97 MB från första till tredje varvet. Största heartbeatgap 276,3 ms. [Detaljer, stödprofil och mätgränser](large-models.md#mätning-och-stödd-omfattning), [rårapport](../bim-data/reports/viewer-stability.json). Projektdata, original, generationer och ärenden ändras inte av benchmarken. Testserverns PostgreSQL-sessioner är read-only, utan ordinarie lifespan/worker. Chattens D-105-återhämtning skriver normalt även vid GET och gav därför 500 i denna isolerade profil; detta är inget chattgodkännande. Inga AI-anrop görs. [Återkörbar read-only-start](development.md#stora-modellprov-d-102).
+
+Ordinarie lokalapp på port 8000 omstartad efter kontroll av inaktiva jobb/chattsvar: hälsa, databas, worker och sju generationsbundna visningsmanifest godkända; [aktiveringsbevis](../bim-data/reports/viewer-activation.json). Den incheckningsbara read-only-bootstrappen startad separat: `/status` 200, POST blockerad med 405 och PostgreSQL `transaction_read_only=on`; testservern därefter stoppad.
+
+Backendfullsvit/PostgreSQL-fullsvit, fysisk mobil, alla sju Sixty5-discipliner samtidigt, fjärrnät/S3/container och uthållig FPS har inte provats genom D-102. Lokala docs-länkar och whitespace kontrolleras separat. Parallellt arbete i repot bevaras.
+
+## D-107 — Startplatspanel
+
+23 oktober 2026. Isolerade browserharness med syntetisk modell; inga projektdata eller externa AI-anrop. [Beslut och källor](decisions.md#kompakt-startplatspanel), [beteende](frontend.md#gångläge-d-080).
+
+- Slutlig `npm run typecheck` och `npm run build`: godkända. `npm test`: **68 godkända i 13 filer**. Byggets befintliga `use client`-/chunkstorleksvarningar kvarstår.
+- `walk-mode.spec.ts` och `viewer-usability.spec.ts`: **14 godkända, 1 fel, 2 överhoppade** i första startade browserkörningen. Felet var en assertion mot det borttagna framgångsmeddelandet från modellplanen; förväntan uppdaterades till den nu gemensamma valda-ytans namn. Riktat omprov med `--grep 'model plan keyboard'`: **1 godkänt**. Sammanlagt är samtliga **15 körda fall godkända**; hela sviten kördes inte om efter assertionsändringen.
+- Nytt panelprov verifierar dold startknapp före ytträff, inaktiv start före golvbekräftelse, vald yta, 390 px bredd och avbryt med återställd kamera utan problemankare. Visuellt granskade screenshots: `/private/tmp/bim-walk-placement-desktop.png`, `bim-walk-placement-selected.png` och `bim-walk-placement-mobile.png`. Övriga gångprov täcker start, återgång, fokus/input, syntetisk trappa, låg 320 px viewport och touch.
+- Det första browserförsöket stoppades före testbeteendet: Chrome avslutades med SIGABRT i sandboxen. Ovanstående körning startades utanför sandboxen i isolerad browserprofil. Inga Dalux-original, verkliga DigitalHub/Sixty5-modeller, backendtester eller fullständig E2E-svit körda för denna UI-ändring; de två verkliga modellproven kräver opt-in och hoppades över.
+
+## D-105 — Återställning och chattomstart
+
+23 oktober 2026. Isolerade syntetiska data; inga driftdata, ursprungsfiler eller miljöhemligheter ändrade. Två implementerande subagenter och en oberoende granskare. [Beslut](decisions.md#säker-återställning-och-avbruten-chatt), [drift](development.md#återställning-och-chattomstart-d-105).
+
+- Före restore-fixen: två regressioner (absolut/relativ rot) visade tom byggnadslista vid normal `create_app()`-start. Efter fix: **18/18** maintenance/historik/plan-pages godkända, inklusive bytes och äldre schema-1-restore.
+- Separata processer: `workspace.maintenance backup` → `restore` → vanlig `uvicorn workspace.main:app` med samma `PERSIST_DIR` och `DATABASE_URL=''`. Byggnaden återfanns via GET; originalets 56 byte hade identisk SHA-256. Källans miljö-URL under restore påverkade inte målet. Testserver och temporär datarot städade.
+- Backend: `.venv/bin/python -m pytest -q tests` → **228 godkända, 1 överhoppat**, 8 varningar. Native OCR-provet hoppades över eftersom Tesseract-språkdata saknas. Sex nya `test_chat_recovery.py` godkända: verkligt `os._exit` efter första sparade token, omstart/direkt cancel+retry, expired/legacy recovery, samma-ID replay, två API-instanser, sen producent, förnyelse och uteblivet kontra tomt filurval. Första testversionens uppslag av FastAPI:s lazy router rättades innan slutkörningen.
+- Frontend: **57/57** Vitest, typkontroll och produktionsbygge godkända. Vites befintliga varningar gäller ignorerade `use client`-direktiv och stora chunks. `chatRetry.test.ts` provar exakta äldre revisioner, objekt/ärendeurval, structuredQuery, explicit tomt scope och konservativ legacyhantering.
+- Browser: **15/15** i `chat-context.spec.ts` godkända mot fryst produktionsbygge på isolerad port 5185, med egen resultatmapp. Alla API-anrop mockade. Fyra nya fall provar bevarat delsvar/utkast, nytt request-ID, ursprungsrevision trots annat aktuellt urval, äldre okänt scope och dialogbyte under väntande cancel. Befintlig kontext, stopp, källöppning och översiktschatt passerar också.
+- Första breda browserkörningen gav 12 godkända/3 fel: gammal checkboxetikett, automatisk omladdning under samtidigt repoarbete samt borttagen Playwright-trace i delad resultatmapp. Etiketten uppdaterades till faktisk tillgänglighetstext; därefter isolerades bygge och resultatmapp. Slutkörningen ovan passerade utan dessa fel.
+
+Gränser: automatisk statusåterhämtning sker efter utgången lease vid nästa relevant kontroll; explicit stopp/retry fungerar direkt. Ny sökning är inte fortsatt generering med identiska index/anteckningar. Äldre tvetydiga scopes kräver ny fråga. PostgreSQL, liveAI, S3, produktionsproxy och faktisk driftåterställning har inte körts i denna ändring. Sandbox nekade först lokal testserver-bindning (`EPERM`); isolerade loopbackprov kördes därefter med godkänd eskalering. `git diff --check`, 732 lokala dokumentlänkar och nya D-105-ankare kontrollerade utan fel.
+
+## D-104 — Självläkande worker
+
+23 oktober 2026. Slutlig riktad körning från `bim-main/backend`: `.venv/bin/python -m pytest -q tests/test_worker_recovery.py tests/test_workspace.py` — **35 godkända**, sju befintliga SWIG-deprecationsvarningar. Tolv nya workerfall täcker:
+
+- Verklig syntetisk PDF-import efter injicerat SQLAlchemy OperationalError i claim, bearbetning, publicering respektive registrering av ett bearbetningsfel. Samma workertråd lever genom avbrottet, `/status` ger 503→200, version/index blir ready och chunks publiceras. Lease tidigareläggs i testet; verklig 120-sekunders väntan mäts inte.
+- Tappat svar efter lyckad commit utan dubbelpublicering; capped/reset backoff och avbrytbar stoppväntan; heartbeat efter databasfel; avvisad utgången lease även när tiden går under låsväntan; bevarad cancel.
+- DB unavailable, död/stale inbyggd worker, återställd hälsa och start/stopp genom API-lifespan. Extern worker märks uttryckligen `external`.
+
+Full backendkörning före slutlig heartbeat-låsjustering: **202 godkända, 1 överhoppat**. Full omkörning efter justeringen och nya regressioner: **205 godkända, 1 fel, 1 överhoppat**. Felet var `test_report_requires_literal_source_evidence`: parallellt ändrad `intelligence.py` importerade då saknade `workspace.report_coverage`. När den andra ändringens modul fanns kördes exakt det testet om: **1 godkänt**. Det är inget påstående om en sammanhängande grön fullsvit på all parallellt ändrad kod.
+
+Överhoppat: native OCR saknade swe+eng-språkdata i testmiljön. Fullsviten gav även befintlig fitz-deprecationsvarning. PostgreSQL-serveravbrott, Docker, frontend och produktionsimport kördes inte i denna ändring. Inga driftdata eller processer ändrades. Oberoende agentgranskning fann låsväntans lease-risk, som rättades och fick regression. Whitespace, nya dokumentankare och unikt D-104 kontrollerade. Lokala råloggar: `/private/tmp/bim-worker-focused-tests.log`, `/private/tmp/bim-worker-backend-tests.log`.
+
+[Beteende](backend.md#jobb-lease-och-publicering), [statuskontrakt](data-and-api.md#workerhälsa-d-104), [krav](traceability.md#självläkande-worker-d-104). Separat worker kör samma retryloop men dess processhälsa övervakas inte av API:t; tre jobbclaims och 120-sekunders lease gäller fortsatt.
+
+## D-101 — Modellnavigation och våningsurval
+
+23 oktober 2026. Implementationen kontrollerad med tre medverkande agenter, typkontroll, produktionsbygge och frontendens fulla Vitest-svit: **10 filer, 44/44 tester godkända**. Bygget ger befintliga varningar om ignorerade `use client`-direktiv och stora chunks.
+
+Isolerad Vite på `127.0.0.1:5176`, Playwright med mockade modellfiler och befintlig walkHarness, inga skrivningar till projektdata:
+
+- `viewer-usability.spec.ts`: **6/6 godkända**. Disciplinbyte bevarar kamera/våning/snitt; 161 objekt nås via pagination/GUID; fem egenskapsgrupper visas; en modellväljare för anteckningar/geometri; plan utan gång; riktig helskärm med verktyg/utgång; explicit gemensamt urval och borttagen gruppmedlem; tangentbordsval i modellplan med avvisad tom yta och bekräftad gångstart utan problemankare.
+- `walk-mode.spec.ts`: **8 godkända, 2 överhoppade**. Snapshotåterställning även vid fel, trappor, input/fokus, snitt och sparad källkamera samt touch/smala vyer. De två opt-in-proven mot verkliga DigitalHub-/Sixty5-modeller kördes inte.
+- Efter slutlig visuell justering av orbitplanens etikett kördes plan-/gångstartprovet igen: **1/1 godkänt**. Slutlig typkontroll, 44/44 enhetstester och bygge godkända.
+
+Skärmbild `/private/tmp/bim-viewer-final.png` granskad visuellt. Lokala dokumentlänkar och whitespace kontrollerade. Det äldre backendberoende `model-notes.spec.ts` har uppdaterats för den gemensamma modellväljaren men inte körts om. Backendtester, kundmodellers prestanda och geometrisk PDF→3D-inpassning ingår inte i denna frontendleverans. [Aktuellt beteende](frontend.md#modellnavigation-och-våningsurval-d-101), [krav](traceability.md#modellnavigation-och-våningsurval-d-101).
 
 ## D-081 — Chattens underlag och ofullständiga svar
 
@@ -236,28 +362,6 @@ Inga nya resultat för full backend-/frontend-/browser-svit anges för D-069. Sk
 
 **Dokumentkontroll D-069/D-070:** 298 lokala länkar/ankare i åtta ändrade guider utan fel; besluten definieras en gång vardera och nästa mall-ID är D-071. Historiska körresultat och deras avgränsningar bevaras.
 
-## D-074 — Omfördelad Git-import
-
-Efter första lyckade pushen enligt D-073 bad användaren att 20 backendcommits dateras igår. Ny fördelning: **20 backendcommits den 21 oktober och 27 övriga den 22 oktober, totalt 47 på main**, Europe/Stockholm. Ursprungliga 45 commits bevaras i lokal `backup/import-20261022` och `/private/tmp/Byggblick-before-redate-20261022.bundle`. Ny kedja byggs med separat index, utan ändring av arbetsfiler. Fjärruppdateringen låses till den tidigare kontrollerade `main`-committen med explicit lease.
-
-Fyra frontendfiler tillkom som ändringar under den första pushen: ChatPanel, API-/källtyper samt ärendechattens browserprov. De ingår i nya importen. Typkontroll och **15/15 frontendtester PASS** på nytt underlag; produktionsbygget **PASS, 5,72 s**, med samma tidigare byggvarningar. Backendens 71 godkända tester är oförändrat underlag. Det tillagda browserfallet kördes inte av Git-importarbetet; annan funktionsverifiering redovisas separat.
-
-Slutkontroll omfattar 47 icke-tomma commits, 20 gårdagscommits med enbart `bim-main/backend/` och 27 dagens commits, lika författar-/committider, korta meddelanden, samtliga versionshanterbara filer utan hemligheter, bevarad backup och identisk lokal/fjärr-main. D-073 nedan är den första, ersatta fördelningens körhistorik.
-
-## D-073 — Git-import, 22 oktober 2026
-
-Användaren beställde 40–50 kortnamngivna commits idag med hela repot inklusive backend och GitHub-koppling. Lokal projektrot saknade `.git`; `git ls-remote https://github.com/Ravi0Sharma/Byggblick.git` lyckades och visade inga refs. Ny `main` och `origin` skapas utan ersatt historik. GitHub CLI saknade inloggad användare; Git använder separat `osxkeychain`, så CLI-status ensam bevisar inte pushåtkomst.
-
-Importplanen delar alla 196 versionshanterbara filer i exakt 45 icke-tomma grupper utan överlapp eller rest. Samtliga författar-/committider väljs inom 22 oktober 2026 i Europe/Stockholm, jämnt från 09:00 till förberedelsen. Det är importmetadata för befintlig kod, inte rekonstruerade arbetstider. Varje fil hashkontrolleras före commit. Kontroll mot befintliga lokala hemliga värden och vanliga token-/privatnyckelformat gav inga träffar; inga hemliga värden skrevs ut. `git check-ignore` bekräftade undantag för `.env`, `ffu.db`, venv, node_modules, dist, rådata, stora IFC-/PDF-bearbetningar och pytestcache. `req.md`, `DESIGN.md` och båda miljöexemplen ingår.
-
-Körda appkontroller på importerat underlag:
-
-- Backend `.venv/bin/python -m pytest -q tests`: **71/71 PASS**, 43,92 s; åtta befintliga SWIG-/fitz-varningar.
-- Frontend `npm run typecheck`: **PASS**. `npm test`: **15/15 PASS**, fyra testfiler. `npm run build`: **PASS**, 3,95 s.
-- Byggets befintliga `use client`-varningar och modellchunk över 500 kB kvarstår.
-
-Inga appkodändringar behövdes för importen. Browser/E2E, separat PostgreSQL-körning, datakitets fulla validering, externa AI-anrop och containerdrift kördes inte om. Importkontrollerna ersätter inte dessa prov eller tidigare dokumenterade kvalitetsluckor. Lokala databaser, hemligheter och stora datafiler raderas eller flyttas inte.
-
 ## D-071 — Läsande ärendeaudit, 22 oktober 2026
 
 Lokal workspace-/meddelande-API lästes utan ändring eller externt AI-anrop. Byggnaden hade två ärenden: ett på Arkitektur (pågår), ett på Ventilation (öppet). För ”jag rapporterad ett problem ser du det” innehöll sparat scope båda revisionerna men citationerna var tomma. För ”vilka raporterad problem ser du?” innehöll Arkitektur-scope en revision men citationerna var också tomma. Användarens sparade svarstext angav ändå [1] och dialogen som källa.
@@ -280,7 +384,7 @@ En första riktad körning hade två äldre förväntningar som nu ändrats uttr
 
 **Gränser:** nummerkontrollen intygar referensidentitet, inte semantisk korrekthet hos varje AI-påstående. AI:s första token väntar på buffertkontrollen; avbrott bevaras. Fri avsiktsigenkänning, generell visuell/geometrisk feldiagnos, rapport-/ritnings-AI, liveS3, containerdrift och full övrig browser-svit kördes inte här. D-069:s tidigare liveAI-prov är separat historik. Ingen ny schemamigrering eller hemlighetsändring.
 
-**Slutkontroll:** 395 lokala dokumentlänkar/ankare godkända och D-072 definieras en gång. Samtidigt tillkomna Git-importbeslut bevarades. Isolerade testservern 8014 stoppad; vanliga API/worker på 8000 lämnas igång med rättningen.
+**Slutkontroll:** 395 lokala dokumentlänkar/ankare godkända och D-072 definieras en gång. Isolerade testservern 8014 stoppad; vanliga API/worker på 8000 lämnas igång med rättningen.
 
 
 ## D-075 — Automatisk chattkontext
@@ -472,3 +576,55 @@ Skärmbilder på 1512 och 320 px granskade: vänstra Arbetsyta-texten borta, avd
 | Diff | git diff --check godkänd. |
 
 Browserproven använder Vite-harness utan skrivning till arbetsytans backend. Skärmbilden av den syntetiska övre avsatsen granskad; kartan visar startvåningen med tydlig annan-höjd-text. Detta är funktionella syntetiska prov, inte godkännande av verkliga kundtrappor eller stora modellers gångprestanda. Stora kandidatmesh kan ge många triangelprov. Ingen generell kroppskollision eller gravitation. Backendprov/full PDF-svit och gated DigitalHub/Sixty5 kördes inte om för denna frontendändring.
+
+## D-095 — Index för alla aktiva underlag
+
+23 oktober 2026. Samtliga **29 aktuella, oarkiverade IFC-modeller och sex PDF-versioner** är indexerade med aktuella flöden. 22 äldre modeller fick nya semantiska generationer; sju var redan indexerade. Stenhamraskolans PDF fick ny text-/OCR-parsergeneration; övriga fem hade redan aktuell OCR-generation. Ingen ny geometrikonvertering behövdes.
+
+- Varje modellantal jämfördes med `IfcProduct` i sitt hashverifierade original och mot den levande lokala sökendpointen med `limit=1`. **241 101 versionsbundna produkter** totalt; alla 29 kontroller godkända. Detta är inte ett deduplicerat fysiskt byggnadsantal.
+- Varje uppdaterad modells gamla/nya generation jämfördes: samma renderingsobjekt, meshväg och meshhash. Tidigare generationer, filversioner och original bevarade.
+- Alla sex PDF-källor har aktuell `pymupdf-text-ocr-v2`, ready-generation och verifierad textträff via sök-API. **20/20 sidor har text**, varav 16 OCR-sidor. Originalhashar kontrollerade.
+- Sex modeller har totalt 3 460 egenskaps-/extraktionsvarningar: Dental ventilation 38, arkitektur 94, konstruktion 1 och VS 3 283; Sixty5 konstruktion 42; Duplex installationer 2. Produktinventeringen är komplett för antal; varningarna kvarstår som begränsningar för egenskapsfilter/summor. Ingen saknad semantik uppfinns.
+
+[Inventering](../bim-data/reports/all-index-inventory.json), [modelluppdatering](../bim-data/reports/all-model-index-update.json), [PDF-uppdatering](../bim-data/reports/all-pdf-index-update.json), [slutkontroll](../bim-data/reports/all-index-verification.json). Inga AI-anrop eller nya chattmeddelanden skapades. Kod-/apptsuiten kördes inte om för dataåtgärden; verkliga original-/historik-/API-kontroller ovan kördes. Omfattningen gäller importerade aktuella underlag, inte arkiverad historik eller ännu oimporterade råfiler.
+
+## D-100 — Automatisk fyndplacering
+
+23 oktober 2026. Backend: `pytest -q tests` gav **193 godkända, 1 överhoppat**; native OCR-provet kräver swe+eng-språkdata. Riktad modellanalys/jobbsuit: **31 godkända**. Frontend: **38 godkända** enhetstester, typkontroll och produktionsbygge godkända. Befintliga beroendevarningar om use-client, stora chunks och Python-deprecations kvarstår. PostgreSQL-fullsviten och hela browser-sviten kördes inte i denna ändring.
+
+`model-analysis.spec.ts`: **3 godkända** på separat Vite-port 5189 utan HMR, resultat i `/private/tmp/bim-placement-e2e-final`. Prov täcker godkännande, äldre analysplats, exakt gammal generation trots ny aktuell generation, 20 mm objekt, synlig markör med beräknad skärmposition inom canvas och rätt objektfokus. Första nya testfixturen hade metadata efter objects-arrayen och rättades till konverterarens strömformat. Ett omprov mot den delade utvecklingsservern stördes av samtidiga omladdningar/resultatkatalogskrivningar; isolerad server och separat resultatkatalog gav slutligt godkänt resultat.
+
+Lokala backendservern startades om via befintligt startskript. Läsande kontroll av DigitalHub blockerade alla skrivande API-anrop. De två redan godkända fynden har fortsatt sparad `location=null`, men rätt `analysisLocation` från sina ursprungsförslag i generation `043204c0-555f-4c8a-bc02-2f6ccea1c160`. Portfyndet fokuserar `37fQjlRFnBxAG9S0ji8Dss`, skärningsfyndet `1UpJeJrVD4fuuztpHsZjwb`. Båda mätpunkterna jämfördes med dessa objekts faktiska mesh-bounds. Browsern visade rätt valda GUID, synliga röda markörer inom canvas och inga pageerrors. Skärmbilder granskade: `/private/tmp/bim-real-placement-0.png` och `/private/tmp/bim-real-placement-1.png`. Manuella problem och historiska snapshotar skrevs inte om.
+
+Ett 21,5 mm rörsegment motiverade minsta fokusomfång 0,5 m för kamera utan sparad vy. Markörpunkten ändras inte. Detta verifierar de två befintliga fyndens placering; det fastställer inte att fynden är projekteringsfel eller att alla verkliga modeller är samordnade. `git diff --check` och lokala dokumentlänkar godkända.
+
+
+## D-103 — Rapportanalysens täckning
+
+23 oktober 2026. Isolerade syntetiska data; ingen ändring av verkliga underlag och inga externa AI-anrop.
+
+- `tests/test_report_coverage.py tests/test_intelligence.py`: **17 godkända** efter slutlig backendändring. Faktiskt skickad text jämförs med kvittot: 42 block över två dokument, 1 800-teckengräns, helt utelämnad senare fil, textsaknad sida/OCR, noll fynd, fryst generation efter omindexering, okänd äldre metadata, lokal fyndgräns, providerfel och avbrott. Citat i bortklippt text och ofullständigt leverantörssvar avvisas.
+- Frontend: **64 godkända tester i 13 filer**, varav **10 rapporttester**. Slutlig typkontroll godkänd. Ett tidigare typkontrollförsök träffade samtidiga ModelViewport-ändringar (`TS2454`, loadedId/errorId); senare kontroll passerade utan ändring av dessa filer i rapportuppdraget.
+- `tests/e2e/report-analysis.spec.ts`: **1 godkänt browserprov** med mockat API och visare. Gränser före start, kvitto utan fynd, exakt AI-utdrag, bortfallsförhandsvisning, OCR-lucka, mobilbredd 390 px och sparad revision A trots aktuell B kontrollerade. Detta är inget prov av extern AI eller verklig PDF-rendering.
+- Backendens fullsvit: **226 godkända, 1 överhoppat, 1 fel**. Felet gäller `test_chat_recovery.py::test_hard_process_exit_preserves_partial_answer_and_restart_can_retry`: testets routeinventering får `AttributeError: '_IncludedRouter' object has no attribute 'path'` i en barnprocess. Filen tillhör samtidiga chattändringar och ändrades inte av rapportuppdraget. Fullsviten är därför inte helt godkänd.
+- Ett första utökat testkommando angav den obefintliga `tests/test_worker.py` och körde inga tester; det ersattes av fullsviten ovan. Befintliga MuPDF/Swig-varningar kvarstår.
+- Ingen PostgreSQL-körning, verklig leverantörsgranskning eller driftsättning. AI-längdgränsen kvarstår uttryckligen; full indexerad texttäckning garanterar inte fullständig extraktion eller att alla fel hittats.
+- Slutligt produktionsbygge godkänt; befintliga `use client`-/chunkstorleksvarningar kvarstår. `git diff --check`, tio D-103-dokumentationslänkar och beslutets unika ID kontrollerade.
+
+
+## D-106 — Hela rapporter i delar
+
+23 oktober 2026. D-103:s tidigare totalgräns ersatt i koden; äldre körprotokoll ovan beskriver dåvarande implementation.
+
+- Backend `test_intelligence.py test_report_coverage.py`: **26 godkända** efter slutändring. Alla block och tecken når modellen även efter gamla 40/1800-gränsen; en 5 000-teckensträng rekonstrueras exakt ur segment med 200 teckens överlapp. Prov av fynd i senare del, fler än 50 fynd totalt, rätt batchlokalt källindex/citat, högst tre samtidiga anrop, progress i anropartråden, stoppad schemaläggning efter avbrott, deterministisk deduplicering och bevarade skilda fynd. Misslyckad del publicerar inget; retry efter omindexering använder fryst generation. HTTP-prov säkrar lätta arbetsyte-/jobblistesvar och oförändrat fullständigt jobb-GET.
+- Backend `test_workspace.py test_worker_recovery.py`: **35 godkända** för arbetsyta, beständiga jobb, publicering/återförsök och workerhälsa. Körningen slutfördes före den sista serialiseringsändringen; den ändringen täcks av HTTP-provet ovan.
+- Frontendens fulla enhetssvit: **69 godkända i 13 filer** efter slutlig detaljhämtning och testuppdatering (15 rapporttester). Typkontroll och produktionsbygge godkända. Befintliga `use client`-/chunkstorleksvarningar kvarstår.
+- Inga externa AI-anrop, ingen PostgreSQL-körning, ingen full backend-/browserregression eller driftsättning i denna uppföljning. Leverantörstester använder kontrollerade svar; faktisk kostnad, hastighet och granskningskvalitet på långa verkliga rapporter är inte mätta. Delarna granskas separat utan helrapportssyntes.
+- `tests/e2e/report-analysis.spec.ts`: **2 godkända browserprov** med mockade API-/visarsvar. Senare block, full text över 1 800 tecken, delstatus/fel, äldre kvitto, fryst revision och mobilbredd verifierade. Detalj-GET sker först efter klick; ett 503-fel visar nytt försök; lyckad hämtning cachas genom nästa arbetsyteuppdatering utan nytt GET. Ett tidigt försök fick trace-ENOENT i delad `test-results`; isolerade artefaktrötter gav gröna omprov. Egen devserver stoppad.
+- `git diff --check`, fem D-106-dokumentationslänkar och unikt besluts-ID godkända.
+
+## D-113 — Rensad standardkonfiguration
+
+23 oktober 2026: `docker compose --file bim-main/compose.yaml config --quiet` godkänd utan daemonstart. Statisk kontroll godkänd: inga `AWS_`-/`WORKSPACE_S3_`-rader i Compose eller `.env.workspace.example`; timeout, uppladdningsgräns, worker-/devflaggor, delad API-/workermiljö och båda monteringarna av `workspace-data:/data` finns kvar. Dockerfile, `.dockerignore` och `railway.toml` finns kvar.
+
+Endast standardkonfiguration och dokumentation ändras. Backend-/frontendtester, containerbygge/start och S3-anrop har inte körts. Den tidigare ändrade Compose-hälsokontrollens port 5173 lämnas orörd; API:s Docker-standard är 8000, så lyckad konfigurationsvalidering bevisar inte fungerande containerstart. [Beslut](decisions.md#rensad-standardkonfiguration), [drift](development.md#rensad-standardkonfiguration-d-113).

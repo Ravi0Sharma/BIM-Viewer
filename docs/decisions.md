@@ -1,5 +1,140 @@
 # Beslut och öppna vägval
 
+## Aktiv env och isolerad testspårning
+
+**D-116 — Aktivera Langfuse i privat .env och behåll workspace-mallen.**
+
+- Datum/status: 23 oktober 2026, konfigurerat och kontoautentisering verifierad. Källa: användarens ”så fixa det det i env” och fråga om env workspace kan tas bort.
+- Val/skäl: använd befintliga Langfuse-nycklar i bim-main/.env; sätt exportflaggan till 1 och miljön till development om den saknas. Övriga värden bevaras. Backendens API, worker och CLI laddar .env; .env.workspace.example är en delbar installationsmall som inte laddas vid körning. Behåll mallen för reproducerbar installation; den är ingen dubbel aktiv konfiguration.
+- Konsekvens/beroenden: miljöändringen används vid nästa processstart. Processmiljön har fortsatt företräde. .env är Git-ignorerad. Pytests gemensamma fixture stänger av Langfuse och lokala tracefiler per test, så aktiverad utvecklarkonfiguration inte exporterar provdata; enskilda SDK-prov aktiverar bara sina testdubblar/minnesexportörer.
+- Krav/prov: D-115:s utvecklarmätning kompletteras med konfigurationsisolering. [Env-filer](development.md#env-filer-d-116), [spårning](traceability.md#env-aktivering-d-116), [faktiska prov](verification.md#d-116--env-aktivering). Inga nyckelvärden dokumenteras.
+
+## Langfuse-integration
+
+**D-115 — Färdigställ Langfuse-export och granskade kvalitetspoäng.**
+
+- Datum/status: 23 oktober 2026, implementerat; efterföljande lokal aktivering verifierad enligt D-116 ovan. Källa: användarens ”implementera langfuse till detta projekt”.
+- Val/skäl: återanvänd D-114:s RequestTrace, installera/lås SDK 4.18.0 och komplettera modellnamn, separata cachetoken, tokentid, felstatus samt tömning av kön vid avslut. Modell/token krävs för kostnadsberäkning.
+- Kvalitet/datagräns: operatörs-CLI registrerar granskad korrekthet/källstöd 0–1 med stabila score-ID. Inga automatiska sanningspoäng eller nya HTTP-endpoints. Ingen export av promptar, svar, källtexter eller bilder. Separat OpenTelemetry-provider hindrar export från andra bibliotek.
+- Relationer/beroenden: chatt och geometriskt workerjobb → observability → valfri Langfuse SDK → projektet. API/worker stänger kön. Docker installerar tilläggsfilen; Compose/miljöexemplet förmedlar serverkonfiguration. Privat .env bevaras. Avstängd/felande export fungerar utan konto.
+- Omfattning/krav: utvecklarmätning och R2.1–R2.5/P3/R4.2/RAG1/RAG4/T02/T03/T11/T13/T17. [Drift](langfuse.md), [spårning](traceability.md#langfuse-d-115), [körbevis](verification.md#d-115--langfuse). Kompletterar D-114 och genomför D-111:s verktygsval för denna avgränsning. Rapportanalysens andra AI-anrop och representativ kvalitetsutvärdering återstår.
+
+## Visuell chatt genomförande
+
+**D-114 — Genomför bildbunden chatt och separat utvecklarspårning.**
+
+- Datum/status: 23 oktober 2026, implementerad avgränsad leverans; [körresultat](verification.md#d-114--visuell-chatt). Källa: användarens uttryckliga begäran att implementera D-111 med subagenter på hög resonemangsnivå och separat reviewer.
+- Val/skäl: återanvänd befintlig bildfångst, bloblager, generationsbundna källor och worker. Bild och metadata ska höra till samma frysta urval. Rutinmetadata flyttas till hopfällda detaljer medan relevanta fel förblir synliga.
+- Beroenden: frontendens capture → validerad bildkälla → multimodalt provideranrop; backendens spårning mäter verkliga steg utan att råa bilder eller nycklar hamnar i loggar. Langfuse-export är valfri och konfigurationsstyrd.
+- Gräns: bildobservation är inte verifierat geometriskt fel. Befintliga ändringar bevaras. Planens övriga delar får endast markeras genomförda när faktisk kod och prov finns.
+- Krav/prov: D-111:s V0–V3 och R2.1–R2.5/P3/R4.2/RAG1/RAG4; aktuell implementation och körstatus dokumenteras i [planen](visual-chat-plan.md) och [verifieringen](verification.md).
+
+## Sammanhörande testunderlag och Mercell
+
+**D-112 — Pröva samband med handlingar från samma byggnad och håll Mercell som separat framtida datakälla.**
+
+- Datum/status: 23 oktober 2026, källkartläggning klar och testplan föreslagen. Källa: användarens bild med BIM-filer men tomma ritnings-/underlagslistor, begäran om källor för samband och ett dokument om Mercells värde utan befintlig tillgång. Tre subagenter har undersökt datakällor, Mercell respektive testupplägg enligt uttrycklig beställning.
+- Val/skäl: prioritera belagd projekttillhörighet, exakta original och användbara rättigheter framför fler orelaterade modeller eller svenska PDF-filer. Filförteckning, hämtad fil, bekräftad relation och godkänt appprov är skilda statusar. Samma byggnad bevisar inte samma revision.
+- Plan: [källor och första paket](correlated-test-sources.md) → separat import och källkontroll → [testfall med facit utanför retrieval](cross-document-test-plan.md). Testa först text/OCR/IFC-egenskaper; visuell och geometrisk PDF–IFC-matchning kräver eget prov och förmåga. Befintliga manuella sidkopplingar är inte automatisk matchning.
+- Mercell: [värdeanalysen](mercell-value.md) behandlar nordiska upphandlingar som en möjlig väg till rikare handlingar. Varken abonnemang, API-integration, komplett bilageåtkomst eller rätt till AI-användning förutsätts. Ingen kontakt, kontoanskaffning eller betalning ingår.
+- Konsekvens/beroenden: externa original/utgivarvillkor → separat proveniens och granskat facit → befintlig import/indexering/sökning. Inga nya paket, API:er, scheman eller ändringar i appdata. D-053:s manifest och befintliga källrevisioner bevaras. [Relationer](dependencies.md#sammanhörande-testunderlag-d-112), [kravspårning](traceability.md#samband-mellan-underlag-d-112), [kontroller och gränser](verification.md#d-112--källor-och-testplan).
+
+## Rensad standardkonfiguration
+
+**D-113 — Ta bort oanvänd AWS-/S3-konfiguration från Compose och miljöexemplet.**
+
+- Datum/status: 23 oktober 2026, implementerat. Källa: användarens ”ta bort dom grejerna som inte används t.ex aws” efter genomgång av startscript, Compose och backend.
+- Val/skäl: ta bort AWS-region, credentials och S3-bucket/prefix/endpoint från Compose samt motsvarande rader i `.env.workspace.example`. Lokala profilen stänger av S3 och Compose kan dela lokal datavolym; dessa inställningar behövs inte där.
+- Konsekvens/beroenden: API och separat worker delar fortsatt databas och `workspace-data:/data`. Behåll använda jobb-/uppladdnings-/worker-/devvariabler och Docker-/Railway-filer. Backendens valfria S3-stöd och `boto3` bevaras; framtida S3-drift måste konfigurera båda processerna uttryckligen. Ingen privat `.env`, data eller annan befintlig ändring rensas.
+- Krav/verifiering: användarstyrd konfigurationsrensning, inget nytt funktionskrav. [Spårning](traceability.md#standardkonfiguration-d-113), [drift](development.md#rensad-standardkonfiguration-d-113), [körstatus](verification.md#d-113--rensad-standardkonfiguration). Preciserar standardpaketeringen utan att ersätta backendens lagringskontrakt.
+
+## Föreslagen visuell chatt och utvecklarspårning
+
+**D-111 — Koppla aktuell bild till BIM-verktyg och flytta rutindiagnostik ur svaret.**
+
+- Datum/status: 23 oktober 2026, granskad rekommendation; inte implementerad. Källa: användarens citerade Byggblick-svar, fråga om ”langprah” för effektivitet och begäran att AI:n ska se ritning/modell, med flera utredare inklusive `Desktop/bygg`.
+- Val/skäl: svar först, kompakta källor och relevanta begränsningar. Skicka fryst aktuell vy/PDF-sida tillsammans med exakta revisioner/generationer. Återanvänd IFC-index, ärendelista och geometriska jobb för kontrollerbara fakta. Textprompt/fler utdrag ensamt löser inte bildglappet.
+- Föreslaget teknikval: Langfuse för utvecklarspårning och utvärdering; LangSmith är alternativ. Inget LangGraph-krav för första leveransen eftersom befintlig worker redan sköter beständiga analysjobb. Inga nya paket, konton eller externa exporter införs i granskningen.
+- Kontrakt/konsekvens: separat bildkälla, capture utan problemankare, visuellt urval skilt från beräkningsurval, historik/retry/backup och spårning per request. Korta svar får inte gömma relevant partiell analys eller fel. En bild bevisar inte hela modellens geometri eller korrekt projektering.
+- Relationer: App/ViewportHost/visare → fryst bildreferens → ChatPanel/API → validerat urval/verktyg → källbundet svar; trace kopplar API och worker. [Plan, källor och acceptans](visual-chat-plan.md), [beroenden](dependencies.md#föreslagen-visuell-chatt-d-111).
+- Ersätter vid genomförande: endast D-081:s rutinvarningar före varje svar; fryst evidens och avbrottsstatus består. Kompletterar D-083/D-092/D-105. Nuvarande beteende är oförändrat.
+- Krav/verifiering: R2.1–R2.5/P3/R4.2/RAG1/RAG4 samt T02/T03/T05/T06/T07/T11/T13/T17. [Spårning](traceability.md#föreslagen-visuell-chatt-d-111), [granskningens körbevis](verification.md#d-111--visuell-chatt-och-utvecklarspårning). Tre read-only-delgranskningar och 63 befintliga backendprov; inget godkännande av ännu obefintlig multimodal chatt.
+
+## Renare våningsfilter i byggnadsöversikten
+
+**D-110 — Förtydliga dropdownen och ta bort stödtext med lågt värde.**
+
+- Datum/status: 23 oktober 2026, implementerat. Källa: användarens skärmbild och begäran om förbättrad dropdown samt mindre text under.
+- Val/skäl: behåll native select med egen dekorativ pil, jämnare luft, hover och befintlig fokusmarkering. Standardvalet heter **Alla underlag**, eftersom även okopplade filer ingår. Ta bort tomtexten om saknade registrerade våningar och förklaringen under filtret för att minska brus.
+- Konsekvens/beroenden: BuildingOverview-markup/CSS och befintlig lucide-ikon; samma registerfilter, våningslista och jobbknapp. Inga nya paket eller API-/dataändringar. Kompletterar D-079/D-101; IFC-våningar förblir modellnavigation. [Beteende](frontend.md#byggnadsöversikt-d-079), [spårning](traceability.md#våningsfilter-d-110).
+- Kontroll: [körresultat och gränser](verification.md#d-110--våningsfilter).
+
+## Modellplaner i filregistret
+
+**D-109 — Behåll modellplanen som modellnavigation.**
+
+- Datum/status: 23 oktober 2026, tillägget återtaget på användarens begäran. Källa: användaren förtydligade att önskemålet byggde på att separata ritningsfiler antogs finnas.
+- Val/skäl: inga genererade modellplaner läggs i arbetsytans eller byggnadsöversiktens ritningslistor. Gånglägets bild skapas från BIM-geometrin; den är ingen registrerad ritningsfil. Det påbörjade tillägget har tagits bort.
+- Konsekvens/beroenden: befintlig modellnavigation enligt D-101 och ritningsregister enligt D-079/D-084 behålls. Inga nya paket, API:er eller dataändringar. [Spårning](traceability.md#modellplaner-i-filregistret-d-109).
+- Kontroll efter återtagandet: typkontroll, 69 frontendtester och produktionsbygge godkända; befintliga beroende-/chunkvarningar kvarstår. Den pågående browserkörningen avbröts och har inte körts om.
+
+## Isolerat Fragments-prov
+
+**D-108 — Prova publicerad Fragments-version mot verkliga original före motorbyte.**
+
+- Datum/status: 23 oktober 2026, separat experiment; [resultat och begränsningar](fragments-experiment.md). Källa: användarens LinkedIn-länkar och uttryckliga begäran att undersöka och testa, med tidigare godkänt Sol-agentarbete.
+- Val/skäl: lås Fragments 3.6.0/Three 0.186.1/web-ifc 0.0.78 i ett eget experiment. Fem verkliga original, exakt källidentitet, GUID-inventering och oberoende world-bounds jämförs tillsammans med tid, minne, avbrott och modellbyten. Leverantörens framtida range-streaming eller FPS-påstående tas inte som lokal mätning.
+- Koordinater: återställ per-modell-koordinatmatrisens invers och stäng av automatisk centrering relativt först laddad modell. Det gör geometriprov oberoende av laddningsordning. Metadata-/mesh-urvalsskillnader redovisas öppet.
+- Konsekvens/beroenden: original → separat web-ifc/Fragments-konvertering → lokal Three/worker-visare → IfcOpenShell-facit. Inga produktionspaket, datamigreringar eller nya app-API:er. Befintlig xeokit, semantiska index, generationer och problemankare bevaras.
+- Gräns: lyckad rendering godkänner inte motorbyte. Geometrisk avvikelse, minnesretention och saknade produktfunktioner måste hanteras innan integration. En separat råmesh-brygga kan prova att bevara den befintliga geometripipelinen; den avgör inte vilken IFC-motors boolean-resultat som är fysiskt rätt.
+- Utfall: 108 browsersteg inom valda gränser, men standardimportens geometrilikhet underkänd och minnesplatå obelagd. Alternativ brygga från befintlig geometri godkänd för sex verkliga objekt/3 484 trianglar, inte hela modeller. Vektorsnitt godkänt som linjeexport. Produktionsbyte genomförs inte genom experimentet.
+- Relationer/krav: kompletterar D-102 utan att ersätta dess stödprofil. R1.2/R1.3/R3.1/R3.2/R3.4 och T05/T06/T07/T18; [spårning](traceability.md#fragments-prov-d-108), [beroenden](dependencies.md#fragments-prov-d-108).
+
+## Kompakt startplatspanel
+
+**D-107 — Gör gångstarten till en diskret, stegvis verktygspanel.**
+
+- Datum/status: 23 oktober 2026, implementerat; [körstatus](verification.md#d-107--startplatspanel). Källa: användarens skärmbild och önskemål om professionell presentation efter jämförelse med Dalux i `Desktop/bygg`.
+- Val/skäl: ersätt den centrerade frågan med en liten panel uppe till vänster, systemtypsnitt och direkt instruktion. Visa vald yta och startknapp först efter giltig träff. Det minskar skymd modell och gör nästa steg tydligt. Ögonhöjd är sekundär metadata; ogiltig träff får egen återkoppling.
+- Konsekvens/beroenden: endast ModelViewport-markup/status och viewport-CSS; befintliga lucide-ikoner och systemfonter. Ytprov, golvbekräftelse, kamerastart/återställning och problemankare följer D-080/D-094/D-101. Inga nya paket, API:er eller datakontrakt. [Beteende](frontend.md#gångläge-d-080), [relationer](dependencies.md#startplatspanel-d-107).
+- Evidensgräns: sparad dekompilering belägger Dalux platsval och plan→3D-koppling; officiell desktopguide belägger vyval och positionsmarkör. Vår panel är ett eget designval, ingen reproduktion av belagd Dalux-dialog. [Källor](viewer-usability-review.md#startplatspanel-d-107).
+- Krav/prov: R3.1/P1–P3/T18, [spårning](traceability.md#startplatspanel-d-107). Ersätter bara presentationen av gångstarten. Original-Dalux har inte körts.
+
+## Stora modeller och avbrytbar laddning
+
+**D-102 — Begränsa renderlager och dubblerad modellmetadata före formatbyte.**
+
+- Datum/status: 23 oktober 2026; implementerat, mätstatus i [stora modeller](large-models.md). Källa: användarens begäran om stabil stora-modellvisning, mätning på måldatorn, flera Sol-agenter och komprimeringsutredning utifrån en bild med ”55 KB of code”.
+- Drift: aktiverat i samma lokala dataprofil efter kontroll av inaktiva jobb/chattsvar, så användaren kan använda den provade laddningsvägen. Hälsa och sju visningsmanifest godkända; [aktiveringsbevis](../bim-data/reports/viewer-activation.json). Original, miljö och generationer bevaras.
+- Val/skäl: identiska RTC-ursprung per 100 m-cell möjliggör batching och undviker SDK:s alias mellan olika avrundade ursprung. 250 000 vertex per vanlig batch begränsar uppladdningsarbetet. Exakta Float64-positioner och kompakta index bevarar ytträff/gång; normaler behålls inte dubbelt i appkartan.
+- Metadata: separat `view=viewer` lämnar sökindex på servern och hämtar mesh-objektmetadata via geometriströmmen. Standardmanifest och XKT-metadata bevaras. Underlags-/versionslistor behöver inte läsa stora manifestkolumner.
+- Cache/skäl: en begränsad API-processcache för små oföränderliga ready-mesh-manifest undviker upprepad avkodning för artefakthämtning/modellbyte. Identitet/status kontrolleras före träff; aldrig legacyfallback eller XKT. Gränser 64 poster/8 MiB serialiserad JSON/256 KiB per post. Serverprojektion ensam gav fortfarande cirka 35 s för Sixty5-arkitekturens cirka 655 MB-index; första kalla läsningen förblir en känd gräns. Ingen beständig cache eller datamigrering införs.
+- Livscykel: explicit avbrytknapp, stoppad läsare och omedelbar stagingstädning. Publicering överför ägandet till färdig scen; fel/avbrott behåller föregående fungerande vy. XKT-loader/lyssnare städas. Enskilda objekt och finalize är fortfarande synkrona.
+- Konsekvens/beroenden: service/versionslista → model_generations/API → ModelViewport/meshStream/meshGeometry → xeokit samt picking/ground. Inga nya paket, format, tabeller eller ändrade original/generationer. [Kontrakt](data-and-api.md#visningsmanifest-d-102), [beroenden](dependencies.md#stora-modeller-d-102).
+- Komprimering: gzip-provet minskar sju Sixty5-filer från 3,17 till 1,09 GB men inte uppackat scenminne. Gzip/XKT/instansformat införs inte genom detta beslut; framtida formatbyte kräver separat generations-/geometriverifiering. [Utredning och primärkällor](large-models.md#komprimeringsutredning).
+- Krav/prov: R1.2/R1.3/R3.1/R3.2/R3.4, T05/T06/T07/T18 samt användarens nya acceptans för modellbyten, discipliner, avbrott och minnesstabilitet. [Spårning](traceability.md#stora-modeller-d-102). Ersätter D-076:s laddningsimplementation och kompletterar D-101:s atomiska scenbyte; historiska mätningar skrivs inte om.
+
+## Säker återställning och avbruten chatt
+
+**D-105 — Gemensam SQLite-sökväg och återförsök efter processavbrott.**
+
+- Datum/status: 23 oktober 2026, implementerat; körbevis i [verifieringen](verification.md#d-105--återställning-och-chattomstart). Källa: användarens reproduktion av tom arbetsyta efter restore/vanlig start samt kvarhängande `streaming` efter processkrasch.
+- Val/skäl: restore använder `<root>/workspace/workspace.db`, samma som standardstart med `PERSIST_DIR=<root>`. Explicit mål-URL behålls; restore ärver aldrig processens `DATABASE_URL`, som kan peka på källdatabasen. Tidigare `restored.db` flyttas inte automatiskt.
+- Chatt: en 300-sekunders lease i meddelandets JSON förnyas av producenten, även under buffrad AI-text. Start, historikläsning och återspelning markerar utgångna eller äldre leaselösa strömmar `interrupted`; giltiga andra API-processers strömmar bevaras. Utgången lease eller terminal status stoppar sen publicering. Automatisk återhämtning körs vid nästa kontroll, inte av en separat timer.
+- Återförsök: originalindata sparas som `retryInput` utan request-ID. UI hämtar aktuell historik, avbryter vid behov det gamla svaret och skickar en ny fråga med nytt request-ID. Kända filrevisioner, objekt och ärendeurval behålls; ny sökning kan ge ändrade index/anteckningar. Originalsvaret, dess källor och oskickat utkast bevaras. Äldre tvetydiga urval kräver uttrycklig ny fråga.
+- Konsekvens/beroenden: maintenance → Database-lagring; API-livscykel/GET/SSE → `chat_recovery` → Entity; sparad request/scope → `chatRetry`/ChatPanel → befintlig cancel/stream. Inga nya paket, tabeller eller endpoints. Stoppa äldre API-versioner vid övergång eftersom de saknar lease. [Drift](development.md#återställning-och-chattomstart-d-105), [kontrakt](data-and-api.md#avbruten-chatt-och-återförsök-d-105).
+- Krav/prov: R2.1–R2.3/T11/T12 och användarens två acceptansvillkor; [spårning](traceability.md#återställning-och-chattomstart-d-105). Kompletterar D-066/D-081; bevarar idempotent återspelning av samma request-ID. Ingen automatisk fortsättning av leverantörens avbrutna generering.
+
+## Självläkande bakgrundsjobb
+
+**D-104 — Återförsök i workerloopen och ärlig processlokal hälsa.**
+
+- Datum/status: 23 oktober 2026, implementerat. Källa: användarens reproducerade databasfel som stoppade workern medan API visade `ok`.
+- Val/skäl: fånga loopfel med avbrytbar exponentiell väntan 1–30 sekunder. Tillfälliga anslutnings-/databasfel under bearbetning lämnar jobbet till befintlig lease recovery; återkör inte en transaktion vars commit kan ha lyckats. Heartbeat återförsöker, men ägarskap och tid kontrolleras efter låsväntan. Permanent felregistrering använder samma ägarlås som publicering/cancel.
+- Hälsa: `/status` provar DB och inbyggd workers tråd/progress; fel ger 503, frisk återhämtning ger 200. Separat worker anges `external`, inte påstått frisk. Ingen delad hälsotabell införs; Compose kan fortsatt starta API före worker.
+- Konsekvens/beroenden: befintlig tre-claimsgräns och 120-sekunders lease kvarstår. API-lifespan, köpoll och heartbeat delar processlokal WorkerHealth; standardbibliotek och befintlig SQLAlchemy räcker. Inget schema eller original ändras. Engångskörningar och startupvalidering förblir fail-fast.
+- Krav/prov: [spårning](traceability.md#självläkande-worker-d-104), [statuskontrakt](data-and-api.md#workerhälsa-d-104), [körbevis](verification.md#d-104--självläkande-worker). Ersätter konstant `ok` samt att första loop-/heartbeatfelet avslutar arbetet; övriga kö/publiceringsregler bevaras.
+
 Granskat 22 oktober 2026 mot [kraven](../req.md), [implementationsplanen](../IMPLEMENTATION_PLAN.md) och lokal kod. Planens datum är inte ett belägg för när varje beslut fattades eller godkändes. Historiska motiv och godkännanden saknas i underlaget. Loggen skiljer observerad kod från avsedd implementation; planerade val är inte levererade funktioner.
 
 Status: **befintligt beteende** = läst i kod, inte körverifierat här; **planeringsinriktning** = uttryckt i planen; **preliminärt/öppet** = kräver fortsatt beslut eller prov; **dagens dokumentationsbeslut** = struktur vald för denna dokumentation. D-040–D-047 anger vilka tidigare planval som preciseras eller ersätts av implementationen. Krav-ID definieras i [kravspårbarheten](traceability.md).
@@ -376,30 +511,6 @@ D-061–D-063 bevarar planeringsbesluten. B0/B1 är därefter implementerade enl
 - Kod/beroenden: `chat_evidence.py`, `search.py`, `main.py`, ChatPanel och regressioner. Entity/EntityRevision → scoped snapshots → strukturerad lista eller källkontrollerat AI-svar → SSE → EvidenceDialog. Befintliga paket och schema 2; ingen ny databas/migrering eller visuell röranalys.
 - Krav/verifiering: R2.1–R2.3/R4.2/RAG1/T02/T11/T17; [körbevis](verification.md#d-072--ärendechatt-och-källkontroll-22-oktober-2026). Genomför D-071:s listning, urval och syntaktiska källkontroll; generell semantisk faktagranskning och fysisk felanalys återstår.
 
-## Gemensam Git-import
-
-**D-073 — Importera hela kodbasen i 45 commits och koppla GitHub.**
-
-- Status: första importen genomförd och pushad 22 oktober 2026; antal/datumfördelning ersatta av D-074. Källa: användarens begäran om 40–50 commits idag, korta meddelanden, backend inkluderad och koppling till `https://github.com/Ravi0Sharma/Byggblick.git`.
-- Val/skäl: projektroten blir Git-rot med `main` och `origin`. 45 sakligt grupperade importcommits täcker frontend, backend, tester, konfiguration, dokumentation och datakitets kod/register/frågor/rapporter. Lokal mapp saknade Git och fjärrkontrollen gav inga refs; ingen tidigare historik skrivs om.
-- Tider: jämn fördelning från 09:00 till importförberedelsen den 22 oktober, Europe/Stockholm, för både författare och committer enligt önskemålet. Detta är importmetadata, inte påstående om verkliga utvecklingstillfällen eller självständigt testade mellanreleaser.
-- Konsekvens/beroenden: `req.md` och `DESIGN.md` inkluderas för fungerande dokumentationslänkar efter kloning. Hemligheter, lokal databas, cache, runtime, stora original och konverterade IFC/PDF hålls utanför. `.env` bevaras; exempelkonfiguration ingår. GitHub-skrivåtkomst behövs för push; ingen runtime-/paket-/API-ändring.
-- Identitet: repo-lokalt namn `Ravi0Sharma` från angiven GitHub-ägare, redan konfigurerad e-post bevarad; inga globala identitetsändringar.
-- Kod/krav: [.gitignore](../.gitignore), [utveckling](development.md#git-och-importhistorik), [beroenden](dependencies.md#versionshantering-d-073) och [kravspårning](traceability.md#versionshantering-av-leveransen-d-073). Befintliga funktionskrav ändrar inte status genom versionshantering.
-- Verifiering: filpartition och nyckel-/ignore-kontroller; 71 backendtester, 15 frontendtester, typkontroll och bygge godkända. [Protokoll och ej omkörda prov](verification.md#d-073--git-import-22-oktober-2026). Slutkontroll kräver exakt 45 commits, dagens datum och ren arbetskopia; pushresultat redovisas vid leverans.
-- Ersätter: inget. Tidigare dokumentationsuppgifter om saknad Git gäller sina historiska kontroller.
-
-## Backendimport på föregående dag
-
-**D-074 — Datera 20 backendcommits igår och övrig import idag.**
-
-- Status: genomförd omfördelning, 22 oktober 2026. Källa: användarens precisering ”skriv kanske för igår oxå så 20 där för backend som gjoredes igår”. Ersätter D-073:s antal och datumfördelning; dess filomfattning och hemlighetsskydd består.
-- Val/skäl: dela backendens databas/bloblager och paket tydligare för exakt 20 backendcommits den 21 oktober. Övriga 27 importgrupper dateras 22 oktober, totalt 47 inom ursprungliga intervallet 40–50. Författar- och committider fördelas jämnt 09:00–18:00 igår respektive 09:00–förberedelsen idag, Europe/Stockholm. Användarens uppgift styr dagen; exakta timmar är importmetadata och inga verifierade arbetstider.
-- Bevarande: första pushens 45 commits sparas som lokal `backup/import-20261022` och `/private/tmp/Byggblick-before-redate-20261022.bundle`. Ny historia byggs med separat Git-index utan checkout eller återställning av arbetsfiler. `main` byts endast om dess tidigare commit är oförändrad. Fjärruppdatering använder `--force-with-lease` med uttryckligt förväntad tidigare commit; annan nytillkommen fjärrhistorik skrivs inte över.
-- Omfattning: senaste samtidiga frontendändringar inkluderas efter typkontroll, 15 godkända frontendtester och nytt godkänt bygge. Backendfilerna motsvarar underlaget med 71 godkända tester. Ingen lokal konfiguration/databas/rådata flyttas eller raderas.
-- Relationer/krav: samma kodomfattning, GitHub-origin och funktionskrav som D-073; [utveckling](development.md#git-och-importhistorik), [kravspårning](traceability.md#versionshantering-av-leveransen-d-073), [verifiering](verification.md#d-074--omfördelad-git-import). Commit-ID ändras eftersom föräldrar och metadata ändras.
-- Verifiering: exakt 47 commits på `main`, 20 på gårdagens datum med enbart backendfiler och 27 idag, identiska författar-/committider, fullständig filpartition/hashkontroll, backup och jämförelse mellan lokal/fjärr-main. Browser, PostgreSQL och liveAI körs inte om för metadataändringen.
-
 ## Automatisk kontext i chatten
 
 **D-075 — Låt sammanhanget styra anteckningar och ärenden.**
@@ -609,18 +720,77 @@ Ersätter: D-… eller inget; uppdatera gamla posten med Ersatt av
 
 **D-096 — Aktivera aktuella sökindex för alla befintliga modeller och dokument.**
 
-- Datum/status: 23 oktober 2026, driftuppdatering pågår; slutresultat i verifieringsprotokollet. Källa: användarens ”fixa det åt alla källor/modeler vi har”.
+- Datum/status: 23 oktober 2026, genomfört och verifierat: 29 modeller, sex PDF-källor; [körbevis](verification.md#d-095--index-för-alla-aktiva-underlag). Källa: användarens ”fixa det åt alla källor/modeler vi har”.
 - Val/skäl: inventera samtliga aktuella oarkiverade underlag, 29 IFC-modeller och sex PDF-versioner. Publicera semantiska generationer för 22 återstående äldre modeller; sju har redan aktuella index. Uppdatera den enda PDF-versionen med äldre parser; fem har redan OCR-index. Detta använder befintliga D-083/D-090-flöden utan ny datamodell eller kodändring.
 - Konsekvens/beroenden: lokal PostgreSQL, hashkontrollerade IFC-/PDF-original och generationsbunden sökning. Modellgeometri återanvänds; tidigare källgenerationer, original och historiska citationer bevaras. Aktuellt urval omfattar importerade underlag, inte nedladdade råfiler som aldrig importerats eller arkiverad historik.
 - Krav/verifiering: RAG1/R2.1–R2.3/T02/T11/T17. Kontrollera varje modells produktantal mot original och levande sök-API med limit=1; varje PDF:s sidtäckning och textträff. [Inventering](../bim-data/reports/all-index-inventory.json), [modelluppdatering](../bim-data/reports/all-model-index-update.json), [PDF-uppdatering](../bim-data/reports/all-pdf-index-update.json). Faktiskt resultat dokumenteras separat.
 - Ersätter: D-093:s kvarvarande äldre aktuella index i andra byggnader. Full IFC-schemaförståelse, fysisk deduplicering, generell språkförståelse och geometrisk bedömning följer fortsatt respektive funktions gränser.
 
-## Versionshantering av befintliga ändringar
+## Föreslagen förenkling av modellnavigation
 
-**D-097 — Dela befintligt arbete i 20 lokala commits.**
+**D-099 — En modellväljare och separata underlagsfilter.**
 
-- Datum/status: 23 oktober 2026; beslutad commitindelning. Källa: användarens ”gör 20 commits för idag”.
-- Val/skäl: gruppera befintlig kod, tester, underlag och dokumentation efter funktion i exakt 20 nya commits. Använd dagens författar- och committid i Europe/Stockholm; bevara tidigare historik. Mellancommits är importsteg, inte separat verifierade releaser.
-- Konsekvens/beroenden: endast lokal `main`; ingen push eller ändrad Git-identitet. Ignorerade original, runtime, miljöfiler och hemligheter förblir lokala. Beslutet om gemensam indexuppdatering får det lediga ID:t D-096 eftersom D-095 redan avser toppfältet; innehåll/status bevaras.
-- Krav/verifiering: samma funktionskrav som respektive leverans; ingen ny appfunktion. [Gitflöde](development.md#git-och-importhistorik), [spårning](traceability.md#commitindelning-d-097) och [körkontroll](verification.md#d-097--commitindelning). Kontrollera antal, datum, filinnehåll och arbetskatalog efter sista commit.
-- Ersätter: inget; kompletterar D-073/D-074 utan omskrivning av deras commits.
+- Datum/status: 23 oktober 2026; ursprungligen föreslagen inriktning. Genomförd senare genom D-101; dåvarande runtimebedömning nedan bevaras som historik. Källa: användarens fråga om dubbla våningsknappar och begäran om Dalux-utredare samt oberoende subagentbedömningar.
+- Val/skäl: behåll nedre högra IFC-väljaren, ta bort övre registerväljaren och skilj bibliotekets vånings-/disciplinfilter från scenens urval. Anteckningar följer modellvåningen. Nuvarande olika ID-domäner, villkorad förtur och tomt DigitalHub-register gör reglagen missvisande. Detta är granskningsgruppens rekommendation, inte användarens godkännande av hela byggplanen.
+- Konsekvens/beroenden: framtida ändring berör App → LibraryPanel/ViewportHost → ModelViewport, anteckningar, återställning och gång. Första paketet kräver inga nya paket/API:er; senare gemensam våningsmappning och PDF→3D kräver egna kontrakt. Bevara modellgenerationer, problemvyer och D-084:s revisionsbundna sidkoppling.
+- Prioritering: först kontrollernas ansvar, återställning och helskärm; sedan säkra gemensamma våningar, modellplan/3D och fullständig objektgranskning. [Bedömning, källor och acceptans](viewer-usability-review.md).
+- Krav/verifiering: R1.2/R1.3/R3.1/R3.4/P1–P3; T04/T06/T07/T16/T18/T19. Tre agentgranskningar, statiska Dalux-belägg, officiell desktopguide och läsande kontroll av DigitalHubs register/fyra manifest. Inga appändringar eller browser-/apptester.
+- Ersätter vid granskningen: inget runtimebeslut. D-049:s dockplacering behålls. D-101 anger senare implementation och dess gränser; D-099:s provstatus avser endast ursprungsgranskningen.
+
+## Genomförd förenkling av modellnavigation
+
+**D-101 — Ett explicit modellvåningsurval och sammanhängande granskning/navigation.**
+
+- Datum/status: 23 oktober 2026, implementerat; faktisk körstatus i [protokollet](verification.md). Källa: användarens begäran att genomföra samtliga sex förbättringsområden efter D-099:s Dalux-/kod-/UX-bedömning.
+- Val/skäl: ta bort övre våningsväljaren; bibliotekets register-/disciplinfilter påverkar underlagslistan medan modellkryssrutorna väljer scenen. Dockan äger modellvåningen; anteckningar följer samma urval. Detta tar bort villkorad förtur och dubbla kontroller med olika ID-domäner.
+- Identitet/beständighet: `storeys.ts` kodar exakta modellversioner, generationer och IFC-vånings-ID. Användaren kombinerar själv modellvåningar, med modellnamn synligt. Kombinationer är valfria lokala inställningar och fryses i problemets befintliga `filters.levelId`, inte nya projektgemensamma våningsobjekt. Äldre enskilt IFC-ID begränsas till ankarmodellen. Namn/Elevation används aldrig för automatisk likställning; ny generation ärver inte gamla grupper.
+- Navigation: Visa hela modellen rensar lokala visningsfilter. Vid modellbyte bevaras giltig kamera, världssnitt, dolda objekt och kvarvarande våningsurval. Första laddning anpassar kameran; misslyckad staging behåller tidigare scen. Helskärm omfattar viewport och verktyg. Modellplan återanvänder befintlig bildtagning utan extra scen; planpunkt måste valideras mot verklig synlig stödyta och golvbekräftas före gångstart. Ingen navigationspunkt blir problemankare.
+- Granskning: objektsökning omfattar alla laddade objekt med namn/typ/GUID, 100 per sida och synligt träffantal. Alla tillgängliga egenskapsgrupper och isolering nås. Sidfot och tomvyer skiljer faktiskt laddat urval från saknade modellfiler, inga val, laddning och fel.
+- Relationer/beroenden: App/LibraryPanel → ViewportHost → ModelViewport/storeys/ModelNotes; ModelViewport → planImage/WalkMap → picking/gång; ModelObjectBrowser äger sökning/pagination/egenskapsvisning. Inga nya paket, tabeller eller endpoints. [Frontend](frontend.md#modellnavigation-och-våningsurval-d-101), [kravspårning](traceability.md#modellnavigation-och-våningsurval-d-101).
+- Gränser: lokal kombination är ett uttryckligt användarurval, inte verifierad geodetisk eller projektgemensam mappning. Modellplan avser referensmodellen/våningen, inte PDF eller full federering. Ingen automatisk PDF→3D-inpassning, generell kroppskollision eller garanti om kompletta IFC-egenskaper tillkommer.
+- Ersätter: D-099:s planstatus, D-052:s höjdlikställning och bibliotekets tidigare påverkan på modellfilter. Kompletterar D-049/D-080/D-094. Krav R1.2/R1.3/R3.1/R3.4/P1–P3; T04/T06/T07/T16/T18/T19. Original-Dalux har inte körts; dess statiska paketbelägg och officiella guide är jämförelseunderlag, inte prov av implementationen.
+
+## Toppfältets projektåtkomstindikator
+
+**D-098 — Ta bort text och punkt för gemensam projektåtkomst.**
+
+- Datum/status: 23 oktober 2026, implementerat. Källa: användarens skärmbild och uttryckliga begäran ”ta bort detta och pricken”.
+- Val/skäl: ta bort hela etiketten och den dekorativa punkten för ett renare toppfält enligt referensen.
+- Konsekvens/beroenden: endast App-markup och CSS; autentisering, sessionshantering och serveråtkomst påverkas inte. Inga paket, API:er eller datakontrakt ändras. [Frontend](frontend.md#toppfältets-vyval-d-095).
+- Krav/verifiering: användarstyrd UI-justering utan separat req.md-krav. Visuell browserkontroll efter omladdning.
+- Ersätter: endast den befintliga presentationen av Gemensam projektåtkomst i toppfältet.
+
+## Automatisk plats för analyserade IFC-fynd
+
+**D-100 — Koppla rapportfyndets röda markör och öppning till mätpunktens objekt.**
+
+- Datum/status: 23 oktober 2026, implementerat. Källa: användarens skärmbild och felrapport om oplacerade rapportförslag och markör vid fel objekt.
+- Val/skäl: befintlig triangel-/portanalys har exakta objektkällor och mätpunkter men publicerade alltid `location=null`. Använd första mätpunkten och första källans renderade objekt i den frysta generationen. Behåll manuell plats och uttrycklig avplacering; text utan geometriskt underlag får ingen gissad plats.
+- Konsekvens: ersätter endast D-092:s krav på manuell placering av dessa mätta IFC-fynd. Portursprung är inte nödvändigtvis en yta. Bara ankarmodellen öppnas; andra källan finns kvar under Underlag. Fokus utan sparad kamera får minst 0,5 m vyomfång för små rördelar; mätpunkten ändras inte. Ingen ny geometri, modellpassning, dependency eller databasmigrering.
+- Relationer: modellanalys → analysis_placement → förslag/godkännande → problemplats → App/ViewportHost/ModelViewport. Äldre godkända fynd läses genom sitt accepterade förslag till separat `analysisLocation`; beständig historik ändras inte. Problemkort och redigeringsutkast delar platsvalet.
+- Krav/verifiering: P1/R3.2/R3.4/R4.1/R6.1, [beteende](model-analysis.md#automatisk-öppning-och-äldre-fynd-d-100), [spårning](traceability.md#automatisk-fyndplacering-d-100), [körbevis](verification.md#d-100--automatisk-fyndplacering).
+
+
+## Rapportanalysens faktiska täckning
+
+**D-103 — Spara och visa ett kvitto på rapportanalysens texturval.**
+
+Totalgränsen nedan ersätts av D-106. Täckningskvittot och äldre körningars uppgifter bevaras.
+
+- Datum/status: 23 oktober 2026, implementerat; körstatus i [verifieringen](verification.md#d-103--rapportanalysens-täckning). Källa: användarens krav att visa granskat och utelämnat underlag samt hantera eller uttryckligen begränsa långa rapporter.
+- Val/skäl: behåll ett avgränsat AI-anrop med högst 40 källblock och 1 800 tecken per block. Visa gränsen före start och spara faktiska block-/teckenräknare och sidstatus per fryst revision/generation. Det ger synligt bortfall utan fler seriella leverantörsanrop. Långa rapporter är uttryckligen begränsade, inte batchgranskade.
+- Kvalitet: citat valideras mot faktiskt skickat prefix. Ofullständigt leverantörssvar får inte publiceras som lyckad analys. Noll fynd behåller täckningskvittot. Lokal ordmatchning märks utan AI och redovisar sina separata fyndgränser.
+- Relationer/beroenden: worker läser frysta Chunk/Generation → intelligence returnerar faktisk inputlängd → report_coverage räknar kvittot → Job.result publiceras atomiskt med förslag → ReviewDialog/ReportAnalysisResults visar resultatet. Inga nya paket, tabeller eller endpoints. Äldre jobb får okänd täckning; dagens index används inte för att fylla historiska luckor.
+- Gränser: överlappande blocktecken är inte unika originaltecken; full texttäckning bevisar varken fullständig extraktion, visuell granskning eller att alla fel hittats. Modellkonfigurationen ändras inte av detta beslut. [API-kontrakt](data-and-api.md#rapportanalysens-täckning-d-103), [kravspårning](traceability.md#rapportanalysens-täckning-d-103).
+
+
+## Hela rapporter i parallella analysdelar
+
+**D-106 — Granska all indexerad rapporttext utan totalgränsen 40 × 1 800.**
+
+- Datum/status: 23 oktober 2026, implementerat; körstatus i [verifieringen](verification.md#d-106--hela-rapporter-i-delar). Källa: användarens uppföljning att utöka analysgränsen för en mer användbar produkt, med kvalitet och snabbhet före låg kostnad.
+- Val/skäl: dela alla källblock i segment om högst 1 800 tecken med 200 teckens överlapp; samla högst 40 segment per anrop. Högst tre anrop schemaläggs samtidigt per jobb. Detta bevarar hanterliga anrop och granskar även senare filer/text utan att trycka hela rapporten i ett enda större sammanhang.
+- Resultat: alla delar måste valideras före atomisk publicering. Exakta likadana fynd på samma revisions-/generationsbundna sida dedupliceras med citat, titel och beskrivning; olika brister med samma citat bevaras. 50 fynd gäller per del, inte totalt; nådd gräns redovisas.
+- Avbrott/fel: progress sparas under lease-kontroll. Fel eller avbrott stoppar nya delar och publicering; redan pågående externa anrop kan avslutas senare. Återförsök granskar samma frysta urval från början, utan sparade delresultat. Detta håller samma atomiska jobbkontrakt.
+- Konsekvens/beroenden: worker → intelligence/standardbibliotekets ThreadPoolExecutor → report_coverage → Job.result → ReportAnalysisResults. Arbetsyta/jobblista skickar bara kvittots sammanfattning; fulla textdetaljer hämtas först vid öppning via befintligt jobb-GET, så långa historiska rapporter inte skickas vid varje pollning. Inga nya paket, tabeller eller endpoints. Fler anrop ökar kostnad och total tid för stora rapporter; högst tre parallella anrop per jobb. Modellval/config ändras inte.
+- Gränser: all indexerad text är inte allt originalinnehåll. Delarna jämförs inte i ett separat helrapportsteg. Extraktionsluckor och fyndgränser kvarstår synligt. Ersätter D-103:s avsiktliga totalgräns; bevarar dess kvitto och äldre jobb. [Kontrakt](data-and-api.md#hela-rapporter-i-delar-d-106), R2.4/R2.5/P3/T13 i [spårningen](traceability.md#rapportanalysens-täckning-d-103).

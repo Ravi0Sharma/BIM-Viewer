@@ -1,5 +1,21 @@
 # Data och API: workspace
 
+## Langfuse, D-115
+
+Chattens SSE-svar har X-Trace-Id, samma slumpade ID som serverns requesttrace och Langfuse-spår. Cacheåterspelning får eget trace utan ny generation. API-payload och databas ändras inte av D-115. [Mått, datagräns och kvalitetspoäng](langfuse.md). Nycklar och poängsättning ligger i backend; ingen ny HTTP-endpoint.
+
+D-114 tillför frysta modell-/PDF-bilder i chatten; se [aktuellt bildkontrakt](visual-chat.md). Äldre beskrivningar av text-only-chatten nedan gäller flödet utan bifogad bild.
+
+## Visningsmanifest, D-102
+
+`GET /api/v1/model-versions/{id}/manifest` accepterar `view=full|viewer`, standard `full`. `viewer` utelämnar `semanticIndex`; mesh-json returnerar dessutom `objects:[]` eftersom geometriströmmen innehåller objekten. XKT behåller objektmetadata. `generationId`, generationsvalidering, bounds, våningar, revisionsidentitet och generationsbunden `artifactUrl` är oförändrade. `artifactPath` skickas aldrig. Okänt view ger 422; gammal sparad generation ersätts aldrig av aktuell. Projektionen sker före djupkopiering utan att ändra beständigt manifest. [Bakgrund](large-models.md).
+
+Databasen gör projektionen före driveravkodning. API-processens begränsade cache återanvänder endast små, frysta ready-mesh-manifest efter samma identitets-/statuskontroller; även artefaktendpointen använder resultatet. Legacyfallback och XKT cachas inte. Standard `full` använder ingen sådan projektion/cache. Första läsning efter processomstart kan fortsatt vara långsam för stora index.
+
+## Modellvåningsurval i sparad vy, D-101
+
+Det befintliga fria `IssueLocation.filters`-objektet behåller `levelId` som sträng. Nya modellvåningsurval använder `levels:` följt av en JSON-array med strängnycklar; varje nyckel kodar `[modelVersionId,indexGenerationId,ifcStoreyId]`. Klienten validerar arrayens typ och binder urvalet till exakt laddad generation. Äldre enkla IFC-ID tolkas mot ankarmodellen. Detta är ett klientägt vyfilter, inte byggnadsregistrets `levelId` eller en serverbekräftad gemensam våning. Inga routes/schema eller äldre sparade poster ändras. Lokala grupppreferenser får inte ersätta ett fryst problemurval. [Frontend och beroenden](frontend.md#modellnavigation-och-våningsurval-d-101).
+
 ## Säker sidkoppling för planritningar, D-084
 
 En planritningskoppling gäller exakt `buildingId + documentId + versionId + page` och en eller flera registrerade byggnadsvåningar. Dokumentets `kind` och filövergripande `levelId` ändras inte. Ny filrevision får inga kopplingar automatiskt; tidigare versioners kopplingar förblir historiska. Omindexering av samma originalversion behåller sididentiteten.
@@ -222,7 +238,13 @@ Modellförslag innehåller `modelDefinition,previewModelDocumentId,previewModelV
 
 ## Inloggning och fel
 
-Utanför API-prefixet finns `GET /status`, `GET /auth/session`, `POST /auth/login` och `POST /auth/logout`. Status ger `{status:"ok",application:"workspace",schemaVersion:2}`; det testar inte AI, S3 eller filintegritet. Session ger `{required,authenticated}`. Login tar `{password}` och sätter `workspace_auth`; logout tar bort cookien.
+Utanför API-prefixet finns `GET /status`, `GET /auth/session`, `POST /auth/login` och `POST /auth/logout`. Status kontrollerar databas och inbyggd worker enligt [D-104](#workerhälsa-d-104); det testar inte AI, S3 eller filintegritet. Session ger `{required,authenticated}`. Login tar `{password}` och sätter `workspace_auth`; logout tar bort cookien.
+
+### Workerhälsa, D-104
+
+`GET /status` behåller `application:"workspace"` och `schemaVersion:2`, tillför `database` och `worker`. HTTP 200/`status:"ok"` kräver lyckad databasfråga och frisk inbyggd worker. Annars HTTP 503/`status:"degraded"`. Databasfältet är `ok|unavailable`; workerfältet är `starting|ok|retrying|stale|stopped|external`. Tråden måste leva och köpoll eller aktiv jobbheartbeat ha uppdaterat hälsan inom 90 sekunder. Databasfeltext lämnas inte ut.
+
+Med `WORKSPACE_RUN_WORKER=0` betyder `worker:"external"` att API:t inte övervakar separat worker. HTTP 200 intygar då bara API/databas; det är inget intyg om importförmåga. Det bevarar Compose-ordningen API healthy → separat workerstart. Långa importer hålls friska av heartbeat, inte av att själva jobbet redan är klart. [Återhämtning och drift](development.md#återhämtning-och-hälsa-d-104).
 
 Tom `SITE_PASSWORD` betyder öppen installation. Annars skyddas `/api/v1` av en gemensam HMAC-cookie: 30 dagar, `HttpOnly`, `SameSite=Lax`, `Path=/`, `Secure` vid HTTPS. Ingen individuell identitet, RBAC eller byggnadsbehörighet finns. Alla inloggade delar installationens åtkomst. `/docs`, `/redoc`, `/openapi.json`, status, auth och statiska frontendfiler omfattas inte av denna API-grind. Workspace har inte legacy-appens särskilda login-rate-limit.
 
@@ -232,13 +254,23 @@ CORS tillåter cookies från `http://localhost:5173` och `http://127.0.0.1:5173`
 
 ## Chattens underlag och svarsslut, D-081
 
+D-105 utökar `interrupted` med återhämtade processavbrott; se [återförsök](#avbruten-chatt-och-återförsök-d-105). Övriga status- och täckningsregler nedan består.
+
 Sökningens `scope.files` innehåller frysta `{versionId,title,revision,kind}`. `versionIds`, `generations`, `objectRef`, `includeNotes`, löst `noteScope` och anteckningsrevisioner behåller tidigare innebörd. Filraderna beskriver sökurvalet; `citations` beskriver utdragen som faktiskt valdes till svaret. Ett separat valt problem kan också ge egen revisionskälla enligt D-072.
 
 `coverage` kompletteras med `returnedCount`, `resultLimit` och `truncated`. Dessa beskriver antalet returnerade sökträffar, den valda gränsen och om fler kandidater utelämnades. Lexikal sökning lämnar inget totalantal; `truncated:false` intygar inte heltäckande förståelse. Ärendelistan behåller sitt exakta `issueCount` efter statusfilter och före limit. Befintliga `files`, `noteCount`, `noteContent` och `attachmentContent` redovisar metadata-/text-/bilagegränser. Filradens sparade status/begränsning avgör metadataomfattningen; PDF-rader kan ange `pagesWithoutText`. D-081 tillför ingen ny extraktion eller sökmetod.
 
 Chattmeddelandet sparar dessa som `searchScope` och `searchCoverage`; samma frysta värden skickas i `citations`, `done.message`, GET-historik och idempotent återspelning. Gamla meddelanden kompletteras inte med nuvarande filtitlar eller urval. Metadata beskriver textunderlaget; ingen bild av öppen 3D-vy eller geometri skickas till chatten.
 
-AI-svar som avslutas utan normalt leverantörsstopp får `status:incomplete` och `incompleteReason:length|content_filter|stream-ended|unexpected-finish`. Normalt stopp utan svarstext ger `empty-response`. Giltig deltext bevaras; referenskontrollen kan fortfarande ersätta ogiltig AI-text med lokala utdrag. `interrupted` är användarstopp och `failed` ett fångat fel. Täckningsbegränsningar gäller separat från dessa transport-/genereringsstatusar. Ingen route, databasversion eller ny extern tjänst tillkommer. [Körstatus](verification.md#d-081--chattens-underlag-och-ofullständiga-svar).
+AI-svar som avslutas utan normalt leverantörsstopp får `status:incomplete` och `incompleteReason:length|content_filter|stream-ended|unexpected-finish`. Normalt stopp utan svarstext ger `empty-response`. Giltig deltext bevaras; referenskontrollen kan fortfarande ersätta ogiltig AI-text med lokala utdrag. `interrupted` är avbrott och `failed` ett fångat fel. Täckningsbegränsningar gäller separat från dessa transport-/genereringsstatusar. Ingen route, databasversion eller ny extern tjänst tillkommer. [Körstatus](verification.md#d-081--chattens-underlag-och-ofullständiga-svar).
+
+## Avbruten chatt och återförsök, D-105
+
+Nya assistentmeddelanden sparar `streamLeaseUntil` (UTC) och `retryInput`: ursprunglig validerad fråga inklusive scope/objekt/ärende/strukturerad fråga, utan `requestId` och nullfält. Utebliven `versionIds` skiljs från explicit `[]`. Underlagen för det gamla svaret förblir dess frysta `searchScope`, `searchCoverage` och citationer.
+
+Leasen sätts 300 sekunder framåt och förnyas av aktiv producent när högst 150 sekunder återstår. Det är ingen garanti om 300 sekunder från senaste token. När leasen gått ut kan start, GET-historik eller samma request återställa `streaming` till `interrupted` med `incompleteReason:stream-abandoned`. Äldre leaselösa strömmar återställs direkt. Text/källor och terminala svar bevaras; sen producent får inte återöppna dem. Giltig pågående request ger fortsatt 409; identiskt terminalt request-ID återspelar sparat svar.
+
+UI:s återförsök läser serverhistoriken och använder befintlig cancel-route om det tidigare svaret fortfarande strömmar. Därefter skickas nytt request-ID med ursprungsfrågan och kända exakta filrevisioner. Utkastet och det gamla svaret bevaras. Ny sökning kan använda ändrade anteckningar, ärenderevisioner och index; objektets uttryckliga generation bevaras. Äldre svar utan säkert rekonstruerbart urval kräver att frågan skrivs på nytt. Ingen ny endpoint eller schemamigrering. [Drift](development.md#återställning-och-chattomstart-d-105).
 
 ## Ärendelista och källkontroll, D-072
 
@@ -274,3 +306,28 @@ PDF-sidlistan läser aktuell generations `config.pages`, med äldre Page-rader s
 `capabilities.modelAnalysis=true` exponerar granskningsvalet. `analysis-jobs` accepterar `type:model-analysis`, 1–20 unika färdiga IFC-versioner i samma byggnad, `toleranceMetres` 0–0,1 (standard 0,002) och `maxFindings` 1–100 (standard 100). Servern fryser varje `generationId` i `sourceSnapshots`; preliminära ritningsmodeller avvisas. Befintliga rapport-/ritningsjobb behåller sina kontroller.
 
 Jobbets `result.analysis` innehåller metod/motorversion, parametrar, enheter/axlar, `coverage.models`, sammanräknad täckning, `summary`, `findings`, `pipeMeasurements`, avkortningsflaggor och begränsningar. `clashCount` skiljs från `surfaceContactCount`; `pipeCount` och `portGapCount` är separata. Fynden har båda objektens modellkällor och `location:null`. Förslag hämtas/godkänns via befintliga routes. Resultat och historiska generationskällor ingår i databasbackup; arbetsfiler innehåller inga nya beständiga blobreferenser. [Analyskontrakt och avsiktliga gränser](model-analysis.md).
+
+## Analysens problemplats, D-100
+
+Aktuella problem-GET kan ha `analysisLocation: ModelLocation | null`, beräknad från ett accepterat IFC-förslag vars `issueId` och byggnad matchar problemet. Den är separat från sparad `location` och ändrar inte revisionssnapshotar. PATCH av problemets `location` stänger av reserven, även vid null. Förslag-GET visar beräknad plats för äldre IFC-fynd; accept sparar platsen atomiskt med problemet. PATCH av förslagets plats prioriteras framför automatiken. [Beräkning och beroenden](model-analysis.md#automatisk-öppning-och-äldre-fynd-d-100).
+
+
+## Rapportanalysens täckning, D-103
+
+Lyckade `report-analysis`-jobb sparar `result.reportAnalysis` jämte befintliga `proposalIds/method/note`, även vid noll förslag. `method` skiljer `openai-structured-review` från `local-keyword-review`. `limits` anger block-, tecken- och fyndgränser; `findingsTruncated` varnar efter D-106 när någon AI-del når 50 fynd eller lokal sökning faktiskt utelämnar matchande rader efter fem per block/100 totalt. Nya AI-kvitton har ingen total block-/tecken-/fyndgräns: `limits.maxBlocks/maxCharactersPerBlock/maxFindings` är null. `maxBlocksPerBatch:40,maxCharactersPerSegment:1800,maxFindingsPerBatch:50,maxConcurrentBatches:3` beskriver gränser per del. Äldre kvittons gamla gränser bevaras.
+
+`coverage` innehåller `totalBlocks,reviewedBlocks,omittedBlocks,truncatedBlocks,totalCharacters,reviewedCharacters,omittedCharacters,complete,documents`. Ett granskat block har minst ett granskat tecken; avkortade block ingår i `reviewedBlocks`. Tecken räknas i överlappande utdrag, inte unikt i originalfilen. Efter D-106 granskar AI alla block i valt revisionsurval, sorterat sida och sparat block-ID inom revision. Långa block delas i segment med högst 1 800 tecken och 200 teckens överlapp. Täckningen räknar varje ursprungsblocks tecken en gång; det extra segmentöverlappet ökar inte räknaren. Block-ID är ingen läsordning inom sidan.
+
+Varje dokument fryser `documentId,versionId,indexGenerationId,title,revision,totalPages,extractionMetadataKnown`, räknare och `pages`. Varje sida har räknare, `status:reviewed|partial|omitted|no-text`, exakt PDF-källa, blockkällor med teckenräknare samt generationens `textSource/ocr`. `no-text` betyder ingen indexerad text, inte en verifierat tom sida. `complete` kräver hela det indexerade texturvalet, text på alla sidor och känd generationsmetadata. Det är inget intyg om fullständig originalextraktion eller alla funna fel; `limitations` följer alltid med.
+
+Kvittot räknas från den text som faktiskt skickas, och citat måste finnas i det refererade segmentet i samma anrop. Resultat och förslag publiceras i samma transaktion efter lease-/cancelkontroll. Fel/ofullständigt leverantörssvar publicerar ingen lyckad granskning. Äldre jobb utan `reportAnalysis` har okänd täckning. Ingen ändring av HTTP-routes eller databasschema.
+
+Varje block sparar dessutom `reviewedExcerpt` (efter D-106 hela ursprungsblocket skickat till AI, vid behov i flera segment; null för lokal sökning), `omittedPreview` (högst 160 tecken från början av bortfallet) och ett identifierande källutdrag på högst 160 tecken. Användaren kan läsa den faktiskt skickade texten och se teckenintervallet för resten. Förhandsvisningen av bortfallet är uttryckligen inte hela den utelämnade texten.
+
+### Hela rapporter i delar, D-106
+
+`result.reportProgress:{completedBatches,totalBatches}` sparas under körning, med beständig lease-/avbrottskontroll. `reportAnalysis.batches:{completed,total}` följer det lyckade slutresultatet. Högst tre delar är schemalagda samtidigt. En misslyckad del stoppar fortsatt schemaläggning, behåller förloppet och ger ett misslyckat jobb utan förslag eller lyckat täckningskvitto. Redan pågående anrop kan avslutas senare men får inte publicera. Återförsök använder samma frysta generationer men kör alla delar igen; delresultat återupptas inte.
+
+Identiska fynd normaliseras och dedupliceras via revision, generation, sida, citat, titel och beskrivning. Olika fynd med samma citat bevaras. Delarna granskas separat; ingen efterföljande helrapportjämförelse görs. Fyndgräns per del och extraktionsluckor redovisas fortsatt. Inga nya endpoints, tabeller eller paket.
+
+Arbetsytan och byggnadens jobblista returnerar rapportkvittons totaler/begränsningar med `detailsOmitted:true` och `coverage.documents:[]`. Den tomma detaljlistan betyder att detaljer ännu inte hämtats. Granskningsvyn hämtar det fullständiga kvittot via befintligt `GET /jobs/{id}` först när användaren väljer Visa granskat underlag. Detta undviker att alla historiska rapporttexter skickas till klienten vid varje pollning; lagrat resultat och detalj-GET är oförändrade. Servern läser fortfarande Job.result ur databasen före sammanfattning.

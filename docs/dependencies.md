@@ -1,5 +1,41 @@
 # Stack, beroenden och ändringspåverkan
 
+## Langfuse, D-115
+
+Chatt/geometry-worker → observability.py → valfri langfuse==4.18.0 med OpenTelemetry → valt Langfuse-projekt. requirements-workspace-observability.txt inkluderar basruntime och låst SDK. SDK är installerat lokalt och ingår i Dockerbilden; basinstallation fungerar utan det när export är avstängd. Compose delar inställningarna mellan API/worker. Separat SDK-provider exporterar endast Langfuses observationer. Aktiv .env och workspace-mall har skilda roller; pytest isolerar export via tests/conftest.py även med aktiverad lokal .env. [Env-kontrakt D-116](development.md#env-filer-d-116). [Drift och datagräns](langfuse.md), [verifiering](verification.md#d-115--langfuse).
+
+D-114 tillför frysta modell-/PDF-bilder i chatten; se [aktuellt bildkontrakt](visual-chat.md). Äldre beskrivningar av text-only-chatten nedan gäller flödet utan bifogad bild.
+
+## Sammanhörande testunderlag, D-112
+
+[Källkartläggningen](correlated-test-sources.md) och [testplanen](cross-document-test-plan.md) tillför en separat utvärderingskedja: utgivarens filer och villkor → låsta original/hashar → granskad byggnads-/revisionsrelation → ordinarie import/indexering → fryst sökurval → separat bedömning mot facit. Facit och frågesvar ska hållas utanför sökindexet. Befintliga sidkopplingar registrerar PDF-version/sida/våning; de binder inte automatiskt ett IFC-objekt eller geometriska koordinater.
+
+[Mercell](mercell-value.md) är en möjlig framtida väg till nordiska projektunderlag. Ingen integration eller runtime-dependency tillkommer. Bilageåtkomst, fullständighet, export/API och återanvändning måste avgöras för respektive tjänst och upphandling innan ett sådant dataflöde kan byggas. [D-112](decisions.md#sammanhörande-testunderlag-och-mercell) ändrar inga paket eller appkontrakt.
+
+## Standardpaketering, D-113
+
+Compose → API/separat worker → gemensam `workspace-data:/data` använder lokal BlobStore utan AWS-/S3-variabler i standardkonfigurationen. `.env.workspace.example` följer samma avgränsning. Backendens valfria S3-implementation och `boto3` behålls; de aktiveras bara vid uttrycklig bucketkonfiguration. Inga paket eller API-/datakontrakt ändras. [Drift och återaktivering](development.md#rensad-standardkonfiguration-d-113), [beslut](decisions.md#rensad-standardkonfiguration).
+
+## Föreslagen visuell chatt, D-111
+
+Planerad kedja: ModelViewport/PdfViewport → App/ViewportHost → fryst bildartefakt i BlobStore → ChatPanel/API:s typade bildkälla → sökning, multimodalt svar eller befintligt modellanalysjobb → historisk källöppning. Requestens bildhash, revision/generation, kamera/filter och sidkoordinater måste följa idempotens, retry och backup tillsammans. Bildkontext skapar inget geometriskt problemankare och utvidgar inte manuellt sökurval.
+
+Langfuse var D-111:s föreslagna serverintegration; själva planen lade inte till paket eller tjänstberoenden. D-114/D-115 implementerar nu den avgränsade kopplingen enligt avsnittet ovan. LangGraph behövs inte. [Ursprunglig byggordning och källor](visual-chat-plan.md), [beslut](decisions.md#föreslagen-visuell-chatt-och-utvecklarspårning).
+
+## Startplatspanel, D-107
+
+ModelViewport:s befintliga `walkMode/walkCandidate/confirmedFloor/walkMessage` → kompakt panel i viewports.css → samma startWalking/cancelPlacement. Planträffar går genom samma presentation. Befintliga lucide-react-ikoner och systemfonter används; ingen ny dependency eller backendändring. Ytvalidering, golvbekräftelse, kameraåterställning och skilda problemankare ska bevaras tillsammans. [Beteende](frontend.md#gångläge-d-080), [verifiering](verification.md#d-107--startplatspanel).
+
+## Stora modeller, D-102
+
+service/main:s versionslistor → SQLAlchemy deferred manifestkolumn → oförändrade metadatafält. `model_generation(viewer=True)` → `manifest?view=viewer` → ModelViewport → meshStream/meshGeometry → xeokit VBO-batch och Float64-geometri för picking/ground. Normaler behövs av renderaren men inte appens kvarhållna objektkarta. XKT behåller manifestobjekt och SDK-geometri. Inga nya paket eller lagringsformat; [kontrakt, avbrott och mätgränser](large-models.md) måste bevaras tillsammans.
+
+SQLite använder JSON-projektion; PostgreSQL native JSON-aggregation undviker stora JSONB-containrar. API-ägd `ViewerManifestCache` återanvänder små frysta manifest efter generations-/statuskontroll och delas av manifest-/artefaktvägen. Den förutsätter det befintliga kontraktet att publicerade generationssnapshotar är oföränderliga; ny konvertering/semantik får nytt generations-ID. Ingen databaskopiering eller ny beständig lagring.
+
+## Återställning och chattomstart, D-105
+
+Restore → samma SQLite-sökväg som Database/vanlig appstart. API-livscykel och meddelanderoutes → `chat_recovery` → befintliga Entity-transaktioner. `retryInput` och fryst scope → `chatRetry`/ChatPanel → historikläsning, cancel och ny stream med nytt request-ID. Alla led behövs för nytt försök efter krasch utan förlorat delsvar eller tyst filrevisionsbyte. Inga nya paket, tabeller eller endpoints. [Kontrakt](data-and-api.md#avbruten-chatt-och-återförsök-d-105), [drift](development.md#återställning-och-chattomstart-d-105).
+
 ## Strukturerad modellsökning och beräkningar, D-083
 
 Hashkontrollerat IFC-original → befintlig IfcOpenShell → `model_index.build_ifc_index` → oföränderligt `Generation.config.manifest.semanticIndex` → fryst `search`-urval → `structured_search` → typad källista och sparat beräkningsresultat. Samma index ger vanlig objektsökning tillgång till typade egenskaper, enheter och relationsmål. Beräkningen görs före källistans limit och blir ett lokalt svar via `chat_evidence`; AI får inte räkna en begränsad träfflista som om den vore hela urvalet.
@@ -9,6 +45,8 @@ Indexet omfattar alla IFC-produkter, medan viewer och mesh fortsatt använder re
 `index_models` återanvänder BlobStore och schema 2. Standard är läsande inventering; `--apply` skapar semantiska generationer för befintliga IFC-versioner utan ny triangulering. Original och mesh kontrolleras mot SHA-256, sedan publiceras endast mot oförändrad versions-/jobbpekare. Gamla generationer behåller `manifest-only`-täckning och sparade källor fortsätter öppna dem. Nya importer skapar indexet automatiskt. Inga nya paket, databastabeller eller externa index-/AI-tjänster; API:s befintliga sök-/chattrequest utökas med `structuredQuery`. [Drift](development.md), [kontrakt](data-and-api.md), [verifiering](verification.md).
 
 ## Byggnadsöversikt genomförd, D-079
+
+D-110 ändrar endast BuildingOverview-markup/CSS och återanvänder ChevronDown från lucide-react. Native select behåller tangentbordsval och befintligt `levelId` → buildingContent-filter; inga nya beroenden eller kontrakt. [Beteende](frontend.md#byggnadsöversikt-d-079).
 
 Befintligt Workspace → buildingContent → BuildingOverview/LibraryPanel → App:s exakta öppning → befintlig visare. App:s surface och aktiva flik styr active via ViewportHost; dold arbetsyta behåller komponenterna men stoppar modellnavigation. Ingen ny dependency, API-route eller schema. [Verifiering](verification.md#d-079--byggnadsöversikt).
 
@@ -21,12 +59,6 @@ App:s gemensamma `workspace-shell` → samma ChatPanel/breddreglage medan `surfa
 [Planen](building-overview-plan.md#teknik-och-bevarat-arbete) återanvänder befintligt Workspace → grupperade metadata/statusrader → App:s exakta PDF-/modellöppning → befintlig viewport. Samma härledning återanvänds i LibraryPanel. Inga nya paket, backendroutes eller schema behövs för första leveransen. Manuella klienttyper kompletteras bara med behövliga redan returnerade versionsfält. Senare sidbunden planritningsklassning och eventuell beständig versions→jobbkoppling kräver eget kontraktsarbete.
 
 App:s översikt/arbetsyta → utökad `active` via LazyViewport/ViewportHost → stoppad input i dold ModelViewport är ett leveransförkrav, delat med [D-077](walk-mode-plan.md#en-ägare-för-input-och-kamera). Aktuell arbetskod för aktiv flik är grund, inte verifiering av översiktsövergången. Översikten hämtar inte extra PDF-original/manifest/geometri och skapar ingen andra WebGL-scen. Befintliga utkast, generationsidentiteter, dirty-grind och atomiskt modellbyte måste bevaras tillsammans. [T19](building-overview-plan.md#föreslagen-verifiering-t19) är inte kört.
-
-## Versionshantering, D-073
-
-Projektrot → gemensamt Git-repo → `origin` på GitHub omfattar båda appdelarnas kod och datakitets reproduktionskedja. Git/GitHub är utvecklingsverktyg, inget nytt runtimeberoende. Miljöhemligheter, databaser och stora rå-/konverteringsdata ingår inte i ett klonat repo; [utvecklingsguiden](development.md#git-och-importhistorik) beskriver gränsen och återuppbyggnaden. D-074 flyttar backendimporten till föregående dag utan nya paket eller API-/datakontrakt. GitHub-historiken uppdateras endast mot den uttryckligen kontrollerade tidigare fjärrcommitten.
-
-Workspace har en separat [requirements-workspace.txt](../bim-main/backend/requirements-workspace.txt). Den avgränsade [BIM-RAG-analysen](bim-rag-analysis.md#nuvarande-implementation-och-konkreta-gap) granskar sök-/modellkedjan och kompletterar stackinventeringen nedan med preliminära förslag.
 
 ## Föreslagna BIM-RAG-beroenden
 
@@ -55,6 +87,8 @@ flowchart LR
 ```
 
 Den implementerade kön ligger i egna SQLAlchemy-tabeller med claim-token, lease, heartbeat och retry. Procrastinate var ett preliminärt val i planen och används inte. API och worker delar databas och BlobStore. SQLite stöds för isolerade tester; delad pilot kör PostgreSQL. Se [utvecklingsguiden](development.md) för kommandon och faktisk verifiering.
+
+D-104 använder befintlig SQLAlchemy och standardbibliotek för avbrytbar retry och processlokal hälsa: API-lifespan → workerloop/heartbeat → WorkerHealth → `/status`, plus en separat databasfråga i status. Ingen migration eller ny dependency. Hälsa för separat worker delas inte mellan processer; [kontrakt och begränsning](data-and-api.md#workerhälsa-d-104).
 
 ## Frontend: direkt deklarerat och låst
 
@@ -198,3 +232,14 @@ IFC-original/hash → gemensam strikt parser → IfcOpenShells redan installerad
 ## Trappstöd, D-094
 
 ModelViewport:s laddade revisioner/geometriereferenser → ground.ts bounds-index vid gångstart → synlighetskontroll och exakt triangelstöd → useWalkNavigation:s delsteg → kamera 1,65 m över ytan. Indexet rensas vid exit/scenbyte. Inga geometriarrayer kopieras; stora enskilda mesh kan fortsatt kosta många triangelprov. Gången ändrar inte chatturval/problemankare. WalkMap bevarar startvåningen och döljer pil på annan höjd. [Beteende och gränser](frontend.md#trappor-och-golvföljning-d-094).
+
+
+## Rapportanalysens täckning, D-103
+
+Befintliga Chunk/Generation → worker → intelligence + report_coverage → Job.result → ReviewDialog/ReportAnalysisResults. Samma frysta revisions-/generationsidentitet och transaktion som förslagen används. Befintlig PDF-källöppning visar originalets sida; den ändrar inte kvittot. Inga nya paket, tabeller, externa tjänster eller endpoints. [Kontrakt](data-and-api.md#rapportanalysens-täckning-d-103).
+
+
+D-106 utökar samma rapportkedja med standardbibliotekets `ThreadPoolExecutor`: högst tre leverantörsanrop per analysjobb. Progress går tillbaka till worker och beständig Job under egen lease-kontrollerad transaktion; leverantörstrådar använder inga DB-sessioner. Alla delar valideras innan den befintliga förslagstransaktionen publicerar. [Kontrakt](data-and-api.md#hela-rapporter-i-delar-d-106).
+## Fragments-prov, D-108
+
+Isolerat `bim-data/experiments/fragments` har egna låsta Fragments/Three/web-ifc-beroenden och en lokal worker. Konvertering läser originalfiler, browsern läser försöksartefakter, verifiering använder backendens befintliga IfcOpenShell. Vite/Playwright återanvänds från frontendens utvecklingsberoenden. Ingen koppling från produktionsvisaren eller generations-API:t till Fragments införs. [Kedja och versionsval](fragments-experiment.md).

@@ -1,5 +1,9 @@
 # Backend: versionsbunden arbetsyta
 
+[Langfuse, D-115](langfuse.md): RequestTrace och geometriska workerjobb exporterar valfria metadata, modell, faktisk tokenförbrukning och tider. SDK/exportfel isoleras från svarsvägen. API-/workeravslut tömmer kön; operatörs-CLI hanterar anslutningskontroll och granskade kvalitetspoäng.
+
+D-114 tillför frysta modell-/PDF-bilder i chatten; se [aktuellt bildkontrakt](visual-chat.md). Äldre beskrivningar av text-only-chatten nedan gäller flödet utan bifogad bild.
+
 För källbelägg och återstående BIM-RAG, se [analysen](bim-rag-analysis.md). D-066–D-068 implementerar B0–B1 i [byggplanen](bim-rag-analysis.md#byggplan-för-objekt-anteckningar-och-utveckling): anteckningsrevisioner, generationsbundna modellkällor och gemensam objekt-/anteckningssökning. D-083 tillför en produktinventering från IFC, typade egenskaper/enheter/relationer och beräkningar över valt underlag. Hela IFC-schemat, tidsjämförelse och hybridrankning täcks inte av D-083.
 
 Aktuell implementation den 22 oktober 2026 är [workspace.main:app](../bim-main/backend/workspace/main.py). Den körs separat från äldre [main.py](../bim-main/backend/main.py), som finns kvar som legacy och fortfarande har FFU-specifika routes, LlamaParse, embeddings och datumfunktioner. Workspace importerar inte legacy-appen, öppnar inte dess databas automatiskt och använder inte dess index.
@@ -25,6 +29,7 @@ Aktuell implementation den 22 oktober 2026 är [workspace.main:app](../bim-main/
 | [intelligence.py](../bim-main/backend/workspace/intelligence.py) | Källbundna rapportförslag och korrigerbar schematisk modell från ritning. |
 | [blobstore.py](../bim-main/backend/workspace/blobstore.py) | Oföränderliga lagringsnycklar, SHA-256-kontroll och valfri S3-lagring. |
 | [maintenance.py](../bim-main/backend/workspace/maintenance.py) | Konsekvent databasögonblicksbild, backup och återställning till tomt mål. |
+| [chat_recovery.py](../bim-main/backend/workspace/chat_recovery.py) | D-105: återhämtning av övergivna svar, giltighetskontroll och förnyelse av strömmens lease. |
 | [legacy_import.py](../bim-main/backend/workspace/legacy_import.py) | Uttrycklig read-only-inventering och kopiering av tillgängliga legacy-original. |
 
 Runtimeberoenden är versionslåsta i [requirements-workspace.txt](../bim-main/backend/requirements-workspace.txt). Gamla [requirements.txt](../bim-main/backend/requirements.txt) gäller legacy-appen.
@@ -58,6 +63,10 @@ Kön är implementerad i `workspace_jobs`. **Procrastinate används inte.** API 
 Status är `queued`, `running`, `succeeded`, `failed` eller `cancelled`. Claim sker med villkorad uppdatering; PostgreSQL använder även `FOR UPDATE SKIP LOCKED`. SQLite tar skrivlås före läsning i claim/publicering eftersom SQLite ignorerar `FOR UPDATE`.
 
 En claim har unik token och 120 sekunders lease. Heartbeat förnyar var 20:e sekund. Publicering kontrollerar token, terminal status och faktisk lease giltighet under lås. Utgångna lease återköas upp till tre försök; därefter markeras jobbet och aktiv ofärdig version som misslyckade. Manuellt retry gäller misslyckade jobb under försöksgränsen. Avbryt serialiseras med publicering; ett redan lyckat jobb förblir lyckat.
+
+D-104: workerloopen överlever fel i köhämtning, bearbetning och felregistrering. Återförsök väntar 1, 2, 4, 8, 16 och sedan högst 30 sekunder; lyckad iteration återställer väntan och stopp avbryter den. SQLAlchemy OperationalError/InterfaceError och pool-timeout under bearbetning lämnar beständig jobbstatus till lease recovery. Ett commit vars svar tappats kan redan vara lyckat och får inte skrivas över. Andra bearbetningsfel förblir terminala; felregistreringen kontrollerar ägarskap under lås.
+
+Heartbeat försöker igen efter fel och kontrollerar aktuell lease efter låsväntan via samma `owns` som publicering. Den återupplivar aldrig utgången lease. Ett avbrott kan därför kräva upp till 120 sekunder från senaste heartbeat, plus poll-/återförsöksväntan, innan jobbet tas igen. Taket tre jobbclaims kvarstår. Inga nya paket, tabeller eller migreringar. API-lifespan → WorkerHealth ← köpoll/heartbeat ger processlokal hälsa; [statuskontrakt](data-and-api.md#workerhälsa-d-104), [driftgränser](development.md#återhämtning-och-hälsa-d-104).
 
 PDF/IFC körs i en separat child process. Standardtidsgränsen är 180 sekunder och kan ställas mellan 1 och 3 600 sekunder. Vid timeout dödas processgruppen; halvfärdiga artefakter publiceras inte som klara. Detta är en tidsgräns, ingen bevisad minnesgräns eller generell säkerhetssandbox. Analysens externa AI-anrop har egna timeoutvärden och ligger utanför databastransaktioner.
 
@@ -152,3 +161,10 @@ plan_pages.py validerar byggnad, dokument, färdig PDF-version, verklig sida och
 `ifc_parser.open_ifc` används av konvertering och geometrisk analys. Källhash och parserprovenance följer manifest/rapport. NUL-skadad STEP ger ett explicit korruptionsfel; partiella modeller accepteras inte som reparation. Dental får separata källbelagda disciplinexporter med egna revisioner.
 
 `model-analysis` använder befintlig jobbkö, frysta generationer och tidsbegränsad barnprocess. `model_analysis_jobs` validerar källor och publicerar rapport/granskningsförslag under claim-lås; avbrutna resultat publiceras inte. Ingen direkt ändring av sparade problem. [Metod, täckning, rörmätning och källkedja](model-analysis.md).
+
+
+## Rapportanalysens täckningskvitto, D-103
+
+`intelligence.analyze_report` returnerar validerade förslag samt faktisk skickad teckenlängd per källblock. Efter D-106 måste alla delar lyckas; citat valideras i respektive dels faktiska segment. Identiska citat/titlar/beskrivningar på samma revisions-/generationsbundna sida dedupliceras, medan olika fynd bevaras. Citat kontrolleras mot skickat prefix, och ett ofullständigt leverantörssvar avvisas. `worker.process_analysis` läser jobbets frysta generationers sidmetadata och text; `report_coverage` bygger sid-/blockräknare och begränsningar. Kvittot sparas atomiskt med förslagen även när fyndlistan är tom. Lokal nyckelordssökning läser alla block även när fyndlistans gräns nåtts och redovisar bortfall av matchningar separat.
+
+D-106 ersätter totalgränsen med automatisk delning av all indexerad text. Högst tre anrop pågår samtidigt per jobb; varje del innehåller upp till 40 segment om 1 800 tecken. Långa block delas med 200 teckens överlapp. Fler anrop innebär högre kostnad och längre total tid för stora rapporter. Generationsmetadata saknas för vissa äldre index; de får okänd extraktionstäckning. [Fullt kontrakt](data-and-api.md#rapportanalysens-täckning-d-103).

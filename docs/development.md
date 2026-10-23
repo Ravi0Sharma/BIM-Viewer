@@ -1,18 +1,58 @@
 # Utveckling och drift
 
-## Git och importhistorik
+## Env-filer, D-116
 
-D-073/D-074 kopplar projektroten `bim/` till `https://github.com/Ravi0Sharma/Byggblick.git` som `origin`, med grenen `main`. Frontend och backend, tester, driftkonfiguration, krav/design, guider samt datakitets script, källregister, frågor och rapporter versionshanteras tillsammans.
+| Fil i bim-main | Användning |
+| --- | --- |
+| .env | Aktiv privat konfiguration. API, separat worker och CLI läser filen vid processstart. Processmiljön har företräde. Git-ignorerad; hemligheter stannar här. |
+| .env.workspace.example | Delbar mall för nuvarande workspace-app. Laddas inte vid körning; kopiera eller komplettera .env vid installation. |
+| .env.example | Äldre mall för legacy-appen; inte aktiv konfiguration. |
 
-Aktuell import enligt D-074 består av 47 kortnamngivna commits: 20 backendcommits den 21 oktober 2026, fördelade 09:00–18:00, och 27 övriga den 22 oktober, från 09:00 till importförberedelsen, tidszon Europe/Stockholm. Författar- och committider överensstämmer. Grupperingen importerar befintliga filer; exakt timfördelning är vald metadata, inte verifierade arbetstider. Mellanliggande importcommits är inte separata verifierade releaser. Den första historiken med 45 commits idag enligt D-073 ersattes efter användarens datumändring; en lokal backupgren och Git-bundle bevarar den. Ingen tidigare lokal Git-historik fanns före importen och fjärrrepot var då tomt.
+Ingen separat .env.workspace finns i denna installation. Workspace-mallen kan tekniskt tas bort utan runtimeeffekt, men behålls som dokumenterad installationsmall. Radera eller skriv inte över aktiv .env för att rensa mallar. D-116 aktiverar Langfuse i .env med användarens befintliga nycklar; ändringen kräver nästa backendstart/omstart. [Verifiering](verification.md#d-116--env-aktivering).
 
-`.gitignore` håller `.env` och privata miljövarianter, lokala databaser, nyckelfiler, virtuella miljöer, byggresultat, testcache, runtime samt stora original/IFC-/PDF-bearbetningar lokala. Båda ofyllda miljöexemplen följer med. Rådata återhämtas enligt [datakitet](../bim-data/README.md); ett klonat repo innehåller inte den lokala dataprofilen. Privata materialunderlag förblir undantagna.
+Pytest stänger alltid av extern traceexport och den vanliga tracefilen via conftest.py innan varje test. SDK-prov använder explicit testdubbel eller minnesexportör. Därmed kan lokal .env ha aktiv Langfuse utan att tester exporterar provdata.
 
-D-097 delar nästa befintliga leverans i 20 nya lokala commits den 23 oktober 2026. D-074:s 47 importcommits bevaras. Funktionsgrupperna delar slutlig integration och verifiering; varje mellancommit är inte en separat körverifierad release. Ingen push ingår i denna beställning.
+## Langfuse, D-115
 
-`git push -u origin main` publicerar och sätter upstream när GitHub-skrivåtkomst finns. Remote-konfiguration och lokal commit är skilda från genomförd push. Commitnamnet är repo-lokalt `Ravi0Sharma`; befintlig konfigurerad e-post används. Ingen global identitet ändras.
+Se [aktivering, anslutningskontroll, token/kostnad och kvalitetspoäng](langfuse.md). Installera backendens requirements-workspace-observability.txt; Dockerbilden inkluderar det. WORKSPACE_TRACE_LANGFUSE=1 samt public/secret key och LANGFUSE_BASE_URL krävs för export. API/worker läser befintlig .env och behöver omstart vid ändring. Ingen frontendnyckel. Riktade prov: tests/test_observability.py och tests/test_observability_api.py. [Körstatus](verification.md#d-115--langfuse).
 
-Ny standardapp: `workspace.main:app`. Äldre `main:app`, `ffu.db`, `data/` och `data_tagged/` bevaras; de läses inte automatiskt av den nya arbetsytan. Kommandon nedan utgår från projektroten om inget annat anges.
+D-114 tillför frysta modell-/PDF-bilder i chatten; se [aktuellt bildkontrakt](visual-chat.md). Äldre beskrivningar av text-only-chatten nedan gäller flödet utan bifogad bild.
+
+## Fragments-prov, D-108
+
+Separat experiment, inte produktionsserver. Kör `npm ci --prefix bim-data/experiments/fragments` för låsta försöksberoenden. Ordinarie frontendberoenden behövs för Vite/Playwright. Generera IFC-facit:
+
+```sh
+bim-main/backend/.venv/bin/python bim-data/experiments/fragments/verify_ifc.py
+```
+
+Konvertera ett original till `.runtime/fragments/<projekt>-<disciplin>.frag` med `node bim-data/experiments/fragments/convert.mjs INPUT.ifc OUTPUT.frag`; befintliga artefakter kräver uttryckligt `--overwrite`. De fem exakta originalen och hasharna finns i [rapporten](../bim-data/reports/fragments-conversion.json). Kör stora konverteringar sekventiellt före browsermätning.
+
+```sh
+node bim-main/frontend/node_modules/vite/bin/vite.js --config bim-data/experiments/fragments/vite.config.mjs
+FRAGMENTS_BENCH=1 FRAGMENTS_CYCLES=6 node bim-data/experiments/fragments/benchmark.mjs
+bim-main/backend/.venv/bin/python bim-data/experiments/fragments/verify_ifc.py --compare .runtime/fragments/browser.json
+```
+
+Servern binder loopback 8024. `FRAGMENTS_REPORT` väljer utdata, `FRAGMENTS_PROJECTS` väljer `digital_hub,sixty5`; minst tre varv krävs. Ändra inte viewer/paket/benchmark under mätning; källhashar kontrolleras. Vanliga appen på 8000 används inte. Provet blockerar externa browseranrop och skrivande HTTP-metoder. [Metod, importskillnader och mätgränser](fragments-experiment.md).
+
+Sexobjektsbryggan återkörs med `mesh_bridge.py` i backendens Pythonmiljö följt av `node bim-data/experiments/fragments/bridge.mjs`; redan skapad artefakt kan enbart verifieras med `--verify-existing`. `node bim-data/experiments/fragments/check_bridge.mjs` kräver provservern och aliasar en fixture-URL till bryggartefakten enbart i sitt separata browsercontext. Det skriver också en PNG av den sparade `bim-data/reports/fragments-section.svg`. Inga produktions-API-anrop görs.
+
+## Stora-modellprov, D-102
+
+Bygg färdig frontend och låt `dist` vara oförändrad under körningen. Provet läser befintliga offentliga DigitalHub-/Sixty5-importer, använder separat Chrome med datorns ordinarie grafikbackend och blockerar skrivande API-/externa anrop:
+
+Starta först [isolerad read-only-API](../bim-data/scripts/viewer_benchmark_api.py) från projektroten. Standarddataprofilen är samma lokala PostgreSQL/lagringsrot som start_workspace.sh; `DATABASE_URL`/`PERSIST_DIR` kan ange en annan **befintlig** PostgreSQL-profil. Bootstrappen sätter databasens transaktioner read-only, ersätter normal startup och blockerar skrivande HTTP-metoder. Inga migreringar, workers eller chattåterhämtning körs vid start. Kör bara på loopback:
+
+```sh
+PYTHONPATH=bim-main/backend SITE_PASSWORD='' WORKSPACE_AI_MODE=sources WORKSPACE_RUN_WORKER=0 WORKSPACE_S3_BUCKET='' bim-main/backend/.venv/bin/python -m uvicorn viewer_benchmark_api:app --app-dir bim-data/scripts --host 127.0.0.1 --port 8023
+```
+
+```sh
+WORKSPACE_VIEWER_BENCH=1 WORKSPACE_E2E_URL=http://127.0.0.1:8023 node bim-data/scripts/benchmark_viewer.mjs
+```
+
+`BIM_BENCH_OUTPUT` anger JSON-rapport, `BIM_BENCH_CYCLES` antal varv (standard 3), `BIM_BENCH_PROJECTS` projekt (`digital_hub,sixty5`) och `BIM_BENCH_TIMEOUT_MS` tidsgräns (standard 180000). Endast minst tre varv kan godkänna stabilitetsdelen. Mätningar/gränser ägs av [stora-modellprotokollet](large-models.md); renderer-RSS är inte totalt GPU-minne. API:s chattläsning kan återhämta gamla svar enligt D-105 även vid GET: för strikt skrivskyddat prov används DB-läsbehörighet/read-only-transaktioner, vilket kan ge chattfel utan att modellprovet fallerar.
 
 ## Lokal start
 
@@ -44,6 +84,14 @@ cd bim-main/backend
 
 `--once` bearbetar väntande jobb och avslutar. Demo skapas bara med uttrycklig knapp/endpoint och `WORKSPACE_ENABLE_DEV_ENDPOINTS=1`; den består av märkt exempelrapport och egen exempelgeometri. Testbyggnader och demo är inte kundunderlag.
 
+### Återhämtning och hälsa, D-104
+
+Långkörande inbyggd och separat worker återförsöker automatiskt efter databasfel. Loggen visar felklass och väntan utan SQL/parametrar. Importen återtas genom befintlig 120-sekunders lease; tre claims per jobb gäller fortfarande. Felaktig PDF/IFC räknas fortsatt som bearbetningsfel. `--once`, process-pending och uppstartens databas-/schemavalidering är engångskörningar och omfattas inte av loopens retry.
+
+Övervaka `GET /status`: HTTP 503 betyder databasfel eller sjuk inbyggd worker; HTTP 200 återkommer efter återhämtning. `worker:external` betyder uttryckligen oövervakad separat process. API-hälsa i Compose bevisar därför inte separat workers hälsa. API och worker delar fortsatt databas/bloblager, inga nya runtimeberoenden. [Exakta statusfält](data-and-api.md#workerhälsa-d-104), [köregler](backend.md#jobb-lease-och-publicering).
+
+Regression: från `bim-main/backend`, kör `.venv/bin/python -m pytest -q tests/test_worker_recovery.py tests/test_workspace.py`; full backend enligt testkommandona nedan. Proven använder isolerad databas och syntetisk PDF. De injicerar avbrott och tidigarelägger lease-utgång för att slippa två minuters väntan. [Faktisk körstatus](verification.md#d-104--självläkande-worker).
+
 ## Konfiguration
 
 | Variabel | Standard och innebörd |
@@ -61,6 +109,12 @@ cd bim-main/backend
 | `WORKSPACE_S3_BUCKET` | Valfritt: gemensamt S3-lager med checksumkontrollerad lokal cache. |
 | `WORKSPACE_S3_PREFIX` / `WORKSPACE_S3_ENDPOINT` | `workspace` / standard AWS-endpoint. |
 | `AWS_REGION` | `eu-north-1`; credentials via vanliga AWS-miljövariabler eller IAM-roll. |
+
+### Rensad standardkonfiguration, D-113
+
+Compose och `.env.workspace.example` innehåller inte längre AWS-/S3-inställningar. Standardpaketeringen använder lokal disk; API och separat worker delar volymen `workspace-data:/data`. Den vanliga lokala startprofilen stänger redan av S3. Timeout, uppladdningsgräns och worker-/devflaggor behålls eftersom koden använder dem. Dockerfile, Compose och Railway-konfiguration behålls för befintlig containerpaketering.
+
+Backendens valfria S3-stöd och `boto3` finns kvar. Tabellen ovan beskriver fortfarande backendens möjligheter; S3 i Compose kräver att bucket, region och autentisering åter konfigureras uttryckligen för både API och worker. Ingen privat `.env` ändras. [Beslut](decisions.md#rensad-standardkonfiguration), [beroenden](dependencies.md#standardpaketering-d-113), [verifiering](verification.md#d-113--rensad-standardkonfiguration).
 
 API och separat worker läser `bim-main/.env` vid start. Processmiljön har företräde; `.env` fyller endast värden som saknas. Ändrad `.env` kräver omstart av berörda processer. För AI-chatt behövs både `WORKSPACE_AI_MODE=openai` och `OPENAI_API_KEY`; en nyckel ensam ändrar inte standardläget. `GET /api/v1/capabilities` visar valt `aiMode`, men bevisar inte fungerande leverantörsanrop. Se [D-069:s körstatus](verification.md#d-069--ai-läge-från-konfiguration-22-oktober-2026).
 
@@ -102,6 +156,20 @@ cd bim-main/backend
 ```
 
 Återställning kräver tom databas och ny tom rot. `--database-url` väljer separat tom mål-PostgreSQL; utelämnat ger ny SQLite. Produktionsåtkomstdata ska hanteras i servermiljö. Skrivstopp behövs för slutlig övergång, trots att backupens databasläsning är konsistent.
+
+### Återställning och chattomstart, D-105
+
+Restore skriver SQLite till `<--root>/workspace/workspace.db`. Starta vanlig app med samma rot. Ange tom `DATABASE_URL` uttryckligen för SQLite så att en befintlig `.env` inte väljer en annan databas. Från `bim-main/backend`:
+
+```sh
+PERSIST_DIR=/ny/tom/aterstallning DATABASE_URL='' .venv/bin/python -m uvicorn workspace.main:app --host 127.0.0.1 --port 8000
+```
+
+För explicit återställd PostgreSQL måste startens `DATABASE_URL` vara samma mål-URL. Restore utan `--database-url` ignorerar processens URL för att skydda källdatabasen. Äldre återställningar i `<root>/restored.db` flyttas inte: starta dem med uttrycklig SQLite-URL till den filen och samma `PERSIST_DIR`, eller skapa backup därifrån och återställ till en ny tom rot. Originalet ska bevaras tills kopian kontrollerats.
+
+Stoppa äldre API-processer vid uppgradering. Gamla leaselösa `streaming`-poster markeras avbrutna vid start. Nya strömmar har 300-sekunders lease; andra levande API-processers strömmar avbryts inte av omstart. Utgångna strömmar återhämtas vid nästa start, historikläsning eller identiskt anrop. I chatten kan **Avbryt och försök igen** användas omedelbart efter omladdning. **Försök igen** bevarar gammalt svar och utkast men gör en ny sökning; det återupptar inte en avbruten AI-generering. [Kontrakt](data-and-api.md#avbruten-chatt-och-återförsök-d-105), [körbevis](verification.md#d-105--återställning-och-chattomstart).
+
+### Legacyimport
 
 Legacyimport är ett separat uttryckligt kommando. Standard gör endast inventering; `--apply` kopierar till nya arbetsytan, sparar gammalt ID → ny version och köar ny indexering. Ursprunglig databas öppnas read-only, gamla embeddings återanvänds inte, saknade filer redovisas. Tidigare överskrivna revisioner och datum kan inte återskapas.
 
@@ -207,3 +275,12 @@ Ta databasbackup först. Apply-scriptet gäller den befintliga lokala importprof
 Kollisioner/rör startas i Granska underlag, eller via `analysis-jobs` med `type:model-analysis`. Samma worker, lease/cancel och `WORKSPACE_JOB_TIMEOUT_SECONDS` gäller. Stora modeller kan ge ofullständig täckning eller timeout; använd rapportens räknare. [Användning](model-analysis.md), [verifieringsresultat](verification.md#d-090d-092--ocr-dental-och-modellanalys).
 
 DigitalHubs fyra aktuella modellrevisioner omindexerades enligt D-093 den 23 oktober 2026. [Generationer och kontroll](verification.md#d-093--digitalhub-index). Övriga äldre modellindex ändrades inte. Ladda om arbetsytan för att hämta nya generationspekare; sparade historiska källor fortsätter öppna sin tidigare generation.
+
+D-095 utökar D-093:s driftaktivering till samtliga 29 aktuella modeller och sex PDF-källor den 23 oktober 2026. Alla aktuella importerade underlag har nu index; framtida importer använder samma flöden. [Körbevis och kvarvarande egenskapsvarningar](verification.md#d-095--index-för-alla-aktiva-underlag). Omladdning hämtar de nya generationspekarna; gamla sparade källor behåller sina tidigare generationer.
+
+
+## Rapportanalys i delar, D-106
+
+Ingen migration eller ny miljövariabel. Starta om API/worker för ny kod. Befintlig ANALYSIS_MODEL/CHAT_MODEL-konfiguration används. Varje rapportjobb granskar all indexerad text i upp till tre samtidiga anrop; längre underlag använder fler anrop och kostar mer. Ett fel stoppar nya delar och slutpublicering. Retry kör hela det frysta urvalet igen; redan avslutade delar återanvänds inte.
+
+Riktad verifiering: backend `tests/test_intelligence.py tests/test_report_coverage.py`; frontend `ReportAnalysisResults.test.ts` och `tests/e2e/report-analysis.spec.ts`. [Körstatus](verification.md#d-106--hela-rapporter-i-delar).
