@@ -72,9 +72,11 @@ test('objektval söker anteckning; gammalt svar öppnar samma revision efter red
   await page.getByRole('button', { name: 'Sök utan AI', exact: true }).click()
   await expect(page.getByRole('region', { name: 'Sökträffar utan AI' })).toContainText(oldText)
   expect(state.searches[0]).toMatchObject({ objectRef: { versionId: ids.version, objectId: ids.object, indexGenerationId: ids.generation }, includeNotes: true, noteScope: 'auto', versionIds: [ids.version] })
+  { const removeImage = page.getByRole('button', { name: 'Ta bort bilden från frågan', exact: true }); if (await removeImage.isVisible()) await removeImage.click() }
   await page.getByRole('button', { name: 'Skicka meddelande', exact: true }).click()
   await expect(page.locator('.chat-panel .source-card')).toHaveCount(1)
   expect(state.sent[0]).toMatchObject({ objectRef: { versionId: ids.version, objectId: ids.object, indexGenerationId: ids.generation }, includeNotes: true })
+  await openChatSources(page)
   await page.locator('.chat-panel .source-card').click()
   let snapshot = page.getByLabel('Sparad källrevision', { exact: true })
   await expect(snapshot).toContainText(oldText)
@@ -88,10 +90,12 @@ test('objektval söker anteckning; gammalt svar öppnar samma revision efter red
   await page.getByRole('textbox', { name: 'Beskrivning', exact: true }).fill('NY TEXT: pumpen har åtgärdats.')
   await page.getByRole('button', { name: 'Spara problem', exact: true }).click()
   await expect(page.getByRole('complementary', { name: 'Valt problem', exact: true })).toContainText('NY TEXT')
+  await openChatSources(page)
   await page.locator('.chat-panel .source-card').click()
   snapshot = page.getByLabel('Sparad källrevision', { exact: true })
   await expect(snapshot).toContainText(oldText); await expect(snapshot).not.toContainText('NY TEXT')
   await page.reload()
+  await openChatSources(page)
   await page.locator('.chat-panel .source-card').click()
   await expect(page.getByLabel('Sparad källrevision', { exact: true })).toContainText(oldText)
   expect(state.unexpected).toEqual([]); expect(state.errors).toEqual([])
@@ -103,12 +107,14 @@ test('objektutkast förblir fryst efter nytt val och kan tas bort uttryckligen',
   await page.getByLabel('Meddelande', { exact: true }).fill('Kontrollera objektet')
   await page.getByTitle('Visa hela modellen', { exact: true }).click()
   await expect(page.getByRole('button', { name: 'Ta bort objekt från sökurval', exact: true })).toBeVisible()
+  { const removeImage = page.getByRole('button', { name: 'Ta bort bilden från frågan', exact: true }); if (await removeImage.isVisible()) await removeImage.click() }
   await page.getByRole('button', { name: 'Skicka meddelande', exact: true }).click()
   await expect.poll(() => state.sent.length).toBe(1)
   expect(state.sent[0].objectRef).toMatchObject({ versionId: ids.version, objectId: ids.object })
   await selectObject(page)
   await page.getByRole('button', { name: 'Ta bort objekt från sökurval', exact: true }).click()
   await page.getByLabel('Meddelande', { exact: true }).fill('Endast modell')
+  { const removeImage = page.getByRole('button', { name: 'Ta bort bilden från frågan', exact: true }); if (await removeImage.isVisible()) await removeImage.click() }
   await page.getByRole('button', { name: 'Skicka meddelande', exact: true }).click()
   await expect.poll(() => state.sent.length).toBe(2)
   expect(state.sent[1]).not.toHaveProperty('objectRef'); expect(state.sent[1].includeNotes).toBe(true)
@@ -127,6 +133,7 @@ test('objektutkast förblir fryst efter nytt val och kan tas bort uttryckligen',
 test('modellkälla utan generation visar sparat utdrag och original utan att byta geometri', async ({ page }) => {
   const state = await fixture(page, true)
   const before = state.urls.filter(url => /\/(manifest|artifact)/.test(url)).length
+  await openChatSources(page)
   await page.locator('.chat-panel .source-card').click()
   const snapshot = page.getByLabel('Sparad källrevision', { exact: true })
   await expect(snapshot).toContainText('Konverteringsgeneration okänd')
@@ -138,6 +145,7 @@ test('modellkälla utan generation visar sparat utdrag och original utan att byt
 
 test('generationsbunden GUID-källa utan punkt fokuserar geometri utan att skapa problemplats', async ({ page }) => {
   const state = await fixture(page, false, true, true)
+  await openChatSources(page)
   await page.locator('.chat-panel .source-card').click()
   await expect(page.locator('.wb-model-selection')).toContainText('Pump P-12')
   await expect(page.getByLabel('Sparad källrevision', { exact: true })).toHaveCount(0)
@@ -152,6 +160,7 @@ test('generationsbunden GUID-källa utan punkt fokuserar geometri utan att skapa
 test('IFC-objekt utan visningsgeometri öppnar sparat utdrag och exakt original', async ({ page }) => {
   const state = await fixture(page, false, true, true, true)
   const before = state.urls.filter(url => /\/(manifest|artifact)/.test(url)).length
+  await openChatSources(page)
   await page.locator('.chat-panel .source-card').click()
   const snapshot = page.getByRole('dialog')
   await expect(snapshot).toContainText('saknar konverterad visningsgeometri')
@@ -165,6 +174,7 @@ test('samma IFC-version återöppnar G1 efter G2 och ny geometrisk plats behåll
   const state = await fixture(page, false, true)
   await page.getByRole('button', { name: 'Objekt', exact: true }).click()
   await expect(page.locator('.wb-model-objects')).toContainText('Pump ny G2')
+  await openChatSources(page)
   await page.locator('.chat-panel .source-card').click()
   await expect(page.locator('.wb-model-selection')).toContainText('Pump P-12')
   expect(state.urls).toContain(`/model-versions/${ids.version}/manifest?generationId=${ids.generation}`)
@@ -196,11 +206,13 @@ test('arkiverade modell- och PDF-källor öppnas utan att återinföras i aktivt
     return route.fulfill({ json: path.endsWith('/calibration') ? null : [] })
   })
   await page.reload()
+  await openChatSources(page)
   await page.locator('.chat-panel .source-card').filter({ hasText: 'Arkiverad modell' }).click()
   await expect(page.locator('.wb-model-selection')).toContainText('Pump P-12')
   await expect(page.getByRole('status')).toContainText('Sparad modellkälla · skrivskyddad')
   await expect(page.getByRole('button', { name: 'Nytt problem', exact: true })).toBeDisabled()
   await expect(page.locator('.chat-context-sources .context-chip')).toHaveCount(0)
+  await openChatSources(page)
   await page.locator('.chat-panel .source-card').filter({ hasText: 'Arkiverad ritning' }).click()
   await expect(page.locator('.wb-pdf:visible canvas')).toBeVisible()
   await expect(page.locator('.chat-context-sources .context-chip')).toHaveCount(0)
@@ -208,3 +220,8 @@ test('arkiverade modell- och PDF-källor öppnas utan att återinföras i aktivt
   await expect(page.getByRole('button', { name: 'Skicka meddelande', exact: true })).toBeDisabled()
   expect(state.unexpected).toEqual([]); expect(state.errors).toEqual([])
 })
+
+async function openChatSources(page: Page) {
+  await expect(page.locator('.chat-message.assistant details.message-sources > summary').first()).toBeVisible()
+  for (const summary of await page.locator('.chat-message.assistant details.message-sources:not([open]) > summary').all()) await summary.click()
+}

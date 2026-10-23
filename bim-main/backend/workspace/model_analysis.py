@@ -351,7 +351,7 @@ def analyze_models(inputs: list[dict], parameters: dict | None = None) -> dict:
             "Triangulering använder 0,001 m linjär avvikelse. Öppna/ogiltiga skal och motorbegränsningar kan ge missade eller osäkra träffar; ytträff är inte verifierad volyminträngning.",
             "Rör identifieras genom IFC-klass eller tilldelad rörtyp, inte genom namn. Saknade portrelationer bevisar inte en frånkopplad fysisk ledning.",
             "Lutning mäts på rak explicit Axis eller kordan mellan två IFC-portar. Flödesriktning, systemkrav, minsta fall, dimensionering och hydraulisk funktion är inte verifierade.",
-            "Fynd saknar automatiskt problemankare. Välj och verifiera plats på modellens yta innan ett placerat problem skapas.",
+            "Fynd placeras vid analysens första mätpunkt på den första objektkällans modellgeneration. Portursprung kan ligga inne i röret; granska och korrigera platsen vid behov.",
         ],
     }
 

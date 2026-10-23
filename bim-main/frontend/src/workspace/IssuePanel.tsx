@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, Check, Circle, FileText, MapPin, MessageCircle, Paperclip, Pencil, Plus, Save, X } from 'lucide-react'
 import * as api from './api'
-import { currentVersion, issueStatusLabel, sourceLabel, type Issue, type IssueDraft, type IssueLocation, type Model, type Source, type WorkspaceDocument } from './types'
+import { currentVersion, issueLocation, issueStatusLabel, sourceLabel, type Issue, type IssueDraft, type IssueLocation, type Model, type Source, type WorkspaceDocument } from './types'
 
 type Common = { documents: WorkspaceDocument[]; models?: Model[]; onSource: (source: Source) => void; onClose: () => void }
 export function IssueInspector({ issue, documents, models = [], onSource, onClose, onEdit, onRestore }: Common & { issue: Issue; onEdit: () => void; onRestore: () => void }) {
+  const location = issueLocation(issue)
   const sourceTitle = (source: Source) => sourceLabel(source, documents, models)
   const preview = issue.attachments.find(attachment => !['document', 'documentVersionReference'].includes(attachment.kind) && (attachment.mediaType?.startsWith('image/') || /\.(png|jpe?g|webp|gif)$/i.test(attachment.filename ?? '')))
   const materialCount = issue.sources.length + issue.attachments.length
@@ -19,7 +20,7 @@ export function IssueInspector({ issue, documents, models = [], onSource, onClos
       {preview && <a className="issue-comment-preview" href={preview.url ?? api.attachmentFileUrl(preview.id)} target="_blank" rel="noreferrer" aria-label={`Öppna ${preview.filename ?? 'bild'}`}><img src={preview.url ?? api.attachmentFileUrl(preview.id)} alt="" /></a>}
       <p className="issue-description">{issue.description || 'Ingen beskrivning.'}</p>
     </div>
-    {issue.location && <button className="restore-location" onClick={onRestore} title={issue.location.kind === 'drawing' ? `Ritning · sida ${issue.location.page}` : '3D-modell'}><MapPin size={11} />Visa sparad plats<ArrowUpRight size={10} /></button>}
+    {location && <button className="restore-location" onClick={onRestore} title={location.kind === 'drawing' ? `Ritning · sida ${location.page}` : '3D-modell'}><MapPin size={11} />{issue.location ? 'Visa sparad plats' : 'Visa analysens plats'}<ArrowUpRight size={10} /></button>}
     {materialCount > 0 && <div className="inspector-section">
       <span className="eyebrow">Underlag <em>{materialCount}</em></span>
       {issue.sources.map((source, index) => <button className="inspector-source" key={index} onClick={() => onSource(source)}><FileText size={12} /><span>{sourceTitle(source)}</span><ArrowUpRight size={10} /></button>)}

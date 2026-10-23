@@ -7,9 +7,29 @@ from .blobstore import blobs
 from .db import Document, Entity, Version
 from .model_generations import model_generation
 from . import service as D
+from .analysis_placement import analysis_location
 
 
 def process_model_analysis(database, job_id, token):
+    from .observability import RequestTrace
+
+    # Carry the chat request correlation into the existing worker lifecycle.
+    with database.transaction() as session:
+        from .worker import owns
+        job = owns(session, job_id, token)
+        parent = job.payload.get('traceId')
+    trace = RequestTrace(job_id=job_id, parent_trace_id=parent, workflow='model-analysis')
+    status = 'failed'
+    try:
+        with trace.span('tool'):
+            result = _process_model_analysis(database, job_id, token)
+        status = 'completed'
+        return result
+    finally:
+        trace.finish(status)
+
+
+def _process_model_analysis(database, job_id, token):
     from .worker import owns
     from .processing import run_bounded
 
@@ -54,8 +74,9 @@ def process_model_analysis(database, job_id, token):
             if existing:
                 proposals.append(existing.id)
                 continue
+            location = analysis_location(session, building_id, finding)
             proposal = Entity(building_id=building_id, kind='proposal', parent_id=job.id, request_key=key,
-                data={**finding, 'location': None, 'status': 'pending', 'placementStatus': 'unplaced',
+                data={**finding, 'location': location, 'status': 'pending', 'placementStatus': 'placed' if location else 'unplaced',
                       'issueId': None, 'proposalType': 'issue'})
             session.add(proposal)
             session.flush()

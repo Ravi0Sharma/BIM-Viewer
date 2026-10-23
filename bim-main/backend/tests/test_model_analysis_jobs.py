@@ -110,3 +110,93 @@ def test_bad_or_cancelled_result_never_publishes_proposals(client, monkeypatch, 
     assert process_next(client.app.state.database)
     assert client.get(f'/api/v1/jobs/{job_id}').json()['status'] == ('cancelled' if action == 'cancel' else 'failed')
     assert client.get(f'/api/v1/analysis-jobs/{job_id}/proposals').json() == []
+
+
+def measured_finding(result):
+    result['findings'][0].update(method='ifc-connected-port-origins',
+                                 points=[[1000001.25, 4.5, -20.25], [1000001.26, 4.5, -20.25]])
+
+
+def test_measured_finding_places_and_accepts_exact_generation(client, monkeypatch):
+    job_id = enqueue(client).json()['id']
+    fake_engine(monkeypatch, measured_finding)
+    assert process_next(client.app.state.database)
+    proposal = client.get(f'/api/v1/analysis-jobs/{job_id}/proposals').json()[0]
+    location = proposal['location']
+    assert location == {'kind': 'model', 'modelVersionId': 'v1', 'indexGenerationId': 'g1',
+                        'objectId': 'a', 'point': [1000001.25, 4.5, -20.25],
+                        'visibleModelVersionIds': ['v1'], 'filters': {}}
+    accepted = client.post(f"/api/v1/proposals/{proposal['id']}/accept", json={'entityRevision': 1})
+    assert accepted.status_code == 200, accepted.text
+    issue = client.get(f"/api/v1/issues/{accepted.json()['issueId']}").json()
+    assert issue['location'] == location
+    assert issue['analysisLocation'] is None
+    assert client.post(f"/api/v1/proposals/{proposal['id']}/accept", json={'entityRevision': 1}).status_code == 200
+
+
+@pytest.mark.parametrize('change', ['missing-point', 'bad-point', 'unknown-method', 'no-generation', 'non-rendered'])
+def test_analysis_placement_does_not_guess(client, change):
+    from workspace.analysis_placement import analysis_location
+    from workspace.db import Version
+    finding = {'method': 'ifcopenshell-triangle-intersection', 'points': [[1, 2, 3]],
+               'sources': [{'kind': 'model', 'documentId': 'model', 'versionId': 'v1',
+                            'indexGenerationId': 'g1', 'objectId': 'a'}]}
+    if change == 'missing-point':
+        finding['points'] = []
+    elif change == 'bad-point':
+        finding['points'] = [[1, float('nan'), 3]]
+    elif change == 'unknown-method':
+        finding['method'] = 'report-text'
+    elif change == 'no-generation':
+        finding['sources'][0].pop('indexGenerationId')
+    with client.app.state.database.transaction() as session:
+        if change == 'non-rendered':
+            generation = session.get(Generation, 'g1')
+            generation.config = {'manifest': {'objects': []}}
+            session.get(Version, 'v1').manifest = {'objects': []}
+        assert analysis_location(session, 'building', finding) is None
+
+
+def test_legacy_proposals_and_issues_resolve_without_rewriting_history(client, monkeypatch):
+    from workspace.db import Entity
+    job_id = enqueue(client).json()['id']
+    fake_engine(monkeypatch, measured_finding)
+    db = client.app.state.database
+    assert process_next(db)
+    proposal = client.get(f'/api/v1/analysis-jobs/{job_id}/proposals').json()[0]
+    # Reproduce the old producer/acceptance: measured points, no saved location.
+    with db.transaction() as session:
+        row = session.get(Entity, proposal['id'])
+        row.data = {**row.data, 'location': None, 'placementStatus': 'unplaced'}
+    assert client.get('/api/v1/buildings/building/proposals').json()[0]['location'] == proposal['location']
+    accepted = client.post(f"/api/v1/proposals/{proposal['id']}/accept", json={'entityRevision': 1}).json()
+    issue_id = accepted['issueId']
+    with db.transaction() as session:
+        row = session.get(Entity, issue_id)
+        row.data = {**row.data, 'location': None}
+        row = session.get(Entity, proposal['id'])
+        row.data = {**row.data, 'location': None}
+        # Latest generation must never replace the source's saved generation.
+        session.add(Generation(id='g2', version_id='v1', status='ready', config={'manifest': {'objects': []}}))
+        session.get(Version, 'v1').generation_id = 'g2'
+    issue = client.get(f'/api/v1/issues/{issue_id}').json()
+    assert issue['location'] is None and issue['analysisLocation'] == proposal['location']
+    with db.transaction() as session:
+        assert session.get(Entity, issue_id).data['location'] is None
+        assert session.get(Entity, issue_id).entity_revision == 1
+    cleared = client.patch(f'/api/v1/issues/{issue_id}', json={'entityRevision': 1, 'location': None})
+    assert cleared.status_code == 200, cleared.text
+    assert cleared.json()['analysisLocation'] is None
+
+
+def test_explicit_unplaced_correction_is_preserved(client, monkeypatch):
+    job_id = enqueue(client).json()['id']
+    fake_engine(monkeypatch, measured_finding)
+    assert process_next(client.app.state.database)
+    proposal = client.get(f'/api/v1/analysis-jobs/{job_id}/proposals').json()[0]
+    response = client.patch(f"/api/v1/proposals/{proposal['id']}", json={'entityRevision': 1, 'location': None})
+    assert response.status_code == 200, response.text
+    assert client.get('/api/v1/buildings/building/proposals').json()[0]['location'] is None
+    accepted = client.post(f"/api/v1/proposals/{proposal['id']}/accept", json={'entityRevision': 2}).json()
+    issue = client.get(f"/api/v1/issues/{accepted['issueId']}").json()
+    assert issue['location'] is None and issue['analysisLocation'] is None
