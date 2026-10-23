@@ -1,0 +1,149 @@
+[
+  {
+    "title": "Sixty5 — Arkitektur",
+    "bytes": 226896165,
+    "gzipLevel1Bytes": 59909645,
+    "objects": 16760,
+    "positions": 2863746,
+    "normals": 2863746,
+    "indices": 5015139,
+    "roundedObjectOrigins": 7736,
+    "bounds": [
+      0.0,
+      -1.4000000000000001,
+      -62.0700503504,
+      36.505285839900004,
+      57.9,
+      -0.0
+    ],
+    "seconds": 6.87,
+    "retainedNumberArrayElementBytesEstimate": 85941048,
+    "typedPickingGeometryBytes": 42970524
+  },
+  {
+    "title": "Sixty5 — Fasad",
+    "bytes": 7501224,
+    "gzipLevel1Bytes": 1694015,
+    "objects": 1055,
+    "positions": 139143,
+    "normals": 139143,
+    "indices": 265830,
+    "roundedObjectOrigins": 965,
+    "bounds": [
+      9.669935323,
+      -0.41000000040000373,
+      -55.71000004977,
+      32.2100343902,
+      56.64200000000001,
+      -9.669997758799997
+    ],
+    "seconds": 0.41,
+    "retainedNumberArrayElementBytesEstimate": 4352928,
+    "typedPickingGeometryBytes": 2176464
+  },
+  {
+    "title": "Sixty5 — Konstruktion",
+    "bytes": 14576903,
+    "gzipLevel1Bytes": 3420194,
+    "objects": 2647,
+    "positions": 310596,
+    "normals": 310596,
+    "indices": 598734,
+    "roundedObjectOrigins": 2121,
+    "bounds": [
+      -2.240038041038032,
+      -30.400000000000002,
+      -56.904,
+      33.585,
+      56.64000000000005,
+      0.0009999999989850827
+    ],
+    "seconds": 0.83,
+    "retainedNumberArrayElementBytesEstimate": 9759408,
+    "typedPickingGeometryBytes": 4879704
+  },
+  {
+    "title": "Sixty5 — Kök",
+    "bytes": 117826045,
+    "gzipLevel1Bytes": 36566079,
+    "objects": 3099,
+    "positions": 2963652,
+    "normals": 2963652,
+    "indices": 4851552,
+    "roundedObjectOrigins": 1457,
+    "bounds": [
+      0.0,
+      0.0,
+      -55.18,
+      31.7600185756,
+      52.150000000000006,
+      -0.0
+    ],
+    "seconds": 4.83,
+    "retainedNumberArrayElementBytesEstimate": 86230848,
+    "typedPickingGeometryBytes": 43115424
+  },
+  {
+    "title": "Sixty5 — El",
+    "bytes": 887423473,
+    "gzipLevel1Bytes": 286543895,
+    "objects": 19875,
+    "positions": 19104030,
+    "normals": 19104030,
+    "indices": 37279302,
+    "roundedObjectOrigins": 5656,
+    "bounds": [
+      -0.5000000000010179,
+      -0.5,
+      -55.850041709712,
+      32.3500417075802,
+      56.145,
+      0.5000000000010664
+    ],
+    "seconds": 27.98,
+    "retainedNumberArrayElementBytesEstimate": 603898896,
+    "typedPickingGeometryBytes": 301949448
+  },
+  {
+    "title": "Sixty5 — Ventilation",
+    "bytes": 1245317227,
+    "gzipLevel1Bytes": 486747596,
+    "objects": 12034,
+    "positions": 26421894,
+    "normals": 26421894,
+    "indices": 46114908,
+    "roundedObjectOrigins": 2341,
+    "bounds": [
+      -0.500000000001018,
+      -2.3571500000000007,
+      -56.69,
+      28.5127116571786,
+      56.0,
+      0.4999999999989851
+    ],
+    "seconds": 53.4,
+    "retainedNumberArrayElementBytesEstimate": 791669568,
+    "typedPickingGeometryBytes": 395834784
+  },
+  {
+    "title": "Sixty5 — Rör/VS",
+    "bytes": 672852360,
+    "gzipLevel1Bytes": 217153265,
+    "objects": 22703,
+    "positions": 13869729,
+    "normals": 13869729,
+    "indices": 26939148,
+    "roundedObjectOrigins": 3520,
+    "bounds": [
+      -0.5000000000010179,
+      -1.3824,
+      -56.189999999999905,
+      33.19052645729993,
+      55.955,
+      0.5000000000010664
+    ],
+    "seconds": 18.35,
+    "retainedNumberArrayElementBytesEstimate": 437428848,
+    "typedPickingGeometryBytes": 218714424
+  }
+]

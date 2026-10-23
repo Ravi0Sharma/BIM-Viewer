@@ -2,14 +2,18 @@ import type { ModelObject } from './types'
 
 // The converter writes metadata followed by the objects array. Decode one object
 // at a time, avoiding a single V8 string for Sixty5's 673 MB JSON response.
-export async function* meshObjects(response: Response): AsyncGenerator<ModelObject> {
+export async function* meshObjects(response: Response, signal?: AbortSignal): AsyncGenerator<ModelObject> {
   if (!response.body) throw new Error('Modellens dataström saknas.')
   const reader = response.body.getReader(); const decoder = new TextDecoder()
+  const cancel = () => { void reader.cancel().catch(() => {}) }
+  signal?.addEventListener('abort', cancel, { once: true })
   let buffer = ''; let header = false; let closed = false; let separator = false; let allowEnd = true
   let start = -1; let position = 0; let depth = 0; let quoted = false; let escaped = false
   try {
     while (true) {
+      signal?.throwIfAborted()
       const { value, done } = await reader.read()
+      signal?.throwIfAborted()
       buffer += decoder.decode(value, { stream: !done })
       if (!header) {
         const marker = /"objects"\s*:\s*\[/.exec(buffer)
@@ -42,6 +46,7 @@ export async function* meshObjects(response: Response): AsyncGenerator<ModelObje
             const object = JSON.parse(buffer.slice(start, i + 1)) as ModelObject
             buffer = buffer.slice(i + 1); i = -1; start = -1; separator = true
             yield object
+            signal?.throwIfAborted()
           }
         }
         position = closed ? 0 : buffer.length
@@ -52,6 +57,7 @@ export async function* meshObjects(response: Response): AsyncGenerator<ModelObje
     }
     if (!header || !closed || buffer.trim() !== '}') throw new Error('Modellfilens dataström är ofullständig.')
   } finally {
+    signal?.removeEventListener('abort', cancel)
     await reader.cancel().catch(() => {}); reader.releaseLock()
   }
 }

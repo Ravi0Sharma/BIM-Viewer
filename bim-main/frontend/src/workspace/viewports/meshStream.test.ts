@@ -28,4 +28,28 @@ describe('streamed mesh objects', () => {
     for await (const object of meshObjects(result)) { expect(object.id).toBe('first'); break }
     expect(cancelled).toBe(true)
   })
+  it('aborts a stalled read and releases its stream', async () => {
+    let cancelled = false
+    const result = new Response(new ReadableStream({ cancel() { cancelled = true } }))
+    const abort = new AbortController()
+    const iterator = meshObjects(result, abort.signal)
+    const pending = iterator.next()
+    abort.abort()
+    await expect(pending).rejects.toMatchObject({ name: 'AbortError' })
+    expect(cancelled).toBe(true)
+    expect(result.body?.locked).toBe(false)
+  })
+  it('does not yield more buffered objects after cancellation', async () => {
+    const abort = new AbortController()
+    const iterator = meshObjects(response(json, 10000), abort.signal)
+    expect((await iterator.next()).value).toEqual(objects[0])
+    abort.abort()
+    await expect(iterator.next()).rejects.toMatchObject({ name: 'AbortError' })
+  })
+  it('rejects a pre-aborted load without reading it', async () => {
+    const abort = new AbortController(); abort.abort()
+    const result = response(json, 10000)
+    await expect(meshObjects(result, abort.signal).next()).rejects.toMatchObject({ name: 'AbortError' })
+    expect(result.body?.locked).toBe(false)
+  })
 })

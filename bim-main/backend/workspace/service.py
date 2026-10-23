@@ -8,6 +8,7 @@ import re
 
 from fastapi import HTTPException
 from sqlalchemy import select, update
+from sqlalchemy.orm import defer
 
 from .db import Building, Chunk, Document, Entity, Generation, Job, Page, Version, now, uid
 from .schemas import finite
@@ -53,20 +54,34 @@ def version_json(row):
 
 
 def document_json(session, row):
-    versions = session.scalars(select(Version).where(Version.document_id == row.id).order_by(Version.sequence)).all()
+    versions = session.scalars(select(Version).options(defer(Version.manifest)).where(Version.document_id == row.id).order_by(Version.sequence)).all()
     return {'id': row.id, 'title': row.title, 'kind': row.kind, 'discipline': row.discipline,
             'levelId': row.level_id, 'currentVersionId': row.current_version_id, 'entityRevision': row.entity_revision,
             'planPages': [serialize(link) for link in entities(session, row.building_id, 'planPage', row.id)],
             'versions': [version_json(v) for v in versions]}
 
 
-def job_json(row):
+def job_json(row, report_details=True):
+    result = row.result
+    if not report_details and row.type == 'report-analysis' and result and result.get('reportAnalysis'):
+        report = result['reportAnalysis']
+        # Workspace polling must not repeatedly transfer every report's full text.
+        result = {**result, 'reportAnalysis': {**report, 'detailsOmitted': True,
+                  'coverage': {**report['coverage'], 'documents': []}}}
     return {'id': row.id, 'type': row.type, 'status': row.status, 'step': row.step,
-            'attempts': row.attempts, 'error': row.error, 'result': row.result, 'createdAt': row.created_at}
+            'attempts': row.attempts, 'error': row.error, 'result': result, 'createdAt': row.created_at}
 
 
 def issue_json(session, row):
-    return {**serialize(row), 'attachments': [serialize(a) for a in entities(session, kind='attachment', parent_id=row.id)]}
+    from .analysis_placement import legacy_issue_location
+    return {**serialize(row), 'analysisLocation': legacy_issue_location(session, row),
+            'attachments': [serialize(a) for a in entities(session, kind='attachment', parent_id=row.id)]}
+
+
+def proposal_json(session, row):
+    from .analysis_placement import proposal_location
+    location = proposal_location(session, row)
+    return {**serialize(row), 'location': location, 'placementStatus': 'placed' if location else 'unplaced'}
 
 
 def scoped_version(session, version_id, building_id, model=None):
@@ -121,6 +136,10 @@ def validate_location(session, building_id, location):
 
 def validate_sources(session, building_id, sources):
     for source in sources:
+        if source.get('kind') == 'visual':
+            from .visual_context import required as visual_context
+            visual_context(session, source['visualContextId'], building_id)
+            continue
         if source.get('kind') == 'entityRevision':
             from .history import scoped_revision
             if source['buildingId'] != building_id:
