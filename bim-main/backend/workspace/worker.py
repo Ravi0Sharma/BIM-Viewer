@@ -1,5 +1,6 @@
 """Durable local/PostgreSQL queue. Run: python -m workspace.worker [--once]."""
 import argparse
+import logging
 from copy import deepcopy
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -8,6 +9,7 @@ import threading
 import time
 
 from sqlalchemy import select, update
+from sqlalchemy.exc import InterfaceError, OperationalError, TimeoutError as DatabaseTimeout
 
 from .db import Building, Chunk, Database, Document, Entity, Generation, Job, Page, Version, now, uid
 from .model_generations import freeze_current_model_generation
@@ -16,6 +18,24 @@ from .service import required
 
 LEASE_SECONDS = 120
 MAX_ATTEMPTS = 3
+HEARTBEAT_SECONDS = 20
+RETRY_MAX_SECONDS = 30
+HEALTH_STALE_SECONDS = 90
+DATABASE_ERRORS = (InterfaceError, OperationalError, DatabaseTimeout)
+logger = logging.getLogger(__name__)
+
+
+class WorkerHealth:
+    """Process-local progress, refreshed by polling and active-job heartbeats."""
+    def __init__(self):
+        self.progress = ('starting', time.monotonic())
+
+    def record(self, status):
+        self.progress = (status, time.monotonic())
+
+    def status(self):
+        status, checked = self.progress
+        return 'stale' if time.monotonic() - checked > HEALTH_STALE_SECONDS else status
 
 
 def claim(database):
@@ -65,17 +85,21 @@ class LostLease(RuntimeError):
     pass
 
 
-def heartbeat(database, job_id, token, stopped):
-    while not stopped.wait(20):
+def heartbeat(database, job_id, token, stopped, health=None):
+    while not stopped.wait(HEARTBEAT_SECONDS):
         try:
             with database.transaction() as session:
-                result = session.execute(update(Job).where(Job.id == job_id, Job.claim_token == token, Job.status == 'running').values(
-                    lease_until=(datetime.now(timezone.utc) + timedelta(seconds=LEASE_SECONDS)).isoformat()))
-                if result.rowcount != 1:
-                    return
-        except Exception:
-            # Publication still checks the claim token. A lost DB connection cannot publish stale data.
+                job = owns(session, job_id, token)
+                job.lease_until = (datetime.now(timezone.utc) + timedelta(seconds=LEASE_SECONDS)).isoformat()
+            if health:
+                health.record('ok')
+        except LostLease:
             return
+        except Exception:
+            if health:
+                health.record('retrying')
+            logger.warning('Worker heartbeat failed; retrying in %s seconds', HEARTBEAT_SECONDS)
+            # Never revive an expired lease. Publication still checks ownership.
 
 
 def process_version(database, job_id, token):
@@ -150,14 +174,27 @@ def process_analysis(database, job_id, token):
         from .model_analysis_jobs import process_model_analysis
         return process_model_analysis(database, job_id, token)
     from .intelligence import analyze_report, drawing_definition, publish_draft
+    from .report_coverage import build_report_coverage, MAX_LOCAL_FINDINGS, MAX_LOCAL_FINDINGS_PER_BLOCK
     from .blobstore import blobs
     with database.transaction() as session:
         job = owns(session, job_id, token)
         building_id, job_type, payload = job.building_id, job.type, dict(job.payload)
-        sources = []
+        sources, documents = [], []
         for snapshot in payload.get('sourceSnapshots', []):
             version = required(session, Version, snapshot['versionId'])
-            for chunk in session.scalars(select(Chunk).where(Chunk.generation_id == snapshot['generationId']).order_by(Chunk.page, Chunk.id)):
+            generation = required(session, Generation, snapshot['generationId'])
+            if generation.version_id != version.id:
+                raise ValueError('Analysens generation tillhör en annan revision.')
+            document = required(session, Document, version.document_id)
+            pages = deepcopy(generation.config.get('pages', []))
+            known_pages = {page['page'] for page in pages}
+            documents.append({'documentId': document.id, 'versionId': version.id,
+                              'indexGenerationId': generation.id, 'title': document.title,
+                              'revision': version.revision, 'totalPages': version.page_count, 'pages': pages,
+                              'extractionMetadataKnown': set(range(1, version.page_count + 1)).issubset(known_pages)
+                              and 'pages' in generation.config})
+            for chunk in session.scalars(select(Chunk).where(Chunk.generation_id == snapshot['generationId'],
+                                                            Chunk.version_id == version.id).order_by(Chunk.page, Chunk.id)):
                 sources.append({'documentId': version.document_id, 'versionId': version.id,
                                 'indexGenerationId': snapshot['generationId'], 'chunkId': chunk.id,
                                 'page': chunk.page, 'excerpt': chunk.content})
@@ -166,6 +203,7 @@ def process_analysis(database, job_id, token):
             source_path = blobs(database).path(version.blob_path, version.sha256)
             source_document_id = version.document_id
     # Network/geometry work stays outside DB transactions and keeps its lease.
+    report_analysis = None
     if job_type == 'drawing-to-model':
         parameters = payload['parameters']
         definition = drawing_definition(source_path, payload['versionIds'][0], parameters['page'], {},
@@ -178,18 +216,38 @@ def process_analysis(database, job_id, token):
                      'calibrationSnapshot': payload['calibration']}]
         method = definition['method']
     else:
-        findings = analyze_report(sources)
+        def report_progress(completed, total):
+            with database.transaction() as session:
+                current = owns(session, job_id, token)
+                progress = {'completedBatches': completed, 'totalBatches': total}
+                if (current.result or {}).get('reportProgress') != progress:
+                    current.result = {**(current.result or {}), 'reportProgress': progress}
+                    current.step = f'report-analysis:{completed}/{total}'
+
+        analysis = analyze_report(sources, progress=report_progress)
         method = 'openai-structured-review'
-        if findings is None:
+        if analysis is None:
             method = 'local-keyword-review'
             findings = []
+            findings_truncated = False
+            reviewed_characters = [len(source['excerpt']) for source in sources]
             pattern = re.compile(r'\b(fel|brist|skada|läck|åtgärd|atgard|spricka|avvik|defekt|saknas|risk)', re.I)
             for source in sources:
-                for line in [line.strip() for line in source['excerpt'].splitlines() if pattern.search(line)][:5]:
-                    if len(findings) >= 100:
-                        break
+                matches = [line.strip() for line in source['excerpt'].splitlines() if pattern.search(line)]
+                findings_truncated |= len(matches) > MAX_LOCAL_FINDINGS_PER_BLOCK
+                selected = matches[:MAX_LOCAL_FINDINGS_PER_BLOCK]
+                remaining = MAX_LOCAL_FINDINGS - len(findings)
+                findings_truncated |= len(selected) > remaining
+                for line in selected[:remaining]:
                     findings.append({'title': line[:180], 'description': line, 'sources': [{**source, 'excerpt': line[:1200]}],
                                      'location': None, 'method': method, 'proposalType': 'issue'})
+        else:
+            findings = analysis['findings']
+            reviewed_characters = analysis['reviewedCharacters']
+            findings_truncated = analysis['findingsTruncated']
+        report_analysis = build_report_coverage(sources, documents, reviewed_characters, method, findings_truncated)
+        if analysis is not None:
+            report_analysis['batches'] = analysis['batches']
     with database.transaction() as session:
         job = owns(session, job_id, token)
         proposals = []
@@ -209,16 +267,20 @@ def process_analysis(database, job_id, token):
             proposals.append(proposal.id)
         job.status, job.step = 'succeeded', 'review-ready'
         job.result = {'proposalIds': proposals, 'method': method, 'note': 'Granska källor och förslag före godkännande.'}
+        if report_analysis is not None:
+            job.result = {**job.result, 'reportAnalysis': report_analysis}
         job.claim_token, job.lease_until = None, None
 
 
-def process_next(database):
+def process_next(database, health=None):
     claimed = claim(database)
+    if health:
+        health.record('ok')
     if not claimed:
         return False
     job_id, token = claimed
     stopped = threading.Event()
-    pulse = threading.Thread(target=heartbeat, args=(database, job_id, token, stopped), daemon=True)
+    pulse = threading.Thread(target=heartbeat, args=(database, job_id, token, stopped, health), daemon=True)
     pulse.start()
     try:
         with database.transaction() as session:
@@ -229,10 +291,17 @@ def process_next(database):
             process_analysis(database, job_id, token)
     except LostLease:
         pass
+    except DATABASE_ERRORS:
+        # Commit may have succeeded despite a lost response. Let the queue read
+        # durable state and recover the lease; never overwrite success or cancel.
+        raise
     except Exception as error:
         with database.transaction() as session:
-            job = session.get(Job, job_id)
-            if job and job.status == 'running' and job.claim_token == token:
+            try:
+                job = owns(session, job_id, token)
+            except LostLease:
+                pass
+            else:
                 job.status, job.step, job.error = 'failed', 'failed', str(error)[:2000]
                 job.claim_token, job.lease_until = None, None
                 if job.type in ('pdf-index', 'model-conversion'):
@@ -257,10 +326,25 @@ def process_pending(database, maximum=100):
     return count
 
 
-def run_loop(database, stopped):
-    while not stopped.is_set():
-        if not process_next(database):
-            stopped.wait(1)
+def run_loop(database, stopped, health=None):
+    health = health or WorkerHealth()
+    delay = 1
+    try:
+        while not stopped.is_set():
+            try:
+                processed = process_next(database, health)
+            except Exception as error:
+                health.record('retrying')
+                # Do not log DB URLs, query parameters or document contents.
+                logger.warning('Worker iteration failed (%s); retrying in %s seconds', type(error).__name__, delay)
+                stopped.wait(delay)
+                delay = min(delay * 2, RETRY_MAX_SECONDS)
+            else:
+                delay = 1
+                if not processed:
+                    stopped.wait(1)
+    finally:
+        health.record('stopped')
 
 
 def main():
@@ -271,13 +355,17 @@ def main():
     args = parser.parse_args()
     database = Database()
     database.migrate()
-    if args.once:
-        print(f'Processed {process_pending(database)} job(s)')
-    else:
-        try:
+    try:
+        if args.once:
+            print(f'Processed {process_pending(database)} job(s)')
+        else:
             run_loop(database, threading.Event())
-        except KeyboardInterrupt:
-            pass
+    except KeyboardInterrupt:
+        pass
+    finally:
+        from .observability import shutdown_langfuse
+        shutdown_langfuse()
+        database.engine.dispose()
 
 
 if __name__ == '__main__':
