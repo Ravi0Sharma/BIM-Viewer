@@ -1,5 +1,9 @@
 # Attribution och rättighetsunderlag
 
+## Dental-handlingar för sambandsprov, 23 oktober 2026
+
+BSI (2020), “Medical-Dental Test Files,” buildingSMART International. Sju PDF-original har extraherats oförändrade ur `2013-10-09-ClinicOM.zip` från [låst utgivarversion](https://github.com/buildingsmart-community/Community-Sample-Test-Files/tree/7ddf57a201f88a0c213d5322b02ed15e94a60a40/IFC%202.3.0.1%20%28IFC%202x3%29/Medical-Dental%20Clinic). Projektets README anger CC BY 4.0. [Källkartläggningen](../docs/correlated-test-sources.md) och [hämtningsbeviset](research/correlated-sources/dental-clinic/download-evidence.json) anger urval, originalnamn och SHA-256. Ingen separat granskning av alla tredjepartsdokument i arkivet har gjorts; villkor för bredare återpublicering ska inte härledas från detta begränsade urval. Originalen har inte OCR-bearbetats eller ändrats.
+
 Hämtat 22 oktober 2026. Modellernas egna licenser ersätts inte av IFC-Benchs datasetlicens. OVK:s offentlighet är ingen öppen licens.
 
 - **digital_hub**: 2020 RWTH Aachen University - E3D Institute of Energy Efficiency and Sustainable Building. Rättighet: MIT. Originalkälla: https://github.com/RWTH-E3D/DigitalHub/tree/master. Version: `9ba471a3e38b353a81a1dc9ecb4aa56d2ce0a7fa`. Sparat belägg: `raw/ifc-bench/9ba471a3e38b353a81a1dc9ecb4aa56d2ce0a7fa/projects/digital_hub/license.txt`.

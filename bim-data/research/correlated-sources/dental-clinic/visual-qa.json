@@ -1,0 +1,27 @@
+{
+  "checked_date": "2026-10-23",
+  "renderer": "PyMuPDF (Poppler not installed)",
+  "rendered_pages": 42,
+  "visually_inspected": [
+    {
+      "file": "V1-SD-01-FirstFloorPlan.pdf",
+      "page": 1,
+      "observed": "FIRST FLOOR PLAN; printed PART 1 - Page 4-3; whole-building medical/dental rooms; scan with partial text; no project title block or revision visible"
+    },
+    {
+      "file": "V2-SD-05-MechanicalRoom1E15.pdf",
+      "page": 1,
+      "observed": "MECHANICAL ROOM 1E15 PLAN; CENTRAL MECH. RM. 1E15; GAS STORAGE 1E15A; CWP-1 and CWP-2; sheet 2-1-12; no date/revision visible"
+    },
+    {
+      "file": "V2-SD-09-FieldTestReport-AHU1.pdf",
+      "page": 1,
+      "observed": "FAN TEST REPORT; project Medical/Dental; AHU-1 and RAF-1 location 2D-05; test date printed 6/3/02; service 1st Floor; this date is a report date, not an IFC revision"
+    }
+  ],
+  "limits": [
+    "Only the three listed pages visually inspected; rendering all pages is not all-page content QA",
+    "No shared revision established; same building supported by publisher folder and specific room identifiers",
+    "Room 2D05 mapping to report 2D-05 is candidate normalization, not automatically confirmed object association"
+  ]
+}

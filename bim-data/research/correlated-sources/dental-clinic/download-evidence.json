@@ -1,0 +1,119 @@
+{
+  "checked_date": "2026-10-23",
+  "archive_source_url": "https://media.githubusercontent.com/media/buildingsmart-community/Community-Sample-Test-Files/7ddf57a201f88a0c213d5322b02ed15e94a60a40/IFC%202.3.0.1%20%28IFC%202x3%29/Medical-Dental%20Clinic/2013-10-09-ClinicOM.zip",
+  "full_archive_downloaded": false,
+  "files": [
+    {
+      "name": "doc/V1-SD-01-FirstFloorPlan.pdf",
+      "method": 8,
+      "crc32": 2736904085,
+      "compressed_size": 76367,
+      "size": 80830,
+      "offset": 32574042,
+      "path": "bim-data/raw/correlated-sources/dental-clinic/V1-SD-01-FirstFloorPlan.pdf",
+      "sha256": "26f4831640f8bbd39a8a475d811325eac5698d63bd0d9ccce32a71af888e609e",
+      "crc_verified": true,
+      "http_status": 206,
+      "compressed_byte_range": [
+        32574103,
+        32650469
+      ]
+    },
+    {
+      "name": "doc/V1-SD-01-SecondFloorPlan.pdf",
+      "method": 8,
+      "crc32": 2186999775,
+      "compressed_size": 49271,
+      "size": 53746,
+      "offset": 32650470,
+      "path": "bim-data/raw/correlated-sources/dental-clinic/V1-SD-01-SecondFloorPlan.pdf",
+      "sha256": "14983cfd1885035ef5843f8861c3503576f9b560d3ec8de56232cb4d609c3ad0",
+      "crc_verified": true,
+      "http_status": 206,
+      "compressed_byte_range": [
+        32650532,
+        32699802
+      ]
+    },
+    {
+      "name": "doc/V1-SD-10-EquipmentList-OCR.pdf",
+      "method": 8,
+      "crc32": 755011613,
+      "compressed_size": 163840,
+      "size": 173934,
+      "offset": 36663683,
+      "path": "bim-data/raw/correlated-sources/dental-clinic/V1-SD-10-EquipmentList-OCR.pdf",
+      "sha256": "f622089ba8015ca1e8d03a5cdb0c0bdbdef74f126f2be424dcf69bf16456b912",
+      "crc_verified": true,
+      "http_status": 206,
+      "compressed_byte_range": [
+        36663747,
+        36827586
+      ]
+    },
+    {
+      "name": "doc/V2-SD-05-HVACPiping1stFloor.pdf",
+      "method": 8,
+      "crc32": 3163781988,
+      "compressed_size": 132280,
+      "size": 135421,
+      "offset": 36955923,
+      "path": "bim-data/raw/correlated-sources/dental-clinic/V2-SD-05-HVACPiping1stFloor.pdf",
+      "sha256": "2f96a5206e5f1b29837b0169e2a23e98b543f49a0cea6cdd94887c77b69cd8a8",
+      "crc_verified": true,
+      "http_status": 206,
+      "compressed_byte_range": [
+        36955988,
+        37088267
+      ]
+    },
+    {
+      "name": "doc/V2-SD-05-HVACPiping2ndFloor.pdf",
+      "method": 8,
+      "crc32": 465737008,
+      "compressed_size": 131652,
+      "size": 134745,
+      "offset": 37088268,
+      "path": "bim-data/raw/correlated-sources/dental-clinic/V2-SD-05-HVACPiping2ndFloor.pdf",
+      "sha256": "9d0e3b19fa79a7ca5b19d08954184b9c79243a4c0c725f6d368ab9ddbfc36c4c",
+      "crc_verified": true,
+      "http_status": 206,
+      "compressed_byte_range": [
+        37088333,
+        37219984
+      ]
+    },
+    {
+      "name": "doc/V2-SD-05-MechanicalRoom1E15.pdf",
+      "method": 8,
+      "crc32": 1148382550,
+      "compressed_size": 28865,
+      "size": 32203,
+      "offset": 37219985,
+      "path": "bim-data/raw/correlated-sources/dental-clinic/V2-SD-05-MechanicalRoom1E15.pdf",
+      "sha256": "49160d41e0db668f8b2dd7cc62c6a5d493cca7813583502ecb4d5c5cbcd870c7",
+      "crc_verified": true,
+      "http_status": 206,
+      "compressed_byte_range": [
+        37220050,
+        37248914
+      ]
+    },
+    {
+      "name": "doc/V2-SD-09-FieldTestReport-AHU1.pdf",
+      "method": 8,
+      "crc32": 3817386913,
+      "compressed_size": 907144,
+      "size": 919108,
+      "offset": 39380190,
+      "path": "bim-data/raw/correlated-sources/dental-clinic/V2-SD-09-FieldTestReport-AHU1.pdf",
+      "sha256": "3fb1994dbf0ae7f1b797af3482a466a1e51483f5148c93d221f1377fb1dbbbea",
+      "crc_verified": true,
+      "http_status": 206,
+      "compressed_byte_range": [
+        39380257,
+        40287400
+      ]
+    }
+  ]
+}

@@ -1,5 +1,9 @@
 # BIM-data för utveckling och A/B-test
 
+## Sammanhörande handlingar för Dental, D-112
+
+Ett separat [researchtillägg](../docs/correlated-test-sources.md) innehåller sju oförändrade Dental-PDF:er: 1 529 987 byte och 42 sidor, med plan-/installationsritningar, utrustningslista och provrapport. [Hämtningsbevis och hashar](research/correlated-sources/dental-clinic/download-evidence.json) hålls skilda från D-053:s manifest. Original ligger under ignorerad `raw/correlated-sources/`. Samma byggnad stöds av utgivarmapp och rumsidentiteter; gemensam revision är inte bevisad. Appimport, full text/OCR-kontroll och [sambandsprov](../docs/cross-document-test-plan.md) återstår.
+
 **D-053:s basleverans: 54 originalfiler, 1,085,792,227 byte (1.086 GB).** Fyra huvudprojekt med 16 IFC; LTU med 11 objekt-IFC + en egenskapsdefinition; sex svenska PDF och metadata/frågor. 27 av 28 IFC-filer parsas. Dental Clinic MEP är hämtad men parserblockerad. Detta är basleveransens historiska status. D-091 kompletterar samma Dental-byggnad med tre källexporter (89 549 321 byte); totalt finns 57 originalfiler/1 175 341 548 byte. Supplementet har eget manifest i [Dental-rapporten](reports/dental-mep-recovery.json) och register i sources.json, utan ändrat A/B-facit.
 
 Börja med [täckning mot MVP](docs/mvp-coverage.md), [A/B-protokoll](docs/ab-test.md) och [kända luckor](docs/data-gaps.md). De förklarar vad materialet innehåller, varför det behövs, var det ligger och vilka slutsatser det faktiskt stödjer.

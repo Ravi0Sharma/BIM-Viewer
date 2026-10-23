@@ -1,0 +1,3984 @@
+{
+  "source_url": "https://media.githubusercontent.com/media/buildingsmart-community/Community-Sample-Test-Files/7ddf57a201f88a0c213d5322b02ed15e94a60a40/IFC%202.3.0.1%20%28IFC%202x3%29/Medical-Dental%20Clinic/2013-10-09-ClinicOM.zip",
+  "archive_size": 146599757,
+  "archive_sha256": "b11d6fe844bc7120968ff7831f420819ad6d9bdbfd0e2f345e7f30c7f6a72cb1",
+  "method": "HTTP Range 206 central directory; no full ZIP downloaded",
+  "entries": [
+    {
+      "name": "doc/Door Type D_Maintenance.pdf",
+      "method": 8,
+      "crc32": 1239239219,
+      "compressed_size": 32802,
+      "size": 39921,
+      "offset": 0
+    },
+    {
+      "name": "doc/Door Type D_ProductData.pdf",
+      "method": 8,
+      "crc32": 224064345,
+      "compressed_size": 73215,
+      "size": 86362,
+      "offset": 32863
+    },
+    {
+      "name": "doc/Door Type E_DoorSpecs.doc",
+      "method": 8,
+      "crc32": 840839529,
+      "compressed_size": 11439,
+      "size": 53760,
+      "offset": 106139
+    },
+    {
+      "name": "doc/Door Type E_Maintenance.pdf",
+      "method": 8,
+      "crc32": 2646405258,
+      "compressed_size": 7988,
+      "size": 12330,
+      "offset": 117637
+    },
+    {
+      "name": "doc/Door Type E_Parts.pdf",
+      "method": 8,
+      "crc32": 2722925907,
+      "compressed_size": 201977,
+      "size": 230465,
+      "offset": 125686
+    },
+    {
+      "name": "doc/Door Type E_PartsMaintenance.pdf",
+      "method": 8,
+      "crc32": 1954975773,
+      "compressed_size": 58145,
+      "size": 110643,
+      "offset": 327718
+    },
+    {
+      "name": "doc/Door Type E_ProductData.pdf",
+      "method": 8,
+      "crc32": 406449604,
+      "compressed_size": 1238436,
+      "size": 1437500,
+      "offset": 385929
+    },
+    {
+      "name": "doc/Door Type F_FrameInstallationGuide.pdf",
+      "method": 8,
+      "crc32": 862971908,
+      "compressed_size": 123539,
+      "size": 128161,
+      "offset": 1624426
+    },
+    {
+      "name": "doc/Door Type F_HardwareMaintenance.pdf",
+      "method": 8,
+      "crc32": 2989711507,
+      "compressed_size": 294311,
+      "size": 305651,
+      "offset": 1748037
+    },
+    {
+      "name": "doc/Door Type F_InstallationGuide.pdf",
+      "method": 8,
+      "crc32": 4087630007,
+      "compressed_size": 411823,
+      "size": 429434,
+      "offset": 2042417
+    },
+    {
+      "name": "doc/Door Type F_ProductData.pdf",
+      "method": 8,
+      "crc32": 2936858951,
+      "compressed_size": 1570255,
+      "size": 1580171,
+      "offset": 2454307
+    },
+    {
+      "name": "doc/Door Type F_ReplacementParts.pdf",
+      "method": 8,
+      "crc32": 2017323575,
+      "compressed_size": 677892,
+      "size": 688342,
+      "offset": 4024623
+    },
+    {
+      "name": "doc/Door Type F_Specifications.doc",
+      "method": 8,
+      "crc32": 2339940367,
+      "compressed_size": 17833,
+      "size": 97792,
+      "offset": 4702581
+    },
+    {
+      "name": "doc/Door Type F_Warranty.pdf",
+      "method": 8,
+      "crc32": 2839211520,
+      "compressed_size": 25781,
+      "size": 30452,
+      "offset": 4720478
+    },
+    {
+      "name": "doc/Door Type G_PartsCatalog.pdf",
+      "method": 8,
+      "crc32": 474350544,
+      "compressed_size": 627199,
+      "size": 740895,
+      "offset": 4746317
+    },
+    {
+      "name": "doc/Door Type G_ProductData.pdf",
+      "method": 8,
+      "crc32": 3747639201,
+      "compressed_size": 2263493,
+      "size": 2662235,
+      "offset": 5373578
+    },
+    {
+      "name": "doc/Door Type G_TechDataBook.pdf",
+      "method": 8,
+      "crc32": 3828956473,
+      "compressed_size": 1926326,
+      "size": 1960061,
+      "offset": 7637132
+    },
+    {
+      "name": "doc/Door Type H_InstallationInstructions.pdf",
+      "method": 8,
+      "crc32": 2666555873,
+      "compressed_size": 3129170,
+      "size": 4744906,
+      "offset": 9563520
+    },
+    {
+      "name": "doc/Door Type H_Maintenance.pdf",
+      "method": 8,
+      "crc32": 1003209936,
+      "compressed_size": 7509,
+      "size": 12365,
+      "offset": 12692764
+    },
+    {
+      "name": "doc/Door Type H_ProductData.pdf",
+      "method": 8,
+      "crc32": 3139607173,
+      "compressed_size": 28835,
+      "size": 38582,
+      "offset": 12700334
+    },
+    {
+      "name": "doc/Door Type H_Warranty.pdf",
+      "method": 8,
+      "crc32": 2958558369,
+      "compressed_size": 12995,
+      "size": 19935,
+      "offset": 12729230
+    },
+    {
+      "name": "doc/DrinkingFountain-ProductData.pdf",
+      "method": 8,
+      "crc32": 2958037705,
+      "compressed_size": 18814,
+      "size": 26778,
+      "offset": 12742283
+    },
+    {
+      "name": "doc/DuplexReceptacle-ProductData.pdf",
+      "method": 8,
+      "crc32": 4192685996,
+      "compressed_size": 144765,
+      "size": 155330,
+      "offset": 12761163
+    },
+    {
+      "name": "doc/DuplexReceptavle-GFCI-ProductData.pdf",
+      "method": 8,
+      "crc32": 1086870652,
+      "compressed_size": 199959,
+      "size": 221726,
+      "offset": 12905994
+    },
+    {
+      "name": "doc/ExpansionTank-ProductData.pdf",
+      "method": 8,
+      "crc32": 1421070159,
+      "compressed_size": 622007,
+      "size": 660911,
+      "offset": 13106024
+    },
+    {
+      "name": "doc/Fan-InLine-ProductData.pdf",
+      "method": 8,
+      "crc32": 132649523,
+      "compressed_size": 267891,
+      "size": 272041,
+      "offset": 13728094
+    },
+    {
+      "name": "doc/FanRoofMounted-ProductData.pdf",
+      "method": 8,
+      "crc32": 2616657972,
+      "compressed_size": 187671,
+      "size": 191783,
+      "offset": 13996045
+    },
+    {
+      "name": "doc/Fan-Sidewall-ProductData.pdf",
+      "method": 8,
+      "crc32": 2227004589,
+      "compressed_size": 175717,
+      "size": 179858,
+      "offset": 14183780
+    },
+    {
+      "name": "doc/FireExtinguisherCabinet_ProductData.pdf",
+      "method": 8,
+      "crc32": 2616480614,
+      "compressed_size": 75440,
+      "size": 117863,
+      "offset": 14359559
+    },
+    {
+      "name": "doc/FireSprinkler-ProductData.pdf",
+      "method": 8,
+      "crc32": 2968002540,
+      "compressed_size": 149136,
+      "size": 152409,
+      "offset": 14435072
+    },
+    {
+      "name": "doc/Grab Bars_ProductInfo.pdf",
+      "method": 8,
+      "crc32": 771109207,
+      "compressed_size": 186956,
+      "size": 519759,
+      "offset": 14584271
+    },
+    {
+      "name": "doc/Lavatory-P3070-ProductData.pdf",
+      "method": 8,
+      "crc32": 1529944119,
+      "compressed_size": 28857,
+      "size": 36649,
+      "offset": 14771286
+    },
+    {
+      "name": "doc/Lavatory-P3100-ProductData.pdf",
+      "method": 8,
+      "crc32": 799006241,
+      "compressed_size": 36388,
+      "size": 44303,
+      "offset": 14800207
+    },
+    {
+      "name": "doc/LightFixture-A28-ProductData.pdf",
+      "method": 8,
+      "crc32": 821657513,
+      "compressed_size": 86556,
+      "size": 116748,
+      "offset": 14836659
+    },
+    {
+      "name": "doc/LightFixture-A2B-ProductData.pdf",
+      "method": 8,
+      "crc32": 125228399,
+      "compressed_size": 551159,
+      "size": 737476,
+      "offset": 14923281
+    },
+    {
+      "name": "doc/LightFixture-A2-ProductData.pdf",
+      "method": 8,
+      "crc32": 4141618551,
+      "compressed_size": 213359,
+      "size": 292774,
+      "offset": 15474506
+    },
+    {
+      "name": "doc/LightFixture-A3-ProductData.pdf",
+      "method": 8,
+      "crc32": 1240593632,
+      "compressed_size": 86558,
+      "size": 116748,
+      "offset": 15687930
+    },
+    {
+      "name": "doc/LightFixture-B18-ProductData.pdf",
+      "method": 8,
+      "crc32": 3575797118,
+      "compressed_size": 68240,
+      "size": 72925,
+      "offset": 15774553
+    },
+    {
+      "name": "doc/LightFixture-B1B-ProductData.pdf",
+      "method": 8,
+      "crc32": 3418902098,
+      "compressed_size": 265258,
+      "size": 367783,
+      "offset": 15842859
+    },
+    {
+      "name": "doc/LightFixture-B1D-ProductData.pdf",
+      "method": 8,
+      "crc32": 3227324722,
+      "compressed_size": 95614,
+      "size": 106657,
+      "offset": 16108183
+    },
+    {
+      "name": "doc/LightFixture-B1-ProductData.pdf",
+      "method": 8,
+      "crc32": 1916731249,
+      "compressed_size": 213351,
+      "size": 292773,
+      "offset": 16203863
+    },
+    {
+      "name": "doc/LightFixture-B3B-ProductData.pdf",
+      "method": 8,
+      "crc32": 3636530577,
+      "compressed_size": 106608,
+      "size": 124693,
+      "offset": 16417279
+    },
+    {
+      "name": "doc/LightFixture-B3DB-ProductData.pdf",
+      "method": 8,
+      "crc32": 706114099,
+      "compressed_size": 106603,
+      "size": 124692,
+      "offset": 16523953
+    },
+    {
+      "name": "doc/LightFixture-B3D-ProductData.pdf",
+      "method": 8,
+      "crc32": 1800319497,
+      "compressed_size": 106609,
+      "size": 124693,
+      "offset": 16630623
+    },
+    {
+      "name": "doc/LightFixture-B3-ProductData.pdf",
+      "method": 8,
+      "crc32": 1378223843,
+      "compressed_size": 106605,
+      "size": 124693,
+      "offset": 16737298
+    },
+    {
+      "name": "doc/LightFixture-C18B-ProductData.pdf",
+      "method": 8,
+      "crc32": 371295024,
+      "compressed_size": 68241,
+      "size": 72930,
+      "offset": 16843968
+    },
+    {
+      "name": "doc/LightFixture-C18-ProductData.pdf",
+      "method": 8,
+      "crc32": 4041263821,
+      "compressed_size": 68235,
+      "size": 72930,
+      "offset": 16912276
+    },
+    {
+      "name": "doc/LightFixture-C1B-ProductData.pdf",
+      "method": 8,
+      "crc32": 953934524,
+      "compressed_size": 157341,
+      "size": 343113,
+      "offset": 16980577
+    },
+    {
+      "name": "doc/LightFixture-C1D-ProductData.pdf",
+      "method": 8,
+      "crc32": 329003872,
+      "compressed_size": 220729,
+      "size": 921496,
+      "offset": 17137984
+    },
+    {
+      "name": "doc/LightFixture-C1-ProductData.pdf",
+      "method": 8,
+      "crc32": 1751771006,
+      "compressed_size": 157350,
+      "size": 343112,
+      "offset": 17358779
+    },
+    {
+      "name": "doc/LightFixture-D18-ProductData.pdf",
+      "method": 8,
+      "crc32": 3067748949,
+      "compressed_size": 281064,
+      "size": 376330,
+      "offset": 17516194
+    },
+    {
+      "name": "doc/LightFixture-E1-ProductData.pdf",
+      "method": 8,
+      "crc32": 1752524881,
+      "compressed_size": 74330,
+      "size": 78660,
+      "offset": 17797324
+    },
+    {
+      "name": "doc/LightFixture-E2-ProductData.pdf",
+      "method": 8,
+      "crc32": 2838732523,
+      "compressed_size": 216452,
+      "size": 497055,
+      "offset": 17871719
+    },
+    {
+      "name": "doc/LightFixture-LV-ProductData.pdf",
+      "method": 8,
+      "crc32": 918240329,
+      "compressed_size": 254393,
+      "size": 269369,
+      "offset": 18088236
+    },
+    {
+      "name": "doc/LightFixture-M175-ProductData.pdf",
+      "method": 8,
+      "crc32": 1772943784,
+      "compressed_size": 110913,
+      "size": 116165,
+      "offset": 18342694
+    },
+    {
+      "name": "doc/LightFixture-M250-ProductData.pdf",
+      "method": 8,
+      "crc32": 2818954661,
+      "compressed_size": 69739,
+      "size": 85643,
+      "offset": 18453674
+    },
+    {
+      "name": "doc/LightFixture-M400-ProductData.pdf",
+      "method": 8,
+      "crc32": 1451591406,
+      "compressed_size": 69733,
+      "size": 85645,
+      "offset": 18523480
+    },
+    {
+      "name": "doc/LightFixture-P1-ProductData.pdf",
+      "method": 8,
+      "crc32": 3396210112,
+      "compressed_size": 212148,
+      "size": 220044,
+      "offset": 18593280
+    },
+    {
+      "name": "doc/LightFixture-Q1-ProductData.pdf",
+      "method": 8,
+      "crc32": 2148570431,
+      "compressed_size": 68272,
+      "size": 72648,
+      "offset": 18805493
+    },
+    {
+      "name": "doc/LightFixture-Q4B-ProductData.pdf",
+      "method": 8,
+      "crc32": 1460980152,
+      "compressed_size": 68281,
+      "size": 72652,
+      "offset": 18873830
+    },
+    {
+      "name": "doc/LightFixture-Q4-ProductData.pdf",
+      "method": 8,
+      "crc32": 507534062,
+      "compressed_size": 68278,
+      "size": 72652,
+      "offset": 18942177
+    },
+    {
+      "name": "doc/LightFixture-R1-ProductData.pdf",
+      "method": 8,
+      "crc32": 1414181886,
+      "compressed_size": 136015,
+      "size": 218602,
+      "offset": 19010520
+    },
+    {
+      "name": "doc/LightFixture-SA-ProductData.pdf",
+      "method": 8,
+      "crc32": 4101591696,
+      "compressed_size": 43883,
+      "size": 62763,
+      "offset": 19146600
+    },
+    {
+      "name": "doc/LightFixture-SBB-ProductData.pdf",
+      "method": 8,
+      "crc32": 2211035214,
+      "compressed_size": 190093,
+      "size": 385917,
+      "offset": 19190548
+    },
+    {
+      "name": "doc/LightFixture-SB-ProductData.pdf",
+      "method": 8,
+      "crc32": 1604680407,
+      "compressed_size": 41601,
+      "size": 52157,
+      "offset": 19380707
+    },
+    {
+      "name": "doc/LightFixture-SCB-ProductData.pdf",
+      "method": 8,
+      "crc32": 361014260,
+      "compressed_size": 374741,
+      "size": 514312,
+      "offset": 19422373
+    },
+    {
+      "name": "doc/LightFixture-SC-ProductData.pdf",
+      "method": 8,
+      "crc32": 2715503273,
+      "compressed_size": 374740,
+      "size": 514312,
+      "offset": 19797180
+    },
+    {
+      "name": "doc/LightFixture-SDB-ProductData.pdf",
+      "method": 8,
+      "crc32": 2385193833,
+      "compressed_size": 374741,
+      "size": 514312,
+      "offset": 20171985
+    },
+    {
+      "name": "doc/LightFixture-SD-ProductData.pdf",
+      "method": 8,
+      "crc32": 2220271464,
+      "compressed_size": 374741,
+      "size": 514312,
+      "offset": 20546792
+    },
+    {
+      "name": "doc/LightFixture-SE-ProductData.pdf",
+      "method": 8,
+      "crc32": 963641877,
+      "compressed_size": 43024,
+      "size": 74385,
+      "offset": 20921598
+    },
+    {
+      "name": "doc/LightFixture-S-ProductData.pdf",
+      "method": 8,
+      "crc32": 753044393,
+      "compressed_size": 279734,
+      "size": 372718,
+      "offset": 20964687
+    },
+    {
+      "name": "doc/LightFixture-T1-ProductData.pdf",
+      "method": 8,
+      "crc32": 464009219,
+      "compressed_size": 408932,
+      "size": 413578,
+      "offset": 21244485
+    },
+    {
+      "name": "doc/LightFixture-X1-ProductData.pdf",
+      "method": 8,
+      "crc32": 2437784497,
+      "compressed_size": 128244,
+      "size": 228078,
+      "offset": 21653482
+    },
+    {
+      "name": "doc/LightFixture-Y1-ProductData.pdf",
+      "method": 8,
+      "crc32": 2392082800,
+      "compressed_size": 123436,
+      "size": 147638,
+      "offset": 21781791
+    },
+    {
+      "name": "doc/LightFixture-Y2-ProductData.pdf",
+      "method": 8,
+      "crc32": 4271530764,
+      "compressed_size": 112651,
+      "size": 581906,
+      "offset": 21905292
+    },
+    {
+      "name": "doc/LightingAndAppliancePanelboard-ProductData.pdf",
+      "method": 8,
+      "crc32": 1442922530,
+      "compressed_size": 161295,
+      "size": 171015,
+      "offset": 22018008
+    },
+    {
+      "name": "doc/LightSwitch-ProductData.pdf",
+      "method": 8,
+      "crc32": 2641594781,
+      "compressed_size": 130333,
+      "size": 195079,
+      "offset": 22179383
+    },
+    {
+      "name": "doc/LightSwitch-ThreeWay-ProductData.pdf",
+      "method": 8,
+      "crc32": 86329736,
+      "compressed_size": 144274,
+      "size": 160581,
+      "offset": 22309777
+    },
+    {
+      "name": "doc/MopBasin-ProductData.pdf",
+      "method": 8,
+      "crc32": 2424824469,
+      "compressed_size": 89347,
+      "size": 100430,
+      "offset": 22454121
+    },
+    {
+      "name": "doc/PHMeter-ProductData.pdf",
+      "method": 8,
+      "crc32": 3209971935,
+      "compressed_size": 58166,
+      "size": 70333,
+      "offset": 22543526
+    },
+    {
+      "name": "doc/PHMonitor-ProductData.pdf",
+      "method": 8,
+      "crc32": 2353928745,
+      "compressed_size": 111000,
+      "size": 139420,
+      "offset": 22601749
+    },
+    {
+      "name": "doc/Pump-ProductData.pdf",
+      "method": 8,
+      "crc32": 3097474289,
+      "compressed_size": 1170047,
+      "size": 1179722,
+      "offset": 22712808
+    },
+    {
+      "name": "doc/ReturnDiffuser150Face-ProductData.pdf",
+      "method": 8,
+      "crc32": 2535136449,
+      "compressed_size": 222475,
+      "size": 230275,
+      "offset": 23882909
+    },
+    {
+      "name": "doc/ReturnDiffuser200Face-ProductData.pdf",
+      "method": 8,
+      "crc32": 1402278009,
+      "compressed_size": 222478,
+      "size": 230279,
+      "offset": 24105455
+    },
+    {
+      "name": "doc/ReturnDiffuser300Face-ProductData.pdf",
+      "method": 8,
+      "crc32": 739817452,
+      "compressed_size": 222477,
+      "size": 230281,
+      "offset": 24328004
+    },
+    {
+      "name": "doc/ReturnDiffuser350Face-ProductData.pdf",
+      "method": 8,
+      "crc32": 3483143924,
+      "compressed_size": 222477,
+      "size": 230279,
+      "offset": 24550552
+    },
+    {
+      "name": "doc/ReturnDiffuser400Face-ProductData.pdf",
+      "method": 8,
+      "crc32": 2821970168,
+      "compressed_size": 222476,
+      "size": 230279,
+      "offset": 24773100
+    },
+    {
+      "name": "doc/ReturnDiffuser450Face-ProductData.pdf",
+      "method": 8,
+      "crc32": 1299214825,
+      "compressed_size": 222479,
+      "size": 230277,
+      "offset": 24995647
+    },
+    {
+      "name": "doc/ReturnDiffuser500Face-ProductData.pdf",
+      "method": 8,
+      "crc32": 948002840,
+      "compressed_size": 178005,
+      "size": 195910,
+      "offset": 25218197
+    },
+    {
+      "name": "doc/Shower Seat_Product Data.pdf",
+      "method": 8,
+      "crc32": 2525250795,
+      "compressed_size": 106502,
+      "size": 133122,
+      "offset": 25396273
+    },
+    {
+      "name": "doc/Shower Seat_Warranty.pdf",
+      "method": 8,
+      "crc32": 699398140,
+      "compressed_size": 111779,
+      "size": 145305,
+      "offset": 25502837
+    },
+    {
+      "name": "doc/Shower-ProductData.pdf",
+      "method": 8,
+      "crc32": 4105447582,
+      "compressed_size": 24899,
+      "size": 30837,
+      "offset": 25614674
+    },
+    {
+      "name": "doc/Sink-CS090M-ProductData.pdf",
+      "method": 8,
+      "crc32": 453719356,
+      "compressed_size": 1230941,
+      "size": 1326868,
+      "offset": 25639629
+    },
+    {
+      "name": "doc/Sink-CS150-ProductData.pdf",
+      "method": 8,
+      "crc32": 3603453876,
+      "compressed_size": 55441,
+      "size": 68790,
+      "offset": 26870631
+    },
+    {
+      "name": "doc/Sink-CS180A-ProductData.pdf",
+      "method": 8,
+      "crc32": 3804858194,
+      "compressed_size": 55210,
+      "size": 70556,
+      "offset": 26926132
+    },
+    {
+      "name": "doc/Sink-CS180M-ProductData.pdf",
+      "method": 8,
+      "crc32": 1206417606,
+      "compressed_size": 37285,
+      "size": 51568,
+      "offset": 26981403
+    },
+    {
+      "name": "doc/Sink-D0795-ProductData.pdf",
+      "method": 8,
+      "crc32": 3604220538,
+      "compressed_size": 136324,
+      "size": 150831,
+      "offset": 27018749
+    },
+    {
+      "name": "doc/Sink-D0800-ProductData.pdf",
+      "method": 8,
+      "crc32": 3122116357,
+      "compressed_size": 1164896,
+      "size": 1232282,
+      "offset": 27155133
+    },
+    {
+      "name": "doc/Sink-P6500-ProductData.pdf",
+      "method": 8,
+      "crc32": 3214024714,
+      "compressed_size": 107143,
+      "size": 117617,
+      "offset": 28320089
+    },
+    {
+      "name": "doc/Storefront_Details.pdf",
+      "method": 8,
+      "crc32": 3230793383,
+      "compressed_size": 487382,
+      "size": 520853,
+      "offset": 28427292
+    },
+    {
+      "name": "doc/StoreFront_Installation Instruction.pdf",
+      "method": 8,
+      "crc32": 2227979011,
+      "compressed_size": 902348,
+      "size": 912693,
+      "offset": 28914730
+    },
+    {
+      "name": "doc/StoreFront_ProductData.pdf",
+      "method": 8,
+      "crc32": 2744189567,
+      "compressed_size": 844829,
+      "size": 988523,
+      "offset": 29817151
+    },
+    {
+      "name": "doc/Storefront_Specs_406-SB.doc",
+      "method": 8,
+      "crc32": 1848603017,
+      "compressed_size": 19744,
+      "size": 77824,
+      "offset": 30662040
+    },
+    {
+      "name": "doc/Storefront_Specs_406-SS.doc",
+      "method": 8,
+      "crc32": 1196583916,
+      "compressed_size": 19622,
+      "size": 77312,
+      "offset": 30681845
+    },
+    {
+      "name": "doc/SupplyDiffuser600Face-ProductData.pdf",
+      "method": 8,
+      "crc32": 2186400427,
+      "compressed_size": 245785,
+      "size": 250521,
+      "offset": 30701528
+    },
+    {
+      "name": "doc/SupplyDiffuserSidewall200mm-ProductData.pdf",
+      "method": 8,
+      "crc32": 2794160724,
+      "compressed_size": 331651,
+      "size": 340624,
+      "offset": 30947384
+    },
+    {
+      "name": "doc/SupplyDiffuserSidewall400mm-ProductData.pdf",
+      "method": 8,
+      "crc32": 2339885684,
+      "compressed_size": 331644,
+      "size": 340615,
+      "offset": 31279112
+    },
+    {
+      "name": "doc/SupplyDiffuserSidewall800mm-ProductData.pdf",
+      "method": 8,
+      "crc32": 1709928332,
+      "compressed_size": 238165,
+      "size": 262978,
+      "offset": 31610833
+    },
+    {
+      "name": "doc/SupplyDiffuserSidewallStandard-ProductData.pdf",
+      "method": 8,
+      "crc32": 2854428358,
+      "compressed_size": 331640,
+      "size": 340611,
+      "offset": 31849075
+    },
+    {
+      "name": "doc/Toilet Door_CatologPage.pdf",
+      "method": 8,
+      "crc32": 3840881470,
+      "compressed_size": 98796,
+      "size": 200985,
+      "offset": 32180795
+    },
+    {
+      "name": "doc/Toilet Door_ProductData.pdf",
+      "method": 8,
+      "crc32": 463543534,
+      "compressed_size": 19610,
+      "size": 29481,
+      "offset": 32279652
+    },
+    {
+      "name": "doc/Toilet Door_Warranty.pdf",
+      "method": 8,
+      "crc32": 3997236891,
+      "compressed_size": 27592,
+      "size": 44725,
+      "offset": 32299323
+    },
+    {
+      "name": "doc/TransformerSwitchboard-ProductData.pdf",
+      "method": 8,
+      "crc32": 467592141,
+      "compressed_size": 215407,
+      "size": 226575,
+      "offset": 32326973
+    },
+    {
+      "name": "doc/Urinal-ProductData.pdf",
+      "method": 8,
+      "crc32": 835122157,
+      "compressed_size": 31534,
+      "size": 39159,
+      "offset": 32542452
+    },
+    {
+      "name": "doc/V1-SD-01-FirstFloorPlan.pdf",
+      "method": 8,
+      "crc32": 2736904085,
+      "compressed_size": 76367,
+      "size": 80830,
+      "offset": 32574042
+    },
+    {
+      "name": "doc/V1-SD-01-SecondFloorPlan.pdf",
+      "method": 8,
+      "crc32": 2186999775,
+      "compressed_size": 49271,
+      "size": 53746,
+      "offset": 32650470
+    },
+    {
+      "name": "doc/V1-SD-01-SitePlanOCR.pdf",
+      "method": 8,
+      "crc32": 2953841686,
+      "compressed_size": 30485,
+      "size": 36406,
+      "offset": 32699803
+    },
+    {
+      "name": "doc/V1-SD-03-CeilingSurfaces.pdf",
+      "method": 8,
+      "crc32": 595607090,
+      "compressed_size": 169160,
+      "size": 175975,
+      "offset": 32730346
+    },
+    {
+      "name": "doc/V1-SD-03-FloorCovering.pdf",
+      "method": 8,
+      "crc32": 983894639,
+      "compressed_size": 164116,
+      "size": 170962,
+      "offset": 32899568
+    },
+    {
+      "name": "doc/V1-SD-03-HVACFilters.pdf",
+      "method": 8,
+      "crc32": 639039173,
+      "compressed_size": 11513,
+      "size": 15217,
+      "offset": 33063744
+    },
+    {
+      "name": "doc/V1-SD-03-LightFixturesLamps.pdf",
+      "method": 8,
+      "crc32": 2658954398,
+      "compressed_size": 568032,
+      "size": 574088,
+      "offset": 33075315
+    },
+    {
+      "name": "doc/V1-SD-03-PlumbingFixtures.pdf",
+      "method": 8,
+      "crc32": 3878994504,
+      "compressed_size": 193823,
+      "size": 199088,
+      "offset": 33643412
+    },
+    {
+      "name": "doc/V1-SD-03-PlumbingFixtures-OCR.pdf",
+      "method": 8,
+      "crc32": 547425929,
+      "compressed_size": 230759,
+      "size": 237605,
+      "offset": 33837298
+    },
+    {
+      "name": "doc/V1-SD-03-Roofing.pdf",
+      "method": 8,
+      "crc32": 936676153,
+      "compressed_size": 12324,
+      "size": 16643,
+      "offset": 34068124
+    },
+    {
+      "name": "doc/V1-SD-03-WallSurfaces.pdf",
+      "method": 8,
+      "crc32": 4184576867,
+      "compressed_size": 228413,
+      "size": 233400,
+      "offset": 34080502
+    },
+    {
+      "name": "doc/V1-SD-03-Windows.pdf",
+      "method": 8,
+      "crc32": 3898634425,
+      "compressed_size": 124075,
+      "size": 130293,
+      "offset": 34308974
+    },
+    {
+      "name": "doc/V1-SD-05-BasisOfDesign-OCR.pdf",
+      "method": 8,
+      "crc32": 2117968419,
+      "compressed_size": 696627,
+      "size": 724568,
+      "offset": 34433103
+    },
+    {
+      "name": "doc/V1-SD-05-SupplyInventory.pdf",
+      "method": 8,
+      "crc32": 2554196813,
+      "compressed_size": 27330,
+      "size": 31667,
+      "offset": 35129794
+    },
+    {
+      "name": "doc/V1-SD-07-ExtendedWarrantySummary.pdf",
+      "method": 8,
+      "crc32": 1501871127,
+      "compressed_size": 37353,
+      "size": 47460,
+      "offset": 35157186
+    },
+    {
+      "name": "doc/V1-SD-07-Warranty-AccordianDoors.pdf",
+      "method": 8,
+      "crc32": 1382901522,
+      "compressed_size": 50371,
+      "size": 55920,
+      "offset": 35194609
+    },
+    {
+      "name": "doc/V1-SD-07-Warranty-AcousticalCeilingSuspension.pdf",
+      "method": 8,
+      "crc32": 401403086,
+      "compressed_size": 105888,
+      "size": 110400,
+      "offset": 35245050
+    },
+    {
+      "name": "doc/V1-SD-07-Warranty-Boiler.pdf",
+      "method": 8,
+      "crc32": 34819744,
+      "compressed_size": 135080,
+      "size": 138451,
+      "offset": 35351021
+    },
+    {
+      "name": "doc/V1-SD-07-Warranty-CompressorPump.pdf",
+      "method": 8,
+      "crc32": 1723061003,
+      "compressed_size": 157200,
+      "size": 160292,
+      "offset": 35486163
+    },
+    {
+      "name": "doc/V1-SD-07-Warranty-ElectricBallast.pdf",
+      "method": 8,
+      "crc32": 2698383709,
+      "compressed_size": 256164,
+      "size": 263087,
+      "offset": 35643433
+    },
+    {
+      "name": "doc/V1-SD-07-Warranty-InsulatingGlass.pdf",
+      "method": 8,
+      "crc32": 1847262187,
+      "compressed_size": 24541,
+      "size": 29294,
+      "offset": 35899668
+    },
+    {
+      "name": "doc/V1-SD-07-Warranty-MetalWallPanels.pdf",
+      "method": 8,
+      "crc32": 862496513,
+      "compressed_size": 69445,
+      "size": 75632,
+      "offset": 35924280
+    },
+    {
+      "name": "doc/V1-SD-07-Warranty-MethaneControlMembrane.pdf",
+      "method": 8,
+      "crc32": 3266936815,
+      "compressed_size": 77114,
+      "size": 81284,
+      "offset": 35993796
+    },
+    {
+      "name": "doc/V1-SD-07-Warranty-MethaneGasDetection.pdf",
+      "method": 8,
+      "crc32": 1177635502,
+      "compressed_size": 77554,
+      "size": 82114,
+      "offset": 36070988
+    },
+    {
+      "name": "doc/V1-SD-07-Warranty-RoofMembrane.pdf",
+      "method": 8,
+      "crc32": 3297575149,
+      "compressed_size": 70694,
+      "size": 74890,
+      "offset": 36148617
+    },
+    {
+      "name": "doc/V1-SD-07-Warranty-SolidPolymerFabrications.pdf",
+      "method": 8,
+      "crc32": 2215352902,
+      "compressed_size": 108623,
+      "size": 111929,
+      "offset": 36219379
+    },
+    {
+      "name": "doc/V1-SD-07-Warranty-WaterCooler.pdf",
+      "method": 8,
+      "crc32": 3838793253,
+      "compressed_size": 81867,
+      "size": 85936,
+      "offset": 36328082
+    },
+    {
+      "name": "doc/V1-SD-07-Warranty-WaterHeater.pdf",
+      "method": 8,
+      "crc32": 2312634620,
+      "compressed_size": 70760,
+      "size": 73882,
+      "offset": 36410016
+    },
+    {
+      "name": "doc/V1-SD-08-SafetyHazards-OCR.pdf",
+      "method": 8,
+      "crc32": 728645011,
+      "compressed_size": 17540,
+      "size": 21071,
+      "offset": 36480843
+    },
+    {
+      "name": "doc/V1-SD-10-EquipmentList.pdf",
+      "method": 8,
+      "crc32": 2567018588,
+      "compressed_size": 165176,
+      "size": 176114,
+      "offset": 36498447
+    },
+    {
+      "name": "doc/V1-SD-10-EquipmentList-OCR.pdf",
+      "method": 8,
+      "crc32": 755011613,
+      "compressed_size": 163840,
+      "size": 173934,
+      "offset": 36663683
+    },
+    {
+      "name": "doc/V1-SD-10-OM-RoofMembrane.pdf",
+      "method": 8,
+      "crc32": 1835237266,
+      "compressed_size": 27475,
+      "size": 30809,
+      "offset": 36827587
+    },
+    {
+      "name": "doc/V2-SD-05-1stFloorHotWaterRiserDiagram.pdf",
+      "method": 8,
+      "crc32": 1993718080,
+      "compressed_size": 51510,
+      "size": 54705,
+      "offset": 36855124
+    },
+    {
+      "name": "doc/V2-SD-05-2ndFloorHotWaterRiserDiagram.pdf",
+      "method": 8,
+      "crc32": 2089404287,
+      "compressed_size": 49139,
+      "size": 52251,
+      "offset": 36906709
+    },
+    {
+      "name": "doc/V2-SD-05-HVACPiping1stFloor.pdf",
+      "method": 8,
+      "crc32": 3163781988,
+      "compressed_size": 132280,
+      "size": 135421,
+      "offset": 36955923
+    },
+    {
+      "name": "doc/V2-SD-05-HVACPiping2ndFloor.pdf",
+      "method": 8,
+      "crc32": 465737008,
+      "compressed_size": 131652,
+      "size": 134745,
+      "offset": 37088268
+    },
+    {
+      "name": "doc/V2-SD-05-MechanicalRoom1E15.pdf",
+      "method": 8,
+      "crc32": 1148382550,
+      "compressed_size": 28865,
+      "size": 32203,
+      "offset": 37219985
+    },
+    {
+      "name": "doc/V2-SD-05-MechanicalRoom2D05.pdf",
+      "method": 8,
+      "crc32": 3292043737,
+      "compressed_size": 39879,
+      "size": 43021,
+      "offset": 37248915
+    },
+    {
+      "name": "doc/V2-SD-05-SystemDescription.pdf",
+      "method": 8,
+      "crc32": 622544692,
+      "compressed_size": 170386,
+      "size": 175423,
+      "offset": 37288859
+    },
+    {
+      "name": "doc/V2-SD-08-ACUnits.pdf",
+      "method": 8,
+      "crc32": 3523099213,
+      "compressed_size": 10059,
+      "size": 13481,
+      "offset": 37459309
+    },
+    {
+      "name": "doc/V2-SD-08-Boiler.pdf",
+      "method": 8,
+      "crc32": 880763928,
+      "compressed_size": 15441,
+      "size": 19332,
+      "offset": 37469422
+    },
+    {
+      "name": "doc/V2-SD-08-CentralStationAirHandlingUnits.pdf",
+      "method": 8,
+      "crc32": 1726377596,
+      "compressed_size": 15849,
+      "size": 19742,
+      "offset": 37484916
+    },
+    {
+      "name": "doc/V2-SD-08-ElectricMotorsAndStarters.pdf",
+      "method": 8,
+      "crc32": 1090720641,
+      "compressed_size": 6457,
+      "size": 9915,
+      "offset": 37500842
+    },
+    {
+      "name": "doc/V2-SD-08-EnvironmentalConsiderations.pdf",
+      "method": 8,
+      "crc32": 742216245,
+      "compressed_size": 6820,
+      "size": 10282,
+      "offset": 37507371
+    },
+    {
+      "name": "doc/V2-SD-08-Fans.pdf",
+      "method": 8,
+      "crc32": 1055386507,
+      "compressed_size": 9296,
+      "size": 12732,
+      "offset": 37514265
+    },
+    {
+      "name": "doc/V2-SD-08-FilterSections.pdf",
+      "method": 8,
+      "crc32": 2952162574,
+      "compressed_size": 5026,
+      "size": 8524,
+      "offset": 37523612
+    },
+    {
+      "name": "doc/V2-SD-08-FireAndSmokeDampers.pdf",
+      "method": 8,
+      "crc32": 1046661820,
+      "compressed_size": 6426,
+      "size": 9893,
+      "offset": 37528699
+    },
+    {
+      "name": "doc/V2-SD-08-SafetyInstructions-AirHandlingAndACUnits.pdf",
+      "method": 8,
+      "crc32": 3196962794,
+      "compressed_size": 12171,
+      "size": 15579,
+      "offset": 37535191
+    },
+    {
+      "name": "doc/V2-SD-08-SafetyInstructions-Appendix.pdf",
+      "method": 8,
+      "crc32": 3010106289,
+      "compressed_size": 5505,
+      "size": 8989,
+      "offset": 37547449
+    },
+    {
+      "name": "doc/V2-SD-08-SafetyInstructions-Boiler.pdf",
+      "method": 8,
+      "crc32": 3348524407,
+      "compressed_size": 11189,
+      "size": 14601,
+      "offset": 37553028
+    },
+    {
+      "name": "doc/V2-SD-08-SafetyInstructions-ElectricMotorsAndStarters.pdf",
+      "method": 8,
+      "crc32": 983455765,
+      "compressed_size": 6446,
+      "size": 9914,
+      "offset": 37564289
+    },
+    {
+      "name": "doc/V2-SD-08-SafetyInstructions-FiltersAndFilterSections.pdf",
+      "method": 8,
+      "crc32": 3916955802,
+      "compressed_size": 4999,
+      "size": 8499,
+      "offset": 37570826
+    },
+    {
+      "name": "doc/V2-SD-08-SafetyInstructions-FireAndSmokeDampers.pdf",
+      "method": 8,
+      "crc32": 2167303893,
+      "compressed_size": 5884,
+      "size": 9364,
+      "offset": 37575915
+    },
+    {
+      "name": "doc/V2-SD-08-SafetyInstructions-MechanicalRooms.pdf",
+      "method": 8,
+      "crc32": 943209335,
+      "compressed_size": 9208,
+      "size": 12642,
+      "offset": 37581884
+    },
+    {
+      "name": "doc/V2-SD-08-SafetyInstructions-Pumps.pdf",
+      "method": 8,
+      "crc32": 4045206758,
+      "compressed_size": 8920,
+      "size": 12358,
+      "offset": 37591173
+    },
+    {
+      "name": "doc/V2-SD-08-SafetyInstructions-SupplyAndExhaustFans.pdf",
+      "method": 8,
+      "crc32": 1660990359,
+      "compressed_size": 8925,
+      "size": 12360,
+      "offset": 37600164
+    },
+    {
+      "name": "doc/V2-SD-08-SafetyInstructions-VAVs.pdf",
+      "method": 8,
+      "crc32": 1418944779,
+      "compressed_size": 6864,
+      "size": 10323,
+      "offset": 37609175
+    },
+    {
+      "name": "doc/V2-SD-08-SafetyInstructions-WaterChillersAndACCUs.pdf",
+      "method": 8,
+      "crc32": 2081478182,
+      "compressed_size": 7330,
+      "size": 10779,
+      "offset": 37616109
+    },
+    {
+      "name": "doc/V2-SD-08-VAVs.pdf",
+      "method": 8,
+      "crc32": 1887218517,
+      "compressed_size": 7602,
+      "size": 11049,
+      "offset": 37623526
+    },
+    {
+      "name": "doc/V2-SD-08-WaterChillers.pdf",
+      "method": 8,
+      "crc32": 2366003221,
+      "compressed_size": 9119,
+      "size": 12548,
+      "offset": 37631179
+    },
+    {
+      "name": "doc/V2-SD-09-AHU2.pdf",
+      "method": 8,
+      "crc32": 3428444234,
+      "compressed_size": 559780,
+      "size": 568599,
+      "offset": 37640358
+    },
+    {
+      "name": "doc/V2-SD-09-AirHandlingUnits-DamperLeakageTest.pdf",
+      "method": 8,
+      "crc32": 568841908,
+      "compressed_size": 74659,
+      "size": 78502,
+      "offset": 38200189
+    },
+    {
+      "name": "doc/V2-SD-09-AirHandlingUnits-EquipmentTests AH1-3.pdf",
+      "method": 8,
+      "crc32": 3968967234,
+      "compressed_size": 34919,
+      "size": 39231,
+      "offset": 38274929
+    },
+    {
+      "name": "doc/V2-SD-09-AirHandlingUnits-EquipmentTests AHU-2.pdf",
+      "method": 8,
+      "crc32": 1732941512,
+      "compressed_size": 34390,
+      "size": 38765,
+      "offset": 38309932
+    },
+    {
+      "name": "doc/V2-SD-09-AirHandlingUnits-PreliminaryTests.pdf",
+      "method": 8,
+      "crc32": 427629042,
+      "compressed_size": 94049,
+      "size": 98335,
+      "offset": 38344406
+    },
+    {
+      "name": "doc/V2-SD-09-Boiler-OperationalFieldTestResults.pdf",
+      "method": 8,
+      "crc32": 40762709,
+      "compressed_size": 138918,
+      "size": 144305,
+      "offset": 38438535
+    },
+    {
+      "name": "doc/V2-SD-09-Boilers-WaterAnalysis.pdf",
+      "method": 8,
+      "crc32": 3579451070,
+      "compressed_size": 55025,
+      "size": 59335,
+      "offset": 38577534
+    },
+    {
+      "name": "doc/V2-SD-09-Coils-AH1.pdf",
+      "method": 8,
+      "crc32": 3029322944,
+      "compressed_size": 179598,
+      "size": 191652,
+      "offset": 38632627
+    },
+    {
+      "name": "doc/V2-SD-09-Coils-AH2.pdf",
+      "method": 8,
+      "crc32": 768152221,
+      "compressed_size": 105909,
+      "size": 110077,
+      "offset": 38812281
+    },
+    {
+      "name": "doc/V2-SD-09-Coils-BoilerTest.pdf",
+      "method": 8,
+      "crc32": 427603557,
+      "compressed_size": 32631,
+      "size": 36247,
+      "offset": 38918246
+    },
+    {
+      "name": "doc/V2-SD-09-Coils-PackageChillerTest.pdf",
+      "method": 8,
+      "crc32": 1414529966,
+      "compressed_size": 91773,
+      "size": 98529,
+      "offset": 38950940
+    },
+    {
+      "name": "doc/V2-SD-09-Ductwork.pdf",
+      "method": 8,
+      "crc32": 1158901485,
+      "compressed_size": 43292,
+      "size": 47179,
+      "offset": 39042784
+    },
+    {
+      "name": "doc/V2-SD-09-ExhaustFans-EF.pdf",
+      "method": 8,
+      "crc32": 1473819194,
+      "compressed_size": 149725,
+      "size": 154386,
+      "offset": 39086131
+    },
+    {
+      "name": "doc/V2-SD-09-ExhaustFans-EF1.pdf",
+      "method": 8,
+      "crc32": 3642786597,
+      "compressed_size": 74057,
+      "size": 80489,
+      "offset": 39235917
+    },
+    {
+      "name": "doc/V2-SD-09-ExhaustFans-EF2.pdf",
+      "method": 8,
+      "crc32": 1151587366,
+      "compressed_size": 33251,
+      "size": 36831,
+      "offset": 39310036
+    },
+    {
+      "name": "doc/V2-SD-09-ExhaustFans-SF1.pdf",
+      "method": 8,
+      "crc32": 251241609,
+      "compressed_size": 36779,
+      "size": 40340,
+      "offset": 39343349
+    },
+    {
+      "name": "doc/V2-SD-09-FieldTestReport-AHU1.pdf",
+      "method": 8,
+      "crc32": 3817386913,
+      "compressed_size": 907144,
+      "size": 919108,
+      "offset": 39380190
+    },
+    {
+      "name": "doc/V2-SD-09-Pumps.pdf",
+      "method": 8,
+      "crc32": 2425166844,
+      "compressed_size": 38817,
+      "size": 42392,
+      "offset": 40287401
+    },
+    {
+      "name": "doc/V2-SD-09-SoundVibrationAndSeismicControl-ACCU1.pdf",
+      "method": 8,
+      "crc32": 3380376076,
+      "compressed_size": 128392,
+      "size": 134260,
+      "offset": 40326270
+    },
+    {
+      "name": "doc/V2-SD-09-SoundVibrationAndSeismicControl-ACCU1And3.pdf",
+      "method": 8,
+      "crc32": 3552133493,
+      "compressed_size": 59806,
+      "size": 66554,
+      "offset": 40454746
+    },
+    {
+      "name": "doc/V2-SD-09-SoundVibrationAndSeismicControl-ACCU2.pdf",
+      "method": 8,
+      "crc32": 2010906755,
+      "compressed_size": 240180,
+      "size": 246275,
+      "offset": 40514640
+    },
+    {
+      "name": "doc/V2-SD-09-SoundVibrationAndSeismicControl-ACCU3.pdf",
+      "method": 8,
+      "crc32": 3776817263,
+      "compressed_size": 96606,
+      "size": 105383,
+      "offset": 40754904
+    },
+    {
+      "name": "doc/V2-SD-09-SoundVibrationAndSeismicControl-AirHandlingUnits.pdf",
+      "method": 8,
+      "crc32": 1624829294,
+      "compressed_size": 1003614,
+      "size": 1023558,
+      "offset": 40851594
+    },
+    {
+      "name": "doc/V2-SD-09-SoundVibrationAndSeismicControl-Boiler.pdf",
+      "method": 8,
+      "crc32": 1692036913,
+      "compressed_size": 588260,
+      "size": 598987,
+      "offset": 41855303
+    },
+    {
+      "name": "doc/V2-SD-09-SoundVibrationAndSeismicControl-Chiller.pdf",
+      "method": 8,
+      "crc32": 520042639,
+      "compressed_size": 838569,
+      "size": 860162,
+      "offset": 42443648
+    },
+    {
+      "name": "doc/V2-SD-09-SoundVibrationAndSeismicControl-CompressorPumpRoom.pdf",
+      "method": 8,
+      "crc32": 76157808,
+      "compressed_size": 282638,
+      "size": 288911,
+      "offset": 43282303
+    },
+    {
+      "name": "doc/V2-SD-09-SoundVibrationAndSeismicControl-InstrumentCertification.pdf",
+      "method": 8,
+      "crc32": 4258018030,
+      "compressed_size": 162398,
+      "size": 166452,
+      "offset": 43565038
+    },
+    {
+      "name": "doc/V2-SD-09-SoundVibrationAndSeismicControl-Standards.pdf",
+      "method": 8,
+      "crc32": 3764097845,
+      "compressed_size": 817639,
+      "size": 830386,
+      "offset": 43727538
+    },
+    {
+      "name": "doc/V2-SD-09-WaterChillers-WaterAnalysis.pdf",
+      "method": 8,
+      "crc32": 88360538,
+      "compressed_size": 88686,
+      "size": 92484,
+      "offset": 44545265
+    },
+    {
+      "name": "doc/V2-SD-10-EmergencyOperatingInstructions.pdf",
+      "method": 8,
+      "crc32": 3861753578,
+      "compressed_size": 25444,
+      "size": 29780,
+      "offset": 44634025
+    },
+    {
+      "name": "doc/V2-SD-10-LubricationSchedule-AirHandlingUnits.pdf",
+      "method": 8,
+      "crc32": 2568808809,
+      "compressed_size": 9823,
+      "size": 13256,
+      "offset": 44659546
+    },
+    {
+      "name": "doc/V2-SD-10-LubricationSchedule-Boiler.pdf",
+      "method": 8,
+      "crc32": 17446607,
+      "compressed_size": 8776,
+      "size": 12214,
+      "offset": 44669452
+    },
+    {
+      "name": "doc/V2-SD-10-LubricationSchedule-ElectricMotorAndStarters.pdf",
+      "method": 8,
+      "crc32": 1882197712,
+      "compressed_size": 9582,
+      "size": 13011,
+      "offset": 44678301
+    },
+    {
+      "name": "doc/V2-SD-10-LubricationSchedule-Fans.pdf",
+      "method": 8,
+      "crc32": 1966721395,
+      "compressed_size": 10858,
+      "size": 14274,
+      "offset": 44687974
+    },
+    {
+      "name": "doc/V2-SD-10-LubricationSchedule-Pumps.pdf",
+      "method": 8,
+      "crc32": 2054730851,
+      "compressed_size": 9776,
+      "size": 13199,
+      "offset": 44698903
+    },
+    {
+      "name": "doc/V2-SD-10-LubricationSchedule-VAVs.pdf",
+      "method": 8,
+      "crc32": 2016317882,
+      "compressed_size": 11030,
+      "size": 14446,
+      "offset": 44708751
+    },
+    {
+      "name": "doc/V2-SD-10-LubricationSchedule-WaterChillers.pdf",
+      "method": 8,
+      "crc32": 2216766463,
+      "compressed_size": 14374,
+      "size": 18270,
+      "offset": 44719852
+    },
+    {
+      "name": "doc/V2-SD-10-NormalOperatingInstructions.pdf",
+      "method": 8,
+      "crc32": 1616805603,
+      "compressed_size": 24296,
+      "size": 28123,
+      "offset": 44734306
+    },
+    {
+      "name": "doc/V2-SD-10-OperatorServicingRequirements-Pumps.pdf",
+      "method": 8,
+      "crc32": 2675084900,
+      "compressed_size": 10935,
+      "size": 14352,
+      "offset": 44758676
+    },
+    {
+      "name": "doc/V2-SD-10-PreventiveMaintenance-ACUnitsAndACCUs.pdf",
+      "method": 8,
+      "crc32": 1360952148,
+      "compressed_size": 21557,
+      "size": 24916,
+      "offset": 44769693
+    },
+    {
+      "name": "doc/V2-SD-10-PreventiveMaintenance-AirHandlingUnits.pdf",
+      "method": 8,
+      "crc32": 537917365,
+      "compressed_size": 19224,
+      "size": 22884,
+      "offset": 44791334
+    },
+    {
+      "name": "doc/V2-SD-10-PreventiveMaintenance-ElectricMotorsAndStarters.pdf",
+      "method": 8,
+      "crc32": 1216233548,
+      "compressed_size": 11751,
+      "size": 15442,
+      "offset": 44810643
+    },
+    {
+      "name": "doc/V2-SD-10-PreventiveMaintenance-Fans.pdf",
+      "method": 8,
+      "crc32": 2532611979,
+      "compressed_size": 14936,
+      "size": 18600,
+      "offset": 44822488
+    },
+    {
+      "name": "doc/V2-SD-10-PreventiveMaintenance-FilterSections.pdf",
+      "method": 8,
+      "crc32": 502676534,
+      "compressed_size": 13271,
+      "size": 16951,
+      "offset": 44837497
+    },
+    {
+      "name": "doc/V2-SD-10-PreventiveMaintenance-FireAndSmokeDampers.pdf",
+      "method": 8,
+      "crc32": 2429348180,
+      "compressed_size": 12602,
+      "size": 16291,
+      "offset": 44850851
+    },
+    {
+      "name": "doc/V2-SD-10-PreventiveMaintenancePlanAndSchedule-Boilers.pdf",
+      "method": 8,
+      "crc32": 3082676772,
+      "compressed_size": 21638,
+      "size": 25263,
+      "offset": 44863541
+    },
+    {
+      "name": "doc/V2-SD-10-PreventiveMaintenanceProcedures-ACUnitsAndACCUs.pdf",
+      "method": 8,
+      "crc32": 914564868,
+      "compressed_size": 21558,
+      "size": 24916,
+      "offset": 44885270
+    },
+    {
+      "name": "doc/V2-SD-10-PreventiveMaintenanceProcedures-AirHandlingUnits.pdf",
+      "method": 8,
+      "crc32": 2739617931,
+      "compressed_size": 28475,
+      "size": 32308,
+      "offset": 44906922
+    },
+    {
+      "name": "doc/V2-SD-10-PreventiveMaintenanceProcedures-Boilers.pdf",
+      "method": 8,
+      "crc32": 1312473572,
+      "compressed_size": 29377,
+      "size": 33045,
+      "offset": 44935492
+    },
+    {
+      "name": "doc/V2-SD-10-PreventiveMaintenanceProcedures-ElectricMotorAndStarters.pdf",
+      "method": 8,
+      "crc32": 815958095,
+      "compressed_size": 14289,
+      "size": 17699,
+      "offset": 44964955
+    },
+    {
+      "name": "doc/V2-SD-10-PreventiveMaintenanceProcedures-Fans.pdf",
+      "method": 8,
+      "crc32": 2528795025,
+      "compressed_size": 18882,
+      "size": 22272,
+      "offset": 44979347
+    },
+    {
+      "name": "doc/V2-SD-10-PreventiveMaintenanceProcedures-FilterSections.pdf",
+      "method": 8,
+      "crc32": 178914145,
+      "compressed_size": 13672,
+      "size": 17081,
+      "offset": 44998312
+    },
+    {
+      "name": "doc/V2-SD-10-PreventiveMaintenanceProcedures-FireAndSmokeDampers.pdf",
+      "method": 8,
+      "crc32": 638372980,
+      "compressed_size": 14145,
+      "size": 17549,
+      "offset": 45012077
+    },
+    {
+      "name": "doc/V2-SD-10-PreventiveMaintenanceProcedures-Pumps.pdf",
+      "method": 8,
+      "crc32": 895841342,
+      "compressed_size": 22735,
+      "size": 26576,
+      "offset": 45026320
+    },
+    {
+      "name": "doc/V2-SD-10-PreventiveMaintenanceProcedures-VAVs.pdf",
+      "method": 8,
+      "crc32": 2591941530,
+      "compressed_size": 17613,
+      "size": 21083,
+      "offset": 45049139
+    },
+    {
+      "name": "doc/V2-SD-10-PreventiveMaintenanceProcedures-WaterChillers.pdf",
+      "method": 8,
+      "crc32": 1078013305,
+      "compressed_size": 23487,
+      "size": 27256,
+      "offset": 45066835
+    },
+    {
+      "name": "doc/V2-SD-10-PreventiveMaintenance-Pumps.pdf",
+      "method": 8,
+      "crc32": 2861190428,
+      "compressed_size": 15902,
+      "size": 19578,
+      "offset": 45090414
+    },
+    {
+      "name": "doc/V2-SD-10-PreventiveMaintenance-VAVs.pdf",
+      "method": 8,
+      "crc32": 1388194878,
+      "compressed_size": 14244,
+      "size": 17929,
+      "offset": 45106390
+    },
+    {
+      "name": "doc/V2-SD-10-PreventiveMaintenance-WaterChillers.pdf",
+      "method": 8,
+      "crc32": 1236539665,
+      "compressed_size": 17429,
+      "size": 21142,
+      "offset": 45120707
+    },
+    {
+      "name": "doc/V2-SD-10-StartupAndShutdownProcedures.pdf",
+      "method": 8,
+      "crc32": 2131226937,
+      "compressed_size": 25259,
+      "size": 29601,
+      "offset": 45138218
+    },
+    {
+      "name": "doc/V2-SD-10-TroubleshootingGuide-HVAC.pdf",
+      "method": 8,
+      "crc32": 3946865055,
+      "compressed_size": 52184,
+      "size": 57397,
+      "offset": 45163552
+    },
+    {
+      "name": "doc/V2-SD-10-ValveList.pdf",
+      "method": 8,
+      "crc32": 2104028674,
+      "compressed_size": 25034,
+      "size": 28863,
+      "offset": 45215808
+    },
+    {
+      "name": "doc/V3-SD-08-ACUnitsAndACCUs.pdf",
+      "method": 8,
+      "crc32": 2963935656,
+      "compressed_size": 1536093,
+      "size": 1550540,
+      "offset": 45240898
+    },
+    {
+      "name": "doc/V3-SD-08-AirHandlingUnits.pdf",
+      "method": 8,
+      "crc32": 1069638339,
+      "compressed_size": 1655563,
+      "size": 1669205,
+      "offset": 46777053
+    },
+    {
+      "name": "doc/V3-SD-08-Boiler.pdf",
+      "method": 8,
+      "crc32": 3431330330,
+      "compressed_size": 1095758,
+      "size": 1100314,
+      "offset": 48432679
+    },
+    {
+      "name": "doc/V3-SD-08-ConstantAndVariableVolumeTerminalUnits.pdf",
+      "method": 8,
+      "crc32": 3993331573,
+      "compressed_size": 415284,
+      "size": 420637,
+      "offset": 49528490
+    },
+    {
+      "name": "doc/V3-SD-08-Fans.pdf",
+      "method": 8,
+      "crc32": 1646667777,
+      "compressed_size": 132763,
+      "size": 136472,
+      "offset": 49943859
+    },
+    {
+      "name": "doc/V3-SD-08-FilterSections.pdf",
+      "method": 8,
+      "crc32": 3955486853,
+      "compressed_size": 132769,
+      "size": 138287,
+      "offset": 50076673
+    },
+    {
+      "name": "doc/V3-SD-08-Pumps.pdf",
+      "method": 8,
+      "crc32": 1388313718,
+      "compressed_size": 510202,
+      "size": 515314,
+      "offset": 50209503
+    },
+    {
+      "name": "doc/V3-SD-08-WaterChillers.pdf",
+      "method": 8,
+      "crc32": 2721593364,
+      "compressed_size": 2089533,
+      "size": 2124615,
+      "offset": 50719757
+    },
+    {
+      "name": "doc/V3-SD-10-ACUnitsAndACCUs.pdf",
+      "method": 8,
+      "crc32": 3049666177,
+      "compressed_size": 3893152,
+      "size": 3912132,
+      "offset": 52809350
+    },
+    {
+      "name": "doc/V3-SD-10-Boiler.pdf",
+      "method": 8,
+      "crc32": 981720726,
+      "compressed_size": 752003,
+      "size": 755963,
+      "offset": 56702564
+    },
+    {
+      "name": "doc/V3-SD-10-CeilingSystems.pdf",
+      "method": 8,
+      "crc32": 2810773017,
+      "compressed_size": 459432,
+      "size": 476051,
+      "offset": 57454620
+    },
+    {
+      "name": "doc/V3-SD-10-CentralStationAirHandlingUnits.pdf",
+      "method": 8,
+      "crc32": 316875663,
+      "compressed_size": 2044155,
+      "size": 2066716,
+      "offset": 57914113
+    },
+    {
+      "name": "doc/V3-SD-10-Fans.pdf",
+      "method": 8,
+      "crc32": 654830292,
+      "compressed_size": 643448,
+      "size": 651109,
+      "offset": 59958345
+    },
+    {
+      "name": "doc/V3-SD-10-Pumps.pdf",
+      "method": 8,
+      "crc32": 1752087882,
+      "compressed_size": 1111114,
+      "size": 1120465,
+      "offset": 60601844
+    },
+    {
+      "name": "doc/V3-SD-10-WaterChillers.pdf",
+      "method": 8,
+      "crc32": 500412094,
+      "compressed_size": 4765437,
+      "size": 4823476,
+      "offset": 61713010
+    },
+    {
+      "name": "doc/V4-SD-03-DDCS.pdf",
+      "method": 8,
+      "crc32": 2723209501,
+      "compressed_size": 15714,
+      "size": 19609,
+      "offset": 66478507
+    },
+    {
+      "name": "doc/V4-SD-03-SystemDescription-Fire Protection.pdf",
+      "method": 8,
+      "crc32": 3555354371,
+      "compressed_size": 6023,
+      "size": 9491,
+      "offset": 66494272
+    },
+    {
+      "name": "doc/V4-SD-05-AnnunciatorD9069.pdf",
+      "method": 8,
+      "crc32": 1091261453,
+      "compressed_size": 99407,
+      "size": 103864,
+      "offset": 66500375
+    },
+    {
+      "name": "doc/V4-SD-05-AnnunciatorZXR4BSeries.pdf",
+      "method": 8,
+      "crc32": 3603408477,
+      "compressed_size": 152545,
+      "size": 158955,
+      "offset": 66599845
+    },
+    {
+      "name": "doc/V4-SD-05-D328ARelay.pdf",
+      "method": 8,
+      "crc32": 163189373,
+      "compressed_size": 168827,
+      "size": 173932,
+      "offset": 66752459
+    },
+    {
+      "name": "doc/V4-SD-05-DiagrammaticPlans-FireProtection.pdf",
+      "method": 8,
+      "crc32": 1008755170,
+      "compressed_size": 105924,
+      "size": 111260,
+      "offset": 66921343
+    },
+    {
+      "name": "doc/V4-SD-05-DigrammaticPlans-DDCS.pdf",
+      "method": 8,
+      "crc32": 96222172,
+      "compressed_size": 166105,
+      "size": 172799,
+      "offset": 67027346
+    },
+    {
+      "name": "doc/V4-SD-05-DuctDetector.pdf",
+      "method": 8,
+      "crc32": 2982658606,
+      "compressed_size": 291061,
+      "size": 296160,
+      "offset": 67193519
+    },
+    {
+      "name": "doc/V4-SD-05-FireAlarmControlPanel.pdf",
+      "method": 8,
+      "crc32": 1553409151,
+      "compressed_size": 775287,
+      "size": 795118,
+      "offset": 67484639
+    },
+    {
+      "name": "doc/V4-SD-05-JSLMRFModule.pdf",
+      "method": 8,
+      "crc32": 3942649881,
+      "compressed_size": 561265,
+      "size": 579886,
+      "offset": 68259994
+    },
+    {
+      "name": "doc/V4-SD-05-MonacoManual.pdf",
+      "method": 8,
+      "crc32": 3228623064,
+      "compressed_size": 1104987,
+      "size": 1130476,
+      "offset": 68821318
+    },
+    {
+      "name": "doc/V4-SD-05-NACPowerSupply.pdf",
+      "method": 8,
+      "crc32": 2508432125,
+      "compressed_size": 813777,
+      "size": 825813,
+      "offset": 69926364
+    },
+    {
+      "name": "doc/V4-SD-05-PollingCircuit.pdf",
+      "method": 8,
+      "crc32": 1509216954,
+      "compressed_size": 132817,
+      "size": 139301,
+      "offset": 70740202
+    },
+    {
+      "name": "doc/V4-SD-05-Programming.pdf",
+      "method": 8,
+      "crc32": 2028749815,
+      "compressed_size": 887541,
+      "size": 903941,
+      "offset": 70873080
+    },
+    {
+      "name": "doc/V4-SD-05-RS485Module.pdf",
+      "method": 8,
+      "crc32": 1248585872,
+      "compressed_size": 195984,
+      "size": 201978,
+      "offset": 71760679
+    },
+    {
+      "name": "doc/V4-SD-05-SmokeDetector.pdf",
+      "method": 8,
+      "crc32": 3849588062,
+      "compressed_size": 190637,
+      "size": 195674,
+      "offset": 71956721
+    },
+    {
+      "name": "doc/V4-SD-05-SystemsFlowDiagrams-DDCS.pdf",
+      "method": 8,
+      "crc32": 1046416500,
+      "compressed_size": 36921,
+      "size": 41615,
+      "offset": 72147418
+    },
+    {
+      "name": "doc/V4-SD-08-OperatorServicingRequirements-DDCS.pdf",
+      "method": 8,
+      "crc32": 1950398550,
+      "compressed_size": 18303,
+      "size": 23245,
+      "offset": 72184410
+    },
+    {
+      "name": "doc/V4-SD-08-SafetyInstructions-DDCS.pdf",
+      "method": 8,
+      "crc32": 3878534343,
+      "compressed_size": 34134,
+      "size": 39874,
+      "offset": 72202794
+    },
+    {
+      "name": "doc/V4-SD-08-SafetyInstructions-FireProtection.pdf",
+      "method": 8,
+      "crc32": 4171215883,
+      "compressed_size": 8354,
+      "size": 11791,
+      "offset": 72236998
+    },
+    {
+      "name": "doc/V4-SD-10-EmergencyOperatingInstructions-DDCS.pdf",
+      "method": 8,
+      "crc32": 3973466424,
+      "compressed_size": 10457,
+      "size": 13870,
+      "offset": 72245432
+    },
+    {
+      "name": "doc/V4-SD-10-FireProtection.pdf",
+      "method": 8,
+      "crc32": 3868771268,
+      "compressed_size": 124817,
+      "size": 134334,
+      "offset": 72255971
+    },
+    {
+      "name": "doc/V4-SD-10-FireProtection-Troubleshooting.pdf",
+      "method": 8,
+      "crc32": 4011858463,
+      "compressed_size": 9931,
+      "size": 13361,
+      "offset": 72380849
+    },
+    {
+      "name": "doc/V4-SD-10-LubricationSchedules-Dampers.pdf",
+      "method": 8,
+      "crc32": 3455327481,
+      "compressed_size": 10847,
+      "size": 14272,
+      "offset": 72390857
+    },
+    {
+      "name": "doc/V4-SD-10-LubricationSchedules-Valves.pdf",
+      "method": 8,
+      "crc32": 411989554,
+      "compressed_size": 10076,
+      "size": 13505,
+      "offset": 72401779
+    },
+    {
+      "name": "doc/V4-SD-10-ManufacturersEquipmentInformation.pdf",
+      "method": 8,
+      "crc32": 3868367149,
+      "compressed_size": 4292227,
+      "size": 4304294,
+      "offset": 72411929
+    },
+    {
+      "name": "doc/V4-SD-10-NormalOperatingInstructions-DDCS.pdf",
+      "method": 8,
+      "crc32": 2743998410,
+      "compressed_size": 39012,
+      "size": 44186,
+      "offset": 76704236
+    },
+    {
+      "name": "doc/V4-SD-10-OandM-DDCS.pdf",
+      "method": 8,
+      "crc32": 2649908420,
+      "compressed_size": 1274853,
+      "size": 1314722,
+      "offset": 76743327
+    },
+    {
+      "name": "doc/V4-SD-10-Plan-DamperAndDamperActuators.pdf",
+      "method": 8,
+      "crc32": 3145040128,
+      "compressed_size": 13620,
+      "size": 17024,
+      "offset": 78018237
+    },
+    {
+      "name": "doc/V4-SD-10-Plan-DigitalControlUnit.pdf",
+      "method": 8,
+      "crc32": 740043739,
+      "compressed_size": 13550,
+      "size": 16959,
+      "offset": 78031933
+    },
+    {
+      "name": "doc/V4-SD-10-Plan-GlobalController.pdf",
+      "method": 8,
+      "crc32": 1494760179,
+      "compressed_size": 14709,
+      "size": 18108,
+      "offset": 78045553
+    },
+    {
+      "name": "doc/V4-SD-10-Plan-InputAndOutputSensors.pdf",
+      "method": 8,
+      "crc32": 2410124713,
+      "compressed_size": 9746,
+      "size": 13167,
+      "offset": 78060330
+    },
+    {
+      "name": "doc/V4-SD-10-Plan-ValvesAndValveActuators.pdf",
+      "method": 8,
+      "crc32": 2046492596,
+      "compressed_size": 11483,
+      "size": 14894,
+      "offset": 78070149
+    },
+    {
+      "name": "doc/V4-SD-10-Plan-WorkstationComputer.pdf",
+      "method": 8,
+      "crc32": 45242625,
+      "compressed_size": 14089,
+      "size": 17487,
+      "offset": 78081707
+    },
+    {
+      "name": "doc/V4-SD-10-Procedures-DamperAndDamperActuators.pdf",
+      "method": 8,
+      "crc32": 2707540388,
+      "compressed_size": 15914,
+      "size": 19308,
+      "offset": 78095867
+    },
+    {
+      "name": "doc/V4-SD-10-Procedures-DigitalControlUnit.pdf",
+      "method": 8,
+      "crc32": 625177445,
+      "compressed_size": 18227,
+      "size": 21649,
+      "offset": 78111863
+    },
+    {
+      "name": "doc/V4-SD-10-Procedures-GlobalController.pdf",
+      "method": 8,
+      "crc32": 2371219315,
+      "compressed_size": 17926,
+      "size": 21370,
+      "offset": 78130166
+    },
+    {
+      "name": "doc/V4-SD-10-Procedures-InputAndOutputSensors.pdf",
+      "method": 8,
+      "crc32": 1187961004,
+      "compressed_size": 14011,
+      "size": 17425,
+      "offset": 78148166
+    },
+    {
+      "name": "doc/V4-SD-10-Procedures-ValveAndValveActuators.pdf",
+      "method": 8,
+      "crc32": 1112990548,
+      "compressed_size": 14864,
+      "size": 18269,
+      "offset": 78162256
+    },
+    {
+      "name": "doc/V4-SD-10-Procedures-WorkstationComputer.pdf",
+      "method": 8,
+      "crc32": 3083152736,
+      "compressed_size": 17769,
+      "size": 21223,
+      "offset": 78177200
+    },
+    {
+      "name": "doc/V4-SD-10-StartupAndShutdown-FireProtection.pdf",
+      "method": 8,
+      "crc32": 3451543871,
+      "compressed_size": 17250,
+      "size": 21159,
+      "offset": 78195046
+    },
+    {
+      "name": "doc/V4-SD-10-StartupAndShutdownProcedures-DDCS.pdf",
+      "method": 8,
+      "crc32": 2774167542,
+      "compressed_size": 16501,
+      "size": 20397,
+      "offset": 78212376
+    },
+    {
+      "name": "doc/V4-SD-10-TroubleshootingGuides-DDCS.pdf",
+      "method": 8,
+      "crc32": 1476467353,
+      "compressed_size": 39973,
+      "size": 44641,
+      "offset": 78228957
+    },
+    {
+      "name": "doc/V4-SD-10-ValveList-HVAC.pdf",
+      "method": 8,
+      "crc32": 874483117,
+      "compressed_size": 8185,
+      "size": 11634,
+      "offset": 78269003
+    },
+    {
+      "name": "doc/V5-SD-03-MedicalGasSystem-ValveList.pdf",
+      "method": 8,
+      "crc32": 1405006214,
+      "compressed_size": 7638,
+      "size": 11086,
+      "offset": 78277249
+    },
+    {
+      "name": "doc/V5-SD-05-Drawings.pdf",
+      "method": 8,
+      "crc32": 3734433185,
+      "compressed_size": 257240,
+      "size": 265115,
+      "offset": 78284960
+    },
+    {
+      "name": "doc/V5-SD-05-IDS-Description.pdf",
+      "method": 8,
+      "crc32": 519762361,
+      "compressed_size": 8098,
+      "size": 11541,
+      "offset": 78542255
+    },
+    {
+      "name": "doc/V5-SD-05-IDS-DiagrammaticPlans.pdf",
+      "method": 8,
+      "crc32": 270187383,
+      "compressed_size": 118501,
+      "size": 123361,
+      "offset": 78550415
+    },
+    {
+      "name": "doc/V5-SD-05-MedicalGasSystem.pdf",
+      "method": 8,
+      "crc32": 3200203377,
+      "compressed_size": 25897,
+      "size": 29728,
+      "offset": 78668984
+    },
+    {
+      "name": "doc/V5-SD-05-MedicalGasSystem-DiagrammaticPlans.pdf",
+      "method": 8,
+      "crc32": 3749647372,
+      "compressed_size": 148788,
+      "size": 153008,
+      "offset": 78694944
+    },
+    {
+      "name": "doc/V5-SD-05-MedicalGasSystem-FlowDiagrams.pdf",
+      "method": 8,
+      "crc32": 1428205194,
+      "compressed_size": 36663,
+      "size": 40875,
+      "offset": 78843813
+    },
+    {
+      "name": "doc/V5-SD-05-Telecommunications-Datasheets.pdf",
+      "method": 8,
+      "crc32": 1932405036,
+      "compressed_size": 755027,
+      "size": 759367,
+      "offset": 78880552
+    },
+    {
+      "name": "doc/V5-SD-05-Telecommunications-Description.pdf",
+      "method": 8,
+      "crc32": 306065475,
+      "compressed_size": 9460,
+      "size": 12889,
+      "offset": 79635655
+    },
+    {
+      "name": "doc/V5-SD-07-ACT-Warranty.pdf",
+      "method": 8,
+      "crc32": 28444953,
+      "compressed_size": 221255,
+      "size": 225050,
+      "offset": 79645192
+    },
+    {
+      "name": "doc/V5-SD-08-ACT.pdf",
+      "method": 8,
+      "crc32": 3822888065,
+      "compressed_size": 1599036,
+      "size": 1662406,
+      "offset": 79866506
+    },
+    {
+      "name": "doc/V5-SD-08-AlarmPanel.pdf",
+      "method": 8,
+      "crc32": 809050164,
+      "compressed_size": 649697,
+      "size": 665459,
+      "offset": 81465592
+    },
+    {
+      "name": "doc/V5-SD-08-DentalAirCompressor.pdf",
+      "method": 8,
+      "crc32": 1959427276,
+      "compressed_size": 1039889,
+      "size": 1048139,
+      "offset": 82115346
+    },
+    {
+      "name": "doc/V5-SD-08-DentalLowVacuum.pdf",
+      "method": 8,
+      "crc32": 1162866152,
+      "compressed_size": 363340,
+      "size": 372225,
+      "offset": 83155301
+    },
+    {
+      "name": "doc/V5-SD-08-IDS-Safety.pdf",
+      "method": 8,
+      "crc32": 4038286428,
+      "compressed_size": 7504,
+      "size": 10951,
+      "offset": 83518703
+    },
+    {
+      "name": "doc/V5-SD-08-MedicalGasSystem-EnvironmentalConsiderations.pdf",
+      "method": 8,
+      "crc32": 383418427,
+      "compressed_size": 55161,
+      "size": 59784,
+      "offset": 83526264
+    },
+    {
+      "name": "doc/V5-SD-08-MedicalGasSystem-Safety.pdf",
+      "method": 8,
+      "crc32": 3969868844,
+      "compressed_size": 17605,
+      "size": 22066,
+      "offset": 83581516
+    },
+    {
+      "name": "doc/V5-SD-10-DentalAirCompressor-Repairs.pdf",
+      "method": 8,
+      "crc32": 1224456800,
+      "compressed_size": 1113168,
+      "size": 1124450,
+      "offset": 83599191
+    },
+    {
+      "name": "doc/V5-SD-10-DentalAirCompressors.pdf",
+      "method": 8,
+      "crc32": 1730863601,
+      "compressed_size": 11760,
+      "size": 15168,
+      "offset": 84712433
+    },
+    {
+      "name": "doc/V5-SD-10-DentalAirCompressors-Procedures.pdf",
+      "method": 8,
+      "crc32": 2635145536,
+      "compressed_size": 18511,
+      "size": 22200,
+      "offset": 84724260
+    },
+    {
+      "name": "doc/V5-SD-10-DentalAirCompressor-Troubleshooting.pdf",
+      "method": 8,
+      "crc32": 3382571211,
+      "compressed_size": 23970,
+      "size": 27801,
+      "offset": 84742849
+    },
+    {
+      "name": "doc/V5-SD-10-DentalLowVacuum.pdf",
+      "method": 8,
+      "crc32": 3634786184,
+      "compressed_size": 11303,
+      "size": 14716,
+      "offset": 84766901
+    },
+    {
+      "name": "doc/V5-SD-10-DentalLowVacuum-Procedures.pdf",
+      "method": 8,
+      "crc32": 3864892352,
+      "compressed_size": 17655,
+      "size": 21378,
+      "offset": 84778266
+    },
+    {
+      "name": "doc/V5-SD-10-DentalLowVacuum-Repairs.pdf",
+      "method": 8,
+      "crc32": 2243636359,
+      "compressed_size": 250570,
+      "size": 255636,
+      "offset": 84795994
+    },
+    {
+      "name": "doc/V5-SD-10-DentalLowVacuum-Troubleshooting.pdf",
+      "method": 8,
+      "crc32": 2679254078,
+      "compressed_size": 10649,
+      "size": 14073,
+      "offset": 85046634
+    },
+    {
+      "name": "doc/V5-SD-10-IDS-Operation.pdf",
+      "method": 8,
+      "crc32": 2376453746,
+      "compressed_size": 29201,
+      "size": 33373,
+      "offset": 85057361
+    },
+    {
+      "name": "doc/V5-SD-10-IDS-PlandAndSchedule.pdf",
+      "method": 8,
+      "crc32": 3876616061,
+      "compressed_size": 24805,
+      "size": 28831,
+      "offset": 85086622
+    },
+    {
+      "name": "doc/V5-SD-10-IDS-Startup.pdf",
+      "method": 8,
+      "crc32": 4148038555,
+      "compressed_size": 23875,
+      "size": 28220,
+      "offset": 85111494
+    },
+    {
+      "name": "doc/V5-SD-10-IDS-Troubleshooting.pdf",
+      "method": 8,
+      "crc32": 3762989880,
+      "compressed_size": 56227,
+      "size": 62857,
+      "offset": 85135427
+    },
+    {
+      "name": "doc/V5-SD-10-MedicalGasSystem-Emergency.pdf",
+      "method": 8,
+      "crc32": 3793857188,
+      "compressed_size": 7773,
+      "size": 11222,
+      "offset": 85191720
+    },
+    {
+      "name": "doc/V5-SD-10-MedicalGasSystem-Operation.pdf",
+      "method": 8,
+      "crc32": 3647469991,
+      "compressed_size": 12262,
+      "size": 15674,
+      "offset": 85199566
+    },
+    {
+      "name": "doc/V5-SD-10-MedicalGasSystem-Preventive.pdf",
+      "method": 8,
+      "crc32": 485718038,
+      "compressed_size": 17215,
+      "size": 20943,
+      "offset": 85211901
+    },
+    {
+      "name": "doc/V5-SD-10-MedicalGasSystem-Servicing.pdf",
+      "method": 8,
+      "crc32": 3512985663,
+      "compressed_size": 8109,
+      "size": 11552,
+      "offset": 85229190
+    },
+    {
+      "name": "doc/V5-SD-10-MedicalGasSystem-StartupAndShutdown.pdf",
+      "method": 8,
+      "crc32": 61238066,
+      "compressed_size": 19684,
+      "size": 23563,
+      "offset": 85237372
+    },
+    {
+      "name": "doc/V5-SD-10-RTU.pdf",
+      "method": 8,
+      "crc32": 2000454725,
+      "compressed_size": 2833893,
+      "size": 2928399,
+      "offset": 85257138
+    },
+    {
+      "name": "doc/V5-SD-10-Vol5OMSI.pdf",
+      "method": 8,
+      "crc32": 730786118,
+      "compressed_size": 131163,
+      "size": 141316,
+      "offset": 88091081
+    },
+    {
+      "name": "doc/V6-SD-05-Elevator-Description.pdf",
+      "method": 8,
+      "crc32": 2189487010,
+      "compressed_size": 6986,
+      "size": 10437,
+      "offset": 88222299
+    },
+    {
+      "name": "doc/V6-SD-05-Elevators-DiagrammaticPlans.pdf",
+      "method": 8,
+      "crc32": 1884093257,
+      "compressed_size": 50232,
+      "size": 53378,
+      "offset": 88229352
+    },
+    {
+      "name": "doc/V6-SD-05-Elevators-SystemDiagrams.pdf",
+      "method": 8,
+      "crc32": 3727067741,
+      "compressed_size": 33199,
+      "size": 36355,
+      "offset": 88279658
+    },
+    {
+      "name": "doc/V6-SD-08-ElevatorAdjusting.pdf",
+      "method": 8,
+      "crc32": 1474240907,
+      "compressed_size": 75155,
+      "size": 80228,
+      "offset": 88312928
+    },
+    {
+      "name": "doc/V6-SD-08-Elevators-CabInstallations.pdf",
+      "method": 8,
+      "crc32": 3626906926,
+      "compressed_size": 532140,
+      "size": 539378,
+      "offset": 88388147
+    },
+    {
+      "name": "doc/V6-SD-08-Elevators-Diagrams.pdf",
+      "method": 8,
+      "crc32": 3563659143,
+      "compressed_size": 626452,
+      "size": 648034,
+      "offset": 88920360
+    },
+    {
+      "name": "doc/V6-SD-08-Elevators-DoorOperator.pdf",
+      "method": 8,
+      "crc32": 366423801,
+      "compressed_size": 685794,
+      "size": 700579,
+      "offset": 89546877
+    },
+    {
+      "name": "doc/V6-SD-08-Elevators-Drawings.pdf",
+      "method": 8,
+      "crc32": 4070986888,
+      "compressed_size": 287467,
+      "size": 293638,
+      "offset": 90232740
+    },
+    {
+      "name": "doc/V6-SD-08-Elevators-Entrances.pdf",
+      "method": 8,
+      "crc32": 519121296,
+      "compressed_size": 453848,
+      "size": 462201,
+      "offset": 90520272
+    },
+    {
+      "name": "doc/V6-SD-08-Elevators-Environmental.pdf",
+      "method": 8,
+      "crc32": 4019398862,
+      "compressed_size": 40968,
+      "size": 46260,
+      "offset": 90974186
+    },
+    {
+      "name": "doc/V6-SD-08-Elevators-InstallationStart.pdf",
+      "method": 8,
+      "crc32": 2822484898,
+      "compressed_size": 94119,
+      "size": 98318,
+      "offset": 91015224
+    },
+    {
+      "name": "doc/V6-SD-08-Elevators-Introduction.pdf",
+      "method": 8,
+      "crc32": 3075135895,
+      "compressed_size": 90230,
+      "size": 94770,
+      "offset": 91109417
+    },
+    {
+      "name": "doc/V6-SD-08-Elevators-OtherInformation.pdf",
+      "method": 8,
+      "crc32": 571971524,
+      "compressed_size": 192819,
+      "size": 201494,
+      "offset": 91199716
+    },
+    {
+      "name": "doc/V6-SD-08-Elevators-PartsLists.pdf",
+      "method": 8,
+      "crc32": 227185088,
+      "compressed_size": 648056,
+      "size": 657722,
+      "offset": 91392608
+    },
+    {
+      "name": "doc/V6-SD-08-Elevators-Preface.pdf",
+      "method": 8,
+      "crc32": 3892241681,
+      "compressed_size": 28527,
+      "size": 32547,
+      "offset": 92040731
+    },
+    {
+      "name": "doc/V6-SD-08-Elevators-ProductData.pdf",
+      "method": 8,
+      "crc32": 3257255807,
+      "compressed_size": 54752,
+      "size": 57879,
+      "offset": 92069322
+    },
+    {
+      "name": "doc/V6-SD-08-Elevators-PumpAndValve.pdf",
+      "method": 8,
+      "crc32": 3213543077,
+      "compressed_size": 1151411,
+      "size": 1158779,
+      "offset": 92124142
+    },
+    {
+      "name": "doc/V6-SD-08-Elevators-Safety.pdf",
+      "method": 8,
+      "crc32": 1379696743,
+      "compressed_size": 13208,
+      "size": 17117,
+      "offset": 93275622
+    },
+    {
+      "name": "doc/V6-SD-08-Elevators-SafetyPrecautions.pdf",
+      "method": 8,
+      "crc32": 3285773214,
+      "compressed_size": 17323,
+      "size": 20750,
+      "offset": 93288893
+    },
+    {
+      "name": "doc/V6-SD-10-Elevators.pdf",
+      "method": 8,
+      "crc32": 3544426901,
+      "compressed_size": 85646,
+      "size": 90744,
+      "offset": 93306290
+    },
+    {
+      "name": "doc/V6-SD-10-Elevators-Emergency.pdf",
+      "method": 8,
+      "crc32": 3811089669,
+      "compressed_size": 10235,
+      "size": 13662,
+      "offset": 93391992
+    },
+    {
+      "name": "doc/V6-SD-10-Elevators-Lubrication.pdf",
+      "method": 8,
+      "crc32": 1301678457,
+      "compressed_size": 11215,
+      "size": 14625,
+      "offset": 93402293
+    },
+    {
+      "name": "doc/V6-SD-10-Elevators-NormalOperating.pdf",
+      "method": 8,
+      "crc32": 2849565170,
+      "compressed_size": 47217,
+      "size": 52886,
+      "offset": 93413576
+    },
+    {
+      "name": "doc/V6-SD-10-Elevators-Plan.pdf",
+      "method": 8,
+      "crc32": 3743815940,
+      "compressed_size": 46545,
+      "size": 52206,
+      "offset": 93460865
+    },
+    {
+      "name": "doc/V6-SD-10-Elevators-Procedures.pdf",
+      "method": 8,
+      "crc32": 3060026408,
+      "compressed_size": 46238,
+      "size": 51900,
+      "offset": 93507471
+    },
+    {
+      "name": "doc/V6-SD-10-Elevators-Repairs.pdf",
+      "method": 8,
+      "crc32": 3075364008,
+      "compressed_size": 46426,
+      "size": 52087,
+      "offset": 93553776
+    },
+    {
+      "name": "doc/V6-SD-10-Elevators-Servicing.pdf",
+      "method": 8,
+      "crc32": 3961767737,
+      "compressed_size": 13407,
+      "size": 17321,
+      "offset": 93600266
+    },
+    {
+      "name": "doc/V6-SD-10-Elevators-Startup.pdf",
+      "method": 8,
+      "crc32": 1053220432,
+      "compressed_size": 10143,
+      "size": 13560,
+      "offset": 93613739
+    },
+    {
+      "name": "doc/V6-SD-10-Elevators-ValveList.pdf",
+      "method": 8,
+      "crc32": 553817449,
+      "compressed_size": 105885,
+      "size": 109540,
+      "offset": 93623946
+    },
+    {
+      "name": "doc/V6-SD-10-Vol6OMSI.pdf",
+      "method": 8,
+      "crc32": 2196168409,
+      "compressed_size": 134629,
+      "size": 144992,
+      "offset": 93729897
+    },
+    {
+      "name": "doc/V7-SD-05-GasDistrEquip-Plexco.pdf",
+      "method": 8,
+      "crc32": 43055868,
+      "compressed_size": 71737,
+      "size": 74984,
+      "offset": 93864581
+    },
+    {
+      "name": "doc/V7-SD-05-GasDistrEquip-ROOTSMeter.pdf",
+      "method": 8,
+      "crc32": 3155346717,
+      "compressed_size": 1068242,
+      "size": 1073442,
+      "offset": 93936385
+    },
+    {
+      "name": "doc/V7-SD-05-GasDistrSystem-GasValve.pdf",
+      "method": 8,
+      "crc32": 3083510328,
+      "compressed_size": 297507,
+      "size": 300788,
+      "offset": 95004698
+    },
+    {
+      "name": "doc/V7-SD-05-GasDistrSystem-Plexco.pdf",
+      "method": 8,
+      "crc32": 3995565378,
+      "compressed_size": 88286,
+      "size": 91496,
+      "offset": 95302275
+    },
+    {
+      "name": "doc/V7-SD-05-GasDistrSystem-ROOTSMeter.pdf",
+      "method": 8,
+      "crc32": 3619003285,
+      "compressed_size": 1233475,
+      "size": 1237894,
+      "offset": 95390629
+    },
+    {
+      "name": "doc/V7-SD-05-GasDistrSystem-TransitionFittings.pdf",
+      "method": 8,
+      "crc32": 2842768625,
+      "compressed_size": 330513,
+      "size": 333932,
+      "offset": 96624176
+    },
+    {
+      "name": "doc/V7-SD-05-GasDistrSystem-Valves.pdf",
+      "method": 8,
+      "crc32": 897094554,
+      "compressed_size": 198288,
+      "size": 201593,
+      "offset": 96954769
+    },
+    {
+      "name": "doc/V7-SD-05-NationalGas-PlexcoProperties.pdf",
+      "method": 8,
+      "crc32": 3441099988,
+      "compressed_size": 72783,
+      "size": 76007,
+      "offset": 97153125
+    },
+    {
+      "name": "doc/V7-SD-08-DialSeriesControllers.pdf",
+      "method": 8,
+      "crc32": 1141606643,
+      "compressed_size": 466671,
+      "size": 484243,
+      "offset": 97225983
+    },
+    {
+      "name": "doc/V7-SD-08-DoorCloser-Installation.pdf",
+      "method": 8,
+      "crc32": 295441500,
+      "compressed_size": 280779,
+      "size": 285929,
+      "offset": 97692722
+    },
+    {
+      "name": "doc/V7-SD-08-DoorHardware.pdf",
+      "method": 8,
+      "crc32": 40511874,
+      "compressed_size": 42613,
+      "size": 47040,
+      "offset": 97973571
+    },
+    {
+      "name": "doc/V7-SD-08-ExitDevices-Installation.pdf",
+      "method": 8,
+      "crc32": 2205236397,
+      "compressed_size": 500530,
+      "size": 505806,
+      "offset": 98016243
+    },
+    {
+      "name": "doc/V7-SD-08-Locks-Installation.pdf",
+      "method": 8,
+      "crc32": 2624169890,
+      "compressed_size": 438555,
+      "size": 445282,
+      "offset": 98516844
+    },
+    {
+      "name": "doc/V7-SD-08-MethaneGasDetector.pdf",
+      "method": 8,
+      "crc32": 1879723376,
+      "compressed_size": 77831,
+      "size": 82396,
+      "offset": 98955464
+    },
+    {
+      "name": "doc/V7-SD-08-MethaneGasDetector-Instructions.pdf",
+      "method": 8,
+      "crc32": 1212194764,
+      "compressed_size": 521785,
+      "size": 537068,
+      "offset": 99033360
+    },
+    {
+      "name": "doc/V7-SD-08-RainSensor.pdf",
+      "method": 8,
+      "crc32": 1138442305,
+      "compressed_size": 127901,
+      "size": 131585,
+      "offset": 99555223
+    },
+    {
+      "name": "doc/V7-SD-08-RollingServieDoor.pdf",
+      "method": 8,
+      "crc32": 2674320334,
+      "compressed_size": 622001,
+      "size": 647787,
+      "offset": 99683181
+    },
+    {
+      "name": "doc/V7-SD-10-BackflowPrevent.pdf",
+      "method": 8,
+      "crc32": 1980734734,
+      "compressed_size": 41765,
+      "size": 45005,
+      "offset": 100305246
+    },
+    {
+      "name": "doc/V7-SD-10-GasDistrEquip-ButtFusion.pdf",
+      "method": 8,
+      "crc32": 105147826,
+      "compressed_size": 247775,
+      "size": 252007,
+      "offset": 100347073
+    },
+    {
+      "name": "doc/V7-SD-10-GasDistrEquip-Emergency.pdf",
+      "method": 8,
+      "crc32": 3831150259,
+      "compressed_size": 5868,
+      "size": 9341,
+      "offset": 100594919
+    },
+    {
+      "name": "doc/V7-SD-10-GasDistrEquip-GasValve.pdf",
+      "method": 8,
+      "crc32": 3907271490,
+      "compressed_size": 243415,
+      "size": 246649,
+      "offset": 100600857
+    },
+    {
+      "name": "doc/V7-SD-10-GasDistrEquip-PlugValves.pdf",
+      "method": 8,
+      "crc32": 2711478255,
+      "compressed_size": 157362,
+      "size": 160608,
+      "offset": 100844341
+    },
+    {
+      "name": "doc/V7-SD-10-GasDistrEquip-Safety.pdf",
+      "method": 8,
+      "crc32": 1156010587,
+      "compressed_size": 6891,
+      "size": 10356,
+      "offset": 101001774
+    },
+    {
+      "name": "doc/V7-SD-10-GasDistrEquip-SocketFusion.pdf",
+      "method": 8,
+      "crc32": 1446794727,
+      "compressed_size": 103547,
+      "size": 107198,
+      "offset": 101008732
+    },
+    {
+      "name": "doc/V7-SD-10-GasDistrEquip-Testing.pdf",
+      "method": 8,
+      "crc32": 247070474,
+      "compressed_size": 78683,
+      "size": 82963,
+      "offset": 101112352
+    },
+    {
+      "name": "doc/V7-SD-10-GasDistrEquip-TransitionFittings.pdf",
+      "method": 8,
+      "crc32": 2627577891,
+      "compressed_size": 276142,
+      "size": 279474,
+      "offset": 101191103
+    },
+    {
+      "name": "doc/V7-SD-10-GasDistrSystem-ButtFusion.pdf",
+      "method": 8,
+      "crc32": 835455187,
+      "compressed_size": 283992,
+      "size": 287740,
+      "offset": 101467324
+    },
+    {
+      "name": "doc/V7-SD-10-GasDistrSystem-Emergency.pdf",
+      "method": 8,
+      "crc32": 258230,
+      "compressed_size": 11258,
+      "size": 14671,
+      "offset": 101751388
+    },
+    {
+      "name": "doc/V7-SD-10-GasDistrSystem-Safety.pdf",
+      "method": 8,
+      "crc32": 3751722110,
+      "compressed_size": 11179,
+      "size": 14596,
+      "offset": 101762717
+    },
+    {
+      "name": "doc/V7-SD-10-GasDistrSystem-SocketFusion.pdf",
+      "method": 8,
+      "crc32": 2777696311,
+      "compressed_size": 123357,
+      "size": 126596,
+      "offset": 101773964
+    },
+    {
+      "name": "doc/V7-SD-10-GasDistrSystem-StartUpShutdown.pdf",
+      "method": 8,
+      "crc32": 1880273375,
+      "compressed_size": 15643,
+      "size": 19035,
+      "offset": 101897395
+    },
+    {
+      "name": "doc/V7-SD-10-GasDistrSystem-Testing.pdf",
+      "method": 8,
+      "crc32": 1966614412,
+      "compressed_size": 108283,
+      "size": 112460,
+      "offset": 101913115
+    },
+    {
+      "name": "doc/V7-SD-10-GrisworldValves.pdf",
+      "method": 8,
+      "crc32": 174365811,
+      "compressed_size": 134976,
+      "size": 139255,
+      "offset": 102021467
+    },
+    {
+      "name": "doc/V7-SD-10-IrrigationSystem.pdf",
+      "method": 8,
+      "crc32": 2476991136,
+      "compressed_size": 48705,
+      "size": 55716,
+      "offset": 102156505
+    },
+    {
+      "name": "doc/V7-SD-10-NationalGas-ButtFusion.pdf",
+      "method": 8,
+      "crc32": 1902801869,
+      "compressed_size": 248684,
+      "size": 252863,
+      "offset": 102205273
+    },
+    {
+      "name": "doc/V7-SD-10-NationalGas-EmergencyOperations.pdf",
+      "method": 8,
+      "crc32": 1012110917,
+      "compressed_size": 6108,
+      "size": 9583,
+      "offset": 102454026
+    },
+    {
+      "name": "doc/V7-SD-10-NationalGas-OAndMManual2.pdf",
+      "method": 8,
+      "crc32": 3962344723,
+      "compressed_size": 241787,
+      "size": 248634,
+      "offset": 102460212
+    },
+    {
+      "name": "doc/V7-SD-10-NationalGas-ROOTSMeter.pdf",
+      "method": 8,
+      "crc32": 3087310676,
+      "compressed_size": 1072713,
+      "size": 1077868,
+      "offset": 102702070
+    },
+    {
+      "name": "doc/V7-SD-10-NationalGas-SafetyPrecautions.pdf",
+      "method": 8,
+      "crc32": 3742906652,
+      "compressed_size": 6873,
+      "size": 10337,
+      "offset": 103774852
+    },
+    {
+      "name": "doc/V7-SD-10-NationalGas-SpareParts-GasValve.pdf",
+      "method": 8,
+      "crc32": 178575553,
+      "compressed_size": 251089,
+      "size": 254333,
+      "offset": 103781801
+    },
+    {
+      "name": "doc/V7-SD-10-NationalGas-StartUpShutdown.pdf",
+      "method": 8,
+      "crc32": 3926970818,
+      "compressed_size": 7664,
+      "size": 11110,
+      "offset": 104032968
+    },
+    {
+      "name": "doc/V7-SD-10-NationalGas-Training.pdf",
+      "method": 8,
+      "crc32": 2373546140,
+      "compressed_size": 80376,
+      "size": 84639,
+      "offset": 104040706
+    },
+    {
+      "name": "doc/V7-SD-10-NationalGas-TransitionFittings.pdf",
+      "method": 8,
+      "crc32": 506430403,
+      "compressed_size": 276063,
+      "size": 279410,
+      "offset": 104121149
+    },
+    {
+      "name": "doc/V7-SD-10-NationalGas-Valves.pdf",
+      "method": 8,
+      "crc32": 2597618402,
+      "compressed_size": 157271,
+      "size": 160513,
+      "offset": 104397289
+    },
+    {
+      "name": "doc/V7-SD-10-SolidPolymerFabrication.pdf",
+      "method": 8,
+      "crc32": 2067928842,
+      "compressed_size": 199878,
+      "size": 203973,
+      "offset": 104554625
+    },
+    {
+      "name": "doc/V7-SD-10-SprinklerHeads.pdf",
+      "method": 8,
+      "crc32": 1100251907,
+      "compressed_size": 28667,
+      "size": 32154,
+      "offset": 104754573
+    },
+    {
+      "name": "doc/V7-SD-10-Valves.pdf",
+      "method": 8,
+      "crc32": 399712200,
+      "compressed_size": 63902,
+      "size": 67879,
+      "offset": 104783301
+    },
+    {
+      "name": "doc/V7-SD-10-Valves-RaibBirdQuick.pdf",
+      "method": 8,
+      "crc32": 3030656365,
+      "compressed_size": 122256,
+      "size": 127207,
+      "offset": 104847256
+    },
+    {
+      "name": "doc/V7-SD-10-Vol7OMSI.pdf",
+      "method": 8,
+      "crc32": 2964428559,
+      "compressed_size": 125417,
+      "size": 136077,
+      "offset": 104969579
+    },
+    {
+      "name": "doc/V8-SD-03-AccordianFoldingPartitions.pdf",
+      "method": 8,
+      "crc32": 1169429506,
+      "compressed_size": 31928,
+      "size": 36106,
+      "offset": 105095051
+    },
+    {
+      "name": "doc/V8-SD-03-AirHandlingUnits.pdf",
+      "method": 8,
+      "crc32": 3359303286,
+      "compressed_size": 104971,
+      "size": 109141,
+      "offset": 105127052
+    },
+    {
+      "name": "doc/V8-SD-03-BFGoodrichWallcoverings.pdf",
+      "method": 8,
+      "crc32": 3540602299,
+      "compressed_size": 218074,
+      "size": 223381,
+      "offset": 105232086
+    },
+    {
+      "name": "doc/V8-SD-03-CubicleTrackSystem.pdf",
+      "method": 8,
+      "crc32": 2507143596,
+      "compressed_size": 156249,
+      "size": 164389,
+      "offset": 105450230
+    },
+    {
+      "name": "doc/V8-SD-03-DrinkingWaterCooler.pdf",
+      "method": 8,
+      "crc32": 3490584575,
+      "compressed_size": 214565,
+      "size": 219081,
+      "offset": 105606544
+    },
+    {
+      "name": "doc/V8-SD-03-KorosealWallcoverings.pdf",
+      "method": 8,
+      "crc32": 3439465833,
+      "compressed_size": 266929,
+      "size": 271906,
+      "offset": 105821175
+    },
+    {
+      "name": "doc/V8-SD-03-Plumbing-WaterHeater.pdf",
+      "method": 8,
+      "crc32": 2623046828,
+      "compressed_size": 476358,
+      "size": 489949,
+      "offset": 106088172
+    },
+    {
+      "name": "doc/V8-SD-03-ResilientTileFlooring.pdf",
+      "method": 8,
+      "crc32": 2788844511,
+      "compressed_size": 166394,
+      "size": 171791,
+      "offset": 106564597
+    },
+    {
+      "name": "doc/V8-SD-03-SheetVinylFlooring-RoppeWallBase.pdf",
+      "method": 8,
+      "crc32": 2476808945,
+      "compressed_size": 102483,
+      "size": 109045,
+      "offset": 106731059
+    },
+    {
+      "name": "doc/V8-SD-03-Sprinklers-AFCONParts.pdf",
+      "method": 8,
+      "crc32": 523764218,
+      "compressed_size": 17280,
+      "size": 20698,
+      "offset": 106833621
+    },
+    {
+      "name": "doc/V8-SD-03-Sprinklers-AlliedTube.pdf",
+      "method": 8,
+      "crc32": 3831367693,
+      "compressed_size": 245395,
+      "size": 248570,
+      "offset": 106850969
+    },
+    {
+      "name": "doc/V8-SD-03-Sprinklers-CentralModelGB.pdf",
+      "method": 8,
+      "crc32": 2172339900,
+      "compressed_size": 149131,
+      "size": 152409,
+      "offset": 107096432
+    },
+    {
+      "name": "doc/V8-SD-03-Sprinklers-FEBCOParts.pdf",
+      "method": 8,
+      "crc32": 4061223377,
+      "compressed_size": 95409,
+      "size": 98572,
+      "offset": 107245635
+    },
+    {
+      "name": "doc/V8-SD-03-Sprinklers-InletConnection.pdf",
+      "method": 8,
+      "crc32": 2336153945,
+      "compressed_size": 140357,
+      "size": 143459,
+      "offset": 107341112
+    },
+    {
+      "name": "doc/V8-SD-03-Sprinklers-PartsIdentification.pdf",
+      "method": 8,
+      "crc32": 158282260,
+      "compressed_size": 4926,
+      "size": 8417,
+      "offset": 107481542
+    },
+    {
+      "name": "doc/V8-SD-03-Sprinklers-PotterParts.pdf",
+      "method": 8,
+      "crc32": 3587314502,
+      "compressed_size": 251082,
+      "size": 254474,
+      "offset": 107486545
+    },
+    {
+      "name": "doc/V8-SD-03-Sprinklers-TOLCOParts.pdf",
+      "method": 8,
+      "crc32": 984634001,
+      "compressed_size": 275656,
+      "size": 279373,
+      "offset": 107737696
+    },
+    {
+      "name": "doc/V8-SD-03-Sprinklers-ULParts.pdf",
+      "method": 8,
+      "crc32": 2434019232,
+      "compressed_size": 509532,
+      "size": 513112,
+      "offset": 108013420
+    },
+    {
+      "name": "doc/V8-SD-03-Sprinklers-VictaulicParts.pdf",
+      "method": 8,
+      "crc32": 1780561475,
+      "compressed_size": 287188,
+      "size": 290547,
+      "offset": 108523017
+    },
+    {
+      "name": "doc/V8-SD-03-WallCovering.pdf",
+      "method": 8,
+      "crc32": 3288892073,
+      "compressed_size": 62307,
+      "size": 68551,
+      "offset": 108810277
+    },
+    {
+      "name": "doc/V8-SD-05-BasicIDS-Drawings.pdf",
+      "method": 8,
+      "crc32": 4253684008,
+      "compressed_size": 32205,
+      "size": 35365,
+      "offset": 108872643
+    },
+    {
+      "name": "doc/V8-SD-07-FoldingPartitions-Warranty.pdf",
+      "method": 8,
+      "crc32": 1423709953,
+      "compressed_size": 31882,
+      "size": 35038,
+      "offset": 108904912
+    },
+    {
+      "name": "doc/V8-SD-07-Plumbing-Warranty.pdf",
+      "method": 8,
+      "crc32": 1741391164,
+      "compressed_size": 182983,
+      "size": 186412,
+      "offset": 108936867
+    },
+    {
+      "name": "doc/V8-SD-07-Sprinklers-Warranty.pdf",
+      "method": 8,
+      "crc32": 123851029,
+      "compressed_size": 4244,
+      "size": 7759,
+      "offset": 109119914
+    },
+    {
+      "name": "doc/V8-SD-08-CarpetTile.pdf",
+      "method": 8,
+      "crc32": 3108379602,
+      "compressed_size": 321489,
+      "size": 332953,
+      "offset": 109124224
+    },
+    {
+      "name": "doc/V8-SD-08-FixedLeveler.pdf",
+      "method": 8,
+      "crc32": 3138341675,
+      "compressed_size": 274433,
+      "size": 282219,
+      "offset": 109445770
+    },
+    {
+      "name": "doc/V8-SD-08-SheetVinylFlooring-Safety.pdf",
+      "method": 8,
+      "crc32": 1684978599,
+      "compressed_size": 164865,
+      "size": 170974,
+      "offset": 109720262
+    },
+    {
+      "name": "doc/V8-SD-08-Sprinklers-EnvironmentalConditions.pdf",
+      "method": 8,
+      "crc32": 1900152165,
+      "compressed_size": 9536,
+      "size": 12972,
+      "offset": 109885199
+    },
+    {
+      "name": "doc/V8-SD-08-Sprinklers-Safety.pdf",
+      "method": 8,
+      "crc32": 154945620,
+      "compressed_size": 9519,
+      "size": 12955,
+      "offset": 109894816
+    },
+    {
+      "name": "doc/V8-SD-08-TelevisionSystem.pdf",
+      "method": 8,
+      "crc32": 2026124732,
+      "compressed_size": 1661510,
+      "size": 1670018,
+      "offset": 109904399
+    },
+    {
+      "name": "doc/V8-SD-10-BasicIDS-RecorderInstallation.pdf",
+      "method": 8,
+      "crc32": 2588135850,
+      "compressed_size": 1328285,
+      "size": 1337217,
+      "offset": 111565972
+    },
+    {
+      "name": "doc/V8-SD-10-BasicIDS-VideoInstallation.pdf",
+      "method": 8,
+      "crc32": 3251741445,
+      "compressed_size": 2392150,
+      "size": 2413769,
+      "offset": 112894333
+    },
+    {
+      "name": "doc/V8-SD-10-Cabinet-Manual.pdf",
+      "method": 8,
+      "crc32": 3704183014,
+      "compressed_size": 972925,
+      "size": 976286,
+      "offset": 115286556
+    },
+    {
+      "name": "doc/V8-SD-10-FlowMeasuringEquipment.pdf",
+      "method": 8,
+      "crc32": 950726193,
+      "compressed_size": 208311,
+      "size": 212885,
+      "offset": 116259542
+    },
+    {
+      "name": "doc/V8-SD-10-IlluminFilm2Panel.pdf",
+      "method": 8,
+      "crc32": 3764396004,
+      "compressed_size": 276816,
+      "size": 281724,
+      "offset": 116467922
+    },
+    {
+      "name": "doc/V8-SD-10-IlluminFilm4Panel.pdf",
+      "method": 8,
+      "crc32": 3474298006,
+      "compressed_size": 497193,
+      "size": 502563,
+      "offset": 116744802
+    },
+    {
+      "name": "doc/V8-SD-10-LightExam-CeilingMountedLights.pdf",
+      "method": 8,
+      "crc32": 836590236,
+      "compressed_size": 144632,
+      "size": 149204,
+      "offset": 117242059
+    },
+    {
+      "name": "doc/V8-SD-10-LightExam-Operator.pdf",
+      "method": 8,
+      "crc32": 2741905420,
+      "compressed_size": 299810,
+      "size": 307204,
+      "offset": 117386768
+    },
+    {
+      "name": "doc/V8-SD-10-LightExam-PartsCatalog.pdf",
+      "method": 8,
+      "crc32": 162903055,
+      "compressed_size": 667076,
+      "size": 687549,
+      "offset": 117686643
+    },
+    {
+      "name": "doc/V8-SD-10-LightExam-Service.pdf",
+      "method": 8,
+      "crc32": 1581761751,
+      "compressed_size": 1294798,
+      "size": 1323541,
+      "offset": 118353788
+    },
+    {
+      "name": "doc/V8-SD-10-Plumbing-WaterHeater.pdf",
+      "method": 8,
+      "crc32": 3150525333,
+      "compressed_size": 1133071,
+      "size": 1141646,
+      "offset": 119648650
+    },
+    {
+      "name": "doc/V8-SD-10-Pumps-Instruction.pdf",
+      "method": 8,
+      "crc32": 2459177348,
+      "compressed_size": 471619,
+      "size": 476590,
+      "offset": 120781788
+    },
+    {
+      "name": "doc/V8-SD-10-Sprinklers-Emergency.pdf",
+      "method": 8,
+      "crc32": 1254832730,
+      "compressed_size": 10701,
+      "size": 14123,
+      "offset": 121253471
+    },
+    {
+      "name": "doc/V8-SD-10-Sprinklers-Lubrication.pdf",
+      "method": 8,
+      "crc32": 252826180,
+      "compressed_size": 4984,
+      "size": 8478,
+      "offset": 121264239
+    },
+    {
+      "name": "doc/V8-SD-10-Sprinklers-NormalOperations.pdf",
+      "method": 8,
+      "crc32": 1451781493,
+      "compressed_size": 4633,
+      "size": 8132,
+      "offset": 121269292
+    },
+    {
+      "name": "doc/V8-SD-10-Sprinklers-Schedule.pdf",
+      "method": 8,
+      "crc32": 1518416573,
+      "compressed_size": 106519,
+      "size": 110663,
+      "offset": 121273999
+    },
+    {
+      "name": "doc/V9-SD-03-InteriorDistributionSystem-ACContactors.pdf",
+      "method": 8,
+      "crc32": 3410411216,
+      "compressed_size": 186706,
+      "size": 193017,
+      "offset": 121380584
+    },
+    {
+      "name": "doc/V9-SD-03-InteriorDistributionSystem-LightingContactor.pdf",
+      "method": 8,
+      "crc32": 1090089215,
+      "compressed_size": 222707,
+      "size": 228210,
+      "offset": 121567376
+    },
+    {
+      "name": "doc/V9-SD-03-InteriorDistributionSystem-Surgelogic.pdf",
+      "method": 8,
+      "crc32": 2669741407,
+      "compressed_size": 296367,
+      "size": 308110,
+      "offset": 121790174
+    },
+    {
+      "name": "doc/V9-SD-05-InteriorDistributionSystem-Drawing.pdf",
+      "method": 8,
+      "crc32": 1719784558,
+      "compressed_size": 9929,
+      "size": 13646,
+      "offset": 122086625
+    },
+    {
+      "name": "doc/V9-SD-05-NursesCallSystem-Drawings.pdf",
+      "method": 8,
+      "crc32": 874454517,
+      "compressed_size": 25028,
+      "size": 28795,
+      "offset": 122096635
+    },
+    {
+      "name": "doc/V9-SD-05-PublicAddressSystem-Drawings.pdf",
+      "method": 8,
+      "crc32": 3093705810,
+      "compressed_size": 42710,
+      "size": 46065,
+      "offset": 122121735
+    },
+    {
+      "name": "doc/V9-SD-05-TelevisionSystem-Drawings.pdf",
+      "method": 8,
+      "crc32": 1299304305,
+      "compressed_size": 50095,
+      "size": 53461,
+      "offset": 122164520
+    },
+    {
+      "name": "doc/V9-SD-05-TransferSwitch-Drawings.pdf",
+      "method": 8,
+      "crc32": 3000155968,
+      "compressed_size": 72507,
+      "size": 76598,
+      "offset": 122214687
+    },
+    {
+      "name": "doc/V9-SD-07-InteriorDistributionSystem-ConditionsOfSale.pdf",
+      "method": 8,
+      "crc32": 2665208045,
+      "compressed_size": 60033,
+      "size": 63122,
+      "offset": 122287264
+    },
+    {
+      "name": "doc/V9-SD-07-InteriorDistributionSystem-ElectricalWork.pdf",
+      "method": 8,
+      "crc32": 2502584617,
+      "compressed_size": 108303,
+      "size": 112369,
+      "offset": 122347387
+    },
+    {
+      "name": "doc/V9-SD-07-TransferSwitch-ElectricalWork.pdf",
+      "method": 8,
+      "crc32": 484618368,
+      "compressed_size": 147692,
+      "size": 152054,
+      "offset": 122455778
+    },
+    {
+      "name": "doc/V9-SD-08-InteriorDistributionSystem-CircuitBreaker.pdf",
+      "method": 8,
+      "crc32": 765425628,
+      "compressed_size": 906713,
+      "size": 935494,
+      "offset": 122603546
+    },
+    {
+      "name": "doc/V9-SD-08-InteriorDistributionSystem-Retrofit.pdf",
+      "method": 8,
+      "crc32": 1495020166,
+      "compressed_size": 237964,
+      "size": 241350,
+      "offset": 123510347
+    },
+    {
+      "name": "doc/V9-SD-08-InteriorDistributionSystem-Switchboards.pdf",
+      "method": 8,
+      "crc32": 3409400905,
+      "compressed_size": 701145,
+      "size": 717847,
+      "offset": 123748393
+    },
+    {
+      "name": "doc/V9-SD-08-InteriorDistributionSystem-Switches.pdf",
+      "method": 8,
+      "crc32": 560494664,
+      "compressed_size": 160221,
+      "size": 166215,
+      "offset": 124449624
+    },
+    {
+      "name": "doc/V9-SD-08-InteriorDistributionSystem-TripUnit.pdf",
+      "method": 8,
+      "crc32": 379295923,
+      "compressed_size": 530330,
+      "size": 539744,
+      "offset": 124609927
+    },
+    {
+      "name": "doc/V9-SD-08-PublicAddressSystem-Amplifiers.pdf",
+      "method": 8,
+      "crc32": 2879246486,
+      "compressed_size": 105223,
+      "size": 110746,
+      "offset": 125140339
+    },
+    {
+      "name": "doc/V9-SD-08-PublicAddressSystem-PagingUnit.pdf",
+      "method": 8,
+      "crc32": 293372910,
+      "compressed_size": 296738,
+      "size": 303257,
+      "offset": 125245639
+    },
+    {
+      "name": "doc/V9-SD-08-TelevisionSystem-Modulator.pdf",
+      "method": 8,
+      "crc32": 3383110039,
+      "compressed_size": 204206,
+      "size": 212497,
+      "offset": 125542454
+    },
+    {
+      "name": "doc/V9-SD-08-TelevisionSystem-Receiver.pdf",
+      "method": 8,
+      "crc32": 1811830871,
+      "compressed_size": 365233,
+      "size": 377051,
+      "offset": 125746733
+    },
+    {
+      "name": "doc/V9-SD-08-VariableFrequencyDrivers-UsersGuide.pdf",
+      "method": 8,
+      "crc32": 2450792450,
+      "compressed_size": 12710184,
+      "size": 12786854,
+      "offset": 126112038
+    },
+    {
+      "name": "doc/V9-SD-10-InteriorDistributionSystem-ProductData.pdf",
+      "method": 8,
+      "crc32": 163057486,
+      "compressed_size": 134043,
+      "size": 146811,
+      "offset": 138822304
+    },
+    {
+      "name": "doc/V9-SD-10-InteriorDistributionSystem-Transformers.pdf",
+      "method": 8,
+      "crc32": 2771482090,
+      "compressed_size": 159323,
+      "size": 165289,
+      "offset": 138956432
+    },
+    {
+      "name": "doc/V9-SD-10-NursesCallSystem-InstallationManual.pdf",
+      "method": 8,
+      "crc32": 3568684417,
+      "compressed_size": 1045976,
+      "size": 1067288,
+      "offset": 139115841
+    },
+    {
+      "name": "doc/V9-SD-10-TelevisionSystem-Amplifier.pdf",
+      "method": 8,
+      "crc32": 3528462273,
+      "compressed_size": 106508,
+      "size": 110024,
+      "offset": 140161899
+    },
+    {
+      "name": "doc/V9-SD-10-TelevisionSystem-Combiner.pdf",
+      "method": 8,
+      "crc32": 1134071059,
+      "compressed_size": 164546,
+      "size": 168856,
+      "offset": 140268480
+    },
+    {
+      "name": "doc/V9-SD-10-TransferSwitch-Manual.pdf",
+      "method": 8,
+      "crc32": 1729662647,
+      "compressed_size": 791251,
+      "size": 808348,
+      "offset": 140433098
+    },
+    {
+      "name": "doc/V9-SD-10-TransferSwitch-ManualPowerPanel.pdf",
+      "method": 8,
+      "crc32": 3430990942,
+      "compressed_size": 483994,
+      "size": 495459,
+      "offset": 141224417
+    },
+    {
+      "name": "doc/VAV-ProductData.pdf",
+      "method": 8,
+      "crc32": 4161533290,
+      "compressed_size": 915478,
+      "size": 1007070,
+      "offset": 141708489
+    },
+    {
+      "name": "doc/WaterCloset-P9050M-ProductData.pdf",
+      "method": 8,
+      "crc32": 734197090,
+      "compressed_size": 148909,
+      "size": 241891,
+      "offset": 142624020
+    },
+    {
+      "name": "doc/WaterCloset-P9050-ProductData.pdf",
+      "method": 8,
+      "crc32": 3049733721,
+      "compressed_size": 169276,
+      "size": 276745,
+      "offset": 142772997
+    },
+    {
+      "name": "doc/WaterHeater-ProductData.pdf",
+      "method": 8,
+      "crc32": 3977963714,
+      "compressed_size": 39788,
+      "size": 45259,
+      "offset": 142942340
+    },
+    {
+      "name": "doc/WindowWall_Installation Instructions.pdf",
+      "method": 8,
+      "crc32": 792731646,
+      "compressed_size": 448783,
+      "size": 529740,
+      "offset": 142982189
+    },
+    {
+      "name": "doc/WindowWall_ManufacturerInformation.pdf",
+      "method": 8,
+      "crc32": 1017147741,
+      "compressed_size": 177720,
+      "size": 182783,
+      "offset": 143431046
+    },
+    {
+      "name": "doc/WindowWall_Product Data.pdf",
+      "method": 8,
+      "crc32": 3735509593,
+      "compressed_size": 369621,
+      "size": 519996,
+      "offset": 143608838
+    },
+    {
+      "name": "doc/WindowWall_Specifications.pdf",
+      "method": 8,
+      "crc32": 3989380893,
+      "compressed_size": 23592,
+      "size": 31567,
+      "offset": 143978520
+    },
+    {
+      "name": "doc/WindowWall_WindowDetails.pdf",
+      "method": 8,
+      "crc32": 1858035533,
+      "compressed_size": 1469189,
+      "size": 1479304,
+      "offset": 144002175
+    },
+    {
+      "name": "doc/WindowWall_WindowInsertDetail.pdf",
+      "method": 8,
+      "crc32": 1573021097,
+      "compressed_size": 681602,
+      "size": 690272,
+      "offset": 145471426
+    },
+    {
+      "name": "doc/Workstation-D0935M-ProductData.pdf",
+      "method": 8,
+      "crc32": 3949216760,
+      "compressed_size": 167101,
+      "size": 172582,
+      "offset": 146153095
+    },
+    {
+      "name": "doc/Workstation-D0985-ProductData.pdf",
+      "method": 8,
+      "crc32": 2405236933,
+      "compressed_size": 167101,
+      "size": 172582,
+      "offset": 146320264
+    },
+    {
+      "name": "doc/XRay-ProductData.pdf",
+      "method": 8,
+      "crc32": 3325991939,
+      "compressed_size": 69901,
+      "size": 103446,
+      "offset": 146487432
+    }
+  ]
+}

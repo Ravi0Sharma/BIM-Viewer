@@ -1,0 +1,25 @@
+{
+  "checked_date": "2026-10-23",
+  "arc_path": "bim-data/raw/ifc-bench/9ba471a3e38b353a81a1dc9ecb4aa56d2ce0a7fa/projects/dental_clinic/arc.ifc",
+  "arc_sha256": "b90fe57b8aa9329d762a564770e697d4f7357677484e3a78ede4ab6d2163c0c0",
+  "arc_room_matches": [
+    {
+      "guid": "0ClPCUC7jCQRnj1dhupHXo",
+      "name": "2D05",
+      "long_name": "MAIN MECHANICAL ROOM"
+    },
+    {
+      "guid": "0ztdC3L1HAzhbhMHypqc7F",
+      "name": "1E15",
+      "long_name": "CENTRAL MECH. RM."
+    },
+    {
+      "guid": "0ztdC3L1HAzhbhMHypqdl$",
+      "name": "1E15-A",
+      "long_name": "GAS STORAGE"
+    }
+  ],
+  "hvac_path": "bim-data/raw/buildingsmart-dental/7ddf57a201f88a0c213d5322b02ed15e94a60a40/Clinic_HVAC.ifc",
+  "hvac_sha256": "39c88a79f48fbe56da86afb0fb3ebd188f8930df3df7dbfbd9ecaa535aaeab9b",
+  "hvac_name_tag_matches": []
+}
