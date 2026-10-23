@@ -34,6 +34,8 @@ def _referenced_blobs(tables):
     for row in tables.get('workspace_entities', []):
         if row['kind'] == 'attachment' and row['data'].get('kind') == 'uploadedBlob':
             add(row['data']['blobPath'], row['data'].get('sha256'))
+        if row['kind'] == 'visualContext':
+            add(row['data']['blobPath'], row['data']['image']['sha256'])
     for row in tables.get('workspace_generations', []):
         manifest = row['config'].get('manifest') or {}
         if manifest.get('artifactPath'):
@@ -112,7 +114,8 @@ def restore(source, root, database_url=None):
             if hashlib.sha256(archive.read('blobs/' + key)).hexdigest() != checksum:
                 raise ValueError('Backup file checksum mismatch')
         root.mkdir(parents=True, exist_ok=True)
-        database = Database(database_url or f'sqlite:///{root.resolve() / "restored.db"}', root)
+        # Match ordinary startup while keeping the source DATABASE_URL out of restore.
+        database = Database(database_url or f'sqlite:///{store.root / "workspace.db"}', root)
         Base.metadata.create_all(database.engine)
         with database.engine.begin() as connection:
             if any(connection.execute(select(table).limit(1)).first() for table in Base.metadata.sorted_tables):

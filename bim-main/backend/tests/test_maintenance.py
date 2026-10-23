@@ -1,15 +1,19 @@
 import hashlib
 import io
+from pathlib import Path
 import zipfile
 
 import pytest
+from fastapi.testclient import TestClient
 
 from workspace.blobstore import BlobStore
 from workspace.db import Database, Document, Version
 from workspace.maintenance import backup, restore
 
 
-def test_backup_restore_preserves_version_bytes_and_rejects_existing_target(tmp_path):
+@pytest.mark.parametrize('relative_root', [False, True])
+def test_backup_restore_preserves_version_bytes_and_rejects_existing_target(tmp_path, monkeypatch, relative_root):
+    monkeypatch.setenv('WORKSPACE_S3_BUCKET', '')
     db = Database(f'sqlite:///{tmp_path / "source.db"}', tmp_path / 'source')
     db.migrate(seed_demo=True)
     path = db.root / 'blobs' / 'original'
@@ -24,12 +28,32 @@ def test_backup_restore_preserves_version_bytes_and_rejects_existing_target(tmp_
                             sha256=hashlib.sha256(content).hexdigest(), blob_path='blobs/original'))
     archive = tmp_path / 'backup.zip'
     assert backup(db, archive)['files'] == 1
-    restored = restore(archive, tmp_path / 'restored')
+    monkeypatch.chdir(tmp_path)
+    root = Path('restored') if relative_root else tmp_path / 'restored'
+    # Restore must not inherit the source database URL from the server environment.
+    monkeypatch.setenv('DATABASE_URL', str(db.engine.url))
+    restored = restore(archive, root)
     with restored.transaction() as session:
         assert session.get(Version, 'v').revision == 'A'
     assert (restored.root / 'blobs' / 'original').read_bytes() == content
+    restored.engine.dispose()
+    # Ordinary startup receives only the restored storage root, with no DB override.
+    monkeypatch.setenv('PERSIST_DIR', str(root))
+    monkeypatch.setenv('DATABASE_URL', '')
+    monkeypatch.setenv('WORKSPACE_RUN_WORKER', '0')
+    monkeypatch.setenv('WORKSPACE_AI_MODE', 'sources')
+    monkeypatch.setenv('SITE_PASSWORD', '')
+    from workspace.main import create_app
+    with TestClient(create_app()) as client:
+        response = client.get('/api/v1/buildings')
+        assert response.status_code == 200
+        assert [building['id'] for building in response.json()] == ['demo-building']
+        response = client.get('/api/v1/buildings/demo-building/workspace')
+        assert response.status_code == 200
+        assert response.json()['documents'][0]['id'] == 'd'
+        assert BlobStore(client.app.state.database.root).path('blobs/original').read_bytes() == content
     with pytest.raises(ValueError, match='empty'):
-        restore(archive, tmp_path / 'restored')
+        restore(archive, root)
     with pytest.raises(ValueError, match='exists'):
         backup(db, archive)
 
