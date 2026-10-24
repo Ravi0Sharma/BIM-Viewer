@@ -1,16 +1,28 @@
 # Stack, beroenden och ändringspåverkan
 
+## Valt modellobjekt i chatt, D-128
+
+Befintlig kedja: modellklick eller `ModelObjectBrowser` → `ModelViewport`/App `selectObject` → `ChatPanel.selectedObject` → `objectRefForQuestion` → API:s frysta sökscope på modellversion, `indexGenerationId` och objekt-ID. Referensen används när modellversionen ingår i chattens urval; användaren kan ta bort den. Frågeregler kan släppa objektbegränsningen för kompletta antal-/summefrågor. Detta skickar inte hela modellen eller geometrin till chatten. Skärmbild är en separat, uttrycklig visuell kontext. Inga nya beroenden tillkommer. [Kodväg och kontrakt](chat-function-inventory.md#valt-modellobjekt-i-chatten-d-128), [beslut](decisions.md#valt-modellobjekt-som-chattkontext-i-3d-granskningsanteckningen).
+
+## Möjlig modellvåning som chattfilter, D-127
+
+Nuvarande kedjor är separata: `ModelViewport/storeys` håller modellvyns explicita våningsval; `ChatPanel` → API → fryst sökscope → `chat_tools`/`structured_search` hanterar chattens modellfrågor. Chatten kan räkna våningar per fryst modellgeneration och söka med ett `levelId`, men läser inte automatiskt modellvyns valda `levels:`-lista. En framtida koppling behöver skicka vald modellversion + `indexGenerationId` + IFC-vånings-ID som uttryckligt scope. Detta är en möjlig kedja, inte ett runtimeberoende. [Förslag och gränser](chat-function-inventory.md#möjlig-chattkoppling-till-modellvåning-d-127), [beslut](decisions.md#generationsbundet-våningsurval-som-möjlig-chattkontext).
+
+## Mittflikens vyvärd, D-125
+
+`App` → `LazyViewport` → `WorkspaceTabHost` väljer komponent efter `WorkspaceTab.kind`: modell → `ModelViewport`, dokument → `PdfViewport`, jämförelse → `CompareViewport`. PDF-sidmetadata och sparfunktioner används endast i dokument-/jämförelsegrenarna. Chatt, toppfält och byggnadsöversikt ägs separat av `App`; namnändringen tillför inget runtimeberoende eller produktkrav. [Kod och ansvar](frontend.md#mittflikens-vyvard-d-125), [beslut](decisions.md#mittflikens-vyvard).
+
 ## Projektinnehållspanelens namn, D-124
 
 App → `LibraryPanel` visar samma byggnadsunderlag, problem och jobb. UI-namnet **Project content** ändrar inga komponentimporter, dataflöden, lagringsnycklar eller paketberoenden. [Frontendbeskrivning](frontend.md#projektinnehållspanelens-namn-d-124), [beslut](decisions.md#projektinnehållspanelens-namn).
 
 ## Chattkarta, D-123
 
-`ChatPanel` → workspace-API och fryst urval → `workspace.main.stream_message` → sökning/strukturerade IFC-verktyg → direkt evidenssvar eller eventuellt provideranrop. Rapportanalys, modellanalys och ritning-till-modell startas som separata arbetsflöden. `PlanPageEditor` kopplar PDF-sidan till en våning. `LazyViewport` laddar komponentkod; `ModelLoading` laddar modellgeometri. [Aktuell funktionskarta](chat-function-inventory.md) och [förbättringspunkter](../FUNKTIONER_ATT_TANKA_PA.md). Inga runtimeberoenden eller anropsvägar ändras av dokumentationen.
+`ChatPanel` → workspace-API och fryst urval → `workspace.main.stream_message` → sökning/strukturerade IFC-verktyg → direkt evidenssvar eller eventuellt provideranrop. Rapportanalys, modellanalys och ritning-till-modell startas som separata arbetsflöden. `PlanPageEditor` kopplar PDF-sidan till en våning; `CompareViewport` visar två PDF-revisioner och sparar deras inpassning. `LazyViewport` laddar komponentkod; `ModelLoading` laddar modellgeometri. [Aktuell funktionskarta](chat-function-inventory.md) och [förbättringspunkter](../FUNKTIONER_ATT_TANKA_PA.md). Inga runtimeberoenden eller anropsvägar ändras av dokumentationen.
 
 ## Prioriterad modelladdning, D-122
 
-App/ViewportHost → ModelViewport → ModelLoading → LoadWork/meshStream/meshGeometry → xeokit 2.6.114. LoadWork använder browserns postTask/AbortController, med timerfallback; inga nya paket eller backendberoenden. `preFinalize` delar SDK-slutarbetet över vertexbatcher; `_setAABBDirty` behövs efter collidable-byte eftersom denna SDK-version inte invaliderar scenbounds i settern. Kontrollera båda vid SDK-uppgradering. Bildkontext, modellplan och gång läser aktivt urval, inte cache. [Gränser och livscykel](model-switching.md#aktuellt-beteende-d-122), [verifiering](verification.md#d-122--små-laddningspass-och-prioritet-vid-påslag).
+App/WorkspaceTabHost → ModelViewport → ModelLoading → LoadWork/meshStream/meshGeometry → xeokit 2.6.114. LoadWork använder browserns postTask/AbortController, med timerfallback; inga nya paket eller backendberoenden. `preFinalize` delar SDK-slutarbetet över vertexbatcher; `_setAABBDirty` behövs efter collidable-byte eftersom denna SDK-version inte invaliderar scenbounds i settern. Kontrollera båda vid SDK-uppgradering. Bildkontext, modellplan och gång läser aktivt urval, inte cache. [Gränser och livscykel](model-switching.md#aktuellt-beteende-d-122), [verifiering](verification.md#d-122--små-laddningspass-och-prioritet-vid-påslag), samt [kort granskning i reporoten](../GRANSKA_3D_LADDNING.md).
 
 ## Workspace-mappar, D-120
 
@@ -40,7 +52,7 @@ Compose → API/separat worker → gemensam `workspace-data:/data` använder lok
 
 ## Föreslagen visuell chatt, D-111
 
-Planerad kedja: ModelViewport/PdfViewport → App/ViewportHost → fryst bildartefakt i BlobStore → ChatPanel/API:s typade bildkälla → sökning, multimodalt svar eller befintligt modellanalysjobb → historisk källöppning. Requestens bildhash, revision/generation, kamera/filter och sidkoordinater måste följa idempotens, retry och backup tillsammans. Bildkontext skapar inget geometriskt problemankare och utvidgar inte manuellt sökurval.
+Planerad kedja: ModelViewport/PdfViewport → App/WorkspaceTabHost → fryst bildartefakt i BlobStore → ChatPanel/API:s typade bildkälla → sökning, multimodalt svar eller befintligt modellanalysjobb → historisk källöppning. Requestens bildhash, revision/generation, kamera/filter och sidkoordinater måste följa idempotens, retry och backup tillsammans. Bildkontext skapar inget geometriskt problemankare och utvidgar inte manuellt sökurval.
 
 Langfuse var D-111:s föreslagna serverintegration; själva planen lade inte till paket eller tjänstberoenden. D-114/D-115 implementerar nu den avgränsade kopplingen enligt avsnittet ovan. LangGraph behövs inte. [Ursprunglig byggordning och källor](visual-chat-plan.md), [beslut](decisions.md#föreslagen-visuell-chatt-och-utvecklarspårning).
 
@@ -70,7 +82,7 @@ Indexet omfattar alla IFC-produkter, medan viewer och mesh fortsatt använder re
 
 D-110 ändrar endast BuildingOverview-markup/CSS och återanvänder ChevronDown från lucide-react. Native select behåller tangentbordsval och befintligt `levelId` → buildingContent-filter; inga nya beroenden eller kontrakt. [Beteende](frontend.md#byggnadsöversikt-d-079).
 
-Befintligt Workspace → buildingContent → BuildingOverview/LibraryPanel → App:s exakta öppning → befintlig visare. App:s surface och aktiva flik styr active via ViewportHost; dold arbetsyta behåller komponenterna men stoppar modellnavigation. Ingen ny dependency, API-route eller schema. [Verifiering](verification.md#d-079--byggnadsöversikt).
+Befintligt Workspace → buildingContent → BuildingOverview/LibraryPanel → App:s exakta öppning → befintlig visare. App:s surface och aktiva flik styr active via WorkspaceTabHost; dold arbetsyta behåller komponenterna men stoppar modellnavigation. Ingen ny dependency, API-route eller schema. [Verifiering](verification.md#d-079--byggnadsöversikt).
 
 ## Chatt i byggnadsöversikten, D-082
 
@@ -80,7 +92,7 @@ App:s gemensamma `workspace-shell` → samma ChatPanel/breddreglage medan `surfa
 
 [Planen](building-overview-plan.md#teknik-och-bevarat-arbete) återanvänder befintligt Workspace → grupperade metadata/statusrader → App:s exakta PDF-/modellöppning → befintlig viewport. Samma härledning återanvänds i LibraryPanel. Inga nya paket, backendroutes eller schema behövs för första leveransen. Manuella klienttyper kompletteras bara med behövliga redan returnerade versionsfält. Senare sidbunden planritningsklassning och eventuell beständig versions→jobbkoppling kräver eget kontraktsarbete.
 
-App:s översikt/arbetsyta → utökad `active` via LazyViewport/ViewportHost → stoppad input i dold ModelViewport är ett leveransförkrav, delat med [D-077](walk-mode-plan.md#en-ägare-för-input-och-kamera). Aktuell arbetskod för aktiv flik är grund, inte verifiering av översiktsövergången. Översikten hämtar inte extra PDF-original/manifest/geometri och skapar ingen andra WebGL-scen. Befintliga utkast, generationsidentiteter, dirty-grind och atomiskt modellbyte måste bevaras tillsammans. [T19](building-overview-plan.md#föreslagen-verifiering-t19) är inte kört.
+App:s översikt/arbetsyta → utökad `active` via LazyViewport/WorkspaceTabHost → stoppad input i dold ModelViewport är ett leveransförkrav, delat med [D-077](walk-mode-plan.md#en-ägare-för-input-och-kamera). Aktuell arbetskod för aktiv flik är grund, inte verifiering av översiktsövergången. Översikten hämtar inte extra PDF-original/manifest/geometri och skapar ingen andra WebGL-scen. Befintliga utkast, generationsidentiteter, dirty-grind och atomiskt modellbyte måste bevaras tillsammans. [T19](building-overview-plan.md#föreslagen-verifiering-t19) är inte kört.
 
 ## Föreslagna BIM-RAG-beroenden
 
@@ -139,7 +151,7 @@ Xeokit-SDK:s licensvillkor och distribution måste bedömas för den valda insta
 
 ## Gångberoenden, D-080
 
-[Walk mode-planen](walk-mode-plan.md) genomförs med App:s aktivstatus → ViewportHost/ModelViewport → `useWalkNavigation` → kamera. Exakt triangelträff/normal + golvbekräftelse och modellversion/generation/våningsidentitet styr startytan. Samma scen → `planImage` höjdfiltrerade topdown → cache med en bild + world↔karttransform → `WalkMap`/SVG-pil. Planbild och kamera-/snitt-/synlighets-/canvasåterställning verifieras tillsammans med frysta problemplatser. Inga nya paket, routes, scheman eller extra WebGL-visare. Xeokits StoreyViewsPlugin är referens; dess MetaModel-hierarki behövs inte av manifestadaptern. Egen projektion och explicit snapshot undviker lokala SDK-mementots ofullständiga projektionsåterställning. PDF→modell-inpassning och fysisk gångbarhet är senare separata beroenden. Chattens faktiskt laddade revisionsurval ändras inte av gång/karta. [Aktuellt beteende](frontend.md#gångläge-d-080), [prov](verification.md#d-080--gångläge).
+[Walk mode-planen](walk-mode-plan.md) genomförs med App:s aktivstatus → WorkspaceTabHost/ModelViewport → `useWalkNavigation` → kamera. Exakt triangelträff/normal + golvbekräftelse och modellversion/generation/våningsidentitet styr startytan. Samma scen → `planImage` höjdfiltrerade topdown → cache med en bild + world↔karttransform → `WalkMap`/SVG-pil. Planbild och kamera-/snitt-/synlighets-/canvasåterställning verifieras tillsammans med frysta problemplatser. Inga nya paket, routes, scheman eller extra WebGL-visare. Xeokits StoreyViewsPlugin är referens; dess MetaModel-hierarki behövs inte av manifestadaptern. Egen projektion och explicit snapshot undviker lokala SDK-mementots ofullständiga projektionsåterställning. PDF→modell-inpassning och fysisk gångbarhet är senare separata beroenden. Chattens faktiskt laddade revisionsurval ändras inte av gång/karta. [Aktuellt beteende](frontend.md#gångläge-d-080), [prov](verification.md#d-080--gångläge).
 
 ## Backend: separat pinnad runtime
 
@@ -162,7 +174,7 @@ Xeokit-SDK:s licensvillkor och distribution måste bedömas för den valda insta
 
 Backendens PyMuPDF-schema är oroterade fysiska PDF-punkter med origo uppe till vänster. PDF.js sidtransform och serverns `pdfToPage` måste ändras tillsammans. Modellmanifest anger enhet, axlar, koordinater och objekt-ID:n; viewer och konverterare hör ihop.
 
-D-052:s anteckningsöversikt använder befintliga relationer: `Issue.location.modelVersionId/objectId` → laddad modellrevision/`ModelObject` → manifestets våning; revision → ägande modells disciplin. Xeokits projicerade pinpositioner och bubbellistans skärmpositioner ger SVG-ledlinjer. Problemurvalet går via `ViewportHost` till samma informationskort som tidigare. Ändras dessa identiteter, metadata eller viewportmått måste urval och linjer verifieras tillsammans. Ingen ny lagring, API-route eller paketberoende; se [frontend](frontend.md#modell-problem-och-granskning) och [D-052](decisions.md#anteckningsöversikt-i-modellen).
+D-052:s anteckningsöversikt använder befintliga relationer: `Issue.location.modelVersionId/objectId` → laddad modellrevision/`ModelObject` → manifestets våning; revision → ägande modells disciplin. Xeokits projicerade pinpositioner och bubbellistans skärmpositioner ger SVG-ledlinjer. Problemurvalet går via `WorkspaceTabHost` till samma informationskort som tidigare. Ändras dessa identiteter, metadata eller viewportmått måste urval och linjer verifieras tillsammans. Ingen ny lagring, API-route eller paketberoende; se [frontend](frontend.md#modell-problem-och-granskning) och [D-052](decisions.md#anteckningsöversikt-i-modellen).
 
 D-054 kopplar dessutom ledlinjernas synlighet till modellens lagerordning: React-portalen placerar SVG bakom transparent WebGL-canvas men under pins, kort och kontroller. Ändrad canvasbakgrund, alpha eller stacking context kräver gemensam visuell kontroll. Problemkortets gemensamma **Underlag** visar både `sources` med dokument/version/sida och `attachments` med fil- eller versionslänk. De behåller sina egna spar-/öppningsvägar; samlad rubrik innebär ingen schemamigrering. Inga nya paket.
 
@@ -238,7 +250,7 @@ Ingen ny dependency. Browserns befintliga Response/ReadableStream/TextDecoder �
 
 Fryst issue-snapshot → frågans statusfilter → antal/limit → records-svar. Svenska objektord → befintlig lexikal manifeståtkomst. Frysta PDF-block → matchande fysisk sida → lägre rankade kontextblock → samma begränsade källista. Inga nya tabeller eller indexmotorer. Det läsande [original-/API-provet](../bim-data/scripts/verify_chat_real_models.py) använder redan installerade IfcOpenShell/httpx och kräver faktiska datakitets original; syntetiska CI-fixturer är separata. [Bevis](real-buildings-verification.md).
 
-Generationsbunden modellkälla/GUID → `App`/`ViewportHost` ModelViewTarget → renderat objekts bounds → kamerafokus. Den vägen får inte anropa platsval eller konstruera ModelLocation för ett nytt problem. Källöppning utan punkt måste därför provas separat från geometrisk ytträff, både i fixtur och verklig modell.
+Generationsbunden modellkälla/GUID → `App`/`WorkspaceTabHost` ModelViewTarget → renderat objekts bounds → kamerafokus. Den vägen får inte anropa platsval eller konstruera ModelLocation för ett nytt problem. Källöppning utan punkt måste därför provas separat från geometrisk ytträff, både i fixtur och verklig modell.
 
 ## Planritningens sidkoppling, D-084
 

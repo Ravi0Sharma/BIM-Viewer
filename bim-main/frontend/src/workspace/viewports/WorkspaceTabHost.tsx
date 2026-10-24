@@ -30,7 +30,7 @@ async function getPages(versionId: string, signal: AbortSignal): Promise<PdfPage
   return response.json()
 }
 
-export function ViewportHost(props: Props) {
+export function WorkspaceTabHost(props: Props) {
   if (props.tab.kind === 'document') return <DocumentHost {...props} tab={props.tab} />
   if (props.tab.kind === 'compare') return <CompareHost {...props} tab={props.tab} />
   const savedVersions = props.restoreLocation ? [props.restoreLocation.modelVersionId, ...(props.restoreLocation.visibleModelVersionIds ?? [])] : []

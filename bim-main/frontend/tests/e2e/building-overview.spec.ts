@@ -56,9 +56,9 @@ async function openFixture(page: Page) {
     }
     await route.fulfill({ json: responses[path] })
   })
-  await page.route('**/src/workspace/viewports/ViewportHost.tsx*', route => route.fulfill({
+  await page.route('**/src/workspace/viewports/WorkspaceTabHost.tsx*', route => route.fulfill({
     status: 200, contentType: 'application/javascript',
-    body: 'export function ViewportHost(props) { return "Testvisare " + JSON.stringify({tab: props.tab, restoreLocation: props.restoreLocation, active: props.active}); }',
+    body: 'export function WorkspaceTabHost(props) { return "Testvisare " + JSON.stringify({tab: props.tab, restoreLocation: props.restoreLocation, active: props.active}); }',
   }))
   await page.goto('/')
   await expect(page.getByRole('button', { name: 'Byggnadsöversikt', exact: true })).toBeVisible()

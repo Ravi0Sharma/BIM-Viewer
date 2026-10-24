@@ -2,7 +2,11 @@
 
 [Projektinnehållspanelens namn, D-124](frontend.md#projektinnehållspanelens-namn-d-124): den synliga panelrubriken är “Project content”; panelbeteendet och interna komponentnamnet är oförändrade. [Verifiering](verification.md#d-124--projektinnehållspanelens-namn) redovisar typkontroll, enhetstester, bygge och E2E-gräns.
 
+[Mittflikens vyvärd, D-125](frontend.md#mittflikens-vyvard-d-125): `WorkspaceTabHost` väljer modell-, dokument- eller jämförelsevy för aktiv arbetsfliks mittpanel. PDF-sidmetadata hämtas bara för dokument- och jämförelseflikar.
+
 [Funktioner att tänka över](../FUNKTIONER_ATT_TANKA_PA.md): kort lista i repo-roten. [Chattens funktioner i dag](chat-function-inventory.md) visar kodvägar, separata analyser och vad lazy loading laddar.
+
+[Granska 3D-laddningen](../GRANSKA_3D_LADDNING.md): kort rotöversikt över laddningsfiler, D-127:s möjliga våningsfilter i chatten och D-128:s befintliga objektkontext från 3D-vyn. [D-122](model-switching.md#aktuellt-beteende-d-122) äger laddningsdetaljerna.
 
 [Mjukare modellväxling, D-122](model-switching.md#aktuellt-beteende-d-122): små laddningspass, fortsatt bakgrundsjobb med högre prioritet vid påslag och begränsad cache. D-121:s förundersökning bevaras som historik; [faktiska prov](verification.md#d-122--små-laddningspass-och-prioritet-vid-påslag) skiljer syntetiska kontroller från riktiga stora modeller.
 

@@ -10,6 +10,7 @@ Aktiv appkod: `bim-main/frontend/src/main.tsx` och `workspace`, samt `bim-main/b
 - [Dokumentationsindex](docs/README.md)
 - [Körda tester och begränsningar](docs/verification.md)
 - [Kravspårning](docs/traceability.md) och [beslut](docs/decisions.md)
+- [Granska 3D-laddningen](GRANSKA_3D_LADDNING.md)
 - [Implementationsplan](IMPLEMENTATION_PLAN.md) och [krav](req.md)
 
 API-startpunkt är `workspace.main:app`. Äldre databas och original migreras bara med uttryckligt `workspace.legacy_import`; ingen automatisk migration eller extern driftsättning har gjorts. Den äldre appkodens status finns i [raderingsjournalen](docs/repo-audit.md#raderingsjournal-äldre-backend). Representativa kundmodeller, liveAI/S3 och containerdrift kräver fortsatt verifiering. [AGENTS.md](AGENTS.md) beskriver arbetsreglerna.

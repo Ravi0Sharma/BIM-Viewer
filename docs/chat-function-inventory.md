@@ -19,6 +19,10 @@ Hjälpfunktionerna delar upp urvalslogiken: [`chatContext.ts`](../bim-main/front
 
 [`App.tsx`](../bim-main/frontend/src/workspace/App.tsx) kopplar panelerna, tar en bild från den aktiva visaren och öppnar källor på rätt PDF-sida, modellrevision, objekt eller sparad bild. Panelerna har samtidigt egen UI-logik.
 
+## Valt modellobjekt i chatten, D-128
+
+Klick i 3D-modellen eller på ett objekt i [`ModelObjectBrowser`](../bim-main/frontend/src/workspace/viewports/ModelObjectBrowser.tsx) skickar vald modellversion, objekt-ID och `indexGenerationId` via `App` till `ChatPanel`. När modellversionen ingår i chattens filurval läggs referensen till som `objectRef`; användaren kan ta bort den i kontext-raden. `objectRefForQuestion` behåller den för frågor om det valda objektet och släpper den för vissa kompletta antal-/summefrågor. Detta är en exakt referens till indexerat objekt, inte hela 3D-geometrin. [3D-granskningsanteckning](../GRANSKA_3D_LADDNING.md#valt-modellobjekt-som-chattkontext-d-128), [D-075-kontrakt](frontend.md#automatisk-chattkontext-d-075).
+
 ## Vad servern gör med frågan
 
 `workspace.main.stream_message` validerar begäran, fryser underlaget, söker, sparar meddelanden och skickar svarshändelser. Ett återspelat request-ID kan ge det sparade svaret utan ett nytt AI-anrop.
@@ -33,6 +37,10 @@ Hjälpfunktionerna delar upp urvalslogiken: [`chatContext.ts`](../bim-main/front
 | [`observability.py`](../bim-main/backend/workspace/observability.py) | Mäter sökning, verktyg, AI-anrop, källkontroll, tid och token. Langfuse-export är valfri. |
 
 OpenAI-läge betyder inte att varje fråga når språkmodellen. Kända beräkningar, kompletta verktygssvar och problemfrågor kan besvaras direkt. En okänd antalfråga kan stoppas före AI-steget. D-118 föreslår en typad AI-planerare för frågor som dagens regler inte känner igen; det är inte implementerat. Tidigare assistentsvar skickas inte in som fakta eftersom deras källor kan komma från ett annat urval.
+
+## Möjlig chattkoppling till modellvåning, D-127
+
+Chatten kan räkna registrerade IFC-våningar per fryst modellgeneration och `structuredQuery.levelId` kan begränsa objekt inom en modellkälla. Modellvyns valda `levels:`-lista skickas däremot inte automatiskt som chattfilter. En framtida koppling bör föra över den uttryckliga identiteten modellversion + `indexGenerationId` + IFC-vånings-ID per vald våning; namn eller höjd ska inte användas för att gissa en matchning. Detta är en idé för utredning, inte en införd funktion. [Bakgrund och gränser](../GRANSKA_3D_LADDNING.md#våningsidentitet-och-möjlig-chattkoppling-d-127), [beslut](decisions.md#generationsbundet-våningsurval-som-möjlig-chattkontext).
 
 ## Bild från vyn
 
@@ -53,7 +61,7 @@ De här funktionerna startar som egna granskningsjobb; de körs inte för varje 
 
 ## Lazy loading
 
-`LazyViewport.tsx` använder React `lazy` och `Suspense` för att ladda **visarkod** först när visaren behövs. App laddar `ViewportHost` dynamiskt; den modulen tar in modell-, PDF- och jämförelsevisarna. `ModelProposal` laddar också `ModelViewport` först när 3D-förhandsvisningen öppnas. En väntvy visas under kodladdningen. Felgränsen ger lokal återstart och skyddar resten av arbetsytan.
+`LazyViewport.tsx` använder React `lazy` och `Suspense` för att ladda **visarkod** först när visaren behövs. App laddar `WorkspaceTabHost` dynamiskt; den modulen tar in modell-, PDF- och jämförelsevisarna. `ModelProposal` laddar också `ModelViewport` först när 3D-förhandsvisningen öppnas. En väntvy visas under kodladdningen. Felgränsen ger lokal återstart och skyddar resten av arbetsytan.
 
 Det är separat från **modellens data och geometri**: `viewports/modelLoading.ts` hanterar modelljobb, prioritering, staging och cache; `loadWork.ts` delar arbete i små pass och `meshStream.ts` läser objekt stegvis. `ReportAnalysisResults.tsx` laddar också stora analysdetaljer först när de öppnas. Lazy loading är alltså en prestandateknik, inte AI-förståelse.
 
@@ -64,6 +72,7 @@ Det är separat från **modellens data och geometri**: `viewports/modelLoading.t
 - `IssuePanel.tsx` visar och hanterar problem, källor, plats och bilagor.
 - `EvidenceDialog.tsx` öppnar historisk anteckning eller sparad modellkälla.
 - `PlanPageEditor.tsx` kopplar PDF-sidan till en våning.
+- `CompareViewport.tsx` visar två PDF-revisioner ovanpå varandra. Den kan justera transparens, förskjutning, rotation och skala, räkna inpassning från två referenspunkter och spara den mellan revisionerna.
 - `Dialogs.tsx` innehåller modala dialoger ovanpå arbetsytan; chattrutan är `ChatPanel`.
 
 Kvar som plan är mer flexibel AI-frågeplanering enligt D-118, bredare relationssökning och fullständig ritning-till-BIM. De ska inte blandas ihop med dagens begränsade funktioner.

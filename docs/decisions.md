@@ -1,5 +1,33 @@
 # Beslut och öppna vägval
 
+## Valt modellobjekt som chattkontext i 3D-granskningsanteckningen
+
+**D-128 — Dokumentera vägen från valt modellobjekt till chattfrågan.**
+
+- Datum/status: 24 oktober 2026, dokumenterat nuläge; ingen funktion ändrad. Källa: användarens önskemål att beskriva hur användaren kan välja ett objekt och fråga chatten om det.
+- Nuläge/skäl: modellklick och `ModelObjectBrowser` skickar objektets modellversion, objekt-ID och `indexGenerationId` via `App` till `ChatPanel`. Chatten använder `objectRef` när versionen ingår i urvalet; användaren kan ta bort objektet ur kontexten. Detta finns redan enligt D-075 och ska beskrivas som befintligt beteende, inte en framtida funktion.
+- Relationer/beroenden: `ModelViewport`/`ModelObjectBrowser` → `App.selectObject` → `ChatPanel.objectRef`/`objectRefForQuestion` → fryst sökscope. Referensen pekar på indexerat objekt i exakt modellgeneration; den överför inte hela 3D-geometrin. [Beroendekarta](dependencies.md#valt-modellobjekt-i-chatt-d-128), [chattinventering](chat-function-inventory.md#valt-modellobjekt-i-chatten-d-128).
+- Krav/spårning: D-075:s befintliga kontrakt består; inga nya produktkrav, kravstatusar eller verifieringsresultat. Se [spårningen](traceability.md#valt-modellobjekt-i-chatten-d-128) och [3D-granskningsanteckningen](../GRANSKA_3D_LADDNING.md#valt-modellobjekt-som-chattkontext-d-128).
+
+## Generationsbundet våningsurval som möjlig chattkontext
+
+**D-127 — Utred om modellvyns uttryckliga våningsval ska kunna avgränsa chattfrågor.**
+
+- Datum/status: 24 oktober 2026, dokumenterat förslag; inte implementerat och inget scopekontrakt beslutat. Källa: användarens observation att våningsidentiteten och indexgenerationen kan vara intressanta för chatten.
+- Nuläge: `storeys.ts` binder varje valt våningsplan till modellversion, `indexGenerationId` och IFC-vånings-ID. Chatten har generationsfryst modellscope, verktyget `model-levels` för våningsantal och ett strukturerat `levelId`-filter, men modellvyns flervåningslista skickas inte automatiskt till chattens sökfilter.
+- Förslag/skäl: utred ett uttryckligt chattfilter som bevarar hela våningsidentiteten per vald modellrevision. Det kan avgränsa objektsökning och beräkning utan att blanda lika namn/höjder eller återanvända vånings-ID över olika indexgenerationer. Besluta senare om enkel-/flervåningsval och hur användaren aktiverar scopet. Gissa inte koppling efter våningsnamn eller höjd.
+- Relationer/beroenden: möjlig kedja `ModelViewport/storeys` → ChatPanel/API:s frysta scope → `structured_search`/`chat_tools` mot samma modellgeneration. Ingen runtimeväg ändras här; se [beroendekartan](dependencies.md#möjlig-modellvåning-som-chattfilter-d-127) och [nuläges-/förslagskartan](chat-function-inventory.md#möjlig-chattkoppling-till-modellvåning-d-127).
+- Krav/spårning: inga produktkrav, kravstatusar eller verifieringsresultat ändras. Detta är en öppen produktfråga; se [spårningen](traceability.md#möjligt-generationsbundet-våningsfilter-i-chatten-d-127) och [3D-granskningsanteckningen](../GRANSKA_3D_LADDNING.md#våningsidentitet-och-möjlig-chattkoppling-d-127).
+
+## Kort granskningsanteckning för 3D-laddning
+
+**D-126 — Lägg en kort granskning av 3D-laddningen i reporoten.**
+
+- Datum/status: 24 oktober 2026, dokumenterat; ingen kod eller laddningsfunktion ändrad. Källa: användarens önskemål om en kort Markdown-fil högt upp i repot om vad som kan granskas och eventuellt förbättras.
+- Val/skäl: `GRANSKA_3D_LADDNING.md` sammanfattar laddningsfilernas roller och mätstyrda granskningspunkter. Rotplacering gör den lätt att hitta; [D-122](model-switching.md#aktuellt-beteende-d-122) och verifieringsprotokollet behåller detaljer och körbevis.
+- Relationer/beroenden: samma kedja `ModelViewport` → `ModelLoading` → `LoadWork`/mesh-hjälpare → xeokit. Inga runtimeberoenden eller anropsvägar ändras; se [beroenden](dependencies.md#prioriterad-modelladdning-d-122).
+- Krav/spårning: ingen kravstatus eller verifieringsstatus ändras; se [spårningen](traceability.md#små-laddningspass-och-prioriterat-påslag-d-122).
+
 ## Projektinnehållspanelens namn
 
 **D-124 — Använd “Project content” som namn på innehållspanelen.**
@@ -15,8 +43,8 @@
 **D-123 — Dokumentera chattens nuvarande funktioner och skilj dem från förbättringsförslag.**
 
 - Datum/status: 24 oktober 2026, dokumenterat; ingen runtimefunktion ändrad. Källa: användarens önskemål om en kort rotfil med funktioner att tänka över och en kodkarta över chattfunktioner.
-- Val/skäl: lägg korta förbättringsfrågor i [`FUNKTIONER_ATT_TANKA_PA.md`](../FUNKTIONER_ATT_TANKA_PA.md) och en källbelagd inventering i [`chat-function-inventory.md`](chat-function-inventory.md). Skilj vanlig chatt, separata analysjobb och lazy loading; märk D-118-planer som ej implementerade. Dokumentera även att PlanPageEditor kopplar PDF-sidan till en våning.
-- Relationer/beroenden: frontendens ChatPanel/API/urval → backendens frysta sökning och verktygsrouting → eventuellt AI-svar; analysjobb startas separat. LazyViewport laddar kod, medan ModelLoading laddar modellens data. PlanPageEditor kopplar PDF-sidan till en våning. Befintlig AI-, analys- och PDF-funktion ändras inte.
+- Val/skäl: lägg korta förbättringsfrågor i [`FUNKTIONER_ATT_TANKA_PA.md`](../FUNKTIONER_ATT_TANKA_PA.md) och en källbelagd inventering i [`chat-function-inventory.md`](chat-function-inventory.md). Skilj vanlig chatt, separata analysjobb och lazy loading; märk D-118-planer som ej implementerade. Dokumentera också PDF-sidans våningskoppling och jämförelsevyn för användarens genomgång.
+- Relationer/beroenden: frontendens ChatPanel/API/urval → backendens frysta sökning och verktygsrouting → eventuellt AI-svar; analysjobb startas separat. LazyViewport laddar kod, medan ModelLoading laddar modellens data. PlanPageEditor kopplar PDF-sidan till en våning; CompareViewport lägger två PDF-revisioner över varandra och sparar inpassning. Befintlig AI-, analys- och PDF-funktion ändras inte.
 - Krav/spårning: dokumentationskarta utan ny produktfunktion eller höjd kravstatus. Se [spårning](traceability.md#chattkarta-d-123), [beroenden](dependencies.md#chattkarta-d-123) och [projektdokumentation](README.md).
 
 ## Små laddningspass och prioritet vid påslag
@@ -370,7 +398,7 @@ D-001–D-004 beskriver den äldre dokumentappen före D-040. Deras gamla filhä
 - Val och skäl: knappen **Anteckningar** öppnar en rullbar lista med rundade bubblor, numrerade modellpins och böjda röda SVG-linjer. Listan håller anteckningarna läsbara utan överlapp; endast synliga pins och helt synliga bubblor får ledlinjer. Klick öppnar befintligt problemkort.
 - Urval: sparade modellproblem för exakt laddade modellrevisioner. Plan hämtas från ankarets `ModelObject.levelId` och manifestets våning; lika manifesthöjd inom 0,05 m följer visarens befintliga samläsning. Okänt plan ingår i Alla men inte i ett visst plan. Disciplin hämtas från den ägande modellens metadata och status från problemet. Dolda objekt ingår inte. Ingen våning gissas från punktens höjd.
 - Konsekvens: visning och filter hör till den monterade modellvyn och lagras inte beständigt. **Visa alla** rensar också ett kopplat byggnadsplanfilter genom App → ViewportHost → ModelViewport, så ett matchande externt plan inte blockerar återställningen. Alla gäller fortsatt visade modeller; bibliotekets modell-/disciplinurval ändras inte. PDF-kommentarer är fortsatt annotationer; ritningsproblem och Ej placerade finns kvar i biblioteket. Inga nya paket, API- eller datamodellsändringar. Kompletterar D-039/D-047/D-049.
-- Krav och kod: P1–P3, R1.3, R3.2/R3.4, R4.1–R4.3; [modellvy](../bim-main/frontend/src/workspace/viewports/ModelViewport.tsx), [bubblor och linjer](../bim-main/frontend/src/workspace/viewports/ModelNotes.tsx), [viewportkoppling](../bim-main/frontend/src/workspace/viewports/ViewportHost.tsx). T04/T06/T07: [fokuserat browserprov](../bim-main/frontend/tests/e2e/model-notes.spec.ts), godkända körresultat och avgränsningar finns i [protokollet](verification.md#d-052--anteckningsöversikt-22-oktober-2026).
+- Krav och kod: P1–P3, R1.3, R3.2/R3.4, R4.1–R4.3; [modellvy](../bim-main/frontend/src/workspace/viewports/ModelViewport.tsx), [bubblor och linjer](../bim-main/frontend/src/workspace/viewports/ModelNotes.tsx), [viewportkoppling](../bim-main/frontend/src/workspace/viewports/WorkspaceTabHost.tsx). T04/T06/T07: [fokuserat browserprov](../bim-main/frontend/tests/e2e/model-notes.spec.ts), godkända körresultat och avgränsningar finns i [protokollet](verification.md#d-052--anteckningsöversikt-22-oktober-2026).
 - Utseende och lagerordning förfinas av D-054; urval, metadata och beständighet från detta beslut gäller fortsatt.
 
 ## Utvecklingsdata och A/B-underlag
@@ -631,7 +659,7 @@ D-061–D-063 bevarar planeringsbesluten. B0/B1 är därefter implementerade enl
 - Val/skäl: välj startyta med exakt golvträff, föreslagen ögonhöjd 1,65 m och gång i world XZ på fast höjd. En liten egen controller äger input under gång; SDK styr fortsatt orbit/placering. Det ger samma hastighet för rörelseriktningarna och tydligt stopp vid tappat fokus utan privata SDK-ingrepp.
 - UX: befintlig dockstil, touchstyrspak/blickyta, hastighet, ny start och Avsluta. Modellbaserad infällbar plan med positionspil efter tekniskt förprov. Detta följer bildens plan/3D-relation och appens befintliga tema. PDF som karta kräver separat verifierad inpassning; D-017 består. V1 kan gå genom väggar; kollision/golvföljning/trappor är senare arbete.
 - Teknik/beroenden: App:s aktiva flik → ViewportHost → ModelViewport/controller; laddad modellversion/generation/våningsobjekt → säker ortografisk snapshot → cachad karta + SVG-pil. Ingen andra WebGL-visare/geometrikopia, nytt paket, API eller schema föreslås. SDK:s StoreyViewsPlugin kräver metadatahierarki som mesh-JSON-vägen saknar; liten manifestadapter föreslås i stället. Explicit kamera-/projektionskopia och finally-återställning krävs; lokal SDK-memento ensam räcker inte.
-- Kodgrund: [ModelViewport](../bim-main/frontend/src/workspace/viewports/ModelViewport.tsx), [picking](../bim-main/frontend/src/workspace/viewports/picking.ts), [ViewportHost](../bim-main/frontend/src/workspace/viewports/ViewportHost.tsx), [App](../bim-main/frontend/src/workspace/App.tsx), [IFC-konverterare](../bim-main/backend/workspace/model_conversion.py), installerad/låst xeokit 2.6.114 och [officiellt kamera-API](https://xeokit.github.io/xeokit-sdk/typedocs/classes/CameraControl.html). Kod finns för grundnavigation, inte W0–W4:s utökning.
+- Kodgrund: [ModelViewport](../bim-main/frontend/src/workspace/viewports/ModelViewport.tsx), [picking](../bim-main/frontend/src/workspace/viewports/picking.ts), [ViewportHost](../bim-main/frontend/src/workspace/viewports/WorkspaceTabHost.tsx), [App](../bim-main/frontend/src/workspace/App.tsx), [IFC-konverterare](../bim-main/backend/workspace/model_conversion.py), installerad/låst xeokit 2.6.114 och [officiellt kamera-API](https://xeokit.github.io/xeokit-sdk/typedocs/classes/CameraControl.html). Kod finns för grundnavigation, inte W0–W4:s utökning.
 - Review: oberoende källgranskning fann tappad-keyup-risk, fel Q/E-hjälp, reset/scenbyteskonflikt, golvklassificering och brister i SDK:s snapshot-/mementoåterställning. Dessa är acceptansgränser i planen, inte genomförda rättningar.
 - Krav/verifiering: R3.1/R1.3/R3.2/R3.4/R4.3, föreslagen T18/W18-01–08 samt befintliga T06/T07. W0 måste belägga säker snapshot/input/golv innan W3 räknas som genomförbar. Dokumentationskontroll är inte funktionsprov.
 - Ersätter: inget implementerat beslut. Preciserar framtida utökning av D-042/D-047/D-049. Öppet: W0:s verkliga golv-/kart-/touch-/felprov och därefter implementation med slutreview.
@@ -878,3 +906,12 @@ Totalgränsen nedan ersätts av D-106. Täckningskvittot och äldre körningars 
 - Avbrott/fel: progress sparas under lease-kontroll. Fel eller avbrott stoppar nya delar och publicering; redan pågående externa anrop kan avslutas senare. Återförsök granskar samma frysta urval från början, utan sparade delresultat. Detta håller samma atomiska jobbkontrakt.
 - Konsekvens/beroenden: worker → intelligence/standardbibliotekets ThreadPoolExecutor → report_coverage → Job.result → ReportAnalysisResults. Arbetsyta/jobblista skickar bara kvittots sammanfattning; fulla textdetaljer hämtas först vid öppning via befintligt jobb-GET, så långa historiska rapporter inte skickas vid varje pollning. Inga nya paket, tabeller eller endpoints. Fler anrop ökar kostnad och total tid för stora rapporter; högst tre parallella anrop per jobb. Modellval/config ändras inte.
 - Gränser: all indexerad text är inte allt originalinnehåll. Delarna jämförs inte i ett separat helrapportsteg. Extraktionsluckor och fyndgränser kvarstår synligt. Ersätter D-103:s avsiktliga totalgräns; bevarar dess kvitto och äldre jobb. [Kontrakt](data-and-api.md#hela-rapporter-i-delar-d-106), R2.4/R2.5/P3/T13 i [spårningen](traceability.md#rapportanalysens-täckning-d-103).
+
+## Mittflikens vyvärd
+
+**D-125 — Byt `ViewportHost` till `WorkspaceTabHost`.**
+
+- Datum/status: 24 oktober 2026, implementerat. Källa: användarens fråga efter att ha sett 3D-mittfliken och PDF-delarna i samma hostfil; uttrycklig begäran om namnbyte.
+- Val/skäl: namnet anger att komponenten väljer innehåll för arbetsytans aktiva mittflik. Den förgrenar på `WorkspaceTab.kind`: modell, dokument eller jämförelse. `getPages` och PDF-sparfunktionerna hör bara till dokument-/jämförelsegrenarna. Chatten, toppfältet och byggnadsöversikten hanteras utanför den.
+- Konsekvens/beroenden: endast komponent-/filnamn, App:s lazy-laddare, E2E-mockvägar och aktuella dokumentreferenser ändras. Inga nya krav, beteenden, API:er, paket eller datakontrakt. Historiska beslut kan behålla dåtidens namn; länkar pekar på nuvarande fil.
+- Krav/verifiering: terminologiändring utan kravstatusändring. Kod- och dokumentationssökning visade nya import-/mockvägar och inga gamla aktiva kodreferenser. `npm run typecheck` passerade; tester och bygge kördes inte. `git diff --check` flaggade befintligt blanksteg i en separat, redan ändrad rotfil; den lämnades orörd.

@@ -20,7 +20,7 @@ Starta om backend efter koduppdateringen och ladda om klienten. Denna leverans �
 - Identisk request återspelar tidigare svar utan nytt AI-anrop. Retry behåller bildreferensen; nya sökningar för avbildade modeller använder samma generation. Äldre textmeddelanden stöds.
 - `maintenance._referenced_blobs` inkluderar capturebilder i hashkontrollerad backup/restore. Historik/listor innehåller referenser och metadata, inte base64-bilder.
 
-Kodkedja: `visualContext.ts` och visarna → App/ViewportHost → ChatPanel/api → schemas/visual_context/main → generationsbunden search → multimodalt provideranrop → sparade meddelanden/källöppning. Befintliga BlobStore/Entity används; ingen ny databastabell.
+Kodkedja: `visualContext.ts` och visarna → App/WorkspaceTabHost → ChatPanel/api → schemas/visual_context/main → generationsbunden search → multimodalt provideranrop → sparade meddelanden/källöppning. Befintliga BlobStore/Entity används; ingen ny databastabell.
 
 ## Verktyg och omfattning
 

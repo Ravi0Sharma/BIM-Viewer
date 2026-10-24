@@ -29,8 +29,8 @@ test('modellanalys väljer IFC, visar täckning och öppnar exakt fyndkälla', a
     if (!(path in responses)) { errors.push(`Unexpected API: ${path}`); await route.abort(); return }
     await route.fulfill({ json: responses[path] })
   })
-  await page.route('**/src/workspace/viewports/ViewportHost.tsx*', route => route.fulfill({ contentType: 'application/javascript',
-    body: 'export function ViewportHost(props) { return "Testvisare " + JSON.stringify({ restoreLocation: props.restoreLocation }); }' }))
+  await page.route('**/src/workspace/viewports/WorkspaceTabHost.tsx*', route => route.fulfill({ contentType: 'application/javascript',
+    body: 'export function WorkspaceTabHost(props) { return "Testvisare " + JSON.stringify({ restoreLocation: props.restoreLocation }); }' }))
   await page.goto('/')
   await page.getByRole('button', { name: 'Granska underlag', exact: true }).click()
   const dialog = page.getByRole('dialog')

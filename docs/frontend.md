@@ -1,5 +1,9 @@
 # Frontend: BIM-arbetsytan
 
+## Mittflikens vyvärd, D-125
+
+`WorkspaceTabHost` är arbetsytans mittfliks växel: den skickar modellfliken till `ModelViewport`, dokumentfliken till `PdfViewport` och jämförelsefliken till `CompareViewport`. Den visar inte hela startsidan och hanterar inte chattpanelen. `getPages` och PDF-annotationer/kalibrering/mått hör endast till dokumentgrenen; jämförelsegrenen hämtar sidmetadata för båda PDF-revisionerna. Modellfliken går inte genom PDF-kod. [Kod](../bim-main/frontend/src/workspace/viewports/WorkspaceTabHost.tsx), [kravspårning](traceability.md#mittflikens-vyvard-d-125).
+
 ## Projektinnehållspanelens namn, D-124
 
 Panelen visas i gränssnittet som **Project content**. Koden behåller namnet `LibraryPanel`; panelen innehåller Underlag, Problem och Jobb. Appens öppna-/stängkontroller och tillgängliga regionnamn följer den nya benämningen. Detta ändrar ingen panel- eller filhantering. [Beslut](decisions.md#projektinnehållspanelens-namn), [spårning](traceability.md#projektinnehållspanelens-namn-d-124).
@@ -50,7 +54,7 @@ D-101 genomför [D-099:s bedömning](viewer-usability-review.md). Den äldre rap
 
 [ModelObjectBrowser](../bim-main/frontend/src/workspace/viewports/ModelObjectBrowser.tsx) söker alla laddade objekt på namn, typ och GUID, visar träffantal och 100 resultat per sida. Alla tillgängliga egenskapsgrupper kan öppnas. **Isolera objekt** döljer andra objekt; Visa dolda objekt eller Visa hela modellen återställer. Detta garanterar inte att importen innehåller varje IFC-egenskap.
 
-Relationer: App/LibraryPanel → explicit modellurval → ViewportHost → ModelViewport/storeys; ModelViewport → planImage/WalkMap → ytvalidering/gång; ModelViewport → ModelObjectBrowser/ModelNotes. Inga nya paket eller tabeller. Nuvarande kod är implementerad; acceptans och faktisk körstatus finns separat i [verifieringen](verification.md). [Kravspårning](traceability.md#modellnavigation-och-våningsurval-d-101).
+Relationer: App/LibraryPanel → explicit modellurval → WorkspaceTabHost → ModelViewport/storeys; ModelViewport → planImage/WalkMap → ytvalidering/gång; ModelViewport → ModelObjectBrowser/ModelNotes. Inga nya paket eller tabeller. Nuvarande kod är implementerad; acceptans och faktisk körstatus finns separat i [verifieringen](verification.md). [Kravspårning](traceability.md#modellnavigation-och-våningsurval-d-101).
 
 ## Toppfältets vyval, D-095
 
@@ -91,7 +95,7 @@ Arbetsytan använder API:t `/api/v1`. Byggnad, dokumentrevisioner, problem, bila
 | [IssuePanel.tsx](../bim-main/frontend/src/workspace/components/IssuePanel.tsx) | Informationskort, bilagor, versionsbundna källor och problemformulär. Sparning fångar ett utkast och bevarar senare ändringar. |
 | [Dialogs.tsx](../bim-main/frontend/src/workspace/components/Dialogs.tsx) | Uppladdning av PDF/IFC och nya PDF-revisioner, analysjobb och granskning av rapport-/modellförslag. Native `dialog` ger modalt fokus och Escape. |
 | [ModelProposal.tsx](../bim-main/frontend/src/workspace/components/ModelProposal.tsx) | Schematisk plan, verklig 3D-förhandsvisning, korrigering av väggsegment och våningshöjd före godkännande. |
-| [ViewportHost.tsx](../bim-main/frontend/src/workspace/viewports/ViewportHost.tsx) | Kopplar serverdata och sparfunktioner till visarna. Hämtar sidmetadata, annotationer, kalibrering, mått och revisionsinpassning. |
+| [WorkspaceTabHost.tsx](../bim-main/frontend/src/workspace/viewports/WorkspaceTabHost.tsx) | Väljer mittflikens modell-, dokument- eller jämförelsevy. Dokument-/jämförelsegrenarna kopplar PDF-metadata och sparfunktioner till visarna. |
 
 State ligger i små React-komponenter med props och callbacks. Den tidigare föreslagna `WorkspaceProvider`/reducer behövdes inte för denna implementation. Ingen router eller extern stateplattform har tillkommit. Öppna flikar hålls monterade men döljs när de är inaktiva, så PDF-zoom, kamera och verktygstillstånd kan bevaras.
 
@@ -139,7 +143,7 @@ D-059, med D-075:s kompakta kontextrad, visar dokument-/modellnamn och exakta re
 
 Första textinmatningen fryser utkastets revisionslista. Flikbyte, nya uppladdningar och uppdatering ändrar då inte frågans urval; ett uttryckligt val i väljaren får ändra det. Även ett nytt klick på **Aktuell flik** uppdaterar ett fryst utkast till aktuell vy. Vid skickning fångas versioner och valt problem före asynkron samtalsskapning. Tomt skrivfält följer åter valt läge. Ny konversation återställer automatiskt läge.
 
-Modellvisaren rapporterar faktiskt inlästa revisioner efter atomiskt lyckad modelländring genom `onLoadedVersionsChange` → `ViewportHost` → `App`. Misslyckad hämtning behåller både föregående fungerande modell och dess kontextbrickor. Byggnadsbyte, återstart och grafikförlust rensar inläst urval; en callback från föregående byggnad får inte skriva in gamla revisioner.
+Modellvisaren rapporterar faktiskt inlästa revisioner efter atomiskt lyckad modelländring genom `onLoadedVersionsChange` → `WorkspaceTabHost` → `App`. Misslyckad hämtning behåller både föregående fungerande modell och dess kontextbrickor. Byggnadsbyte, återstart och grafikförlust rensar inläst urval; en callback från föregående byggnad får inte skriva in gamla revisioner.
 
 × lämnar återstående brickor som eget urval; borttagning av sista brickan ger enligt D-076 ett tomt eget urval. Det breddas aldrig och blockerar skickning om ingen problemkontext finns. Sökningen avgränsas av urvalet; det är inte enbart prioritering inom en bredare sökning.
 
@@ -195,7 +199,7 @@ Användarens tillägg den 22 oktober 2026 har prioritet **Hög**: visa modellen 
 
 D-107 ersätter frågedialogen med en kompakt panel i modellens övre vänstra hörn: **Välj startplats** och **Klicka på ett golv i modellen.** Systemtypsnitt, 14 px rubrik och diskret höjdmetadata ger tydligare hierarki. Modellen har hårkors under platsval. Efter giltig ytträff visas objektets namn, golvbekräftelsen och **Starta här**; knappen förblir inaktiv tills eventuell bekräftelse är gjord. Ogiltiga träffar visar egen status med tydlig färg. Giltigt planklick använder samma valda-yta-panel utan extra varningsliknande meddelande. Stängknapp med namnet Avbryt och Escape använder befintlig kameraåterställning. Panelen har begränsad bredd/höjd och egen rullning i liten viewport. [Dalux-underlag och avgränsning](viewer-usability-review.md#startplatspanel-d-107), [körstatus](verification.md#d-107--startplatspanel).
 
-[useWalkNavigation](../bim-main/frontend/src/workspace/viewports/useWalkNavigation.ts) äger WASD, pilar och blickdrag medan SDK:s kamerakontroll är av. Rörelsen sker i meter i world XZ med normaliserad diagonal, 0,7/1,4 m/s och tak för lång frame. Höjden följer synligt golv och trappsteg enligt [D-094](#trappor-och-golvföljning-d-094). SDK-tangenter/modifierare släpps genom publika keyup-event före överlämning. Fokusförlust, dold sida/flik, window blur, fullskärmsbyte och pointeravbrott stoppar input. App:s aktivstatus når ViewportHost/ModelViewport även när en flik ligger kvar monterad. Blickdrag har pointer-ID och rörelsehistorik; drag tillbaka till start eller multipek blir ingen problemplats.
+[useWalkNavigation](../bim-main/frontend/src/workspace/viewports/useWalkNavigation.ts) äger WASD, pilar och blickdrag medan SDK:s kamerakontroll är av. Rörelsen sker i meter i world XZ med normaliserad diagonal, 0,7/1,4 m/s och tak för lång frame. Höjden följer synligt golv och trappsteg enligt [D-094](#trappor-och-golvföljning-d-094). SDK-tangenter/modifierare släpps genom publika keyup-event före överlämning. Fokusförlust, dold sida/flik, window blur, fullskärmsbyte och pointeravbrott stoppar input. App:s aktivstatus når WorkspaceTabHost/ModelViewport även när en flik ligger kvar monterad. Blickdrag har pointer-ID och rörelsehistorik; drag tillbaka till start eller multipek blir ingen problemplats.
 
 [WalkControls](../bim-main/frontend/src/workspace/viewports/WalkControls.tsx) ger gångdocka med Plan, hastighet, Ny startplats och Avsluta. Touch har styrspak och separat canvasdrag för blick, med 44 px knappmål. **Avsluta/Escape** återställer ursprunglig kamera/projektion; Ny startplats → Escape återgår till föregående gångposition med input stoppad. Översikt, objektfokus och käll-/problemkamera lämnar gångläget före sitt kameramål. Lyckat scenbyte/generation och grafikförlust avslutar; misslyckad staging bevarar tidigare scen/position och stoppar rörelsen. Våningsbyte kräver ny placering. Ett befintligt placeringssnitt pausas under gång och återaktiveras vid återgång, så gångvyn inte blir en låg avskärning av väggarna.
 

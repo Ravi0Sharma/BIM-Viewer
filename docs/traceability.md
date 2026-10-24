@@ -1,22 +1,34 @@
 # Kravspårbarhet
 
+## Valt modellobjekt i chatten, D-128
+
+Användarens önskemål om att välja ett modellobjekt och fråga om det → dokumentation av befintlig D-075-kedja: `ModelViewport`/`ModelObjectBrowser` → `App` → `ChatPanel.objectRef` → exakt modellversion/generation/objekt i fryst sökscope. Användaren kan ta bort objektkontexten; vissa kompletta antal-/summefrågor släpper objektbegränsningen. Ingen ny funktion, kravstatus eller verifieringsstatus tillkommer. [3D-granskningsanteckning](../GRANSKA_3D_LADDNING.md#valt-modellobjekt-som-chattkontext-d-128), [inventering](chat-function-inventory.md#valt-modellobjekt-i-chatten-d-128), [D-075](frontend.md#automatisk-chattkontext-d-075), [beslut](decisions.md#valt-modellobjekt-som-chattkontext-i-3d-granskningsanteckningen).
+
+## Möjligt generationsbundet våningsfilter i chatten, D-127
+
+Användarens idé om att återanvända modellvyns våningsidentitet i chatten → dokumenterat förslag i [3D-granskningsanteckningen](../GRANSKA_3D_LADDNING.md#våningsidentitet-och-möjlig-chattkoppling-d-127), [chattinventeringen](chat-function-inventory.md#möjlig-chattkoppling-till-modellvåning-d-127) och [öppna produktfrågor](../FUNKTIONER_ATT_TANKA_PA.md). Nuläget skiljer mellan `storeys.ts`: modellversion + `indexGenerationId` + IFC-vånings-ID, och chattens frysta modellscope samt befintliga våningsverktyg/filter. Modellvyns flervåningsurval kopplas inte automatiskt till chatten. Ingen implementation, nytt krav, kravstatus eller verifieringsstatus tillkommer; scopeformat och UI-val återstår att utreda. [Beslut](decisions.md#generationsbundet-våningsurval-som-möjlig-chattkontext), [beroenden](dependencies.md#möjlig-modellvåning-som-chattfilter-d-127).
+
+## Mittflikens vyvärdsnamn, D-125
+
+Användarens begäran om tydligare namn efter genomgång av 3D-mittfliken → `App` laddar `WorkspaceTabHost`, som väljer `ModelViewport`, `PdfViewport` eller `CompareViewport` efter aktiv fliktyp. Beteende, API och produktkrav ändras inte. PDF-sidmetadata hämtas bara för dokument-/jämförelseflikar; chatten och hela appskalet är separata. Komponent, E2E-mockvägar och aktuella dokumentreferenser uppdaterades. Ingen kravstatus ändras. `npm run typecheck` passerade; tester och bygge kördes inte. [Beslut](decisions.md#mittflikens-vyvard), [frontend](frontend.md#mittflikens-vyvard-d-125).
+
 ## Projektinnehållspanelens namn, D-124
 
 Terminologiändring, inget nytt produktkrav: `LibraryPanel` visas som **Project content** och behåller flikarna Underlag, Problem och Jobb. Uppdaterade regionselektorer i `workspace.spec.ts`, `viewport.spec.ts`, `chat-context.spec.ts` och `error-boundary.spec.ts` följer det tillgängliga namnet. [Beslut](decisions.md#projektinnehållspanelens-namn), [verifiering](verification.md#d-124--projektinnehållspanelens-namn).
 
 ## Chattkarta, D-123
 
-Användarens önskemål om en kort rotfil och en aktuell funktionsöversikt → [öppna frågor](../FUNKTIONER_ATT_TANKA_PA.md) och [chattinventering](chat-function-inventory.md). Kartan binder ChatPanel/API/urval till backendens sökning och verktyg samt skiljer separata analysjobb och kod-/modell-laddning. Den anger också att PlanPageEditor kopplar PDF-sidan till en våning. D-118:s AI-planerare och full ritning-till-BIM förblir förslag. Ingen kod, kravstatus eller verifieringsstatus ändras; det här är dokumentation av nuläget.
+Användarens önskemål om en kort rotfil och en aktuell funktionsöversikt → [öppna frågor](../FUNKTIONER_ATT_TANKA_PA.md) och [chattinventering](chat-function-inventory.md). Kartan binder ChatPanel/API/urval till backendens sökning och verktyg samt skiljer separata analysjobb och kod-/modell-laddning. Den anger också PDF-sidans våningskoppling och jämförelsevyns revisionsinpassning. D-118:s AI-planerare och full ritning-till-BIM förblir förslag. Ingen kod, kravstatus eller verifieringsstatus ändras; det här är dokumentation av nuläget.
 
 ## Små laddningspass och prioriterat påslag, D-122
 
-Användarens genomförandebegäran efter D-121 → [ModelLoading](../bim-main/frontend/src/workspace/viewports/modelLoading.ts)/[LoadWork](../bim-main/frontend/src/workspace/viewports/loadWork.ts), meshStream/meshGeometry samt ModelViewport. R1.2/R1.3/R3.1/R3.2/R3.4/P1–P3 och T05/T06/T07/T18 får stöd för små klientpass, prioritetshöjning utan ny hämtning, generationsbunden återanvändning och begränsad cache. Aktivt urval styr fortsatt exakt geometri, kamera/snitts bounds, våningar, anteckningar och bildkontext; cache breddar inget underlag.
+Användarens genomförandebegäran efter D-121 → [ModelLoading](../bim-main/frontend/src/workspace/viewports/modelLoading.ts)/[LoadWork](../bim-main/frontend/src/workspace/viewports/loadWork.ts), meshStream/meshGeometry samt ModelViewport. R1.2/R1.3/R3.1/R3.2/R3.4/P1–P3 och T05/T06/T07/T18 får stöd för små klientpass, prioritetshöjning utan ny hämtning, generationsbunden återanvändning och begränsad cache. Aktivt urval styr fortsatt exakt geometri, kamera/snitts bounds, våningar, anteckningar och bildkontext; cache breddar inget underlag. [Kort granskningsanteckning](../GRANSKA_3D_LADDNING.md) pekar ut mätfrågor; den ändrar inte krav- eller verifieringsstatus.
 
 loadWork.test/meshGeometry.test/meshStream.test provar schemaläggning, fallback, avbrott och precision. model-priority.spec/viewer-loading.spec provar återval under strömning, synligt urval, bounds/bildkontext, cachelivstid, generationsbyte och grafikåterstart. viewer-usability.spec/walk-mode.spec provar kamera, filter, snitt och gång. [Funktion och gränser](model-switching.md#aktuellt-beteende-d-122), [faktiska körresultat](verification.md#d-122--små-laddningspass-och-prioritet-vid-påslag). Ingen höjd status för backendkonvertering, PDF-laddning, mobil, XKT-prestanda eller generell 60 FPS-garanti.
 
 ## Mjukare VS-växling, D-121
 
-Användarens önskemål om lugn bakgrundsladdning → [utredning och föreslagen cache/schemaläggning](model-switching.md) → App/ViewportHost/ModelViewport/meshStream/meshGeometry. R1.2/R1.3/R3.1/R3.2/R3.4/P1–P3 och T05/T06/T07/T18 berörs av responstid och bevarande av aktivt urval, kamera, snitt och exakta ankare. Ingen appändring eller höjd kravstatus. Syntetisk omladdning och direkt SDK-återanvändning samt befintligt laddningsprov är verifierade; verklig VS med cache, minnesbudget och filter-/bildkontextregression återstår. [Beslut](decisions.md#förundersökning-av-mjukare-vs-växling), [faktiska prov](verification.md#d-121--mjukare-vs-växling).
+Användarens önskemål om lugn bakgrundsladdning → [utredning och föreslagen cache/schemaläggning](model-switching.md) → App/WorkspaceTabHost/ModelViewport/meshStream/meshGeometry. R1.2/R1.3/R3.1/R3.2/R3.4/P1–P3 och T05/T06/T07/T18 berörs av responstid och bevarande av aktivt urval, kamera, snitt och exakta ankare. Ingen appändring eller höjd kravstatus. Syntetisk omladdning och direkt SDK-återanvändning samt befintligt laddningsprov är verifierade; verklig VS med cache, minnesbudget och filter-/bildkontextregression återstår. [Beslut](decisions.md#förundersökning-av-mjukare-vs-växling), [faktiska prov](verification.md#d-121--mjukare-vs-växling).
 
 ## Workspace-mappar, D-120
 
@@ -94,7 +106,7 @@ P1–P3/T19: användarens bild och begäran den 23 oktober 2026 preciserar W2:s 
 
 ## Föreslagen viewerförenkling, D-099
 
-Historisk bedömning, ersatt för aktuellt runtimebeteende av D-101 nedan. R1.2/R1.3/R3.1/R3.4/P1–P3: [viewerbedömningen](viewer-usability-review.md) kopplade användarens fråga om dubbla våningsval till dåvarande App/LibraryPanel/ViewportHost/ModelViewport och en föreslagen byggordning. Ingen kravstatus höjdes av granskningen. [Ursprungligt beslut](decisions.md#föreslagen-förenkling-av-modellnavigation).
+Historisk bedömning, ersatt för aktuellt runtimebeteende av D-101 nedan. R1.2/R1.3/R3.1/R3.4/P1–P3: [viewerbedömningen](viewer-usability-review.md) kopplade användarens fråga om dubbla våningsval till dåvarande App/LibraryPanel/WorkspaceTabHost/ModelViewport och en föreslagen byggordning. Ingen kravstatus höjdes av granskningen. [Ursprungligt beslut](decisions.md#föreslagen-förenkling-av-modellnavigation).
 
 ## Modellnavigation och våningsurval, D-101
 
@@ -325,7 +337,7 @@ R3.1:s [walk mode-plan](walk-mode-plan.md) genomförs enligt [aktuellt frontendb
 
 **T18 har körda delprov, inte fullständigt godkännande av alla kombinationer.** [W18-01–08](walk-mode-plan.md#föreslagen-verifiering-t18) är ursprunglig acceptanskatalog. [walk.test.ts](../bim-main/frontend/src/workspace/tests/viewports/walk.test.ts), [walk-mode.spec.ts](../bim-main/frontend/tests/e2e/walk-mode.spec.ts) och [protokollet](verification.md#d-080--gångläge) redovisar faktiskt provad rörelse, golvvalidator, tappad keyup, flikpaus, exit/källkamera, två fingrar, låg layout och snapshotåterställning efter internt fel. Verklig modellkontroll skiljs från syntetiska regressioner; full fysisk gångbarhet och prestandagarantier ingår inte.
 
-Kodrelationer: W2:s App → aktivstatus via ViewportHost → W3:s ModelViewport/controller; W3:s exakt ytträff och laddade version/generation/våning → startyta/planbild. Inga nya paket, API-/databaskontrakt. PDF→modell-inpassning, kollision, trappor och golvfysik ingår inte. Oberoende reviewer har granskat både plan och kod; runtimebevis finns separat i protokollet.
+Kodrelationer: W2:s App → aktivstatus via WorkspaceTabHost → W3:s ModelViewport/controller; W3:s exakt ytträff och laddade version/generation/våning → startyta/planbild. Inga nya paket, API-/databaskontrakt. PDF→modell-inpassning, kollision, trappor och golvfysik ingår inte. Oberoende reviewer har granskat både plan och kod; runtimebevis finns separat i protokollet.
 
 ## Föreslagen byggnadsöversikt och T19, D-078
 
@@ -369,7 +381,7 @@ RAG1/R2.1–R2.3/T02/T11/T17: 29 aktuella IFC-modeller har strukturerat produkti
 
 ## Automatisk fyndplacering, D-100
 
-P1/R3.2/R3.4/R4.1/R6.1: geometriska IFC-fynd får mätpunkt, objekt-ID och fryst generation via `analysis_placement`, modelljobb och accept. App öppnar problemet direkt; ViewportHost, bibliotek och kort använder samma plats. Äldre accepterade fynd får läsberäknad `analysisLocation`, manuell ändring vinner. Textförslag utan säker geometri förblir oplacerade. Backendprov: koordinater, generation efter omindexering, accept/retry, äldre null-plats, avplacering och otillräckligt underlag. Browserprov: nya/äldre fynd, synlig röd markör och exakt generation. [Körresultat](verification.md#d-100--automatisk-fyndplacering).
+P1/R3.2/R3.4/R4.1/R6.1: geometriska IFC-fynd får mätpunkt, objekt-ID och fryst generation via `analysis_placement`, modelljobb och accept. App öppnar problemet direkt; WorkspaceTabHost, bibliotek och kort använder samma plats. Äldre accepterade fynd får läsberäknad `analysisLocation`, manuell ändring vinner. Textförslag utan säker geometri förblir oplacerade. Backendprov: koordinater, generation efter omindexering, accept/retry, äldre null-plats, avplacering och otillräckligt underlag. Browserprov: nya/äldre fynd, synlig röd markör och exakt generation. [Körresultat](verification.md#d-100--automatisk-fyndplacering).
 
 
 ## Rapportanalysens täckning, D-103

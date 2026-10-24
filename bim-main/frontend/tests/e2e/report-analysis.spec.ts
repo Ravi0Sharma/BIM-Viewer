@@ -42,8 +42,8 @@ test('äldre rapportgranskning visar sparad begränsad täckning och öppnar rä
     if (!(path in responses)) { errors.push(`Unexpected API: ${path}`); await route.abort(); return }
     await route.fulfill({ json: responses[path] })
   })
-  await page.route('**/src/workspace/viewports/ViewportHost.tsx*', route => route.fulfill({ contentType: 'application/javascript',
-    body: 'export function ViewportHost(props) { return "Testvisare " + JSON.stringify(props.tab); }' }))
+  await page.route('**/src/workspace/viewports/WorkspaceTabHost.tsx*', route => route.fulfill({ contentType: 'application/javascript',
+    body: 'export function WorkspaceTabHost(props) { return "Testvisare " + JSON.stringify(props.tab); }' }))
   await page.goto('/')
   await page.getByRole('button', { name: 'Granska underlag', exact: true }).click()
   const dialog = page.getByRole('dialog')
@@ -124,7 +124,7 @@ test('lång rapport visar delstatus, fel utan helhetsresultat och full täckning
     if (!(path in responses)) { errors.push(`Unexpected API: ${path}`); await route.abort(); return }
     await route.fulfill({ json: responses[path] })
   })
-  await page.route('**/src/workspace/viewports/ViewportHost.tsx*', route => route.fulfill({ contentType: 'application/javascript', body: 'export function ViewportHost() { return "Testvisare"; }' }))
+  await page.route('**/src/workspace/viewports/WorkspaceTabHost.tsx*', route => route.fulfill({ contentType: 'application/javascript', body: 'export function WorkspaceTabHost() { return "Testvisare"; }' }))
   await page.goto('/')
   await page.getByRole('button', { name: 'Granska underlag', exact: true }).click()
   const dialog = page.getByRole('dialog'); const results = dialog.getByRole('region', { name: 'Resultat från rapportanalys' })

@@ -8,9 +8,9 @@ test('ett visarfel och lokal återstart bevarar chatt, bibliotek och problemutka
   await request.post(`/api/v1/buildings/${building.id}/demo-seed`)
   await page.addInitScript(id => localStorage.setItem('bim.buildingId', id), building.id)
   // Fault only the viewer module; the real workspace and its draft handling run unchanged.
-  await page.route('**/src/workspace/viewports/ViewportHost.tsx*', route => route.fulfill({
+  await page.route('**/src/workspace/viewports/WorkspaceTabHost.tsx*', route => route.fulfill({
     status: 200, contentType: 'application/javascript',
-    body: 'export function ViewportHost() { if (!window.__viewerRecovered) throw new Error("Avsiktligt renderfel i test"); return "Visaren återställd"; }',
+    body: 'export function WorkspaceTabHost() { if (!window.__viewerRecovered) throw new Error("Avsiktligt renderfel i test"); return "Visaren återställd"; }',
   }))
   await page.goto('/')
   await expect(page.getByText('Vyn kunde inte öppnas.', { exact: true })).toBeVisible()
