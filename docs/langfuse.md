@@ -28,7 +28,7 @@ Från backendkatalogen:
 .venv/bin/python -m workspace.observability check
 ```
 
-Starta om API och eventuell separat worker. Skicka en chattfråga och öppna `workspace-chat` i Langfuse. Sources-läget ger också spårning, utan LLM-token. Dockerbilden inkluderar SDK:t och Compose skickar konfiguration till API/worker; bygg om bilden efter kodändring. `.env.workspace.example` listar valfria inställningar. Aktiv konfiguration finns i `.env`; `.env.workspace.example` är en delbar mall och laddas inte vid körning. Lokal aktivering och liveprov redovisas i [D-116](verification.md#d-116--env-aktivering).
+Starta om API och eventuell separat worker. Skicka en chattfråga och öppna `workspace-chat` i Langfuse. Sources-läget ger också spårning, utan LLM-token. Dockerbilden inkluderar SDK:t och Compose skickar konfiguration till API/worker; bygg om bilden efter kodändring. `.env.example` listar valfria inställningar. Aktiv konfiguration finns i `.env`; `.env.example` är en delbar mall och laddas inte vid körning. Lokal aktivering och liveprov redovisas i [D-116](verification.md#d-116--env-aktivering).
 
 ## Mätning
 
@@ -43,7 +43,9 @@ Starta om API och eventuell separat worker. Skicka en chattfråga och öppna `wo
 
 Chattens stream-svar har `X-Trace-Id`, samma `trace_id` som strukturloggen på INFO-nivå. Startprofilens warningnivå kan dölja den loggen. `WORKSPACE_TRACE_FILE` väljer skrivbar JSONL-fil oberoende av loggnivå; containerexempel `/data/chat-traces.jsonl`. Ordna loggrotation vid lång drift.
 
-Lokal kostnadsberäkning är separat från Langfuses katalog. Den kräver exakt `WORKSPACE_TRACE_PRICE_MODEL`, `WORKSPACE_TRACE_PRICE_VERSION` och input-/outputpriser i USD per miljon token. Cacheanvändning kräver även `WORKSPACE_TRACE_PRICE_CACHED_INPUT_USD_PER_MILLION`. Saknat/ogiltigt pris ger `cost:null`. Andra prisnivåer och rabatter omfattas inte.
+D-117 använder Langfuses modellkatalog som standard. Prisvariabler ingår inte i .env.example eller Compose; lägg in en egen modelldefinition/priser i Langfuse om modellen saknas.
+
+Avancerat, valfritt: lokal kostnadsberäkning är separat från Langfuses katalog. Den kräver exakt `WORKSPACE_TRACE_PRICE_MODEL`, `WORKSPACE_TRACE_PRICE_VERSION` och input-/outputpriser i USD per miljon token. Cacheanvändning kräver även `WORKSPACE_TRACE_PRICE_CACHED_INPUT_USD_PER_MILLION`. Saknat/ogiltigt pris ger `cost:null`. Andra prisnivåer och rabatter omfattas inte. För containerbruk kräver dessa avancerade överstyrningar ett uttryckligt miljötillägg i Compose.
 
 ## Kvalitetspoäng
 

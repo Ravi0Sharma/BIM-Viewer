@@ -1,12 +1,14 @@
 # Backend: versionsbunden arbetsyta
 
+[D-118:s förundersökning](bim-query-graphrag-plan.md) reproducerar ett språk-/routingstopp: en okänd antalfras ger beräkningsförtydligande före AI-anropet, även med bifogad bild. Bättre frågeplan och BIM-graf är föreslagna etapper, inte aktuella funktioner.
+
 [Langfuse, D-115](langfuse.md): RequestTrace och geometriska workerjobb exporterar valfria metadata, modell, faktisk tokenförbrukning och tider. SDK/exportfel isoleras från svarsvägen. API-/workeravslut tömmer kön; operatörs-CLI hanterar anslutningskontroll och granskade kvalitetspoäng.
 
 D-114 tillför frysta modell-/PDF-bilder i chatten; se [aktuellt bildkontrakt](visual-chat.md). Äldre beskrivningar av text-only-chatten nedan gäller flödet utan bifogad bild.
 
 För källbelägg och återstående BIM-RAG, se [analysen](bim-rag-analysis.md). D-066–D-068 implementerar B0–B1 i [byggplanen](bim-rag-analysis.md#byggplan-för-objekt-anteckningar-och-utveckling): anteckningsrevisioner, generationsbundna modellkällor och gemensam objekt-/anteckningssökning. D-083 tillför en produktinventering från IFC, typade egenskaper/enheter/relationer och beräkningar över valt underlag. Hela IFC-schemat, tidsjämförelse och hybridrankning täcks inte av D-083.
 
-Aktuell implementation den 22 oktober 2026 är [workspace.main:app](../bim-main/backend/workspace/main.py). Den körs separat från äldre [main.py](../bim-main/backend/main.py), som finns kvar som legacy och fortfarande har FFU-specifika routes, LlamaParse, embeddings och datumfunktioner. Workspace importerar inte legacy-appen, öppnar inte dess databas automatiskt och använder inte dess index.
+Aktuell implementation är [workspace.main:app](../bim-main/backend/workspace/main.py). Den äldre FFU-appens routes, LlamaParse, embeddings och datumfunktioner är dokumenterad historik i [backendinventeringen](backend-audit.md) och [raderingsjournalen](repo-audit.md#raderingsjournal-äldre-backend). Workspace importerar inte legacy-appen, öppnar inte dess databas automatiskt och använder inte dess index. Den gamla hybrid-, referens-, highlight- och tidslinjefunktionen har ingen full workspace-motsvarighet.
 
 [Data och API](data-and-api.md) äger HTTP-kontrakten. [Utveckling](development.md) äger start, miljö och drift. [Implementationsplanen](../IMPLEMENTATION_PLAN.md) innehåller även sådant som fortfarande återstår; dess tidigare rekommendationer är inte alla implementerade.
 
@@ -32,7 +34,7 @@ Aktuell implementation den 22 oktober 2026 är [workspace.main:app](../bim-main/
 | [chat_recovery.py](../bim-main/backend/workspace/chat_recovery.py) | D-105: återhämtning av övergivna svar, giltighetskontroll och förnyelse av strömmens lease. |
 | [legacy_import.py](../bim-main/backend/workspace/legacy_import.py) | Uttrycklig read-only-inventering och kopiering av tillgängliga legacy-original. |
 
-Runtimeberoenden är versionslåsta i [requirements-workspace.txt](../bim-main/backend/requirements-workspace.txt). Gamla [requirements.txt](../bim-main/backend/requirements.txt) gäller legacy-appen.
+Runtimeberoenden är versionslåsta i [requirements-workspace.txt](../bim-main/backend/requirements-workspace.txt) och den valfria observability-filen. Den gamla opinnade kravfilen beskrivs i [raderingsjournalen](repo-audit.md#raderingsjournal-äldre-backend).
 
 ## Start, schema och lagring
 

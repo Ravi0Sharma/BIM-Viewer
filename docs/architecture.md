@@ -1,6 +1,6 @@
 # Arkitektur
 
-Den nya arbetsytan är implementerad i `bim-main/frontend/src/workspace` och `bim-main/backend/workspace`. Den tidigare dokumentappen i `backend/main.py` och `frontend/src/components` finns kvar som legacyreferens. Docker och frontendens startpunkt använder den nya arbetsytan. Detta är en körbar pilot, inte en verifierad produktionsinstallation.
+Den aktiva arbetsytan är implementerad i `bim-main/frontend/src/workspace` och `bim-main/backend/workspace`. Docker och frontendens startpunkt använder denna enda appversion. Den äldre dokumentappen är historik enligt [repoinventeringen](repo-audit.md); dess databas och original kan fortfarande läsas av den uttryckliga `workspace.legacy_import` utan gammal appkod. Detta är en körbar pilot, inte en verifierad produktionsinstallation.
 
 ## Delar och samband
 

@@ -1,8 +1,46 @@
 # Kravspårbarhet
 
+## Projektinnehållspanelens namn, D-124
+
+Terminologiändring, inget nytt produktkrav: `LibraryPanel` visas som **Project content** och behåller flikarna Underlag, Problem och Jobb. Uppdaterade regionselektorer i `workspace.spec.ts`, `viewport.spec.ts`, `chat-context.spec.ts` och `error-boundary.spec.ts` följer det tillgängliga namnet. [Beslut](decisions.md#projektinnehållspanelens-namn), [verifiering](verification.md#d-124--projektinnehållspanelens-namn).
+
+## Chattkarta, D-123
+
+Användarens önskemål om en kort rotfil och en aktuell funktionsöversikt → [öppna frågor](../FUNKTIONER_ATT_TANKA_PA.md) och [chattinventering](chat-function-inventory.md). Kartan binder ChatPanel/API/urval till backendens sökning och verktyg samt skiljer separata analysjobb och kod-/modell-laddning. Den anger också att PlanPageEditor kopplar PDF-sidan till en våning. D-118:s AI-planerare och full ritning-till-BIM förblir förslag. Ingen kod, kravstatus eller verifieringsstatus ändras; det här är dokumentation av nuläget.
+
+## Små laddningspass och prioriterat påslag, D-122
+
+Användarens genomförandebegäran efter D-121 → [ModelLoading](../bim-main/frontend/src/workspace/viewports/modelLoading.ts)/[LoadWork](../bim-main/frontend/src/workspace/viewports/loadWork.ts), meshStream/meshGeometry samt ModelViewport. R1.2/R1.3/R3.1/R3.2/R3.4/P1–P3 och T05/T06/T07/T18 får stöd för små klientpass, prioritetshöjning utan ny hämtning, generationsbunden återanvändning och begränsad cache. Aktivt urval styr fortsatt exakt geometri, kamera/snitts bounds, våningar, anteckningar och bildkontext; cache breddar inget underlag.
+
+loadWork.test/meshGeometry.test/meshStream.test provar schemaläggning, fallback, avbrott och precision. model-priority.spec/viewer-loading.spec provar återval under strömning, synligt urval, bounds/bildkontext, cachelivstid, generationsbyte och grafikåterstart. viewer-usability.spec/walk-mode.spec provar kamera, filter, snitt och gång. [Funktion och gränser](model-switching.md#aktuellt-beteende-d-122), [faktiska körresultat](verification.md#d-122--små-laddningspass-och-prioritet-vid-påslag). Ingen höjd status för backendkonvertering, PDF-laddning, mobil, XKT-prestanda eller generell 60 FPS-garanti.
+
+## Mjukare VS-växling, D-121
+
+Användarens önskemål om lugn bakgrundsladdning → [utredning och föreslagen cache/schemaläggning](model-switching.md) → App/ViewportHost/ModelViewport/meshStream/meshGeometry. R1.2/R1.3/R3.1/R3.2/R3.4/P1–P3 och T05/T06/T07/T18 berörs av responstid och bevarande av aktivt urval, kamera, snitt och exakta ankare. Ingen appändring eller höjd kravstatus. Syntetisk omladdning och direkt SDK-återanvändning samt befintligt laddningsprov är verifierade; verklig VS med cache, minnesbudget och filter-/bildkontextregression återstår. [Beslut](decisions.md#förundersökning-av-mjukare-vs-växling), [faktiska prov](verification.md#d-121--mjukare-vs-växling).
+
+## Workspace-mappar, D-120
+
+Användarens önskemål om försiktig strukturering → `frontend/src/workspace/components`, `tests`/`tests/viewports`, `styles` och `utils`. `App.tsx`, `api.ts`, `types.ts` samt visarnas funktionsgrupp ligger kvar. R1–R6 får ingen ny funktionsstatus; ändringen ska bevara befintliga flöden. Godkänd typkontroll, 14 testfiler/74 enhetstester och produktionsbygge samt jämförelse av källinnehåll verifierar flytten. [Beslut](decisions.md#workspace-mappar-efter-ansvar), [filkarta och relationer](frontend.md#mappstruktur-d-120), [faktiska körresultat](verification.md#d-120--workspace-mappar).
+
+## En appversion och historisk kod, D-119
+
+Användarens krav på en aktiv appversion och säker rensning kopplas till [startkedjan och filjournalen](repo-audit.md), `workspace.main:app`, `src/main.tsx`, Docker/Compose/Railway samt [bevarad import](../bim-main/backend/workspace/legacy_import.py). R1/R2/R5 och T01/T02/T11/T12 påverkas av tydligare kod- och datagräns men får ingen höjd funktionsstatus. `test_legacy_import.py` och ordinarie API-/frontendprov ska visa att gammal appkod inte behövs för nuvarande funktion; [faktiska körresultat](verification.md) är separat från denna statiska kartläggning.
+
+Historiska K1–K4-/D-001–D-004-belägg beskriver borttagen äldre appkod. Gammal hybridretrieval, referenslista, DOM-highlights och visionsbaserad datum-/tidslinjeberikning är inte krav som automatiskt uppfylls av workspace. Återinförande kräver nya versionsbundna belägg och acceptansprov. `bim-data`-original, facit, scripts och experiment är självständiga databevis och bevaras.
+
+## BIM-frågor och GraphRAG, D-118
+
+R2.1–R2.3/P3/R4.2/RAG1/RAG4 samt T02/T03/T11/T17 får en [konkret byggplan P0–P4](bim-query-graphrag-plan.md): självständigt IFC-facit, validerad språkplan, disciplin-/komponenturval, relationssökning och dokumentkopplingar. Nuvarande kodväg är structured_search/search/chat_tools/main samt frontendens visualContext; planerade ändringar är inte införda. Befintliga funktionsstatusar höjs inte.
+
+Originalfrasens stopp och skillnaden mellan 2 118 IfcElement och 2 389 IfcProduct är verifierade. Föreslagna acceptansfall omfattar vardagssvenska/stavfel, exakt revision, tomt urval, flera discipliner, äldre objektval, blandad bildfråga och avkortad graf. [Beslut](decisions.md#förundersökning-av-bim-frågor-och-graphrag), [faktiska kontroller och återstående prov](verification.md#d-118--bim-frågor-och-graphrag).
+
+## Samlad env-mall, D-117
+
+Användarens env-beslut samt R2.1–R2.3/RAG4/T02/T17 och D-115:s utvecklarmått: .env.example blir enda mallen; .env.workspace.example tas bort. Privat .env bevarar nycklar och får verifierad lokal TESSDATA_PREFIX. Compose/mall använder Langfuses modellkatalog utan manuella prisfält; backendens valfria överstyrningar finns kvar. OCR- och spårningsproven kontrollerar språkdata och oförändrad kostnads-/felhantering. [Beslut](decisions.md#en-env-mall-och-automatisk-langfuse-prissättning), [drift](development.md#env-filer-d-116), [faktiska prov](verification.md#d-117--samlad-env-mall).
+
 ## Env-aktivering, D-116
 
-Användarens env-begäran kompletterar D-115:s utvecklarmätning: befintliga hemligheter i aktiv .env → exportflagga/miljö → backendens redan befintliga dotenv-laddning. Workspace-exemplet förblir installationsmall. tests/conftest.py isolerar alla tester från extern traceexport och den vanliga tracefilen; SDK-provens explicita testkonfiguration beror på den fixturen. [Beslut](decisions.md#aktiv-env-och-isolerad-testspårning), [env-guide](development.md#env-filer-d-116), [verifiering](verification.md#d-116--env-aktivering).
+Användarens env-begäran kompletterar D-115:s utvecklarmätning: befintliga hemligheter i aktiv .env → exportflagga/miljö → backendens redan befintliga dotenv-laddning. Den samlade `.env.example` är installationsmall enligt D-117. tests/conftest.py isolerar alla tester från extern traceexport och den vanliga tracefilen; SDK-provens explicita testkonfiguration beror på den fixturen. [Beslut](decisions.md#aktiv-env-och-isolerad-testspårning), [env-guide](development.md#env-filer-d-116), [verifiering](verification.md#d-116--env-aktivering).
 
 ## Langfuse, D-115
 
@@ -93,7 +131,7 @@ Uppdaterat 22 oktober 2026 efter implementation. Stabila P/R-ID följer [req.md]
 | Kod | Aktuell implementation |
 | --- | --- |
 | W1 | [API](../bim-main/backend/workspace/main.py), [schema](../bim-main/backend/workspace/db.py), [service](../bim-main/backend/workspace/service.py), [worker](../bim-main/backend/workspace/worker.py), [schemas](../bim-main/backend/workspace/schemas.py). |
-| W2 | [Arbetsyta](../bim-main/frontend/src/workspace/App.tsx), [chatt](../bim-main/frontend/src/workspace/ChatPanel.tsx), [problem](../bim-main/frontend/src/workspace/IssuePanel.tsx), [dialoger](../bim-main/frontend/src/workspace/Dialogs.tsx), [API-klient](../bim-main/frontend/src/workspace/api.ts). |
+| W2 | [Arbetsyta](../bim-main/frontend/src/workspace/App.tsx), [chatt](../bim-main/frontend/src/workspace/components/ChatPanel.tsx), [problem](../bim-main/frontend/src/workspace/components/IssuePanel.tsx), [dialoger](../bim-main/frontend/src/workspace/components/Dialogs.tsx), [API-klient](../bim-main/frontend/src/workspace/api.ts). |
 | W3 | [PDF](../bim-main/frontend/src/workspace/viewports/PdfViewport.tsx), [jämförelse](../bim-main/frontend/src/workspace/viewports/CompareViewport.tsx), [modell](../bim-main/frontend/src/workspace/viewports/ModelViewport.tsx), [IFC-konverterare](../bim-main/backend/workspace/model_conversion.py). |
 | W4 | [Analys/ritningsprov](../bim-main/backend/workspace/intelligence.py), worker och förslagsdialogerna. |
 | W5 | [BlobStore](../bim-main/backend/workspace/blobstore.py), [backup/restore](../bim-main/backend/workspace/maintenance.py), [legacyimport](../bim-main/backend/workspace/legacy_import.py). |
@@ -190,9 +228,9 @@ T15:s befintliga 338 frågor täcker inte detta historikbehov. Lägg separat mä
 
 ## Chattkontext och modellsökning enligt D-059
 
-R1.3/R2.1–R2.3/R4.2 kopplas till W2:s `App`, `ChatPanel`, [urvalshelper](../bim-main/frontend/src/workspace/chatContext.ts) och modellvisare samt W1:s `service.chat_scope/retrieve` och `main.stream_message`. Aktiv/öppen/jämförelseflik binder exakta revisioner; hela projektinnehållet omfattar även oöppnade dokument och oladdade modeller. Modellcitation återöppnar rätt revision/objekt utan PDF-sida. Grundläggande lexikal manifeståtkomst är implementerad; semantisk sökning och representativ svarskvalitet återstår.
+R1.3/R2.1–R2.3/R4.2 kopplas till W2:s `App`, `ChatPanel`, [urvalshelper](../bim-main/frontend/src/workspace/utils/chatContext.ts) och modellvisare samt W1:s `service.chat_scope/retrieve` och `main.stream_message`. Aktiv/öppen/jämförelseflik binder exakta revisioner; hela projektinnehållet omfattar även oöppnade dokument och oladdade modeller. Modellcitation återöppnar rätt revision/objekt utan PDF-sida. Grundläggande lexikal manifeståtkomst är implementerad; semantisk sökning och representativ svarskvalitet återstår.
 
-Verifiering till T02/T03/T04/T11/T16: fem [urvalsprov](../bim-main/frontend/src/workspace/chatContext.test.ts), fem [browserflöden](../bim-main/frontend/tests/e2e/chat-context.spec.ts) och blandade scope-/revisions-/återspelnings-/mockAI-prov i [backendtesterna](../bim-main/backend/tests/test_workspace.py). Testerna skiljer aktivt, öppet, hela projektet och tomt eget urval; ett skrivet utkast behåller revisionen vid flikbyte. Misslyckad modellhämtning behåller faktiskt visad revision, och modellcitation återanvänder inte gammalt geometriskt platsval. Faktiska körresultat, lokalt DigitalHub-prov och avgränsningar redovisas i [protokollet](verification.md#d-059--chattkontext-och-modellsökning-22-oktober-2026). Detta ersätter ingen full användbarhetsstudie eller T15:s A/B-kvalitetsprov.
+Verifiering till T02/T03/T04/T11/T16: fem [urvalsprov](../bim-main/frontend/src/workspace/tests/chatContext.test.ts), fem [browserflöden](../bim-main/frontend/tests/e2e/chat-context.spec.ts) och blandade scope-/revisions-/återspelnings-/mockAI-prov i [backendtesterna](../bim-main/backend/tests/test_workspace.py). Testerna skiljer aktivt, öppet, hela projektet och tomt eget urval; ett skrivet utkast behåller revisionen vid flikbyte. Misslyckad modellhämtning behåller faktiskt visad revision, och modellcitation återanvänder inte gammalt geometriskt platsval. Faktiska körresultat, lokalt DigitalHub-prov och avgränsningar redovisas i [protokollet](verification.md#d-059--chattkontext-och-modellsökning-22-oktober-2026). Detta ersätter ingen full användbarhetsstudie eller T15:s A/B-kvalitetsprov.
 
 ## Föreslagen verifiering
 
@@ -218,13 +256,13 @@ Kodbelägg W2/W3 kompletteras av [ModelNotes.tsx](../bim-main/frontend/src/works
 
 Användarens tre referensbilder och förtydligande den 22 oktober 2026 förfinar P1–P3, R3.3/R3.4 och R4.1–R4.3: mindre bubblor, diskretare röda linjer bakom modellrenderingen och ett smalare rundat **Kommentar**-kort med status i hörnet. Källor och bilagor visas under en gemensam **Underlag**-rubrik i kort och formulär, med bevarad dokumentrevision/sida och filöppning. Lagringsschema och platsidentiteter ändras inte.
 
-W2/W3: [ModelNotes.tsx](../bim-main/frontend/src/workspace/viewports/ModelNotes.tsx), [modellvy](../bim-main/frontend/src/workspace/viewports/ModelViewport.tsx), [viewportstil](../bim-main/frontend/src/workspace/viewports/viewports.css), [problemkort/formulär](../bim-main/frontend/src/workspace/IssuePanel.tsx) och [arbetsytestil](../bim-main/frontend/src/styles.css). T04/T06/T07: det utökade [anteckningsprovet](../bim-main/frontend/tests/e2e/model-notes.spec.ts) och platsbild-/kameraprovet passerade 1/1 vardera. Typkontroll, 9/9 Vitest och bygge passerade. Lagerordning, kortmått, gemensamt Underlag, exakt källrevision/sida och oförändrade sparade problem verifierades; resultat och gränser finns i [protokollet](verification.md#d-054--kompakta-kommentarer-22-oktober-2026).
+W2/W3: [ModelNotes.tsx](../bim-main/frontend/src/workspace/viewports/ModelNotes.tsx), [modellvy](../bim-main/frontend/src/workspace/viewports/ModelViewport.tsx), [viewportstil](../bim-main/frontend/src/workspace/styles/viewports.css), [problemkort/formulär](../bim-main/frontend/src/workspace/components/IssuePanel.tsx) och [arbetsytestil](../bim-main/frontend/src/styles.css). T04/T06/T07: det utökade [anteckningsprovet](../bim-main/frontend/tests/e2e/model-notes.spec.ts) och platsbild-/kameraprovet passerade 1/1 vardera. Typkontroll, 9/9 Vitest och bygge passerade. Lagerordning, kortmått, gemensamt Underlag, exakt källrevision/sida och oförändrade sparade problem verifierades; resultat och gränser finns i [protokollet](verification.md#d-054--kompakta-kommentarer-22-oktober-2026).
 
 ## Anteckningar bredvid objektlistan enligt D-055
 
 Användarens skärmbild den 22 oktober 2026 preciserar P1/P2 och R4.1: en öppen objektlista får inte täcka anteckningsbubblorna. Bubblorna flyttas bredvid listan, båda förblir klickbara och vanlig placering återkommer när listan stängs. Smal vy använder högerkant för bubblorna och smalare objektlista. Objektlistan rullar ovanför anteckningsfiltren. Ledlinjer följer flytten även med stillastående kamera; sparade ankare och filter ändras inte.
 
-W2/W3: [ModelViewport.tsx](../bim-main/frontend/src/workspace/viewports/ModelViewport.tsx), [ModelNotes.tsx](../bim-main/frontend/src/workspace/viewports/ModelNotes.tsx) och [viewports.css](../bim-main/frontend/src/workspace/viewports/viewports.css). T04/T06/T07 passerade 1/1 i det utökade [anteckningsprovet](../bim-main/frontend/tests/e2e/model-notes.spec.ts) med överlappskontroll på desktop/mobil, musklick, linjeändpunkter utan kamerarörelse och återställd placering. Typkontroll, 9/9 Vitest och produktionsbygge passerade. Körresultat och gränser redovisas i [D-055-protokollet](verification.md#d-055--anteckningar-bredvid-objektlistan-22-oktober-2026).
+W2/W3: [ModelViewport.tsx](../bim-main/frontend/src/workspace/viewports/ModelViewport.tsx), [ModelNotes.tsx](../bim-main/frontend/src/workspace/viewports/ModelNotes.tsx) och [viewports.css](../bim-main/frontend/src/workspace/styles/viewports.css). T04/T06/T07 passerade 1/1 i det utökade [anteckningsprovet](../bim-main/frontend/tests/e2e/model-notes.spec.ts) med överlappskontroll på desktop/mobil, musklick, linjeändpunkter utan kamerarörelse och återställd placering. Typkontroll, 9/9 Vitest och produktionsbygge passerade. Körresultat och gränser redovisas i [D-055-protokollet](verification.md#d-055--anteckningar-bredvid-objektlistan-22-oktober-2026).
 
 ## Verkliga datakällor och förberedd A/B-utvärdering
 
@@ -285,7 +323,7 @@ T02/T06/R4.2 kompletteras av generationsbunden GUID-fokusering utan sparad punkt
 
 R3.1:s [walk mode-plan](walk-mode-plan.md) genomförs enligt [aktuellt frontendbeteende](frontend.md#gångläge-d-080). R1.3 berör modellplan/våningsval; R3.2/R3.4/R4.3 och T06/T07 bevarar exakta ankare, frysta bilder och kameraåtergång. Gång-/kartkontroller skapar inte problemplats eller byter objekturval genom navigation.
 
-**T18 har körda delprov, inte fullständigt godkännande av alla kombinationer.** [W18-01–08](walk-mode-plan.md#föreslagen-verifiering-t18) är ursprunglig acceptanskatalog. [walk.test.ts](../bim-main/frontend/src/workspace/viewports/walk.test.ts), [walk-mode.spec.ts](../bim-main/frontend/tests/e2e/walk-mode.spec.ts) och [protokollet](verification.md#d-080--gångläge) redovisar faktiskt provad rörelse, golvvalidator, tappad keyup, flikpaus, exit/källkamera, två fingrar, låg layout och snapshotåterställning efter internt fel. Verklig modellkontroll skiljs från syntetiska regressioner; full fysisk gångbarhet och prestandagarantier ingår inte.
+**T18 har körda delprov, inte fullständigt godkännande av alla kombinationer.** [W18-01–08](walk-mode-plan.md#föreslagen-verifiering-t18) är ursprunglig acceptanskatalog. [walk.test.ts](../bim-main/frontend/src/workspace/tests/viewports/walk.test.ts), [walk-mode.spec.ts](../bim-main/frontend/tests/e2e/walk-mode.spec.ts) och [protokollet](verification.md#d-080--gångläge) redovisar faktiskt provad rörelse, golvvalidator, tappad keyup, flikpaus, exit/källkamera, två fingrar, låg layout och snapshotåterställning efter internt fel. Verklig modellkontroll skiljs från syntetiska regressioner; full fysisk gångbarhet och prestandagarantier ingår inte.
 
 Kodrelationer: W2:s App → aktivstatus via ViewportHost → W3:s ModelViewport/controller; W3:s exakt ytträff och laddade version/generation/våning → startyta/planbild. Inga nya paket, API-/databaskontrakt. PDF→modell-inpassning, kollision, trappor och golvfysik ingår inte. Oberoende reviewer har granskat både plan och kod; runtimebevis finns separat i protokollet.
 

@@ -1,14 +1,25 @@
 # Utveckling och drift
 
+## En aktiv app, D-119
+
+Startkedjan är verifierad i källkod: `start-dev.sh` → `bim-data/scripts/start_workspace.sh` → `workspace.main:app`, och `frontend/index.html` → `src/main.tsx` → `workspace/App.tsx`. Docker använder samma API och byggda frontend; Compose startar dessutom `workspace.worker`. Äldre appkod är borttagen efter inventering, medan `workspace.legacy_import`, schemaövergångar och backup/restore finns kvar. [Funktionskarta och raderingsjournal](repo-audit.md), [säkerhetsgränser](backend-audit.md), [aktuella körresultat](verification.md#d-119--repogranskning-och-en-appversion).
+
+Compose kontrollerar nu `http://127.0.0.1:8000/status`, samma port som Dockerbildens API. Den tidigare porten 5173 var Vites utvecklingsport och hindrade en separat worker från att starta efter en frisk API-container. `docker compose --env-file /dev/null config --quiet` validerar strukturen utan att läsa privat `.env`; det bevisar inte containerdrift.
+
+`start_workspace.sh` är en maskinspecifik profil: den anger den befintliga lokala PostgreSQL-databasen, dataroten och tomt `SITE_PASSWORD`. Använd inte den för isolerade tester. Följ testkommandona nedan med egen databas/rot; sätt `PYTHON_DOTENV_DISABLED=1` när testprocessen inte ska läsa privat konfiguration. Kör inte skrivande browserprov mot vanlig port 8000.
+
+## Git och importhistorik
+
+Repo har Git-historik. Den äldre appkoden kan läsas från basrevision `6774ec8`; [raderingsjournalen](repo-audit.md#raderingsjournal-äldre-backend) och [frontendjournalen](frontend-audit.md) bevarar funktion, motiv och återimplementation. Detta ersätter inte databasbackup. Import av gamla databaser sker endast genom uttryckligt CLI nedan. Historiska dokument som anger att arbetsmappen saknade Git beskriver sin dåvarande leverans.
+
 ## Env-filer, D-116
 
 | Fil i bim-main | Användning |
 | --- | --- |
 | .env | Aktiv privat konfiguration. API, separat worker och CLI läser filen vid processstart. Processmiljön har företräde. Git-ignorerad; hemligheter stannar här. |
-| .env.workspace.example | Delbar mall för nuvarande workspace-app. Laddas inte vid körning; kopiera eller komplettera .env vid installation. |
-| .env.example | Äldre mall för legacy-appen; inte aktiv konfiguration. |
+| .env.example | Enda delbara mallen, komplett för nuvarande workspace-app. Laddas inte vid körning; använd vid ny installation. |
 
-Ingen separat .env.workspace finns i denna installation. Workspace-mallen kan tekniskt tas bort utan runtimeeffekt, men behålls som dokumenterad installationsmall. Radera eller skriv inte över aktiv .env för att rensa mallar. D-116 aktiverar Langfuse i .env med användarens befintliga nycklar; ändringen kräver nästa backendstart/omstart. [Verifiering](verification.md#d-116--env-aktivering).
+D-117 ersätter D-116:s val att behålla två mallnamn: den kompletta workspace-mallen har flyttats till .env.example och .env.workspace.example har tagits bort. Aktiv .env och dess befintliga nycklar bevaras. TESSDATA_PREFIX pekar nu på de verifierade lokala swe/eng-språkfilerna; gäller vid nästa backendstart. Prisvariabler ingår inte i standardmallen eller Compose: använd Langfuses modellkatalog. Lokala avancerade prisöverstyrningar stöds fortfarande enligt [Langfuse-guiden](langfuse.md). [Verifiering](verification.md#d-116--env-aktivering).
 
 Pytest stänger alltid av extern traceexport och den vanliga tracefilen via conftest.py innan varje test. SDK-prov använder explicit testdubbel eller minnesexportör. Därmed kan lokal .env ha aktiv Langfuse utan att tester exporterar provdata.
 
@@ -40,6 +51,14 @@ Sexobjektsbryggan återkörs med `mesh_bridge.py` i backendens Pythonmiljö föl
 
 ## Stora-modellprov, D-102
 
+D-122 har ett separat av/på-/prioritetsprov mot samma skrivskyddade API nedan. Bygg frontend först och ändra inte `dist` under körning. Från projektroten:
+
+```sh
+WORKSPACE_VIEWER_BENCH=1 WORKSPACE_E2E_URL=http://127.0.0.1:8023 node bim-data/scripts/benchmark_model_switching.mjs
+```
+
+`BIM_BENCH_OUTPUT` väljer JSON-/bildmål, standard `/private/tmp/bim-model-switching.json`. `BIM_BENCH_PROJECTS=digital_hub,sixty5` är standard. Provet initierar VS, väljer bort under pågående laddning, återväljer, växlar tre cachevarv och kontrollerar en artefakthämtning samt prioriteringar, objektantal, minne och förutbestämda tidsgränser. Sixty5 provar också tre discipliner samt att ventilation över cachebudgeten laddas om vid återval; omförsöket avbryts. Ingen import, migrering, AI eller skrivande API-anrop. [Funktion/gränser](model-switching.md#aktuellt-beteende-d-122), [körprotokoll](verification.md#d-122--små-laddningspass-och-prioritet-vid-påslag). Äldre `benchmark_viewer.mjs` väntar alltid på ny artefakthämtning i avbrottsfasen och är därför inte anpassat till cacheträffar; använd D-122:s prov för detta flöde.
+
 Bygg färdig frontend och låt `dist` vara oförändrad under körningen. Provet läser befintliga offentliga DigitalHub-/Sixty5-importer, använder separat Chrome med datorns ordinarie grafikbackend och blockerar skrivande API-/externa anrop:
 
 Starta först [isolerad read-only-API](../bim-data/scripts/viewer_benchmark_api.py) från projektroten. Standarddataprofilen är samma lokala PostgreSQL/lagringsrot som start_workspace.sh; `DATABASE_URL`/`PERSIST_DIR` kan ange en annan **befintlig** PostgreSQL-profil. Bootstrappen sätter databasens transaktioner read-only, ersätter normal startup och blockerar skrivande HTTP-metoder. Inga migreringar, workers eller chattåterhämtning körs vid start. Kör bara på loopback:
@@ -56,7 +75,7 @@ WORKSPACE_VIEWER_BENCH=1 WORKSPACE_E2E_URL=http://127.0.0.1:8023 node bim-data/s
 
 ## Lokal start
 
-Python 3.11 verifierades lokalt; containern använder 3.12. Frontend bygger med Node 22 i Docker. En befintlig `.env` ska inte skrivas över. Se [exempelkonfigurationen](../bim-main/.env.workspace.example); värden kan sättas i servermiljön. Standardläget gör inga externa AI-anrop.
+Python 3.11 verifierades lokalt; containern använder 3.12. Frontend bygger med Node 22 i Docker. En befintlig `.env` ska inte skrivas över. Se [exempelkonfigurationen](../bim-main/.env.example); värden kan sättas i servermiljön. Standardläget gör inga externa AI-anrop.
 
 ```sh
 cd bim-main/backend
@@ -112,7 +131,7 @@ Regression: från `bim-main/backend`, kör `.venv/bin/python -m pytest -q tests/
 
 ### Rensad standardkonfiguration, D-113
 
-Compose och `.env.workspace.example` innehåller inte längre AWS-/S3-inställningar. Standardpaketeringen använder lokal disk; API och separat worker delar volymen `workspace-data:/data`. Den vanliga lokala startprofilen stänger redan av S3. Timeout, uppladdningsgräns och worker-/devflaggor behålls eftersom koden använder dem. Dockerfile, Compose och Railway-konfiguration behålls för befintlig containerpaketering.
+Compose och `.env.example` innehåller inte längre AWS-/S3-inställningar. Standardpaketeringen använder lokal disk; API och separat worker delar volymen `workspace-data:/data`. Den vanliga lokala startprofilen stänger redan av S3. Timeout, uppladdningsgräns och worker-/devflaggor behålls eftersom koden använder dem. Dockerfile, Compose och Railway-konfiguration behålls för befintlig containerpaketering.
 
 Backendens valfria S3-stöd och `boto3` finns kvar. Tabellen ovan beskriver fortfarande backendens möjligheter; S3 i Compose kräver att bucket, region och autentisering åter konfigureras uttryckligen för både API och worker. Ingen privat `.env` ändras. [Beslut](decisions.md#rensad-standardkonfiguration), [beroenden](dependencies.md#standardpaketering-d-113), [verifiering](verification.md#d-113--rensad-standardkonfiguration).
 
@@ -197,6 +216,8 @@ Nya IFC-importer får ett separat strukturerat produktindex. Befintliga generati
 Publicering är atomisk per modellversion, inte för hela batchen. Om en senare fil felar finns tidigare lyckade generationer kvar. Kontrollera JSON-resultatet och kör om berörda återstående versioner. IFC utan användbar geometri kan fortfarande inte nyimporteras genom den befintliga mesh-konverteraren; semantiskt index ändrar inte dess importkrav. Äldre manifest får fortsatt `manifest-only` och ofullständig beräkningsstatus tills de indexerats. Ingen sådan driftomindexering ingår i kodändringens isolerade testkörningar.
 
 ### Testkommandon
+
+Frontendens enhetstester ligger efter D-120 i `src/workspace/tests/`, med visartester i `tests/viewports/` under samma mapp. Vitests befintliga `src/**/*.test.ts` hittar dem fortsatt; `npm test` är oförändrat. Riktat exempel från frontend: `npm test -- src/workspace/tests/viewports/pdf.test.ts`. Det testets lokala PDF-worker är relativ till testfilens nya plats; produktionsworkern paketeras fortsatt av `viewports/pdf.ts`. [Mappkarta](frontend.md#mappstruktur-d-120).
 
 ```sh
 cd bim-main/backend

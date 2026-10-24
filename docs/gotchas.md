@@ -1,5 +1,11 @@
 # Gotchas
 
+**Modelljobb/cache, D-122:** urvalsbyte avbokar publicering, inte automatiskt senaste påbörjade bakgrundsjobb. Explicit avbrott och viewer-destroy ska fortfarande städa. Cache räknas aldrig som aktiv modell eller bildkontext. Återval ska höja väntande jobbs prioritet utan ny fetch; gammal generation får inte återaktiveras. 256 MiB avser räknade CPU-arrayer, inte totalt rendererminne. SDK:s visible-setter visar alla objekt: filter förbereds medan modellen är culled. SDK:s collidable-setter invaliderar inte scen-AABB; bevara explicit invalidering och appens aktiva bounds. Flikbyte får inte återpublicera scen eller avsluta gångläge. [Kontrakt och återstående synkrona operationer](model-switching.md#aktuellt-beteende-d-122).
+
+**Antalsfrågor och bild, D-118:** en bildkälla i ett svar bevisar inte att bilden analyserats. Okänd antalfras kan ge `unsupported` och statiskt svar före AI-grenen. Generell objekträkning avser IfcProduct, inklusive rum och rumsliga poster; det är inte automatiskt antal komponenter eller fysiska installationer. LlamaParse användes i den äldre appen och används inte av workspace:s nuvarande PDF-import. [Reproducerat fel och föreslagen byggplan](bim-query-graphrag-plan.md).
+
+**Env-mall, D-117:** endast `.env.example` finns som aktuell mall. Kopiera aldrig en mall över en befintlig privat `.env`. Lokal `TESSDATA_PREFIX` är en maskinspecifik sökväg; Compose skickar den inte till containern, som har systeminstallerade språkdata. Langfuses katalogpriser behöver inga `WORKSPACE_TRACE_PRICE_*`-värden. [Drift](development.md#env-filer-d-116).
+
 **Langfuse, D-115:** export måste aktiveras med flagga, projektnycklar och explicit base URL. Saknad usage/prisinformation är okänd. Cachetoken får inte dubbelräknas. Källnummerkontroll är inget sanningsbetyg; korrekthet/källstöd bedöms separat. [Drift och mätgränser](langfuse.md).
 
 D-114 tillför frysta modell-/PDF-bilder i chatten; se [aktuellt bildkontrakt](visual-chat.md). Äldre beskrivningar av text-only-chatten nedan gäller flödet utan bifogad bild.
@@ -56,7 +62,7 @@ För sökning och föreslagna BIM-RAG-ändringar, se även [analysens kodinvente
 
 **Chatturval:** Aktiv flik, öppna flikar och allt projektinnehåll är olika urval. Ett påbörjat utkast behåller exakta revisioner vid flikbyte. Manuellt val styr tills användaren återväljer automatik; tomt eget urval får inte tyst bli hela projektet. Modellkällklick rensar tidigare geometriskt platsval/bild och visar källans exakta modellrevision. Källans bounds-centrum är ingen ny verifierad ytträff för ett problem.
 
-Aktuellt för den nya arbetsytan. Äldre `backend/main.py` har fortfarande filnamnsbaserad lagring och utbytbara index; starta `workspace.main:app` enligt [utveckling](development.md).
+Aktuellt för arbetsytan. Den äldre appens filnamnsbaserade lagring och utbytbara index är historik; starta `workspace.main:app` enligt [utveckling](development.md). [D-119:s journal](repo-audit.md#raderingsjournal-äldre-backend) visar tidigare beteende och återimplementation. Data och original ska bevaras även när äldre appkod tas bort.
 
 | Fälla | Konsekvens och hantering |
 | --- | --- |

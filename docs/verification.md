@@ -1,5 +1,104 @@
 # Verifiering av workspace-piloten
 
+## D-124 — Projektinnehållspanelens namn
+
+Frontendens `npm run typecheck`, `npm test` (15 filer, 77 tester) och `npm run build` passerade 24 oktober 2026. Bygget rapporterade varningar om ignorerade `use client`-direktiv i beroenden samt stora chunks. Playwrights testlista hittade 27 fall i de fyra berörda E2E-filerna. E2E-fallen kördes inte: de kräver separat testinstallation och skapar byggnader; aktiva lokala portar kunde inte bekräftas som isolerad testmiljö. Fyra berörda E2E-selektorer har uppdaterats till regionnamnet `Project content`. [Beslut](decisions.md#projektinnehållspanelens-namn), [spårning](traceability.md#projektinnehållspanelens-namn-d-124).
+
+## D-122 — Små laddningspass och prioritet vid påslag
+
+23–24 oktober 2026. [Funktion/gränser](model-switching.md#aktuellt-beteende-d-122), [beslut](decisions.md#små-laddningspass-och-prioritet-vid-påslag), [reproducerbart prov](../bim-data/scripts/benchmark_model_switching.mjs), [slutrapport](../bim-data/reports/model-switching.json).
+
+- Slutkod: `npm run typecheck`, **15 filer/77 enhetstester** och `npm run build` godkända. Bygglogg `/private/tmp/bim-priority-final-build.log`; befintliga `use client`-/chunkstorleksvarningar kvarstår. Enhetstesterna omfattar native prioriterad väntan, timerfallback med omedelbar väckning vid påslag, avbrott och exakt geometri/32-bitarsindex efter uppdelad omvandling.
+- Isolerad Vite 5186, headless Chrome, ingen backend i harnessproven. Slutomgång `model-priority.spec.ts viewer-loading.spec.ts viewer-usability.spec.ts walk-mode.spec.ts` gav först **9 godkända, 9 timeout-/launchfel, 2 överhoppade**, med rapporterad totaltid 5,1 timmar och enskilda tidsluckor på 13 minuter–1,4 timmar. Exakt orsak till körmiljöavbrottet är inte fastställd. Oförändrad appkod fick därefter separat omprov av `walk-mode.spec.ts`: **9 godkända, 2 överhoppade på 1,4 minuter**. Sammanlagt är samtliga 18 avsedda syntetiska fall godkända över dessa körningar; inte en enda gemensam felfri 20-fallskörning. Logg `/private/tmp/bim-priority-walk-rerun.log`, artefakter `/private/tmp/bim-priority-all-final` och `/private/tmp/bim-priority-walk-rerun`.
+- Browserfallen verifierar bakgrundsfortsättning och prioritetshöjning under samma dataström utan ny fetch, tre cachevarv, aktiv modellista/bildkontext, dold geometri och scenbounds, högst en cachepost, faktisk 30-sekunders expiry med ny fetch efteråt, avbrott, generation, scenstädning och grafikåterstart. Navigation/filter/plan/gång kontrolleras inklusive kvarvarande gångläge efter dolt/visat viewport. De två överhoppade fallen kräver opt-in för verkliga gångytor, som inte kördes här.
+- Tidiga riktade prov passerade också: 2/2 laddnings-/prioritetsfall och 15/15 syntetiska navigation-/gångfall. En första äldre laddningsassertion förväntade destroy i stället för ny cache och uppdaterades med generationsbyte/cachesynlighet. Expiry-testets första URL-glob matchade inte fixturen; korrigerad regex passerade. Dessa fel var inte godkända körningar och har inte dolts i slutstatusen.
+
+### Verkliga modeller på slutbygget
+
+Isolerad skrivskyddad API på 8023 med PostgreSQL-transaktioner i read-only, inga startupmigreringar/workers eller AI-/traceexport; ordinarie appserver startades inte om. Separat Chrome 155 med standardgrafikbackend, 1512 × 982 px och orörda dist-hashar under mätningen. Externa och skrivande HTTP-anrop blockerades. [Slutrapport](../bim-data/reports/model-switching.json): **godkänd**, inga pageerrors eller skrivförsök. Båda [DigitalHub-](../bim-data/reports/model-switching-digital_hub.png) och [Sixty5-bilderna](../bim-data/reports/model-switching-sixty5.png) granskades visuellt; rätt byggnad och aktiva discipliner syns.
+
+Förutbestämda provgränser: cacheväxling högst 2 000 ms, största gap i 50 ms-timer högst 300 ms och högst 64 MiB tillväxt i heap+backing från första till tredje cacheåtergången. Mättider inkluderar checkboxhandling och väntan på publicerad modellstatus. Bakgrund/påslag-fasen inkluderar avsiktlig väntan 250 + 800 ms. Manifest-/OS-/databascache är inte kallkontrollerad. Inget direkt prestandaförhållande mot D-102:s andra urval/metod påstås.
+
+| Urval | Första VS-fas med bakgrund/påslag | Cachepåslag, tre varv | VS-artefakthämtningar | Heap+backing-tillväxt mellan återgångar |
+| --- | ---: | ---: | ---: | ---: |
+| DigitalHub A+VS, 2 047 objekt | 3,779 s | 94 / 74 / 78 ms | 1 | 222 987 byte |
+| Sixty5 A+VS, 39 463 objekt | 20,473 s | 169 / 151 / 180 ms | 1 | 107 112 byte |
+
+Största timergap i hela slutprovet: **156,6 ms**. Native background- och user-visible-pass observerades, och återvalet fortsatte samma hämtning. Sixty5:s tre discipliner nådde **51 497 objekt**; ventilationstillägget tog 42,961 s med största gap 138,3 ms. Efter bortval översteg ventilationens räknade CPU-geometri cachebudgeten: återval skapade en ny artefakthämtning, som avbröts; tidigare tvådisciplinvy återställdes. Heap+backing efter GC minskade från cirka **875,46 MB** med tre discipliner till **472,11 MB** efter bortval. Detta provar evictionsgränsen med verklig stor geometri.
+
+Ett tidigare prov före sista livscykelförenklingen gav Sixty5-cachepåslag 161–187 ms och första VS-fas 24,015 s; rårapport `/private/tmp/bim-model-switching-real-second.json`. Den första benchmarkstarten nådde inte modellkryssrutan eftersom biblioteket var stängt; testscriptet öppnar nu biblioteket. Slutrapporten ovan gäller senaste frysta bygget.
+
+Mätgränser: 50 ms-heartbeat är inte FPS eller verklig input-to-paint. Memory är GC-kontrollerad JS-heap/backing och samplad renderer-RSS efter faser, inte GPU-minne eller fångad topp. Cachen behåller avsiktligt minne mellan av/på; tre stabila varv är ett avgränsat prov, ingen generell läckagegaranti. Läsprofilens chatt-GET kan ge 500 när D-105:s återhämtning försöker skriva; det syns i bilderna och ger inget livechattgodkännande. Modellurvalens fullständiga objektantal är kontrollerade.
+
+Slutkontroll: 1 207 lokala dokumentlänkar/ankare utan fel, D-122 unikt, `node --check` för benchmarkscriptet och `git diff --check` godkända. Den egna Vite-servern och skrivskyddade API-processen stoppades efter proven; ordinarie appserver, privat konfiguration och driftdata lämnades orörda. Frontendens produktionsbygge är uppdaterat; öppna browsersidor behöver laddas om.
+
+Inte kört: full backend-/browsersvit, XKT-import/prestanda, verklig Safari/Firefox/mobil, live-AI, faktiska användarprojekt med annan geometri, ändrad backendkonvertering eller containerdrift. Syntetisk fallbackkontroll ersätter inte browsermatris. Enskild JSON.parse och SDK-/GPU-anrop är fortsatt synkrona.
+
+## D-121 — Mjukare VS-växling
+
+23 oktober 2026. [Utredning](model-switching.md), [beslut](decisions.md#förundersökning-av-mjukare-vs-växling). Appkod, privat konfiguration och driftdata ändrades inte.
+
+- Kod-/SDK-granskning bekräftar dold staging, cirka 12 ms yield, synkron finalize och destroy av bortvalda modeller. Exakt modell i användarens bild har inte identifierats.
+- Första isolerade Vite-starten blockerades av sandboxens `listen EPERM`; godkänd körning utanför sandboxen startade port 5186. Ordinarie server behövde inte startas om.
+- `WORKSPACE_E2E_URL=http://127.0.0.1:5186 npx playwright test tests/e2e/viewer-loading.spec.ts --output /private/tmp/bim-vs-loading-check`: **1 godkänt**, 15,2 s. Syntetisk harness, ingen backend. Befintlig NO_COLOR/FORCE_COLOR-varning.
+- `node /private/tmp/bim-vs-investigation.mjs`: A → A+VS → A → A+VS gav A:1/VS:2 artefakthämtningar. Därefter tre direkta SDK-dölj/visa-cykler av 2 048 VS-objekt: samma modell-/objektinstanser, inga extra hämtningar, inga pageerrors. Synkront arbete inklusive render: 7,8/6,2/5,8 ms. Rårapport `/private/tmp/bim-vs-investigation.json`; tillfälligt provscript och rapport är lokala körartefakter. Externa anrop samt API/auth blockerades. Ingen appcache implementerades; React-state, filter och verklig inputlatens provades inte av flaggprovet.
+
+- Slutkontroll: 639 lokala länkar/ankare i de sex berörda dokumenten utan fel, D-121 unikt och `git diff --check` godkänt. Den egna Vite-servern stoppades efter proven; ordinarie appserver lämnades orörd.
+
+Inte kört: ny verklig VS-mätning, cacheeviction/minnesbudget, worker, schemaläggningsjämförelse, dold modells AABB-/filter-/bildkontextregression, full backend/frontendsvit, typkontroll eller produktionsbygge. Inga produktionskodändringar kräver nytt bygge i denna förundersökning.
+
+## D-119 — Repogranskning och en appversion
+
+23 oktober 2026. Tre GPT‑6.0 (`gpt-6-sol`)-subagenter granskade backend/säkerhet, frontend/rensning och runtime/dokumentation. Huvudagenten kontrollerade startkedja, importer, rensningsgräns och körresultat. [Repokarta och raderingsjournal](repo-audit.md), [backendfynd](backend-audit.md), [frontendjournal](frontend-audit.md), [beslut](decisions.md#en-aktiv-app-och-bevarad-historik).
+
+- Före ändring lästes `git status` och diff. Befintliga ändringar kring env, Langfuse och D-118 sparades som baslinje; `.env.workspace.example` var redan borttagen och ingår inte i D-119:s 19 raderade appfiler. Ingen privat konfiguration skrevs om. Borttagna källfiler var oförändrade jämfört med basrevision `6774ec8`.
+- Full backend med isolerad SQLite, `PYTHON_DOTENV_DISABLED=1`, `WORKSPACE_TEST_DATABASE_URL` borttagen och AI/S3/traceexport av: **282 passerade, 1 överhoppat, 8 befintliga SWIG/fitz-varningar**, 63,38 s. Kommandot var `.venv/bin/python -m pytest -q tests`; full logg `/private/tmp/bim-audit-backend.log`. Befintliga prov omfattar legacyimport, versions-/byggnadsscope, workeråterhämtning, historiska källor samt backup/restore.
+- Det överhoppade native OCR-provet saknade explicit språkdataväg när dotenv var avstängt. Med `TESSDATA_PREFIX` satt till den befintliga lokala språkdatakatalogen passerade `tests/test_pdf_ocr.py::test_real_local_ocr_indexes_raster_pdf`: **1 passerat**, 2,02 s. Logg `/private/tmp/bim-audit-ocr.log`. Detta är ett riktat omprov, inte en ny gemensam 283-testkörning.
+- Frontend efter rensning: typkontroll, **14 testfiler/74 tester** och produktionsbygge godkända. Loggar `/private/tmp/bim-audit-front-{typecheck,test,build}.log`. Den parallella D-120-flytten upptäcktes under verifieringen och bevarades; senaste strukturen fick ny godkänd typkontroll, samma 74 tester och bygge i `/private/tmp/bim-audit-final-{typecheck,test,build}.log`. Befintliga `use client`- och stora-chunk-varningar kvarstår.
+- Browser använder egen SQLite/blobrot under `/private/tmp/bim-audit-e2e.*`, sources-läge och loopback 8031. Privat `.env`, vanlig dataprofil och externa AI-/traceanrop används inte. Första försöket stoppades av sandboxen vid Chrome-start: sex launch-fel, inga utförda testflöden. Körningen utanför sandboxen gav **4 passerade och 2 misslyckade**. Trace visade två befintliga testhjälparfel: stängd källgrupp efter reload och ett krympande `:not([open])`-urval med dynamiska listindex. Hjälparna i `evidence-live.spec.ts` och `issue-chat-live.spec.ts` korrigerades utan appändring. Slutomprov redovisas nedan.
+- Isolerade TestClient-prov bekräftade återspelning av cookie efter logout, sidoändrande POST trots främmande Origin och HTML/SVG-bilagors MIME/disposition. Browserns SameSite-beteende eller faktisk skriptkörning testades inte; riskernas förutsättningar finns i backendrapporten.
+- Slutligt browseromprov efter hjälparrättning och nytt bygge av D-120-strukturen: **6/6 passerade på 1,5 minuter**. Kommando: `WORKSPACE_E2E_URL=http://127.0.0.1:8031 ./node_modules/.bin/playwright test tests/e2e/viewport.spec.ts tests/e2e/issue-chat-live.spec.ts tests/e2e/evidence-live.spec.ts --output=/private/tmp/bim-audit-playwright-final`. Logg `/private/tmp/bim-audit-e2e-final.log`. Täcker faktisk PDF-/WebGL-visning, exakt ytval, snitt, anteckningar, kalibrerade mått, sparad kamera/PNG, revisionsinpassning, sökning/SSE och bevarade källrevisioner efter ändring/radering/omladdning. Syntetiska underlag, ingen kvalitetskontroll av kundmodeller.
+- `docker compose --env-file /dev/null config --quiet`, shellsyntax för båda startskripten och `git diff --check` godkända. Compose hälsokollar nu API-port 8000. Docker-daemon saknas; inget containerbygge eller Compose-/Railway-start har körts.
+- Slutkontroll: **1 201 lokala dokumentlänkar/ankare utan fel**. Hashsnapshot av 109 aktiva käll-/testfiler var oförändrad mellan slutbyggets start och avslutade browserprov. Den egna testservern stoppades efter proven; ordinarie app-/databasprocesser lämnades igång.
+
+Bevarande: hashkontroll visar oförändrad privat `.env` och oförändrad backend/workspace-kod. Original-/blob-/datasetfiler kontrollerades med storlek och ändringstid mot inventeringsbaslinjen; inga sådana ändringar upptäcktes. Den redan körande lokala PostgreSQL-processens WAL/checkpoint och en databasfil ändrades under arbetet, så någon byteidentisk drift-DB påstås inte. Våra API-/browserprov använde en separat SQLite-rot. Ingen driftdatamigrering, rensning eller restore mot originalmiljön utfördes.
+
+Inte kört: separat PostgreSQL-testdatabas, full browsersvit, verkliga stora användarmodeller, live-OpenAI/Langfuse/S3, säkerhetsprov i extern TLS/proxy eller en faktisk driftsättning. Säkerhetsfynden är en kodgranskning med avgränsade syntetiska prov, inte ett fullständigt penetrationstest.
+
+## D-120 — Workspace-mappar
+
+23 oktober 2026. [Beslut](decisions.md#workspace-mappar-efter-ansvar), [aktuell filkarta](frontend.md#mappstruktur-d-120), [kravspårning](traceability.md#workspace-mappar-d-120).
+
+- Baslinje före flytt: `npm run typecheck` och `npm test` godkända; 14 filer, 74 tester.
+- Efter flytt: `npm run typecheck`, `npm test` och `npm run build` godkända; samma 14 filer/74 tester upptäcks. Vites befintliga `use client`- och chunkstorleksvarningar kvarstår.
+- 33 filflyttar kontrollerade mot en innehållssnapshot av frontendens käll- och testfiler. 34 filer har enbart ändrade relativa sökvägssträngar; CSS-filerna är byteidentiska. Samtliga 139 relativa käll-/testreferenser pekar på samma mål efter flytt, inklusive dynamiska importer och PDF-testets lokala worker.
+- `WORKSPACE_E2E_URL=http://127.0.0.1:8026 npx playwright test tests/e2e/building-overview.spec.ts`: **7 godkända**. Tillfällig Vite-server, mockade API-svar och visarmodul; inga anslutningar till projektdatabasen. Proven täcker översiktsnavigation, bevarat chattutkast, exakt historisk revision/modellgeneration, uppladdningsdialog och layout vid 1512/960/390/320 px.
+- Alla 1 203 lokala Markdown-länkmål i rotens dokument och `docs/` finns efter länkflyttarna; gamla flyttade kodvägar saknas i dessa dokument. `git diff --check` godkänd.
+
+Inte kört i denna strukturändring: full backend-/browsersvit, verklig PDF-/WebGL-rendering, live-AI eller containerdrift. Backend och global CSS har inte flyttats. Tidigare pågående ändringar i arbetskopian bevaras.
+
+## D-118 — BIM-frågor och GraphRAG
+
+23 oktober 2026. Förundersökning och byggplan, ingen appändring. Tre subagenter granskade frågerouting, frontend och grafteknik. [Plan, källor och förslag](bim-query-graphrag-plan.md), [beslut](decisions.md#förundersökning-av-bim-frågor-och-graphrag).
+
+- Direkt reproduktion: `hur många delar har alla el sektion totlat` och `Hur många objekt finns i elmodellen?` ger clarification/ingen ToolPlan. Enkla objekt-/dörrfrågor känns igen. Kodgranskning visar att calculation-grenen svarar före AI och därför inte analyserar den bifogade bilden.
+- Verkligt IFC-original öppnat på nytt: Clinic_Electrical.ifc, SHA-256 `70c436de1f1e8a860acfba61b68da1c9243d18dcbbddb98b88b550a642d95d32`; 2 389 IfcProduct och 2 118 IfcElement. Direkt `by_type`-räkning, oberoende av retrieval. [Klasser/proveniens](../bim-data/reports/dental-mep-recovery.json).
+- Från backend: `.venv/bin/python -m pytest -q tests/test_structured_search.py tests/test_chat_tools.py tests/test_visual_chat.py` — 47 godkända, 7 befintliga SWIG-deprecationsvarningar.
+- Frontendgranskaren körde visualContext.test.ts och chatContext.test.ts — 10 godkända. Tomma underlagspunkter har inte reproducerats.
+- Planen granskades separat av frontend- och grafutredarna; preciseringar om ärenderevisioner, dokument–systemlänkar och parserpublicering infördes. 40 lokala länkar/ankare i nya/tillagda dokumentdelar godkända; D-118 är unikt och `git diff --check` passerade.
+
+Inga nya funktioner, installationer, indexgenerationer, dataändringar, serveromstarter eller externa AI-/traceanrop. Browserprov, full backend/frontendsvit, typkontroll/bygge och GraphRAG-A/B har inte körts i denna dokumentationsleverans. De godkända befintliga testen verifierar nuläget, inte föreslagen språkförståelse eller grafkvalitet.
+
+## D-117 — Samlad env-mall
+
+23 oktober 2026. [Beslut](decisions.md#en-env-mall-och-automatisk-langfuse-prissättning), [drift](development.md#env-filer-d-116), [kravspårning](traceability.md#samlad-env-mall-d-117).
+
+- Workspace-konfigurationen finns nu i enda mallen bim-main/.env.example; .env.workspace.example och dess Git-ignore-undantag borttagna. Inga manuella prisfält i mallen eller Compose. Backendens avancerade prisstöd bevarat.
+- Privat .env fick TESSDATA_PREFIX till befintlig absolut .runtime/tessdata med swe/eng.traineddata. Övriga konfigurations- och nyckelvärden jämfördes före/efter och var oförändrade.
+- Riktade tester: test_pdf_ocr.py, test_observability.py och test_observability_api.py: **25 passerade, inga överhoppade, 7 befintliga SWIG/PyMuPDF-varningar**, 3,62 s. Detta inkluderar verklig raster-OCR genom indexering och sökning; motortestet som tidigare hoppades över kördes nu. Ingen live-AI eller extern traceexport. Logg: `/private/tmp/bim-env-consolidation-tests.log`.
+- docker compose config --quiet godkänd. Mall-/ignore-/nyckelbevarandekontroller, 24 berörda dokumentlänkar/ankare och git diff --check godkända.
+- Inte kört: full backend-/frontend-/browsersvit, containerbygge eller ny driftsättning. Ingen runtimekod ändrad. Inställningen används vid nästa backendstart; inga befintliga PDF-index omindexerades.
+
 ## D-116 — Env-aktivering
 
 23 oktober 2026. Aktiv .env fick WORKSPACE_TRACE_LANGFUSE=1 och development-miljö. Befintliga Langfuse-nycklar, serveradress och övriga inställningar bevarades och jämfördes programmatiskt utan att värden skrevs ut. git check-ignore bekräftar att .env inte versionshanteras.

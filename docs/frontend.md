@@ -1,5 +1,31 @@
 # Frontend: BIM-arbetsytan
 
+## Projektinnehållspanelens namn, D-124
+
+Panelen visas i gränssnittet som **Project content**. Koden behåller namnet `LibraryPanel`; panelen innehåller Underlag, Problem och Jobb. Appens öppna-/stängkontroller och tillgängliga regionnamn följer den nya benämningen. Detta ändrar ingen panel- eller filhantering. [Beslut](decisions.md#projektinnehållspanelens-namn), [spårning](traceability.md#projektinnehållspanelens-namn-d-124).
+
+## Modelladdning i små pass, D-122
+
+ModelViewport använder nu `modelLoading.ts` för generationsbundna jobb och en begränsad cache; `loadWork.ts` schemalägger strömskanning, geometri, metadata och publiceringsberedning i små pass. Återval av ett pågående bakgrundsjobb höjer prioriteten utan ny hämtning. Dold arbetsyta ändrar prioritet utan att avsluta gångläge. Aktivt urval hålls separat från cache för kamera/snitts bounds, objekt, anteckningar och bildkontext. [Aktuellt kontrakt och synkrona gränser](model-switching.md#aktuellt-beteende-d-122), [körresultat](verification.md#d-122--små-laddningspass-och-prioritet-vid-påslag). D-102:s äldre 12 ms-yield och omedelbara destroy vid bortval är ersatta; dess mätvärden förblir historiska.
+
+## Mappstruktur, D-120
+
+`bim-main/frontend/src/workspace/` är organiserad efter ansvar:
+
+```text
+workspace/
+├── App.tsx          # Appskal, state och samordning
+├── api.ts           # HTTP och SSE
+├── types.ts         # Gemensamma kontrakt
+├── components/      # Paneler, dialoger och byggnadsöversikt
+├── styles/          # Arbetsytans tre separata CSS-filer
+├── tests/           # Enhetstester; visartester i tests/viewports/
+├── utils/           # Urval, retry, byggnadsinnehåll och bildkontext
+└── viewports/       # PDF-/modellvyer med tillhörande geometri och gång
+```
+
+App importerar paneler från `components` och hjälpkod från `utils`. Komponenter och visare importerar sin CSS från `styles`; importordning och lazy loading bevaras. Den globala `src/styles.css` laddas fortsatt av `index.html`. Browserprov ligger kvar i `frontend/tests/e2e`, backendprov i `backend/tests`. Flytten ändrar sökvägar, inte komponenternas beteende eller testernas innehåll. [Beslut](decisions.md#workspace-mappar-efter-ansvar), [verifiering](verification.md#d-120--workspace-mappar).
+
 D-114 tillför frysta modell-/PDF-bilder i chatten; se [aktuellt bildkontrakt](visual-chat.md). Äldre beskrivningar av text-only-chatten nedan gäller flödet utan bifogad bild.
 
 ## Stora modeller, D-102
@@ -48,7 +74,7 @@ Klick på PDF-/modellkälla som kan visas öppnar arbetsytan med källans exakta
 
 Detta är **planerat, inte implementerat**. Förkrav: aktivstatus som omfattar översiktsytan och provat inputstopp i dold modellvy, exakta revisionsöppningar, bevarade utkast och byggnadsbundna sena svar. Aktuell arbetskod har aktivstatus för flikbyten; dess närvaro bevisar inte översiktsflödet. Översikten är metadata; dokumenttyp bevisar inte planritning och byggnadsplan är ingen automatisk IFC-våning. [T19](building-overview-plan.md#föreslagen-verifiering-t19) är föreslaget. Befintlig funktion och verifiering beskrivs nedan.
 
-Implementerat 22 oktober 2026 i `bim-main/frontend/src/workspace`. [main.tsx](../bim-main/frontend/src/main.tsx) monterar nu den nya arbetsytan. De äldre komponenterna finns kvar under `src/components`; de är inte den aktuella appens ingång.
+Implementerat 22 oktober 2026 i `bim-main/frontend/src/workspace`. [main.tsx](../bim-main/frontend/src/main.tsx) monterar den aktiva arbetsytan. Den äldre komponentgruppen är borttagen enligt [D-119:s filjournal](frontend-audit.md).
 
 Arbetsytan använder API:t `/api/v1`. Byggnad, dokumentrevisioner, problem, bilagor, jobb och konversationer hämtas från servern. Ingen produktdata eller svarstext hittas på i klienten. Syntetiskt demounderlag skapas endast genom en uttrycklig åtgärd när serverns `devEndpoints` är aktiverat.
 
@@ -60,11 +86,11 @@ Arbetsytan använder API:t `/api/v1`. Byggnad, dokumentrevisioner, problem, bila
 | [App.tsx](../bim-main/frontend/src/workspace/App.tsx) | Byggnadsval, biblioteksbredd/visning, öppna flikar, aktiv vy, problemurval, problemutkast, chattbredd och gemensamt skydd mot att kasta osparat arbete. |
 | [types.ts](../bim-main/frontend/src/workspace/types.ts) | Manuellt skrivna TypeScript-kontrakt för den nya servern. UUID-identiteter och camelCase. De genereras inte från OpenAPI. |
 | [api.ts](../bim-main/frontend/src/workspace/api.ts) | HTTP, multipart, typade fel och POST-baserad SSE. Alla workspacevägar börjar med `/api/v1` även i produktionsbygget. |
-| [LibraryPanel.tsx](../bim-main/frontend/src/workspace/LibraryPanel.tsx) | Dokument och revisioner, modeller, synlighetsval, vånings-/disciplinfilter, problemsökning och jobb med avbryt/återförsök. Lokal bearbetningsknapp visas endast med utvecklingskapabilitet. |
-| [ChatPanel.tsx](../bim-main/frontend/src/workspace/ChatPanel.tsx) | Sparade konversationer, meddelanden, strömning, avbrott, exakt revisionsscope och källklick. Monterad när dokument- och modellflikar växlar. |
-| [IssuePanel.tsx](../bim-main/frontend/src/workspace/IssuePanel.tsx) | Informationskort, bilagor, versionsbundna källor och problemformulär. Sparning fångar ett utkast och bevarar senare ändringar. |
-| [Dialogs.tsx](../bim-main/frontend/src/workspace/Dialogs.tsx) | Uppladdning av PDF/IFC och nya PDF-revisioner, analysjobb och granskning av rapport-/modellförslag. Native `dialog` ger modalt fokus och Escape. |
-| [ModelProposal.tsx](../bim-main/frontend/src/workspace/ModelProposal.tsx) | Schematisk plan, verklig 3D-förhandsvisning, korrigering av väggsegment och våningshöjd före godkännande. |
+| [LibraryPanel.tsx](../bim-main/frontend/src/workspace/components/LibraryPanel.tsx) | Dokument och revisioner, modeller, synlighetsval, vånings-/disciplinfilter, problemsökning och jobb med avbryt/återförsök. Lokal bearbetningsknapp visas endast med utvecklingskapabilitet. |
+| [ChatPanel.tsx](../bim-main/frontend/src/workspace/components/ChatPanel.tsx) | Sparade konversationer, meddelanden, strömning, avbrott, exakt revisionsscope och källklick. Monterad när dokument- och modellflikar växlar. |
+| [IssuePanel.tsx](../bim-main/frontend/src/workspace/components/IssuePanel.tsx) | Informationskort, bilagor, versionsbundna källor och problemformulär. Sparning fångar ett utkast och bevarar senare ändringar. |
+| [Dialogs.tsx](../bim-main/frontend/src/workspace/components/Dialogs.tsx) | Uppladdning av PDF/IFC och nya PDF-revisioner, analysjobb och granskning av rapport-/modellförslag. Native `dialog` ger modalt fokus och Escape. |
+| [ModelProposal.tsx](../bim-main/frontend/src/workspace/components/ModelProposal.tsx) | Schematisk plan, verklig 3D-förhandsvisning, korrigering av väggsegment och våningshöjd före godkännande. |
 | [ViewportHost.tsx](../bim-main/frontend/src/workspace/viewports/ViewportHost.tsx) | Kopplar serverdata och sparfunktioner till visarna. Hämtar sidmetadata, annotationer, kalibrering, mått och revisionsinpassning. |
 
 State ligger i små React-komponenter med props och callbacks. Den tidigare föreslagna `WorkspaceProvider`/reducer behövdes inte för denna implementation. Ingen router eller extern stateplattform har tillkommit. Öppna flikar hålls monterade men döljs när de är inaktiva, så PDF-zoom, kamera och verktygstillstånd kan bevaras.
@@ -153,7 +179,7 @@ Rapportanalys skapar granskningsbara förslag. Ej placerade rapportförslag kan 
 
 [styles.css](../bim-main/frontend/src/styles.css) ger en ljus arbetsyta med bibliotek till vänster, flikar i mitten och justerbar högerchatt. Normal text och kontroller ligger huvudsakligen på 12–13 px. Under 960 px fälls biblioteket automatiskt ihop. Under 700 px ligger chatten under visaren; full modellredigering på mobil är inte pilotens huvudflöde.
 
-Genomfört av frontendbyggaren: `npm run typecheck`, `npm run build` och fem fokuserade [API-/SSE-tester](../bim-main/frontend/src/workspace/api.test.ts). En verklig lokal webbläsare visade arbetsytan vid 1440×960 och 390×844 utan sidfel eller horisontellt overflow; demomodell med tio objekt renderades. Rotens och viewportbyggarens ytterligare helflödesresultat redovisas i [utvecklingsguiden](development.md)/[kravspårningen](traceability.md).
+Genomfört av frontendbyggaren: `npm run typecheck`, `npm run build` och fem fokuserade [API-/SSE-tester](../bim-main/frontend/src/workspace/tests/api.test.ts). En verklig lokal webbläsare visade arbetsytan vid 1440×960 och 390×844 utan sidfel eller horisontellt overflow; demomodell med tio objekt renderades. Rotens och viewportbyggarens ytterligare helflödesresultat redovisas i [utvecklingsguiden](development.md)/[kravspårningen](traceability.md).
 
 Kvarstående gränser: inga live-AI-anrop eller representativa stora IFC-projekt är verifierade av dessa kontroller. Ingen samtidig redigering i realtid, full offlinefunktion eller återställning av osparade filbilagor efter omladdning. Sessionen kontrolleras vid start; senare 401 visas som API-fel, inte automatisk återinloggning. Modellmotorns större separata JS-chunk ger en byggvarning, men appskalet och PDF laddas separat.
 
@@ -161,7 +187,7 @@ Kvarstående gränser: inga live-AI-anrop eller representativa stora IFC-projekt
 
 Användarens tillägg den 22 oktober 2026 har prioritet **Hög**: visa modellen först och fler objektspecifika detaljer efter objekt-/problemval; ett klick bör förklara objekt, plats, problem och underlag. Se [P07/P08 och kodgrund](bim-rag-analysis.md#ux-prioriteringar-för-huvudflödet), D-039 och [föreslaget T16](traceability.md#föreslaget-ux-prov-t16). Detta är önskat beteende, inte en UI-ändring eller körverifiering. Modellurval, informationskort och källöppning måste dela rätt modell-/objekt-/versionsidentitet och rensa inaktuell information vid valbyte. Inga nya paket behövs för att dokumentera inriktningen.
 
-[LazyViewport.tsx](../bim-main/frontend/src/workspace/LazyViewport.tsx) avgränsar laddnings- och renderfel till den aktuella visaren eller modellförhandsvisningen. Bibliotek, chatt och problemformulär ligger kvar. Lokal återstart skapar en ny lazy-instans med samma flik och dokumentrevision. Om visaren hade osparat arbete går återstarten genom samma Spara/Kassera/Avbryt-skydd som flikstängning. Ett permanent saknat byggpaket kan fortfarande kräva en rättad driftsättning. Ett fokuserat [webbläsartest](../bim-main/frontend/tests/e2e/error-boundary.spec.ts) kastar ett verkligt renderfel i visarmodulen och verifierar lokal återstart med bibliotek, chattinmatning och ett osparat problemutkast kvar; testet passerade.
+[LazyViewport.tsx](../bim-main/frontend/src/workspace/components/LazyViewport.tsx) avgränsar laddnings- och renderfel till den aktuella visaren eller modellförhandsvisningen. Bibliotek, chatt och problemformulär ligger kvar. Lokal återstart skapar en ny lazy-instans med samma flik och dokumentrevision. Om visaren hade osparat arbete går återstarten genom samma Spara/Kassera/Avbryt-skydd som flikstängning. Ett permanent saknat byggpaket kan fortfarande kräva en rättad driftsättning. Ett fokuserat [webbläsartest](../bim-main/frontend/tests/e2e/error-boundary.spec.ts) kastar ett verkligt renderfel i visarmodulen och verifierar lokal återstart med bibliotek, chattinmatning och ett osparat problemutkast kvar; testet passerade.
 
 ## Gångläge, D-080
 
@@ -179,7 +205,7 @@ Karta och docka ligger över canvasen i viewport-rymd. Smal/låg vy öppnar kart
 
 ## Äldre frontend
 
-`src/components/Chat.tsx`, `PdfViewer.tsx`, `References.tsx`, `Timeline.tsx`, `src/api.ts` och de gamla PDF-hjälparna finns kvar som migrerings-/återställningsunderlag. De använder numeriska dokument-ID:n och gamla rotvägar. Deras CDN-worker, minneschatt, filnamnsmetadata och gamla highlightflöde beskriver inte den nya arbetsytan. Blanda inte gamla typer eller fil-URL:er med `/api/v1`-versionerna.
+`src/components/Chat.tsx`, `PdfViewer.tsx`, `References.tsx`, `Timeline.tsx`, `src/api.ts` och de gamla PDF-hjälparna hörde till tidigare dokumentapp. De använde numeriska dokument-ID:n och gamla rotvägar. CDN-worker, minneschatt, filnamnsmetadata, referenslista, tidslinje och DOM-highlights är historiska funktioner; flera saknar full motsvarighet i arbetsytan. [Frontendinventeringen](frontend-audit.md) anger filstatus och återimplementation. Blanda inte gamla typer eller fil-URL:er med `/api/v1`-versionerna.
 
 Dokument med misslyckad första bearbetning visar ett uttryckligt fel i visaren och hänvisar till Jobb eller tidigare revision. Det utökade revisionsprovet verifierar att trasig C inte ersätter färdig B och att äldre källa A fortsatt öppnas.
 

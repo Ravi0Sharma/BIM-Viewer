@@ -14,6 +14,8 @@ OCR följer [bearbetningsprocessens](../bim-main/backend/workspace/processing.py
 
 ## Installation och drift
 
+D-117 sätter den privata lokala `.env`-filens `TESSDATA_PREFIX` till den redan verifierade `.runtime/tessdata`-katalogen. Därmed hittar också direktstart av API/worker svenska och engelska språkdata vid nästa processstart. Den enda installationsmallen är nu [`.env.example`](../bim-main/.env.example), med kommenterat exempel för annan katalog; den skriver inte en maskinspecifik sökväg i delad konfiguration.
+
 Från projektroten:
 
 ```sh

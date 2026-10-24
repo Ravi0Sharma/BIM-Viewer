@@ -69,7 +69,7 @@ Första översikten använder befintligt Workspace/API/schema. Klientens version
 
 Sidbunden planritningsklassning genomförs av D-084 ovan. Generell typkorrigering återstår; dagens metadata-PATCH saknar `kind`. D-078-avsnittet är planeringshistorik.
 
-Aktuellt kontrakt den 22 oktober 2026: [workspace/main.py](../bim-main/backend/workspace/main.py), [schemas.py](../bim-main/backend/workspace/schemas.py), [db.py](../bim-main/backend/workspace/db.py). Detta gäller den nya arbetsytan. Äldre [main.py](../bim-main/backend/main.py) är en separat legacy-app med numeriska dokument-ID:n, rot-routes och andra SSE-payloads; de kontrakten kan inte användas mot workspace.
+Aktuellt kontrakt: [workspace/main.py](../bim-main/backend/workspace/main.py), [schemas.py](../bim-main/backend/workspace/schemas.py), [db.py](../bim-main/backend/workspace/db.py). Den tidigare appen hade numeriska dokument-ID:n, rot-routes och andra SSE-payloads; dess kontrakt kan inte användas mot workspace. Se [D-119:s raderingsjournal](repo-audit.md#raderingsjournal-äldre-backend).
 
 [Backend](backend.md) beskriver bearbetning och begränsningar. [Utveckling](development.md) beskriver start, miljö och verifiering.
 

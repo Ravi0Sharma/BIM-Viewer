@@ -1,8 +1,30 @@
 # Stack, beroenden och ändringspåverkan
 
+## Projektinnehållspanelens namn, D-124
+
+App → `LibraryPanel` visar samma byggnadsunderlag, problem och jobb. UI-namnet **Project content** ändrar inga komponentimporter, dataflöden, lagringsnycklar eller paketberoenden. [Frontendbeskrivning](frontend.md#projektinnehållspanelens-namn-d-124), [beslut](decisions.md#projektinnehållspanelens-namn).
+
+## Chattkarta, D-123
+
+`ChatPanel` → workspace-API och fryst urval → `workspace.main.stream_message` → sökning/strukturerade IFC-verktyg → direkt evidenssvar eller eventuellt provideranrop. Rapportanalys, modellanalys och ritning-till-modell startas som separata arbetsflöden. `PlanPageEditor` kopplar PDF-sidan till en våning. `LazyViewport` laddar komponentkod; `ModelLoading` laddar modellgeometri. [Aktuell funktionskarta](chat-function-inventory.md) och [förbättringspunkter](../FUNKTIONER_ATT_TANKA_PA.md). Inga runtimeberoenden eller anropsvägar ändras av dokumentationen.
+
+## Prioriterad modelladdning, D-122
+
+App/ViewportHost → ModelViewport → ModelLoading → LoadWork/meshStream/meshGeometry → xeokit 2.6.114. LoadWork använder browserns postTask/AbortController, med timerfallback; inga nya paket eller backendberoenden. `preFinalize` delar SDK-slutarbetet över vertexbatcher; `_setAABBDirty` behövs efter collidable-byte eftersom denna SDK-version inte invaliderar scenbounds i settern. Kontrollera båda vid SDK-uppgradering. Bildkontext, modellplan och gång läser aktivt urval, inte cache. [Gränser och livscykel](model-switching.md#aktuellt-beteende-d-122), [verifiering](verification.md#d-122--små-laddningspass-och-prioritet-vid-påslag).
+
+## Workspace-mappar, D-120
+
+`workspace/App.tsx` → `components/*` och `utils/*`; komponenter → samma `api.ts`/`types.ts` och befintliga `viewports/*`; komponenter/visare → `styles/*`. `ModelProposal` laddar fortsatt ModelViewport dynamiskt. Tester samlas i `workspace/tests`, med lokala workersökvägen anpassad för PDF-testet. Vitest-/TypeScript-konfiguration och paketberoenden är oförändrade. Global `src/styles.css` laddas fortfarande i `index.html`. [Struktur och ansvar](frontend.md#mappstruktur-d-120), [körkontroller](verification.md#d-120--workspace-mappar).
+
+## Föreslagen frågeplan och BIM-graf, D-118
+
+[Förundersökningen och P0–P4](bim-query-graphrag-plan.md) skiljer nuvarande regexrouting/IFC-beräkningar från föreslagen schema-validerad frågeplan och relationssökning. Planerad kedja: frysta filer/bild → frågeplan → servervaliderat urval → beräkningsverktyg, IFC-graf eller dokument/bild → källbundet svar. Frontendens objektkontext och backendens explicita objectRef behöver ett gemensamt kontrakt innan parallell implementation.
+
+Grafen föreslås återanvända IFC-indexets belagda relationer och revisionsbundna ärendekällor. LlamaParse användes i den äldre appen; en framtida workspace-adapter påverkar parser, generationer, sidkoordinater och källöppning tillsammans. Langfuse mäter stegen. Inga paket, grafdatabaser, scheman eller runtimeberoenden införs genom förundersökningen. [Beslut](decisions.md#förundersökning-av-bim-frågor-och-graphrag), [kontroller](verification.md#d-118--bim-frågor-och-graphrag).
+
 ## Langfuse, D-115
 
-Chatt/geometry-worker → observability.py → valfri langfuse==4.18.0 med OpenTelemetry → valt Langfuse-projekt. requirements-workspace-observability.txt inkluderar basruntime och låst SDK. SDK är installerat lokalt och ingår i Dockerbilden; basinstallation fungerar utan det när export är avstängd. Compose delar inställningarna mellan API/worker. Separat SDK-provider exporterar endast Langfuses observationer. Aktiv .env och workspace-mall har skilda roller; pytest isolerar export via tests/conftest.py även med aktiverad lokal .env. [Env-kontrakt D-116](development.md#env-filer-d-116). [Drift och datagräns](langfuse.md), [verifiering](verification.md#d-115--langfuse).
+Chatt/geometry-worker → observability.py → valfri langfuse==4.18.0 med OpenTelemetry → valt Langfuse-projekt. requirements-workspace-observability.txt inkluderar basruntime och låst SDK. SDK är installerat lokalt och ingår i Dockerbilden; basinstallation fungerar utan det när export är avstängd. Compose delar inställningarna mellan API/worker. Separat SDK-provider exporterar endast Langfuses observationer. Aktiv .env och .env.example har skilda roller; pytest isolerar export via tests/conftest.py även med aktiverad lokal .env. [Env-kontrakt D-116](development.md#env-filer-d-116). [Drift och datagräns](langfuse.md), [verifiering](verification.md#d-115--langfuse).
 
 D-114 tillför frysta modell-/PDF-bilder i chatten; se [aktuellt bildkontrakt](visual-chat.md). Äldre beskrivningar av text-only-chatten nedan gäller flödet utan bifogad bild.
 
@@ -14,7 +36,7 @@ D-114 tillför frysta modell-/PDF-bilder i chatten; se [aktuellt bildkontrakt](v
 
 ## Standardpaketering, D-113
 
-Compose → API/separat worker → gemensam `workspace-data:/data` använder lokal BlobStore utan AWS-/S3-variabler i standardkonfigurationen. `.env.workspace.example` följer samma avgränsning. Backendens valfria S3-implementation och `boto3` behålls; de aktiveras bara vid uttrycklig bucketkonfiguration. Inga paket eller API-/datakontrakt ändras. [Drift och återaktivering](development.md#rensad-standardkonfiguration-d-113), [beslut](decisions.md#rensad-standardkonfiguration).
+Compose → API/separat worker → gemensam `workspace-data:/data` använder lokal BlobStore utan AWS-/S3-variabler i standardkonfigurationen. `.env.example` följer samma avgränsning efter D-117:s konsolidering. Backendens valfria S3-implementation och `boto3` behålls; de aktiveras bara vid uttrycklig bucketkonfiguration. Inga paket eller API-/datakontrakt ändras. [Drift och återaktivering](development.md#rensad-standardkonfiguration-d-113), [beslut](decisions.md#rensad-standardkonfiguration).
 
 ## Föreslagen visuell chatt, D-111
 
@@ -66,7 +88,7 @@ D-038 är en preliminär rekommendation: workspace-indexering → embeddings och
 
 D-066–D-068 implementerar B0/B1 från D-061–D-063:s [byggplan](bim-rag-analysis.md#byggpaket-och-agentansvar): `EntityRevision`/`history.py` → gemensam `search.py`/källunion → SSE/problem → klientens sparade revisionsvy. `Generation.config.manifest`/`model_generations.py` → generationsbundna modellkällor/platser → manifest-/artefakt-API → staged modellscen. `maintenance` samlar båda kedjornas historiska blobbar och kan återställa schema-1-backup till uppgraderat nytt mål. Separat objektcallback bär metadataurval utan uppfunnen problemplats. Inga nya paket; befintlig SQLAlchemy/JSON och BlobStore används. D-083 inför avgränsad IFC-semantik; hela IFC-schemat, explicita revisionsjämförelser och hybrid är fortsatt senare arbete.
 
-Verifierat mot manifest och källkod 22 oktober 2026. Aktuell runtime är den separata `workspace`-applikationen. Äldre `backend/main.py` och `requirements.txt` finns kvar för migration och återställning; de är inte standard i Docker.
+Aktuell runtime är `workspace`-applikationen. Äldre `backend/main.py` och `requirements.txt` behövs inte för migration eller återställning: `workspace.legacy_import` läser gammal databas/original direkt. [Repoinventering D-119](repo-audit.md) skiljer kod, data och historik.
 
 ## Aktuell kedja
 
@@ -164,7 +186,7 @@ Rapportanalys har en lokal regelväg och en valfri AI-väg. Ritning-till-modell 
 
 ## Drift, kopplingar och ändringsrisk
 
-- Vite dev och preview proxar `/api/v1` utan att ta bort prefixet och `/auth` till backend. Klienten använder samma vägar i produktion. Den äldre `/api`-rewritevägen finns kvar för legacykod.
+- Vite dev och preview proxar `/api/v1` utan att ta bort prefixet och `/auth` till backend. Klienten använder samma vägar i produktion. Den äldre `/api`-rewritevägen är borttagen; se [frontendinventeringen](frontend-audit.md).
 - `workspace.main:app` monterar byggda statiska filer efter API-/authvägarna. Docker startar denna app, inte gamla `main:app`.
 - API, worker, PostgreSQL och BlobStore måste dela samma schema och original/artefakter. Beständig lagring och backup är separata driftskrav. S3-kod finns, men en verklig S3-installation är inte verifierad av lokala diskprov.
 - En gammal `entityRevision` ska ge 409. Originalrevisioner och historiska källor ska bevaras även när ett nytt index eller en modellkonvertering misslyckas.
@@ -174,7 +196,7 @@ Rapportanalys har en lokal regelväg och en valfri AI-väg. Ritning-till-modell 
 
 ## Legacyberoenden
 
-[requirements.txt](../bim-main/backend/requirements.txt) är den äldre opinnade miljön med LlamaParse, NumPy, pypdf, OpenAI och SQLite/FTS. Äldre datumtaggning och DOM-highlights finns kvar i källträdet. Installera inte denna kravfil som om den ensam startade den nya arbetsytan. Legacyimport kopierar verifierbara original och köar ny indexering; den gör inte gamla överlagrade filer eller historiska revisioner återskapbara.
+Den tidigare opinnade `backend/requirements.txt` hörde till LlamaParse, NumPy, pypdf, OpenAI och embeddingvägen i dokumentappen. D-119:s [raderingsjournal](repo-audit.md#raderingsjournal-äldre-backend) bevarar syfte och återimplementationsväg. Aktiv installation använder `requirements-workspace*.txt`. Legacyimport kopierar verifierbara original och köar ny indexering; den återskapar inte gamla överlagrade filer eller historiska revisioner. Tidigare DOM-highlights och andra äldre UI-funktioner har ingen automatisk workspace-motsvarighet.
 
 Frontendens aktuella state- och livscykelkontrakt finns i [frontendguiden](frontend.md). Resultat för riktiga IFC-filer, live-AI, objektlager och driftsättning redovisas separat i [utveckling](development.md) och [kravspårning](traceability.md).
 

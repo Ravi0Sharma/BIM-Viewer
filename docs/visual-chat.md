@@ -44,4 +44,6 @@ Offlinekontroll från `bim-main/backend`: `.venv/bin/python -m workspace.evaluat
 
 ## Kvarstående gränser
 
+Antalsfrågor som inte matchar den lokala grammatiken besvaras med ett statiskt förtydligande före AI-grenen. Bilden kan därför finnas som sparad källa utan att analyseras. [D-118](bim-query-graphrag-plan.md) belägger detta och föreslår ny frågeplanering; förändringen är inte implementerad.
+
 Full aktuell PDF-sida används, inte en godtycklig skärmbeskärning. Små symboler kan kräva bättre upplösning. Bilden visar synligt innehåll; exakt kollisions-/lutningsbedömning kräver geometriskt underlag och rätt förutsättningar. Verktygsplaneraren känner ett begränsat svenskt uttrycksurval. Ny representativ A/B-utvärdering och verifiering av externa AI-svar måste redovisas separat; tester med providerstubbar bevisar kontrakt, inte modellens svarskvalitet.

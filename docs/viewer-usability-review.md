@@ -34,7 +34,7 @@ Detta är kodens genomförande, inte ett generellt användbarhetsgodkännande. L
 | Nedre högra Alla våningsplan | IFC-våningar från laddade manifest; `localLevel` styr geometri och anteckningar. | Behåll som enda aktiva modellväljare. |
 | Anteckningarnas Våningsplan | Samma modellfilter, ändrar också geometrin. | Visa aktuell modellvåning som text. Behåll egna status-/disciplinfilter. |
 
-Källor: [App](../bim-main/frontend/src/workspace/App.tsx), [LibraryPanel](../bim-main/frontend/src/workspace/LibraryPanel.tsx), [ModelViewport](../bim-main/frontend/src/workspace/viewports/ModelViewport.tsx), [underlagsmatchning](../bim-main/frontend/src/workspace/buildingContent.ts). Relevanta kodställen vid granskning: App 163/183, LibraryPanel 20–26/68, ModelViewport 74–102/445/469.
+Källor: [App](../bim-main/frontend/src/workspace/App.tsx), [LibraryPanel](../bim-main/frontend/src/workspace/components/LibraryPanel.tsx), [ModelViewport](../bim-main/frontend/src/workspace/viewports/ModelViewport.tsx), [underlagsmatchning](../bim-main/frontend/src/workspace/utils/buildingContent.ts). Relevanta kodställen vid granskning: App 163/183, LibraryPanel 20–26/68, ModelViewport 74–102/445/469.
 
 `externalLevelMatches` ger registerfiltret förtur endast vid exakt IFC-ID-match och låser då den nedre väljaren. Annars styr den nedre separat. Två till synes likadana reglage kan alltså visa olika urval. Våningsval är metadatafiltrering, inte ett geometriskt plansnitt; objekt utan våningsmetadata förblir synliga, medan anteckningar utan känd våning endast ingår i Alla.
 

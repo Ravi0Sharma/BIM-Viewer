@@ -1,5 +1,7 @@
 # Stora modeller, D-102
 
+[D-122 inför nu små laddningspass och prioritet vid återval](model-switching.md#aktuellt-beteende-d-122), efter D-121:s utredning. Äldre 12 ms-yield och omedelbar borttagning vid bortval nedan är historik. D-102:s uppmätta värden ändras inte; [D-122:s nya prov](verification.md#d-122--små-laddningspass-och-prioritet-vid-påslag) har eget kontrakt och mätgränser.
+
 23 oktober 2026. Användaren begärde stabil stora-modellvisning, mätning på måldatorn och komprimeringsutredning. Tre Sol-agenter arbetade med implementation, oberoende undersökning och läsande browserprov. Tidigare 2,7–3 GB och 240 sekunders timeout bevaras som historik i [D-076](real-buildings-verification.md).
 
 ## Referensbilden
