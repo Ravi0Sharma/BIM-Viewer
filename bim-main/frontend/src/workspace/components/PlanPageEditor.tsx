@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, X } from 'lucide-react'
-import * as api from './api'
-import { publishedVersion } from './buildingContent'
-import type { PlanPageLink, Workspace, WorkspaceDocument } from './types'
+import * as api from '../api'
+import { publishedVersion } from '../utils/buildingContent'
+import type { PlanPageLink, Workspace, WorkspaceDocument } from '../types'
 
 type Props = {
   workspace: Workspace

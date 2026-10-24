@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Dialog } from './Dialogs'
-import * as api from './api'
-import type { VisualContext, VisualSource } from './types'
+import * as api from '../api'
+import type { VisualContext, VisualSource } from '../types'
 
 export function VisualEvidenceDialog({ source, onClose }: { source: VisualSource; onClose: () => void }) {
   const [context, setContext] = useState<VisualContext | null>(null)

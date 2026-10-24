@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Box, ChevronLeft, ChevronRight } from 'lucide-react'
-import './ModelObjectBrowser.css'
+import '../styles/ModelObjectBrowser.css'
 
 export type ModelObjectItem = { entityId: string; name: string; type: string; globalId?: string }
 type Props = { items: ModelObjectItem[]; onFocus: (entityId: string) => void }

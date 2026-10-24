@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { Box, Minus, Plus } from 'lucide-react'
-import { modelManifestUrl } from './api'
-import type { ModelDefinition, Proposal } from './types'
+import { modelManifestUrl } from '../api'
+import type { ModelDefinition, Proposal } from '../types'
 import { LazyViewport } from './LazyViewport'
-const loadModelViewport = () => import('./viewports/ModelViewport').then(module => ({ default: module.ModelViewport }))
+const loadModelViewport = () => import('../viewports/ModelViewport').then(module => ({ default: module.ModelViewport }))
 
 export function ModelProposal({ proposal, editing, onChange }: { proposal: Proposal; editing: boolean; onChange: (definition: ModelDefinition) => void }) {
   const [show3d, setShow3d] = useState(false)

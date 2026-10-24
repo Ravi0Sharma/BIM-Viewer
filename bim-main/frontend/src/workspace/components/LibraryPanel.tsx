@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Box, Check, ChevronDown, ChevronRight, Circle, FileText, Layers, LoaderCircle, Plus, Search, Upload, X } from 'lucide-react'
-import { contentSearch, latestVersion, matchesContentLevel, publishedVersion, UNLINKED_LEVEL, versionStatus, type ContentVersion } from './buildingContent'
-import { issueStatusLabel, type Issue, type Model, type Workspace, type WorkspaceDocument } from './types'
+import { contentSearch, latestVersion, matchesContentLevel, publishedVersion, UNLINKED_LEVEL, versionStatus, type ContentVersion } from '../utils/buildingContent'
+import { issueStatusLabel, type Issue, type Model, type Workspace, type WorkspaceDocument } from '../types'
 
 type Props = {
   workspace: Workspace; activeVersionId?: string; selectedIssueId: string | null
@@ -60,10 +60,10 @@ export function LibraryPanel(props: Props) {
       {historicalMatches.length > 0 && <div className="document-versions">{historicalMatches.map(version => <button key={version.id} disabled={version.status !== 'ready' || !version.indexGenerationId || !props.onOpenModelVersion} onClick={() => version.indexGenerationId && props.onOpenModelVersion?.(model.id, version.id, version.indexGenerationId)}><span>Träff i rev. {version.revision} · {versionStatus(version).label}</span></button>)}</div>}
     </div>
   })
-  return <aside className="library-panel" aria-label="Projektbibliotek">
-    <header className="library-header"><span><Layers size={15} /><strong>Projektinnehåll</strong></span><button className="icon-button" aria-label="Fäll ihop bibliotek" onClick={props.onClose}><X size={14} /></button></header>
+  return <aside className="library-panel" aria-label="Project content">
+    <header className="library-header"><span><Layers size={15} /><strong>Project content</strong></span><button className="icon-button" aria-label="Collapse project content" onClick={props.onClose}><X size={14} /></button></header>
     <div className="library-tabs" role="tablist"><button role="tab" aria-selected={tab === 'documents'} className={tab === 'documents' ? 'active' : ''} onClick={() => setTab('documents')}>Underlag</button><button role="tab" aria-selected={tab === 'issues'} className={tab === 'issues' ? 'active' : ''} onClick={() => setTab('issues')}>Problem <span>{workspace.issues.length}</span></button><button role="tab" aria-selected={tab === 'jobs'} className={tab === 'jobs' ? 'active' : ''} onClick={() => setTab('jobs')}>Jobb {activeJobs.length > 0 && <span>{activeJobs.length}</span>}</button></div>
-    <label className="search-field"><Search size={13} /><input value={query} onChange={event => setQuery(event.target.value)} placeholder={tab === 'issues' ? 'Sök problem…' : 'Sök underlag…'} aria-label="Sök i biblioteket" /></label>
+    <label className="search-field"><Search size={13} /><input value={query} onChange={event => setQuery(event.target.value)} placeholder={tab === 'issues' ? 'Sök problem…' : 'Sök underlag…'} aria-label="Sök i projektinnehåll" /></label>
     {tab === 'documents' && <>
       <div className="library-filters">{workspace.levels.length > 0 && <label className="library-level-filter"><span>Filtrera underlag per våning</span><select value={registerLevelId} onChange={event => selectLevel(event.target.value)} aria-label="Filtrera underlag per våning"><option value="">Alla våningsplan</option><option value={UNLINKED_LEVEL}>Utan våningskoppling</option>{workspace.levels.map(level => <option key={level.id} value={level.id}>{level.name}</option>)}</select></label>}<select value={props.discipline} onChange={event => props.onDiscipline(event.target.value)} aria-label="Disciplin"><option value="">Alla discipliner</option>{disciplines.map(value => <option key={value} value={value}>{value}</option>)}</select></div>
       <div className="library-scroll">

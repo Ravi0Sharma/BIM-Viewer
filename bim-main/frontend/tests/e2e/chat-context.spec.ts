@@ -192,7 +192,7 @@ test('aktiv PDF-revision följer fliken och låses när frågan skrivs', async (
 
 test('hela projektet når oladdade underlag; öppna flikar behåller exakta revisioner', async ({ page }) => {
   const state = await workspaceFixture(page)
-  const ventilation = page.getByRole('complementary', { name: 'Projektbibliotek' }).getByRole('checkbox', { name: 'Visa Ventilation i samordnad vy', exact: true })
+  const ventilation = page.getByRole('complementary', { name: 'Project content' }).getByRole('checkbox', { name: 'Visa Ventilation i samordnad vy', exact: true })
   await expect(ventilation).not.toBeChecked()
   await openDrawing(page, ids.a)
   const picker = await chooseScope(page, 'Allt projektinnehåll', false)

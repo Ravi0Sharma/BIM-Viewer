@@ -1,4 +1,4 @@
-import type { ObjectRef, VisualCaptureInput } from './types'
+import type { ObjectRef, VisualCaptureInput } from '../types'
 
 // Recognized complete inventory clauses can cover a whole model even in a mixed question.
 // Explicit local references and remaining count qualifiers keep the object filter.

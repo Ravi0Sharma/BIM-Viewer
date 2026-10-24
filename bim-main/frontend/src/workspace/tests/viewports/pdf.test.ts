@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { pageMatrix, pdfjs, toPagePoint, toScreenPoint, viewportFor } from './pdf'
+import { pageMatrix, pdfjs, toPagePoint, toScreenPoint, viewportFor } from '../../viewports/pdf'
 
 function croppedRotatedPdf() {
   const objects = ['<< /Type /Catalog /Pages 2 0 R >>', '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
@@ -14,7 +14,7 @@ function croppedRotatedPdf() {
 
 it('uses actual PDF.js crop, intrinsic rotation and UserUnit once, retaining server physical points after zoom/rotation', async () => {
   // Node fake-worker uses the same installed worker; no remote request.
-  pdfjs.GlobalWorkerOptions.workerSrc = new URL('../../../node_modules/pdfjs-dist/build/pdf.worker.mjs', import.meta.url).toString()
+  pdfjs.GlobalWorkerOptions.workerSrc = new URL('../../../../node_modules/pdfjs-dist/build/pdf.worker.mjs', import.meta.url).toString()
   const document = await pdfjs.getDocument({ data: croppedRotatedPdf() }).promise
   try {
     const page = await document.getPage(1)

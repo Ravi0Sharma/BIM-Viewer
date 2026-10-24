@@ -1,4 +1,4 @@
-import type { Message } from './types'
+import type { Message } from '../types'
 
 // Retry is a new search. Preserve exact file revisions and explicit empty scope.
 export function chatRetryInput(message: Message, messages: Message[]): Message['retryInput'] | null {

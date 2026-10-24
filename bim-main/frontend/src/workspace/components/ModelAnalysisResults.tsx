@@ -1,4 +1,4 @@
-import { sourceLabel, type Job, type Model, type ModelSource } from './types'
+import { sourceLabel, type Job, type Model, type ModelSource } from '../types'
 
 type Analysis = {
   summary: { clashCount: number; surfaceContactCount: number; pipeCount: number; portGapCount: number; returnedFindings: number; truncated: boolean }

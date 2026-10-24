@@ -215,6 +215,7 @@ test('inactive mounted viewport pauses walk and ignores held input on return', a
   await page.waitForTimeout(80); const paused = await state(page); await page.keyboard.up('w')
   await page.evaluate(async () => (await import('/tests/e2e/walkHarness.tsx')).render({ active: true }))
   await page.waitForTimeout(100); expect((await state(page)).eye).toEqual(paused.eye)
+  await expect(page.getByRole('button', { name: 'Avsluta', exact: true })).toBeVisible()
   expect(errors).toEqual([])
 })
 

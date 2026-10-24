@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Check, FileText, LoaderCircle, MapPin, Upload, X } from 'lucide-react'
-import * as api from './api'
+import * as api from '../api'
 import { ModelProposal } from './ModelProposal'
 import { ModelAnalysisResults } from './ModelAnalysisResults'
 import { ReportAnalysisResults } from './ReportAnalysisResults'
-import { currentVersion, modelVersion, sourceLabel, type Issue, type IssueLocation, type Proposal, type Source, type Workspace, type WorkspaceDocument } from './types'
+import { currentVersion, modelVersion, sourceLabel, type Issue, type IssueLocation, type Proposal, type Source, type Workspace, type WorkspaceDocument } from '../types'
 
 export function Dialog({ title, onClose, children, wide = false }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null)

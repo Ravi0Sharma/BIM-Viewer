@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { ApiError, saveIssue, streamMessage } from './api'
-import type { IssueDraft } from './types'
+import { ApiError, saveIssue, streamMessage } from '../api'
+import type { IssueDraft } from '../types'
 
 afterEach(() => vi.unstubAllGlobals())
 

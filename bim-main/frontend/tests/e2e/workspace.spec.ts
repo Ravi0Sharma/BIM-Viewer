@@ -10,7 +10,7 @@ test('PDF A → kalibrering, markering, problem och chatt → B → exakt A efte
   const building = await (await request.post('/api/v1/buildings', { data: { name: `Helprov ${Date.now()}` } })).json()
   await page.goto('/')
   await page.getByLabel('Byggnad', { exact: true }).selectOption(building.id)
-  await page.getByRole('complementary', { name: 'Projektbibliotek' }).getByRole('button', { name: 'Ladda upp underlag', exact: true }).click()
+  await page.getByRole('complementary', { name: 'Project content' }).getByRole('button', { name: 'Ladda upp underlag', exact: true }).click()
   let dialog = page.getByRole('dialog')
   await dialog.locator('input[type=file]').setInputFiles(fixture('A'))
   await dialog.getByLabel('Typ', { exact: true }).selectOption('drawing')

@@ -1,4 +1,4 @@
-import type { Model, PlanPageLink, Workspace, WorkspaceDocument } from './types'
+import type { Model, PlanPageLink, Workspace, WorkspaceDocument } from '../types'
 
 export const UNLINKED_LEVEL = '__unlinked'
 

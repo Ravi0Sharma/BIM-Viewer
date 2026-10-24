@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { groundIndex, moveOnGround, type GroundMesh } from './ground'
-import { EYE_HEIGHT, walkStep, type WalkPose } from './walk'
+import { groundIndex, moveOnGround, type GroundMesh } from '../../viewports/ground'
+import { EYE_HEIGHT, walkStep, type WalkPose } from '../../viewports/walk'
 
 function tread(x0: number, x1: number, y: number, previous = y): GroundMesh {
   const positions = [x0, y, -1, x0, y, 1, x1, y, 1, x1, y, -1, x0, previous, -1, x0, previous, 1]

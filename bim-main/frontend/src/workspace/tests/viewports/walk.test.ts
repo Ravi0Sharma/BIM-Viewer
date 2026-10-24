@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { cameraPose, planPoint, saveCamera, startSurface, walkStep } from './walk'
-import { intersectSurface } from './picking'
+import { cameraPose, planPoint, saveCamera, startSurface, walkStep } from '../../viewports/walk'
+import { intersectSurface } from '../../viewports/picking'
 
 describe('walking in model metres', () => {
   it('keeps height and speed across FPS, pitch and diagonal input', () => {

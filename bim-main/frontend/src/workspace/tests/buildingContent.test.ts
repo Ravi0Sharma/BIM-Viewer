@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { buildingContentGroups, contentSearch, latestVersion, matchesContentLevel, publishedVersion, UNLINKED_LEVEL, versionStatus, type ContentVersion } from './buildingContent'
-import type { Workspace } from './types'
+import { buildingContentGroups, contentSearch, latestVersion, matchesContentLevel, publishedVersion, UNLINKED_LEVEL, versionStatus, type ContentVersion } from '../utils/buildingContent'
+import type { Workspace } from '../types'
 
 const ready: ContentVersion = { id: 'a', revision: 'A', filename: 'arkiv-plan.pdf', status: 'ready', indexStatus: 'ready' }
 const failed: ContentVersion = { id: 'b', revision: 'B', filename: 'ny-plan.pdf', status: 'failed', indexStatus: 'failed' }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { intersectTriangles } from './picking'
+import { intersectTriangles } from '../../viewports/picking'
 
 describe('exact issue position', () => {
   it('refines a triangle at a large engineering origin without rebasing the location', () => {

@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import { ArrowLeft, ArrowUpRight, Box, Building2, ChevronDown, ChevronRight, FileText, FolderOpen, Layers, Plus, Search, Upload } from 'lucide-react'
-import type { Model, Workspace, WorkspaceDocument } from './types'
-import { buildingContentGroups, confirmedPlanPages, matchesContentLevel, contentSearch, latestVersion, publishedVersion, UNLINKED_LEVEL, versionStatus, type ContentVersion } from './buildingContent'
+import type { Model, Workspace, WorkspaceDocument } from '../types'
+import { buildingContentGroups, confirmedPlanPages, matchesContentLevel, contentSearch, latestVersion, publishedVersion, UNLINKED_LEVEL, versionStatus, type ContentVersion } from '../utils/buildingContent'
 import { PlanPageEditor } from './PlanPageEditor'
-import './BuildingOverview.css'
+import '../styles/BuildingOverview.css'
 
 type Props = {
   workspace: Workspace

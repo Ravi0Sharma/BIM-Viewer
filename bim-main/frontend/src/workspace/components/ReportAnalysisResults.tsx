@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import * as api from './api'
-import { type DocumentSource, type Job } from './types'
+import * as api from '../api'
+import { type DocumentSource, type Job } from '../types'
 
 type ReportPage = {
   page: number; totalBlocks: number; reviewedBlocks: number; totalCharacters: number; reviewedCharacters: number

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { assertVisualScope, objectRefForQuestion } from './visualContext'
-import { chatRetryInput } from './chatRetry'
-import type { Message, VisualCaptureInput, VisualContext } from './types'
+import { assertVisualScope, objectRefForQuestion } from '../utils/visualContext'
+import { chatRetryInput } from '../utils/chatRetry'
+import type { Message, VisualCaptureInput, VisualContext } from '../types'
 
 const capture: VisualCaptureInput = { kind: 'model', captureId: 'capture', capturedAt: '2026-10-23T12:00:00Z', imageDataUrl: 'data:image/png;base64,eA==', models: [{ versionId: 'a', indexGenerationId: 'generation-a' }, { versionId: 'b', indexGenerationId: 'generation-b' }], filters: {} }
 describe('visual capture scope', () => {

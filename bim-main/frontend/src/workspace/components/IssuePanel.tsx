@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, Check, Circle, FileText, MapPin, MessageCircle, Paperclip, Pencil, Plus, Save, X } from 'lucide-react'
-import * as api from './api'
-import { currentVersion, issueLocation, issueStatusLabel, sourceLabel, type Issue, type IssueDraft, type IssueLocation, type Model, type Source, type WorkspaceDocument } from './types'
+import * as api from '../api'
+import { currentVersion, issueLocation, issueStatusLabel, sourceLabel, type Issue, type IssueDraft, type IssueLocation, type Model, type Source, type WorkspaceDocument } from '../types'
 
 type Common = { documents: WorkspaceDocument[]; models?: Model[]; onSource: (source: Source) => void; onClose: () => void }
 export function IssueInspector({ issue, documents, models = [], onSource, onClose, onEdit, onRestore }: Common & { issue: Issue; onEdit: () => void; onRestore: () => void }) {

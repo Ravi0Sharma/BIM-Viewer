@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Dialog } from './Dialogs'
-import * as api from './api'
-import { isEntitySource, sourceLabel, type ChatSource, type EntityRevision, type EntitySource, type ModelSource } from './types'
+import * as api from '../api'
+import { isEntitySource, sourceLabel, type ChatSource, type EntityRevision, type EntitySource, type ModelSource } from '../types'
 
 /** Historical evidence has its own read-only surface; it never edits the current issue. */
 export function EvidenceDialog({ buildingId, source, onClose, onSource, onCurrent }: {

@@ -4,7 +4,7 @@ import { RotateCcw, Save, ScanLine, ZoomIn, ZoomOut } from 'lucide-react'
 import { distance, pageMatrix, toPagePoint, toScreenPoint, transformPoint, viewportFor } from './pdf'
 import type { PDFPageProxy } from './pdf'
 import type { AlignmentTransform, CompareViewportProps, Point2, RevisionAlignment } from './types'
-import './viewports.css'
+import '../styles/viewports.css'
 
 const IDENTITY: AlignmentTransform = { translation: [0, 0], rotation: 0, scale: 1 }
 export function alignReferencePoints(base: Point2[], overlay: Point2[]): AlignmentTransform {

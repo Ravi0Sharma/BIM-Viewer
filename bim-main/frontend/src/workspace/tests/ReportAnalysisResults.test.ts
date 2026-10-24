@@ -1,8 +1,8 @@
 import { Children, createElement, isValidElement, type ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { ReportAnalysisResults } from './ReportAnalysisResults'
-import type { Job } from './types'
+import { ReportAnalysisResults } from '../components/ReportAnalysisResults'
+import type { Job } from '../types'
 
 const render = (jobs: Job[]) => renderToStaticMarkup(createElement(ReportAnalysisResults, { jobs, onSource: () => {} }))
 const source = { documentId: 'report', versionId: 'revision-a', indexGenerationId: 'old-generation', page: 1 }

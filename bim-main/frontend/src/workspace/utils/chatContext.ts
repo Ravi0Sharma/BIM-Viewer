@@ -1,4 +1,4 @@
-import type { Model, WorkspaceDocument } from './types'
+import type { Model, WorkspaceDocument } from '../types'
 
 export type ChatScope = 'active' | 'open' | 'all' | 'manual'
 export type ChatContextItem = {

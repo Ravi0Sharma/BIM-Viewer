@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { meshObjects } from './meshStream'
+import { meshObjects } from '../../viewports/meshStream'
 
 function response(text: string, size: number) {
   const bytes = new TextEncoder().encode(text); let offset = 0

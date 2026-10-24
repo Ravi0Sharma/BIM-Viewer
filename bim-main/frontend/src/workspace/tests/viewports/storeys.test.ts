@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { storeyKey, encodeStoreys, decodeStoreys } from './storeys'
+import { storeyKey, encodeStoreys, decodeStoreys } from '../../viewports/storeys'
 
 describe('revision-bound storey selection', () => {
   it('keeps equal IFC identifiers separate across revisions and generations', () => {

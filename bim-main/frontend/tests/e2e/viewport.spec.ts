@@ -187,7 +187,7 @@ test('revision overlay saves manual transforms and reference-point alignment and
   await expect.poll(async () => (await (await request.get(`/api/v1/buildings/${workspace.building.id}/workspace`)).json()).documents[0].currentVersionId).toBe(overlayId)
   await page.reload()
   const open = async () => {
-    await page.getByRole('complementary', { name: 'Projektbibliotek' }).getByRole('button', { name: /^Exempelrapport/ }).click()
+    await page.getByRole('complementary', { name: 'Project content' }).getByRole('button', { name: /^Exempelrapport/ }).click()
     await page.getByRole('button', { name: 'Jämför', exact: true }).click()
     const dialog = page.getByRole('dialog'); await dialog.getByLabel('Basrevision').selectOption(baseId); await dialog.getByLabel('Överlagring').selectOption(overlayId)
     await dialog.getByRole('button', { name: 'Öppna jämförelse', exact: true }).click()

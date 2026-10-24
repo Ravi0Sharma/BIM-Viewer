@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { chatContextItems, resolveChatScope } from './chatContext'
-import type { Model, WorkspaceDocument } from './types'
+import { chatContextItems, resolveChatScope } from '../utils/chatContext'
+import type { Model, WorkspaceDocument } from '../types'
 
 const documents: WorkspaceDocument[] = [{
   id: 'drawing', title: 'Planritning', kind: 'drawing', discipline: 'A', currentVersionId: 'pdf-current',

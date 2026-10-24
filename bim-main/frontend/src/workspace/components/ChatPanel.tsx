@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import ReactMarkdown from 'react-markdown'
 import { ArrowUp, Box, ChevronDown, FileText, Image as ImageIcon, MessageSquare, Plus, Search, Square, X } from 'lucide-react'
-import * as api from './api'
-import { chatContextItems, chatContextStatus, resolveChatScope, type ChatScope } from './chatContext'
-import { chatRetryInput } from './chatRetry'
-import { objectRefForQuestion } from './visualContext'
-import { isModelSource, requestId, sourceLabel, type ChatSource, type Conversation, type Issue, type Message, type Model, type ObjectRef, type ObjectSelection, type WorkspaceDocument, type VisualCaptureInput, type VisualContext } from './types'
+import * as api from '../api'
+import { chatContextItems, chatContextStatus, resolveChatScope, type ChatScope } from '../utils/chatContext'
+import { chatRetryInput } from '../utils/chatRetry'
+import { objectRefForQuestion } from '../utils/visualContext'
+import { isModelSource, requestId, sourceLabel, type ChatSource, type Conversation, type Issue, type Message, type Model, type ObjectRef, type ObjectSelection, type WorkspaceDocument, type VisualCaptureInput, type VisualContext } from '../types'
 
 type Props = {
   visual?: { key: string; label: string; revision: number; capture: (versionIds?: string[], objectRef?: ObjectRef) => Promise<VisualCaptureInput> }

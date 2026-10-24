@@ -81,5 +81,7 @@ test('saved issues reach chat across file scopes and preserve clickable revision
 
 async function openChatSources(page: Page) {
   await expect(page.locator('.chat-message.assistant details.message-sources > summary').first()).toBeVisible()
-  for (const summary of await page.locator('.chat-message.assistant details.message-sources:not([open]) > summary').all()) await summary.click()
+  for (const details of await page.locator('.chat-message.assistant details.message-sources').all()) {
+    if (await details.getAttribute('open') === null) await details.locator('summary').click()
+  }
 }

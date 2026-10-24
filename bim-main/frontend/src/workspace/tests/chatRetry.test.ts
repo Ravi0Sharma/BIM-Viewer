@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { chatRetryInput } from './chatRetry'
-import type { Message } from './types'
+import { chatRetryInput } from '../utils/chatRetry'
+import type { Message } from '../types'
 
 const answer: Message = { id: 'answer', role: 'assistant', content: 'Delvis svar', status: 'interrupted', citations: [], requestId: 'old' }
 const question: Message = { id: 'question', role: 'user', content: 'Ursprungsfråga', status: 'completed', citations: [], requestId: 'old' }

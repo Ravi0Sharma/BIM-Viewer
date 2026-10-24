@@ -82,6 +82,7 @@ test('live object search keeps a cited note revision after edit, delete and relo
   expect((await currentSearch.json()).results.some((source: { entityId?: string }) => source.entityId === note.id)).toBeFalsy()
 
   await page.reload()
+  await openChatSources(page)
   await expect(savedSource).toContainText('sparad revision 1')
   await savedSource.click()
   await expect(dialog).toContainText('Sparad anteckning · revision 1')
@@ -94,5 +95,7 @@ test('live object search keeps a cited note revision after edit, delete and relo
 
 async function openChatSources(page: Page) {
   await expect(page.locator('.chat-message.assistant details.message-sources > summary').first()).toBeVisible()
-  for (const summary of await page.locator('.chat-message.assistant details.message-sources:not([open]) > summary').all()) await summary.click()
+  for (const details of await page.locator('.chat-message.assistant details.message-sources').all()) {
+    if (await details.getAttribute('open') === null) await details.locator('summary').click()
+  }
 }

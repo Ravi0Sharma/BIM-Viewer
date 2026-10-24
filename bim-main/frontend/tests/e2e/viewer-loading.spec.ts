@@ -36,10 +36,12 @@ test('partial loads cancel, reuse their generation and release each scene exactl
 
   const sceneModels = () => page.evaluate(async () => Object.keys((await import('/tests/e2e/walkHarness.tsx')).viewer.scene.models ?? {}).sort())
   for (let cycle = 0; cycle < 3; cycle++) {
+    // A new generation must really reload, even when the prior one is cached.
+    const current = { ...replacement, manifest: { ...manifest, indexGenerationId: `loading-cycle-${cycle}` } }
     await page.evaluate(async model => {
       window.__loadingState.full = false
       ;(await import('/tests/e2e/walkHarness.tsx')).render({ models: [model] })
-    }, replacement)
+    }, current)
     await expect(page.getByRole('button', { name: 'Avbryt laddning', exact: true })).toBeVisible()
     await expect.poll(sceneModels).toHaveLength(2)
     await page.getByRole('button', { name: 'Avbryt laddning', exact: true }).click()
@@ -52,13 +54,13 @@ test('partial loads cancel, reuse their generation and release each scene exactl
     await page.evaluate(async model => {
       window.__loadingState.full = true
       ;(await import('/tests/e2e/walkHarness.tsx')).render({ models: [model] })
-    }, replacement)
+    }, current)
     await expect(page.locator('.wb-viewport-footer')).toContainText('Ventilation')
     await expect(page.locator('.wb-model-loading')).toHaveCount(0)
-    await expect.poll(sceneModels).toEqual(['model:replacement:loading-g1'])
+    await expect.poll(sceneModels).toEqual(['model:original:loading-g1', `model:replacement:loading-cycle-${cycle}`])
     await page.evaluate(async model => (await import('/tests/e2e/walkHarness.tsx')).render({ models: [model] }), original)
     await expect(page.locator('.wb-viewport-footer')).toContainText('Arkitektur')
-    await expect.poll(sceneModels).toEqual(['model:original:loading-g1'])
+    await expect.poll(sceneModels).toEqual(['model:original:loading-g1', `model:replacement:loading-cycle-${cycle}`])
   }
 
   // Restart while a committed model and an aborted replacement both existed.

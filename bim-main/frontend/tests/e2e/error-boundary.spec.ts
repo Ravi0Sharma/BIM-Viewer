@@ -15,7 +15,7 @@ test('ett visarfel och lokal återstart bevarar chatt, bibliotek och problemutka
   await page.goto('/')
   await expect(page.getByText('Vyn kunde inte öppnas.', { exact: true })).toBeVisible()
   await expect(page.getByRole('complementary', { name: 'Dokumentchatt' })).toBeVisible()
-  await expect(page.getByRole('complementary', { name: 'Projektbibliotek' })).toBeVisible()
+  await expect(page.getByRole('complementary', { name: 'Project content' })).toBeVisible()
   await page.getByRole('button', { name: 'Nytt problem', exact: true }).click()
   await page.getByLabel('Rubrik', { exact: true }).fill('Utkastet ska ligga kvar')
   await page.getByLabel('Meddelande', { exact: true }).fill('Texten i chatten ligger också kvar')

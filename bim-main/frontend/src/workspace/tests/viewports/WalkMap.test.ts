@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { planNavigationPoint } from './WalkMap'
-import { planPoint } from './walk'
-import type { PlanImage } from './planImage'
+import { planNavigationPoint } from '../../viewports/WalkMap'
+import { planPoint } from '../../viewports/walk'
+import type { PlanImage } from '../../viewports/planImage'
 
 const image: PlanImage = { url: '', width: 200, height: 400, bounds: [1e6, -80, 1e6 + 20, -40] }
 

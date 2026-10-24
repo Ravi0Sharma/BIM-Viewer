@@ -5,7 +5,7 @@ import 'react-pdf/dist/Page/TextLayer.css'
 import { distance, measure, pageMatrix, toPagePoint, toScreenPoint, viewportFor } from './pdf'
 import type { PDFPageProxy } from './pdf'
 import type { Calibration, DrawingAnnotation, Measurement, PdfViewportProps, Point2 } from './types'
-import './viewports.css'
+import '../styles/viewports.css'
 import { requestId, type VisualCaptureInput } from '../types'
 
 type Tool = 'select' | 'pan' | 'rectangle' | 'freehand' | 'comment' | 'count' | 'erase' | 'calibrate' | 'length' | 'area' | 'perimeter'
