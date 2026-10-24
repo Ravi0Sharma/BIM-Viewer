@@ -1,5 +1,9 @@
 # Utveckling och drift
 
+## Backendens API-mappar, D-130
+
+`workspace.main:app` och `create_app` är samma start-/testvägar. Appfabriken registrerar grupperna från `workspace/api/router.py`; endpoints finns nu under `workspace/api/`. `get_database` definieras i `api/dependencies.py` och återexporteras från `main` med samma identitet för befintliga testoverrides. Databas, worker, subprocess-/CLI-kommandon, `.env`-bas och frontendmount ligger kvar. [Filkarta](backend.md#api-mappar-d-130), [körbevis](verification.md#d-130--försiktig-api-flytt). Kör backendtester enligt de befintliga kommandona nedan; ingen omindexering eller migrering behövs.
+
 ## En aktiv app, D-119
 
 Startkedjan är verifierad i källkod: `start-dev.sh` → `bim-data/scripts/start_workspace.sh` → `workspace.main:app`, och `frontend/index.html` → `src/main.tsx` → `workspace/App.tsx`. Docker använder samma API och byggda frontend; Compose startar dessutom `workspace.worker`. Äldre appkod är borttagen efter inventering, medan `workspace.legacy_import`, schemaövergångar och backup/restore finns kvar. [Funktionskarta och raderingsjournal](repo-audit.md), [säkerhetsgränser](backend-audit.md), [aktuella körresultat](verification.md#d-119--repogranskning-och-en-appversion).

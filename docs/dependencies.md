@@ -1,5 +1,15 @@
 # Stack, beroenden och ändringspåverkan
 
+## API-flytt, D-130
+
+`workspace.main` → `api/router` → nio API-grupper → befintlig service/sökning/chattstöd/worker. Grupperna läser databasen via `api/dependencies.get_database`; `main.get_database` är återexport av samma funktionsobjekt, så äldre overrides fungerar. Routers importerar inte appfabriken. Delade endpointfunktioner använder requestens appstate; appinstanser behåller egna databaser/cache/overrides. Handlerkroppar, lokala importer, routeordning och OpenAPI är oförändrade. `main` äger fortsatt lifespan, auth/status, frontendmount och filbaser. Inga nya beroenden eller startkommandon. [Filkarta](backend.md#api-mappar-d-130), [verifiering](verification.md#d-130--försiktig-api-flytt).
+
+## Föreslagen backendorganisation, D-129
+
+Före D-130: `main` → service/sökning/chatt/worker. Efter API-flytten ligger handleranropen i `api/`. Kvar: sökning och strukturerad sökning → privata servicehjälpare; `service.retrieve` → sökning via lokal import; worker → modellanalysjobb → `worker.owns` via lokal import. Även vanliga sök-API:t använder fråge-/anteckningsregler från `chat_evidence`. Detta beskriver kopplingar, inte reproducerade importfel.
+
+Förslag: API-routers → funktionernas arbetsflöden; chatt → retrieval/köläggning; runner → jobbhanterare; runner och hanterare → gemensamt köprotokoll. Kömodulen ska inte importera runner/hanterare. Gemensam databas, bloblagring, historik och observability återanvänds; affärsmoduler ska inte importera API/appstart. CLI-/subprocessvägar, filbaser och testernas monkeypatchmål måste följa filflytt. Inga paket eller runtimevägar ändras genom förslaget. [Målbild, nuvarande kod och verifieringskrav](backend.md#föreslagen-organisation-d-129), [beslut](decisions.md#föreslagen-organisation-av-workspace-backend).
+
 ## Valt modellobjekt i chatt, D-128
 
 Befintlig kedja: modellklick eller `ModelObjectBrowser` → `ModelViewport`/App `selectObject` → `ChatPanel.selectedObject` → `objectRefForQuestion` → API:s frysta sökscope på modellversion, `indexGenerationId` och objekt-ID. Referensen används när modellversionen ingår i chattens urval; användaren kan ta bort den. Frågeregler kan släppa objektbegränsningen för kompletta antal-/summefrågor. Detta skickar inte hela modellen eller geometrin till chatten. Skärmbild är en separat, uttrycklig visuell kontext. Inga nya beroenden tillkommer. [Kodväg och kontrakt](chat-function-inventory.md#valt-modellobjekt-i-chatten-d-128), [beslut](decisions.md#valt-modellobjekt-som-chattkontext-i-3d-granskningsanteckningen).
@@ -18,7 +28,7 @@ App → `LibraryPanel` visar samma byggnadsunderlag, problem och jobb. UI-namnet
 
 ## Chattkarta, D-123
 
-`ChatPanel` → workspace-API och fryst urval → `workspace.main.stream_message` → sökning/strukturerade IFC-verktyg → direkt evidenssvar eller eventuellt provideranrop. Rapportanalys, modellanalys och ritning-till-modell startas som separata arbetsflöden. `PlanPageEditor` kopplar PDF-sidan till en våning; `CompareViewport` visar två PDF-revisioner och sparar deras inpassning. `LazyViewport` laddar komponentkod; `ModelLoading` laddar modellgeometri. [Aktuell funktionskarta](chat-function-inventory.md) och [förbättringspunkter](../FUNKTIONER_ATT_TANKA_PA.md). Inga runtimeberoenden eller anropsvägar ändras av dokumentationen.
+`ChatPanel` → workspace-API och fryst urval → `workspace.api.chat.stream_message` → sökning/strukturerade IFC-verktyg → direkt evidenssvar eller eventuellt provideranrop. Rapportanalys, modellanalys och ritning-till-modell startas som separata arbetsflöden. `PlanPageEditor` kopplar PDF-sidan till en våning; `CompareViewport` visar två PDF-revisioner och sparar deras inpassning. `LazyViewport` laddar komponentkod; `ModelLoading` laddar modellgeometri. [Aktuell funktionskarta](chat-function-inventory.md) och [förbättringspunkter](../FUNKTIONER_ATT_TANKA_PA.md). Inga runtimeberoenden eller anropsvägar ändras av dokumentationen.
 
 ## Prioriterad modelladdning, D-122
 

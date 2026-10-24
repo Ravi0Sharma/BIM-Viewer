@@ -1,5 +1,7 @@
 # Projektdokumentation
 
+[Backendens API-mappar, D-130](backend.md#api-mappar-d-130): routes flyttade från `main.py` till nio grupper med samma kontrakt. Oberoende reviewer och före-/efterkontroller. [D-129:s övriga organisationsförslag](backend.md#föreslagen-organisation-d-129) är fortsatt plan.
+
 [Projektinnehållspanelens namn, D-124](frontend.md#projektinnehållspanelens-namn-d-124): den synliga panelrubriken är “Project content”; panelbeteendet och interna komponentnamnet är oförändrade. [Verifiering](verification.md#d-124--projektinnehållspanelens-namn) redovisar typkontroll, enhetstester, bygge och E2E-gräns.
 
 [Mittflikens vyvärd, D-125](frontend.md#mittflikens-vyvard-d-125): `WorkspaceTabHost` väljer modell-, dokument- eller jämförelsevy för aktiv arbetsfliks mittpanel. PDF-sidmetadata hämtas bara för dokument- och jämförelseflikar.

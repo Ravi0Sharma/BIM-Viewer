@@ -1,5 +1,13 @@
 # Kravspårbarhet
 
+## API-flytt, D-130
+
+Användarens genomförandebegäran med reviewer → `workspace/api` och fortsatt `workspace.main:app`. Befintliga W1-/HTTP-/SSE-kontrakt bevaras: versions-/generationskällor, historik, idempotens, mått, chattavbrott och jobbens publiceringsskydd. Inga produktkrav eller kravstatusar höjs. [Två nya regressionsfall](../bim-main/backend/tests/test_api_routing.py) provar appseparerade databaser och kompatibilitet med `main.get_database`-override. Exakt route-/OpenAPI-/AST-jämförelse och backendsvit redovisas i [körprotokollet](verification.md#d-130--försiktig-api-flytt). [Beslut](decisions.md#försiktig-api-flytt-med-oberoende-review), [beroenden](dependencies.md#api-flytt-d-130). D-129:s övriga målbild kvarstår som plan.
+
+## Föreslagen backendorganisation, D-129
+
+Användarens begäran om genomgång och organisationsförslag → [backendguidens dåvarande nuläge, målbild och etapper](backend.md#föreslagen-organisation-d-129). Ursprunglig leverans var statisk granskning/dokumentationskontroll utan backendtester eller driftprov; API-etappen genomfördes och testades senare genom D-130 ovan. Övrig uppdelning av service/worker/intelligence och delade testfixturer är fortsatt förslag. Inga nya produktkrav eller höjda kravstatusar. Fortsatt genomförande måste bevara HTTP/SSE, idempotens, exakta källor, historik, mått och lease/publicering. [Beslut](decisions.md#föreslagen-organisation-av-workspace-backend), [beroenden](dependencies.md#föreslagen-backendorganisation-d-129).
+
 ## Valt modellobjekt i chatten, D-128
 
 Användarens önskemål om att välja ett modellobjekt och fråga om det → dokumentation av befintlig D-075-kedja: `ModelViewport`/`ModelObjectBrowser` → `App` → `ChatPanel.objectRef` → exakt modellversion/generation/objekt i fryst sökscope. Användaren kan ta bort objektkontexten; vissa kompletta antal-/summefrågor släpper objektbegränsningen. Ingen ny funktion, kravstatus eller verifieringsstatus tillkommer. [3D-granskningsanteckning](../GRANSKA_3D_LADDNING.md#valt-modellobjekt-som-chattkontext-d-128), [inventering](chat-function-inventory.md#valt-modellobjekt-i-chatten-d-128), [D-075](frontend.md#automatisk-chattkontext-d-075), [beslut](decisions.md#valt-modellobjekt-som-chattkontext-i-3d-granskningsanteckningen).

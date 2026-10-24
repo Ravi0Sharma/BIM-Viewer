@@ -46,7 +46,7 @@ Registrerade filer i denna byggnad           [Öppna i 3D]
 | Nuvarande beteende | Belägg och konsekvens |
 | --- | --- |
 | Byggnad äger dokument/modeller; dokument har typ, disciplin, valfri byggnadsvåning och revisioner. | [db.py](../bim-main/backend/workspace/db.py), `Building`/`Document`/`Version`. Ingen projekt-/mapp-/medlemsmodell finns. Tolka mappen som byggnadens visuella behållare. |
-| Workspace returnerar oarkiverade `models`, `documents`, `levels`, problem och jobb. | [main.py](../bim-main/backend/workspace/main.py), `workspace`. Första översikten kan byggas med befintligt svar. |
+| Workspace returnerar oarkiverade `models`, `documents`, `levels`, problem och jobb. | [api/buildings.py](../bim-main/backend/workspace/api/buildings.py), `workspace`. Första översikten kan byggas med befintligt svar. |
 | Biblioteket har Modeller och Dokument, modellcheckboxar och dokumentrevisioner. | [LibraryPanel.tsx](../bim-main/frontend/src/workspace/components/LibraryPanel.tsx). Dokumentsökning finns; modellrader använder inte samma sökfråga. Icke-ready modell visas som Bearbetas även vid fel. |
 | Helpers faller tillbaka till sista version om aktuell pekare saknas. | [types.ts](../bim-main/frontend/src/workspace/types.ts), `currentVersion`/`modelVersion`. Detta får inte göra ett misslyckat försök till publicerad revision i nya UI:t. |
 | Flikar hålls monterade men döljs; App äger dirty-grind och revisionsöppning. | [App.tsx](../bim-main/frontend/src/workspace/App.tsx). Återanvänd öppning och Spara/Kassera/Avbryt. Montering ensam betyder inte att dold canvas är säker. |

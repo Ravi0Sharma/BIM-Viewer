@@ -21,7 +21,7 @@ Frågan `hur många delar har alla el sektion totlat` ger precis den rapporterad
 
 1. [structured_search.py](../bim-main/backend/workspace/structured_search.py), `infer_query`: liten substantivtabell och helmatchning; saknar fri ordföljd och disciplinurval.
 2. [search.py](../bim-main/backend/workspace/search.py), `rank_frozen`: okänd antalfråga blir ett beräkningsresultat med `unsupported`. `freeze_scope` kopierar inte dokumentets `discipline`.
-3. [main.py](../bim-main/backend/workspace/main.py), `generate`: beräkningsresultatet besvaras före AI-grenen. Bilden finns bland källorna men skickas inte till modellen i denna väg. Därav endast bildkälla och etiketten Modellberäkning.
+3. [api/chat.py](../bim-main/backend/workspace/api/chat.py), `generate`: beräkningsresultatet besvaras före AI-grenen. Bilden finns bland källorna men skickas inte till modellen i denna väg. Därav endast bildkälla och etiketten Modellberäkning.
 4. [visualContext.ts](../bim-main/frontend/src/workspace/utils/visualContext.ts), `objectRefForQuestion`: separat språkregel kan behålla ett tidigare klickat objekt för samma fråga. Skärmbilden bevisar inte att ett sådant objekt var valt.
 
 Tomma listpunkter i inklistrad text har inte reproducerats. ChatPanel har text/fallback för varje underlagsrad; skärmbilden visar hopfällda detaljer. Kontrollera i browser före eventuell UI-fix.

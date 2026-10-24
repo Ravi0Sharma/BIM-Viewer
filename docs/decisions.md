@@ -1,5 +1,25 @@
 # Beslut och öppna vägval
 
+## Försiktig API-flytt med oberoende review
+
+**D-130 — Genomför API-etappen av D-129 utan ändrade handlerkroppar.**
+
+- Datum/status: 24 oktober 2026, implementerat; [körstatus](verification.md#d-130--försiktig-api-flytt). Källa: användarens begäran att göra en försiktig flytt med en subagent som reviewer.
+- Val/skäl: flytta 62 funktioner från `main` till nio API-grupper och bevara chattgeneratorn sammanhållen. Reviewern rekommenderade denna avgränsning som första säkra etapp. Större chatt-/service-/worker-uppdelning skulle samtidigt ändra fler beroenden och behövs inte för routeorganisationen.
+- Kontrakt/beroenden: `api/router.py` behåller routeordning och `/api/v1`; `api/dependencies.get_database` återexporteras som samma funktionsobjekt från `main`. Appstart, auth/status, filbaser, worker, databas, service och transaktionsgränser består. [Filkarta](backend.md#api-mappar-d-130), [beroenden](dependencies.md#api-flytt-d-130).
+- Krav/verifiering: samma produktkrav och API/SSE-beteende; ingen höjd produktstatus. Exakt före-/efterjämförelse av 69 routes/OpenAPI och 62 funktioners AST, full backendsvit och två regressionsfall för appisolering/override. En oberoende subagent granskar importer, beroenden och oförändrade kroppar. [Spårning](traceability.md#api-flytt-d-130).
+- Ersätter: endast API-etappens planstatus i D-129. Dess målbild och övriga etapper förblir förslag; inga paket, schemaändringar eller nya appfunktioner.
+
+## Föreslagen organisation av workspace-backend
+
+**D-129 — Dela workspace-backend stegvis efter ansvar.**
+
+- Datum/status: 24 oktober 2026, ursprungligen granskat förslag. API-etappen genomfördes senare genom D-130; övriga delar förblir förslag. Källa: användarens begäran att gå igenom workspace-backend och föreslå organisation.
+- Förslag/skäl: börja med API-routers ur `main.py` (1 218 rader/69 HTTP-registreringar), hantera chattflödet separat, dela `service.py` efter ansvar och skilj köprotokoll från runner/jobbhanterare. Samlingsfiler och privata hjälpare som används över modulgränser är de konkreta problemen. Enbart filflytt löser inte ansvarsfördelningen.
+- Konsekvens/beroenden: föreslagna funktionspaket för dokument, modeller, problem, retrieval, chatt och analys samt API/kö. Behåll befintliga start-/CLI-vägar, schema, SQLAlchemy och transaktionsgränser. Runner och jobbhanterare ska dela kömodul utan att kömodulen importerar dem. [Nuläge, målbild och etapper](backend.md#föreslagen-organisation-d-129), [beroendekarta](dependencies.md#föreslagen-backendorganisation-d-129).
+- Krav/verifiering: underhållsförslag, inga nya produktkrav eller höjda kravstatusar. Statisk läsning och AST-inventering samt dokumentationskontroll; inga apptester eller driftändringar. Framtida etapper måste verifiera API/SSE, idempotens, frysta källor, historik och jobbens publiceringsskydd. [Spårning](traceability.md#föreslagen-backendorganisation-d-129).
+- Ersätter: inget runtimebeslut. D-118:s framtida frågeplanerare/GraphRAG är separat funktionsutveckling.
+
 ## Valt modellobjekt som chattkontext i 3D-granskningsanteckningen
 
 **D-128 — Dokumentera vägen från valt modellobjekt till chattfrågan.**

@@ -1,5 +1,18 @@
 # Verifiering av workspace-piloten
 
+## D-130 — Försiktig API-flytt
+
+24 oktober 2026. [Filkarta och avgränsning](backend.md#api-mappar-d-130), [beslut](decisions.md#försiktig-api-flytt-med-oberoende-review), [regressionsfall](../bim-main/backend/tests/test_api_routing.py).
+
+- Före flytten: full backend enligt utvecklingsguiden, **282 godkända, 1 överhoppat, 8 varningar**, 65,37 s. Efter extraktion: samma **282/1/8**, 60,86 s. Med de två nya regressionsfallen: **284 godkända, 1 överhoppat, 8 varningar**, 61,39 s. Nytt riktat prov passerade också 2/2. Det överhoppade testet kräver installerade swe/eng-data för native Tesseract; varningarna gäller befintliga SWIG/PyMuPDF-importer och `fitz`-deprecation.
+- Körning från `bim-main/backend`: `PYTHON_DOTENV_DISABLED=1 WORKSPACE_TEST_DATABASE_URL='' WORKSPACE_AI_MODE=sources WORKSPACE_S3_BUCKET='' WORKSPACE_TRACE_LANGFUSE=0 .venv/bin/python -m pytest -q tests`. Isolerade SQLite-fixturer och syntetiska underlag; privata `.env` lästes inte. Råloggar: `/private/tmp/bim-backend-before.log`, `/private/tmp/bim-backend-after.log`, `/private/tmp/bim-backend-final.log` och `/private/tmp/bim-backend-routing.log`.
+- Sparad före-/efterjämförelse: samtliga **69 HTTP-registreringar i samma ordning** med samma verb/namn/status/schemaflagga och **exakt identiskt OpenAPI**. Alias ingår. FastAPI:s inkluderade routers följdes rekursivt. Snapshotar finns i `/private/tmp/bim-backend-api-move/contract.before.json` och `contract.after.json`.
+- Alla **62 flyttade funktioners AST** är identiska efter normalisering av enbart relativ importnivå. Chattens nästlade generator, lokala importer, lås och transaktionsblock är bevarade. Den kvarvarande appkoden har samma beteende; env-/frontendbaser ligger kvar i `main`.
+- En oberoende reviewer-subagent jämförde själv kroppar/kontrakt, kontrollerade globala namn, samma dependency-identitet i 65 `/api/v1`-registreringar, appseparerad cache/overrides, oförändrade worker-/subprocess-/databasmoduler och att Docker kopierar hela nya paketet. Inget konkret regressionsfel hittat. De nya testfallen verifierar separata appdatabaser och att befintlig `main.get_database`-override når flyttade endpoints.
+- Lokala dokumentlänkar/ankare, unika besluts-ID och `git diff --check` kontrollerade. Flytten tillför inga paket, schema-/dataändringar eller nya API-funktioner.
+
+Inte kört: separat PostgreSQL-svit, frontend-/browserprov, containerbygge/drift eller live-AI/S3/Langfuse. Ordinarie server har inte startats om; en redan körande process behöver omstart för att läsa den nya filstrukturen. Native OCR är fortsatt overifierad i denna körmiljö. Samma testutfall och oförändrade kroppar är avgränsat regressionsbevis, inte en garanti för alla driftmiljöer.
+
 ## D-124 — Projektinnehållspanelens namn
 
 Frontendens `npm run typecheck`, `npm test` (15 filer, 77 tester) och `npm run build` passerade 24 oktober 2026. Bygget rapporterade varningar om ignorerade `use client`-direktiv i beroenden samt stora chunks. Playwrights testlista hittade 27 fall i de fyra berörda E2E-filerna. E2E-fallen kördes inte: de kräver separat testinstallation och skapar byggnader; aktiva lokala portar kunde inte bekräftas som isolerad testmiljö. Fyra berörda E2E-selektorer har uppdaterats till regionnamnet `Project content`. [Beslut](decisions.md#projektinnehållspanelens-namn), [spårning](traceability.md#projektinnehållspanelens-namn-d-124).

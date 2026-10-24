@@ -25,7 +25,7 @@ Klick i 3D-modellen eller på ett objekt i [`ModelObjectBrowser`](../bim-main/fr
 
 ## Vad servern gör med frågan
 
-`workspace.main.stream_message` validerar begäran, fryser underlaget, söker, sparar meddelanden och skickar svarshändelser. Ett återspelat request-ID kan ge det sparade svaret utan ett nytt AI-anrop.
+[`workspace.api.chat.stream_message`](../bim-main/backend/workspace/api/chat.py) validerar begäran, fryser underlaget, söker, sparar meddelanden och skickar svarshändelser. Ett återspelat request-ID kan ge det sparade svaret utan ett nytt AI-anrop.
 
 | Kod | Nuvarande uppgift |
 |---|---|

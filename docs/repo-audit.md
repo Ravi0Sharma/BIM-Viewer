@@ -4,6 +4,8 @@ Status 23 oktober 2026: källkod, startkommandon, importer och dokument har gran
 
 ## Nuvarande start och runtime
 
+D-130 flyttar backendens HTTP-handlers till nio grupper i `workspace/api/`. `workspace.main:app`, auth/status och appens livscykel ligger kvar. [Aktuell backendkarta](backend.md#api-mappar-d-130); inga runtime-/lagringskontrakt eller workerstartvägar ändras.
+
 D-120 organiserar den aktiva frontendens `workspace` i `components`, `tests`, `styles` och `utils`. Startpunkten `App.tsx`, API/typer och funktionsgruppen `viewports` ligger kvar. [Aktuell filkarta och importrelationer](frontend.md#mappstruktur-d-120). Detta är flyttar av aktiv kod, separata från D-119:s borttagna äldre filer nedan.
 
 ```mermaid
@@ -39,12 +41,12 @@ Alla frontendnamn nedan ligger under `frontend/src/workspace`; backendnamn ligge
 | Flöde | Från användare till lagring och tillbaka |
 | --- | --- |
 | Auth | `src/main.tsx: Root/check/login` → `/auth/session`, `/auth/login` → `main.auth_session/login/auth_token` → cookie → `Root` visar `WorkspaceApp`. `main.auth` kontrollerar efterföljande `/api/v1`-anrop. Ingen användartabell eller individuell byggnadsbehörighet. |
-| Uppladdning | `components/Dialogs.tsx: UploadDialog.submit` → `api.uploadDocument/uploadModel` → `main.create_document/create_model/create_version` → `upload_document` → `service.store_upload/add_version`. Klienten får HTTP 202, version och jobb-ID; `App` läser arbetsytan igen medan jobbet bearbetas. |
-| Dokumentindex | `worker.claim/process_version` → `processing.run_bounded` → `pdf_extract.extract_pdf` → PyMuPDF och eventuell lokal OCR → sidmetadata/chunks/ny `Generation` → publicerad aktuell version. `api.getWorkspace` → `main.workspace` visar status; `WorkspaceTabHost/PdfViewport` hämtar exakt versionsfil och sidmetadata. |
-| Modellindex | Samma jobbkö → `model_conversion.convert_model` → IfcOpenShell, mesh och `model_index` → ny generation/manifest/artefakt. `ModelViewport` hämtar `main.model_manifest/model_artifact`, laddar meshström och återger objekt i xeokit. `index_models.index_version` är separat explicit CLI för äldre index, inte automatisk startup. |
-| Sökning | `components/ChatPanel.tsx` → `api.search` → `main.search_content` → `search.search/freeze_scope/rank_frozen` och vid strukturerad fråga `structured_search.execute` → resultat, fryst scope och täckning → källkort. Bibliotekets lokala filter är ett annat flöde. |
-| Chatt/SSE | `ChatPanel.send/sendMessage` → `api.createConversation/streamMessage` → `main.stream_message/generate` → fryst sökning, lokala utdrag eller OpenAI → sparade `Entity`-meddelanden → SSE `citations/token/error/done` → klientens strömparser och källknappar. `api.cancelMessage` avbryter serverstatus; ett nytt request-ID behövs för ett nytt försök. |
-| Historik | `api.getMessages` → `main.list_messages` återläser sparad chatt. Problem/annotationer sparar `history.record_revision`; `EvidenceDialog` → revisionsroute → `main.entity_revision/revision_attachment_file` öppnar gammal snapshot och dåvarande bilagor, även efter ändrad/raderad head. Källklick behåller version och generation. |
+| Uppladdning | `components/Dialogs.tsx: UploadDialog.submit` → `api.uploadDocument/uploadModel` → `api.documents.create_document/create_model/create_version` → `upload_document` → `service.store_upload/add_version`. Klienten får HTTP 202, version och jobb-ID; `App` läser arbetsytan igen medan jobbet bearbetas. |
+| Dokumentindex | `worker.claim/process_version` → `processing.run_bounded` → `pdf_extract.extract_pdf` → PyMuPDF och eventuell lokal OCR → sidmetadata/chunks/ny `Generation` → publicerad aktuell version. `api.getWorkspace` → `api.buildings.workspace` visar status; `WorkspaceTabHost/PdfViewport` hämtar exakt versionsfil och sidmetadata. |
+| Modellindex | Samma jobbkö → `model_conversion.convert_model` → IfcOpenShell, mesh och `model_index` → ny generation/manifest/artefakt. `ModelViewport` hämtar `api.documents.model_manifest/model_artifact`, laddar meshström och återger objekt i xeokit. `index_models.index_version` är separat explicit CLI för äldre index, inte automatisk startup. |
+| Sökning | `components/ChatPanel.tsx` → `api.search` → `api.search.search_content` → `search.search/freeze_scope/rank_frozen` och vid strukturerad fråga `structured_search.execute` → resultat, fryst scope och täckning → källkort. Bibliotekets lokala filter är ett annat flöde. |
+| Chatt/SSE | `ChatPanel.send/sendMessage` → `api.createConversation/streamMessage` → `api.chat.stream_message/generate` → fryst sökning, lokala utdrag eller OpenAI → sparade `Entity`-meddelanden → SSE `citations/token/error/done` → klientens strömparser och källknappar. `api.cancelMessage` avbryter serverstatus; ett nytt request-ID behövs för ett nytt försök. |
+| Historik | `api.getMessages` → `api.chat.list_messages` återläser sparad chatt. Problem/annotationer sparar `history.record_revision`; `EvidenceDialog` → revisionsroute → `api.issues.entity_revision/revision_attachment_file` öppnar gammal snapshot och dåvarande bilagor, även efter ändrad/raderad head. Källklick behåller version och generation. |
 | Backup/restore | Ingen frontendknapp eller HTTP-route. Operatörens `python -m workspace.maintenance backup` → databassnapshot + `_referenced_blobs` + SHA-256 → zip. `restore` → kontroll av nytt tomt mål, referenser och hashar → ny DB/blobrot. Appen startas sedan uttryckligen mot samma mål; vanlig `Root`/arbetsytehämtning används efter återställning. |
 
 ## Inventeringsmatris

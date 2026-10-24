@@ -1,5 +1,7 @@
 # Backendgranskning: aktuell workspace
 
+Kodhänvisningarna nedan är snapshot från 23 oktober, före [API-flytten D-130](backend.md#api-mappar-d-130). `main` behåller appstart/auth/status; övriga handlers har flyttats till `api/{documents,issues,search,chat,jobs,dev,drawing_tools,buildings,capabilities}.py`. Handlerkroppar och säkerhetsbeteende ändrades inte. Gamla `main.py`-radnummer avser granskningsögonblicket, inte dagens kortare appfabrik; detta är ingen ny säkerhetsverifiering.
+
 Kodgranskning 2026-10-23. Detta beskriver `bim-main/backend/workspace`, som startas via `workspace.main:app`. Endast en tillfällig SQLite-databas med syntetiska data användes för riktade HTTP-prov; ingen driftprofil, extern AI eller S3 anropades. `docs/backend.md` och `docs/data-and-api.md` beskriver kontrakt; koden nedan är källa för aktuellt beteende. Allvar avser exponering om installationen görs åtkomlig för andra än betrodda lokala användare. Ingen separat kund-, användar- eller byggnadsbehörighet finns.
 
 ## Anropskarta

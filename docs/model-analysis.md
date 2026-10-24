@@ -4,7 +4,7 @@ Aktuell implementation: **Granska underlag → Kollisioner och rör i IFC**. Vä
 
 ## Underlag och beräkning
 
-[API](../bim-main/backend/workspace/main.py) fryser filversion och modellgeneration vid köläggning. [Jobbhanteraren](../bim-main/backend/workspace/model_analysis_jobs.py) hämtar hashkontrollerade IFC-original och samma generations GUID-urval. [Analysen](../bim-main/backend/workspace/model_analysis.py) kör i den befintliga tidsbegränsade barnprocessen. Resultat publiceras endast med giltig lease/claim-token och validerade objektkällor. Avbrutna eller felande jobb publicerar inga förslag.
+[API](../bim-main/backend/workspace/api/jobs.py) fryser filversion och modellgeneration vid köläggning. [Jobbhanteraren](../bim-main/backend/workspace/model_analysis_jobs.py) hämtar hashkontrollerade IFC-original och samma generations GUID-urval. [Analysen](../bim-main/backend/workspace/model_analysis.py) kör i den befintliga tidsbegränsade barnprocessen. Resultat publiceras endast med giltig lease/claim-token och validerade objektkällor. Avbrutna eller felande jobb publicerar inga förslag.
 
 IfcOpenShells triangle-BVH testar triangulerade kroppar med `clash_intersection_many`, standardtolerans 0,002 m och trianguleringens linjära avvikelse 0,001 m. Överlappande bounding boxes räknas inte som kollisionsbevis. Motorns protrusion/pierce redovisas som geometriska skärningar; collision är en separat osäker ytträff, särskilt för öppna skal. Toleransen kan inte garanteras för sådana ytor. [Motorns dokumentation](https://docs.ifcopenshell.org/ifcopenshell-python/geometry_tree.html).
 
