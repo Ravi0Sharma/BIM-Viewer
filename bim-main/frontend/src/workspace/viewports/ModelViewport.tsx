@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { AnnotationsPlugin, SectionPlane, SceneModel, Viewer, XKTLoaderPlugin, math } from '@xeokit/xeokit-sdk'
+import { AnnotationsPlugin, SectionPlane, Viewer, math } from '@xeokit/xeokit-sdk'
 import { Box, Eye, EyeOff, Home, Layers3, Map as MapIcon, MapPin, Maximize, MessageSquareText, Move3D, RotateCcw, Scissors, UserRound, X } from 'lucide-react'
-import type { ModelManifest, ModelObject, ModelSource, ModelViewportProps, Point3 } from './types'
+import type { ModelObject, ModelViewportProps, Point3 } from './types'
 import { intersectSurface, type SurfaceHit } from './picking'
 import { applyPose, cameraPose, EYE_HEIGHT, releaseSdkKeys, restoreCamera, saveCamera, startSurface } from './walk'
 import { useWalkNavigation } from './useWalkNavigation'
@@ -9,28 +9,15 @@ import { groundIndex, moveOnGround, type GroundMesh } from './ground'
 import { capturePlan, type PlanImage } from './planImage'
 import { WalkControls } from './WalkControls'
 import { WalkMap } from './WalkMap'
-import { meshObjects } from './meshStream'
-import { prepareMeshGeometry } from './meshGeometry'
+import { ModelLoading, activeModelBounds, sourceGeneration, sourceIdentity, type LoadedModel } from './modelLoading'
+import { LoadWork } from './loadWork'
 import { storeyKey, decodeStoreys, encodeStoreys } from './storeys'
 import { ModelObjectBrowser, ObjectProperties } from './ModelObjectBrowser'
 import { ModelNotes } from './ModelNotes'
 import { issueStatusLabel, requestId, type VisualCaptureInput } from '../types'
-import './viewports.css'
+import '../styles/viewports.css'
 
-type Loaded = { source: ModelSource; manifest: ModelManifest; model: SceneModel; objects: Map<string, ModelObject> }
-const sourceIdentity = (source: ModelSource) => `${source.id}:${source.manifestUrl ?? ''}:${source.artifactUrl ?? ''}:${source.manifest?.indexGenerationId ?? ''}`
-const sourceGeneration = (entry: Loaded | undefined) => entry?.manifest.indexGenerationId ?? (entry?.source.manifestUrl ? new URL(entry.source.manifestUrl, window.location.href).searchParams.get('generationId') ?? undefined : undefined)
 const escape = (value: string) => value.replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]!)
-function localUrl(url: string) {
-  const target = new URL(url, window.location.href)
-  if (target.origin !== window.location.origin) throw new Error('Modellfiler måste hämtas från projektets server.')
-  return target.toString()
-}
-async function fetchFile(url: string, signal: AbortSignal) {
-  const response = await fetch(localUrl(url), { credentials: 'include', signal })
-  if (!response.ok) throw new Error(`Kunde inte läsa modellen (${response.status}).`)
-  return response
-}
 function validBounds(bounds: number[]) { return bounds.length === 6 && bounds.every(Number.isFinite) && bounds[3] >= bounds[0] }
 
 export function ModelViewport(props: ModelViewportProps) {
@@ -40,7 +27,8 @@ export function ModelViewport(props: ModelViewportProps) {
   const appliedRestore = useRef<ModelViewportProps['restoreLocation']>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const container = useRef<HTMLDivElement>(null)
-  const loaded = useRef(new Map<string, Loaded>())
+  const loaded = useRef(new Map<string, LoadedModel>())
+  const modelLoading = useRef<ModelLoading | null>(null)
   const entityLookup = useRef(new Map<string, { versionId: string; object: ModelObject }>())
   const section = useRef<SectionPlane | null>(null)
   const plugin = useRef<AnnotationsPlugin | null>(null)
@@ -52,6 +40,7 @@ export function ModelViewport(props: ModelViewportProps) {
   const [generation, setGeneration] = useState(0)
   const [loading, setLoading] = useState(false)
   const cancelLoading = useRef<(() => void) | null>(null)
+  const publicationWork = useRef<LoadWork | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [selected, setSelected] = useState<{ entityId: string; object: ModelObject; versionId: string; point: Point3 } | null>(null)
   const selectedRef = useRef(selected); selectedRef.current = selected
@@ -154,12 +143,13 @@ export function ModelViewport(props: ModelViewportProps) {
       viewer.camera.up = [0, 1, 0]
       viewer.scene.selectedMaterial.fillAlpha = .18
       plugin.current = new AnnotationsPlugin(viewer, { container: container.current })
+      modelLoading.current = new ModelLoading(viewer)
       plugin.current.on('markerClicked', annotation => { if (annotation.id !== '__walk-start') { leaveWalk.current(); callbacks.current.onIssueSelect?.(annotation.id) } })
       loaded.current.clear(); entityLookup.current.clear(); appliedRestore.current = null; callbacks.current.onLoadedVersionsChange?.([]); setEngine(viewer); setError(null)
     } catch (cause) { setError(`3D-visningen kunde inte starta. ${(cause as Error).message}`); return }
     const target = canvas.current
     const lost = (event: Event) => {
-      event.preventDefault(); cancelLoading.current?.(); leaveWalk.current()
+      event.preventDefault(); cancelLoading.current?.(); modelLoading.current?.destroy(); modelLoading.current = null; leaveWalk.current()
       plugin.current = null; section.current = null; loaded.current.clear(); entityLookup.current.clear()
       setEngine(null); setObjectCount(0); setSelected(null); setLoading(false)
       callbacks.current.onLoadedVersionsChange?.([]); setError('Grafiken avbröts. Starta om 3D-visningen; övrigt arbete finns kvar.')
@@ -170,99 +160,57 @@ export function ModelViewport(props: ModelViewportProps) {
     target.addEventListener('webglcontextlost', lost, true); target.addEventListener('webglcontextrestored', restored)
     const resize = new ResizeObserver(() => { navigation.stop(); setCompactStage((container.current?.clientHeight ?? 0) < 480); if (!(viewer.scene as Viewer['scene'] & { destroyed: boolean }).destroyed) viewer.scene.render(true) })
     resize.observe(container.current)
-    return () => { cancelLoading.current?.(); resize.disconnect(); target.removeEventListener('webglcontextlost', lost, true); target.removeEventListener('webglcontextrestored', restored); plugin.current = null; section.current = null; loaded.current.clear(); entityLookup.current.clear(); if (!(viewer.scene as Viewer['scene'] & { destroyed: boolean }).destroyed) viewer.destroy(); callbacks.current.onLoadedVersionsChange?.([]) }
+    return () => { cancelLoading.current?.(); modelLoading.current?.destroy(); modelLoading.current = null; resize.disconnect(); target.removeEventListener('webglcontextlost', lost, true); target.removeEventListener('webglcontextrestored', restored); plugin.current = null; section.current = null; loaded.current.clear(); entityLookup.current.clear(); if (!(viewer.scene as Viewer['scene'] & { destroyed: boolean }).destroyed) viewer.destroy(); callbacks.current.onLoadedVersionsChange?.([]) }
   }, [recovery])
+
+  useEffect(() => {
+    modelLoading.current?.select(props.models, props.active !== false)
+    publicationWork.current?.setPriority(props.active === false ? 'background' : 'user-visible')
+  }, [engine, props.active])
 
   useEffect(() => {
     if (!engine) return
     navigation.stop()
-    const abort = new AbortController(); let cancelled = false; let committed = false; const staged: Loaded[] = []
-    const disposeStaged = () => staged.splice(0).forEach(entry => { if (loaded.current.get(entry.source.id)?.model !== entry.model) entry.model.destroy() })
-    const cancel = () => { cancelled = true; abort.abort(); disposeStaged() }
+    const store = modelLoading.current
+    if (!store) return
+    const publication = new AbortController()
+    const work = new LoadWork(publication.signal, props.active === false ? 'background' : 'user-visible')
+    publicationWork.current = work
+    let cancelled = false
+    const cancel = () => { cancelled = true; publication.abort(); store.cancelPending() }
     cancelLoading.current = cancel
+    store.select(props.models, props.active !== false)
     setLoading(true); setError(null)
     const load = async () => {
       try {
-        const next = new Map<string, Loaded>()
+        const next = new Map<string, LoadedModel>()
+        const lookup = new Map<string, { versionId: string; object: ModelObject }>()
         for (const source of props.models) {
-          if (cancelled) return
-          const previous = loaded.current.get(source.id)
-          if (previous && sourceIdentity(previous.source) === sourceIdentity(source)) { next.set(source.id, previous); continue }
-          const manifestUrl = new URL(localUrl(source.manifestUrl ?? `/api/v1/model-versions/${source.id}/manifest`))
-          manifestUrl.searchParams.set('view', 'viewer')
-          const manifest = source.manifest ?? await (await fetchFile(manifestUrl.toString(), abort.signal)).json() as ModelManifest
-          abort.signal.throwIfAborted()
-          const url = source.artifactUrl ?? manifest.artifactUrl ?? `/api/v1/model-versions/${source.id}/artifact`
-          const generationId = manifest.indexGenerationId ?? (source.manifestUrl ? new URL(source.manifestUrl, window.location.href).searchParams.get('generationId') : null)
-          if (previous && generationId && sourceGeneration(previous) === generationId) { next.set(source.id, { ...previous, source }); continue }
-          const sceneId = source.id + (generationId ? `:${encodeURIComponent(generationId)}` : '')
-          let model: SceneModel
-          const objectMap = new Map<string, ModelObject>()
-          if (manifest.format === 'mesh-json') {
-            const response = await fetchFile(url, abort.signal)
-            abort.signal.throwIfAborted()
-            model = new SceneModel(engine.scene, { id: `model:${sceneId}`, isModel: true, visible: false, edges: true, dtxEnabled: false, maxGeometryBatchSize: 250000 })
-            const entry: Loaded = { source, manifest, model, objects: objectMap }; staged.push(entry)
-            let index = 0; let yieldedAt = performance.now()
-            for await (const object of meshObjects(response, abort.signal)) {
-              if (cancelled) return
-              if (!object.positions?.length || !object.indices?.length) continue
-              const meshId = `mesh:${sceneId}:${index++}`; const entityId = `object:${sceneId}:${object.id}`
-              const config = { id: meshId, primitive: 'triangles', ...prepareMeshGeometry(object),
-                color: object.color ?? [.75, .78, .79], opacity: object.opacity ?? 1 }
-              // SDK declarations mark unused compressed attributes as required.
-              const accepted = model.createMesh(config as unknown as Parameters<SceneModel['createMesh']>[0])
-              if (!accepted) throw new Error(`Kunde inte skapa geometri för ${object.name}.`)
-              model.createEntity({ id: entityId, meshIds: [meshId], isObject: true, edges: true })
-              objectMap.set(entityId, object)
-              // Let navigation/cancellation run while large disciplines stage.
-              if (performance.now() - yieldedAt >= 12) {
-                await new Promise<void>(resolve => setTimeout(resolve, 0))
-                abort.signal.throwIfAborted(); yieldedAt = performance.now()
-              }
+          const entry = await store.get(source)
+          publication.signal.throwIfAborted()
+          next.set(source.id, entry)
+          const alreadyActive = loaded.current.get(source.id)?.model === entry.model
+          for (const [id, object] of entry.objects) {
+            const pause = work.checkpoint(); if (pause) await pause
+            lookup.set(id, { versionId: source.id, object })
+            if (!alreadyActive) {
+              // Prepare filters in small passes while the whole model is culled.
+              const entity = engine.scene.objects[id]
+              const levelVisible = !activeLevel || !object.levelId || chosenLevels.includes(storeyKey(source.id, sourceGeneration(entry), object.levelId))
+              entity.visible = !hidden.has(id) && levelVisible
+              entity.pickable = true; entity.collidable = true
             }
-            abort.signal.throwIfAborted()
-            if (!objectMap.size) throw new Error('Modellen saknar läsbar 3D-geometri.')
-            model.finalize()
-            next.set(source.id, entry)
-          } else if (manifest.format === 'xkt') {
-            const bytes = await (await fetchFile(url, abort.signal)).arrayBuffer()
-            if (cancelled) return
-            const loader = new XKTLoaderPlugin(engine, { id: `xkt:${source.id}` })
-            try { model = loader.load({ id: `model:${sceneId}`, xkt: bytes, globalizeObjectIds: true, edges: true, dtxEnabled: false }) }
-            catch (cause) { loader.destroy(); throw cause }
-            model.visible = false
-            const entry: Loaded = { source, manifest, model, objects: objectMap }; staged.push(entry)
-            let loadedId: string | undefined; let errorId: string | undefined
-            const cancelledLoad = () => rejectLoad?.(abort.signal.reason)
-            let rejectLoad: ((reason: unknown) => void) | undefined
-            try {
-              await new Promise<void>((resolve, reject) => {
-                rejectLoad = reject
-                loadedId = model.on('loaded', () => resolve())
-                errorId = model.on('error', message => reject(new Error(message)))
-                abort.signal.addEventListener('abort', cancelledLoad, { once: true })
-                if (abort.signal.aborted) cancelledLoad()
-              })
-            } finally { if (loadedId) model.off(loadedId); if (errorId) model.off(errorId); abort.signal.removeEventListener('abort', cancelledLoad); loader.destroy() }
-            abort.signal.throwIfAborted()
-            const metadata = new Map(manifest.objects.map(object => [object.id, object]))
-            for (const [id, entity] of Object.entries(model.objects)) {
-              const originalId = entity.originalSystemId || id
-              objectMap.set(id, metadata.get(originalId) ?? { id: originalId, name: originalId, type: 'Objekt' })
-            }
-            next.set(source.id, entry)
-          } else throw new Error('Modellformatet stöds inte av denna visare.')
+          }
         }
-        if (cancelled) { disposeStaged(); return }
+        await work.checkpoint(true)
         const hadModels = loaded.current.size > 0
         const preservedCamera = saveCamera(engine.camera)
         const preservedPlane = section.current ? { pos: Array.from(section.current.pos), dir: Array.from(section.current.dir) } : null
         leaveWalk.current()
-        // Commit the complete replacement only after every requested file loads.
-        for (const [id, old] of loaded.current) if (next.get(id)?.model !== old.model) old.model.destroy()
-        loaded.current = next; committed = true; staged.length = 0; entityLookup.current.clear()
-        for (const [versionId, entry] of next) { entry.model.visible = true; for (const [id, object] of entry.objects) entityLookup.current.set(id, { versionId, object }) }
+        // Only this request may publish. Background completions stay out of app context.
+        store.commit(next)
+        loaded.current = next; entityLookup.current = lookup
+        for (const entry of next.values()) entry.model.culled = false
         setHidden(previous => new Set([...previous].filter(id => entityLookup.current.has(id))))
         setSelected(previous => previous && entityLookup.current.has(previous.entityId) ? previous : null)
         if (selectedRef.current && !entityLookup.current.has(selectedRef.current.entityId)) callbacks.current.onObjectSelected?.(null)
@@ -271,7 +219,7 @@ export function ModelViewport(props: ModelViewportProps) {
           restoreCamera(engine.camera, preservedCamera)
           if (preservedPlane) {
             const axis = preservedPlane.dir.findIndex(value => Math.abs(value) > .5)
-            const bounds = Array.from(engine.scene.aabb)
+            const bounds = activeModelBounds(loaded.current)
             if (axis >= 0 && validBounds(bounds)) setClipRatio((preservedPlane.pos[axis] - bounds[axis]) / (bounds[axis + 3] - bounds[axis] || 1))
           }
           setLocalLevel(previous => {
@@ -283,24 +231,24 @@ export function ModelViewport(props: ModelViewportProps) {
         }
         setObjectCount(entityLookup.current.size); setGeneration(value => value + 1)
         callbacks.current.onLoadedVersionsChange?.([...next.keys()])
-        if (!hadModels && next.size && validBounds(Array.from(engine.scene.aabb))) {
-          const bounds = Array.from(engine.scene.aabb); const center = [0, 1, 2].map(axis => (bounds[axis] + bounds[axis + 3]) / 2)
+        if (!hadModels && next.size && validBounds(activeModelBounds(loaded.current))) {
+          const bounds = activeModelBounds(loaded.current); const center = [0, 1, 2].map(axis => (bounds[axis] + bounds[axis + 3]) / 2)
           const size = Math.max(bounds[3] - bounds[0], bounds[4] - bounds[1], bounds[5] - bounds[2], 1)
           engine.camera.eye = [center[0] + size, center[1] + size * .8, center[2] + size]
           engine.camera.look = center; engine.camera.up = [0, 1, 0]
           engine.cameraFlight.jumpTo({ aabb: bounds, fit: true })
         }
       } catch (cause) {
-        disposeStaged()
-        if (!cancelled) setError(`Kunde inte läsa modellvyn. ${(cause as Error).message} Föregående fungerande vy behålls.`)
+        if (!cancelled) { store.cancelPending(); setError(`Kunde inte läsa modellvyn. ${(cause as Error).message} Föregående fungerande vy behålls.`) }
       } finally {
-        if (!committed) disposeStaged()
+        if (publicationWork.current === work) publicationWork.current = null
         if (cancelLoading.current === cancel) cancelLoading.current = null
         if (!cancelled) setLoading(false)
       }
     }
     void load()
-    return cancel
+    // Selection changes cancel publication, but the latest spare load can continue.
+    return () => { cancelled = true; publication.abort(); if (publicationWork.current === work) publicationWork.current = null }
   }, [engine, sourceKey])
 
   useEffect(() => {
@@ -340,7 +288,7 @@ export function ModelViewport(props: ModelViewportProps) {
   useEffect(() => {
     if (!engine) return
     if (!clip) { section.current?.destroy(); section.current = null; return }
-    const bounds = Array.from(engine.scene.aabb); if (!validBounds(bounds)) return
+    const bounds = activeModelBounds(loaded.current); if (!validBounds(bounds)) return
     const axis = { x: 0, y: 1, z: 2 }[clipAxis]; const position = [0, 1, 2].map(index => (bounds[index] + bounds[index + 3]) / 2)
     position[axis] = bounds[axis] + (bounds[axis + 3] - bounds[axis]) * clipRatio
     const direction = [0, 0, 0]; direction[axis] = -1
@@ -380,7 +328,7 @@ export function ModelViewport(props: ModelViewportProps) {
       const savedPlane = location.filters.sectionPlanes?.[0]
       if (savedPlane) {
         const axis = savedPlane.dir.findIndex(value => Math.abs(value) > .5)
-        const bounds = Array.from(engine.scene.aabb)
+        const bounds = activeModelBounds(loaded.current)
         if (axis >= 0 && validBounds(bounds)) { setClipAxis((['x', 'y', 'z'] as const)[axis]); setClipRatio((savedPlane.pos[axis] - bounds[axis]) / (bounds[axis + 3] - bounds[axis] || 1)); setClip(true) }
       } else setClip(false)
     }
@@ -406,7 +354,7 @@ export function ModelViewport(props: ModelViewportProps) {
       } else setError('Objektet finns inte i den sparade modellens visningsgeometri.')
     } else {
       engine.scene.setObjectsSelected(engine.scene.selectedObjectIds, false); setSelected(null)
-      const bounds = Array.from(engine.scene.aabb)
+      const bounds = activeModelBounds(loaded.current)
       if (!location.camera && validBounds(bounds)) engine.cameraFlight.flyTo({ aabb: bounds, fit: true, duration: .5 })
     }
   }, [engine, generation, props.restoreLocation])
@@ -463,7 +411,7 @@ export function ModelViewport(props: ModelViewportProps) {
     leaveWalk.current()
     setHidden(new Set()); setClip(false); setSelected(null); setLocalLevel(''); setOverviewMap(false); callbacks.current.onObjectSelected?.(null)
     engine.scene.setObjectsSelected(engine.scene.selectedObjectIds, false)
-    if (objectCount) engine.cameraFlight.jumpTo({ aabb: Array.from(engine.scene.aabb), fit: true })
+    if (objectCount) engine.cameraFlight.jumpTo({ aabb: activeModelBounds(loaded.current), fit: true })
   }
   function focusObject(entityId: string) {
     if (!engine) return
@@ -596,7 +544,7 @@ export function ModelViewport(props: ModelViewportProps) {
         {navigation.blocked ? <span className="wb-walk-paused" role="status">Ingen tillgänglig stödyta · visa fler våningar eller välj ny startplats</span> : !hasFocus && <span className="wb-walk-paused">Klicka i modellen för tangentstyrning</span>}
       </>}
       <canvas key={recovery} ref={canvas} className="wb-model-canvas" tabIndex={0} aria-label="Interaktiv 3D-modell. Klicka för fokus och välj en plats." onPointerDown={event => { event.currentTarget.focus(); if (!pointers.current.size) pointerStart.current = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false }; else if (pointerStart.current) pointerStart.current.moved = true; pointers.current.add(event.pointerId) }} onPointerMove={event => { const start = pointerStart.current; if (start?.id === event.pointerId && Math.hypot(start.x - event.clientX, start.y - event.clientY) >= 4) start.moved = true }} onPointerUp={event => { const start = pointerStart.current; if (start?.id === event.pointerId) { pointerStart.current = null; if (!start.moved && pointers.current.size === 1 && Math.hypot(start.x - event.clientX, start.y - event.clientY) < 4) selectPoint(event) } pointers.current.delete(event.pointerId) }} onPointerCancel={() => { pointerStart.current = null; pointers.current.clear() }} onLostPointerCapture={event => { pointerStart.current = null; pointers.current.delete(event.pointerId) }} onFocus={() => { setHasFocus(true); if (walkModeRef.current !== 'walking' && props.active !== false) engine?.scene.input.setKeyboardEnabled(true) }} onBlur={() => { setHasFocus(false); navigation.stop(); if (engine) releaseSdkKeys(engine) }} onKeyDown={event => { if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(event.key)) event.preventDefault() }} onContextMenu={event => event.preventDefault()} />
-      {!loading && !error && !props.models.length && !objectCount && <div className="wb-model-empty"><Box size={32} /><strong>{props.totalModelCount === 0 ? 'Inga modellfiler ännu' : 'Inga modeller valda'}</strong><span>{props.totalModelCount === 0 ? 'Ladda upp IFC i Projektinnehåll för att visa byggnaden.' : 'Öppna Projektinnehåll och markera modeller att visa.'}</span></div>}
+      {!loading && !error && !props.models.length && !objectCount && <div className="wb-model-empty"><Box size={32} /><strong>{props.totalModelCount === 0 ? 'Inga modellfiler ännu' : 'Inga modeller valda'}</strong><span>{props.totalModelCount === 0 ? 'Ladda upp IFC i Project content för att visa byggnaden.' : 'Öppna Project content och markera modeller att visa.'}</span></div>}
       {loading && <div className="wb-model-loading" role="status"><span className="wb-loading-dot" />Laddar modell…<button type="button" onClick={() => { cancelLoading.current?.(); setLoading(false); setError('Laddningen avbröts. Föregående fungerande vy behålls.') }}>Avbryt laddning</button></div>}
       {showNotes && <section className="wb-notes-view" aria-label="Anteckningsöversikt">
         {engine && plugin.current && container.current && <ModelNotes engine={engine} annotations={plugin.current} stage={container.current} notes={visibleNotes} selectedId={props.selectedIssueId} objectsOpen={showObjects} onSelect={props.onIssueSelect} />}

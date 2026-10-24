@@ -1,8 +1,9 @@
 import type { ModelObject } from './types'
+import type { LoadWork } from './loadWork'
 
 // The converter writes metadata followed by the objects array. Decode one object
 // at a time, avoiding a single V8 string for Sixty5's 673 MB JSON response.
-export async function* meshObjects(response: Response, signal?: AbortSignal): AsyncGenerator<ModelObject> {
+export async function* meshObjects(response: Response, signal?: AbortSignal, work?: LoadWork): AsyncGenerator<ModelObject> {
   if (!response.body) throw new Error('Modellens dataström saknas.')
   const reader = response.body.getReader(); const decoder = new TextDecoder()
   const cancel = () => { void reader.cancel().catch(() => {}) }
@@ -25,6 +26,7 @@ export async function* meshObjects(response: Response, signal?: AbortSignal): As
       }
       if (header && !closed) {
         for (let i = position; i < buffer.length; i++) {
+          if (i % 8192 === 0) { const pause = work?.checkpoint(); if (pause) await pause }
           const char = buffer[i]
           if (start < 0) {
             if (/\s/.test(char)) continue
