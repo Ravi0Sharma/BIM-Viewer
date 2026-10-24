@@ -5,8 +5,6 @@
 **/.env.*
 !.env.example
 !**/.env.example
-!.env.workspace.example
-!**/.env.workspace.example
 .agents
 
 # Kod ska kunna versionshanteras; runtime och hemligheter undantas.

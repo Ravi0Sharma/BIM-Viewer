@@ -1,4 +1,4 @@
-> **Implementationsstatus 2026-10-22:** Ny workspace-pilot är byggd med PDF/IFC, beständig versionslagring/jobb/chatt/problem, ritverktyg, mätning, jämförelse och granskningsbara förslag. Planen nedan bevarar planeringsunderlaget. Faktiska avvikelser: egen DB-kö i stället för Procrastinate, IfcOpenShell → mesh-JSON i stället för xeoIFC, lexikal första sökning och avgränsat schematiskt ritningsprov. [Beslut D-040–D-047](docs/decisions.md), [aktuell kravstatus](docs/traceability.md) och [körd verifiering](docs/verification.md) styr vad som faktiskt är levererat. Kundmodellskvalitet, liveAI/S3, containerdrift och full produktionshärdning är inte verifierade.
+> **Implementationsstatus 2026-10-22:** Ny workspace-pilot är byggd med PDF/IFC, beständig versionslagring/jobb/chatt/problem, ritverktyg, mätning, jämförelse och granskningsbara förslag. Planen nedan bevarar planeringsunderlaget. Den äldre appkoden som planen jämför med raderades genom [D-119](docs/repo-audit.md); ”befintlig” och ”nu” i migrationsavsnittet avser planeringsdatumet. Faktiska avvikelser: egen DB-kö i stället för Procrastinate, IfcOpenShell → mesh-JSON i stället för xeoIFC, lexikal första sökning och avgränsat schematiskt ritningsprov. [Beslut D-040–D-047](docs/decisions.md), [aktuell kravstatus](docs/traceability.md) och [körd verifiering](docs/verification.md) styr vad som faktiskt är levererat. Kundmodellskvalitet, liveAI/S3, containerdrift och full produktionshärdning är inte verifierade.
 
 # Implementationsplan för BIM arbetsyta och backend
 
@@ -255,7 +255,7 @@ Månadskostnaden består av API, worker, PostgreSQL, objektlager, eventuell lice
 
 Befintlig backend har FastAPI, SQLite, PDF-extraktion, embeddings, FTS5 och strömmande chatt. Befintlig frontend har dokumentlista, PDF-textlager och källmarkering. De delarna ger en grund, men revisionsmodellen måste ändras före bred UI-utbyggnad.
 
-Nu skriver /upload över filer med samma namn före lyckad indexering. write_index tar bort tidigare dokument och chunks. En misslyckad uppladdning kan därför lämna nya filbyte med gammalt textindex, och äldre källhänvisningar saknar en beständig revision. Se [uppladdning och indexering](bim-main/backend/main.py).
+Vid planeringsdatumet skrev `/upload` över filer med samma namn före lyckad indexering. `write_index` tog bort tidigare dokument och chunks. En misslyckad uppladdning kunde därför lämna nya filbyte med gammalt textindex, och äldre källhänvisningar saknade en beständig revision. Se [historisk uppladdning och indexering](docs/repo-audit.md#raderingsjournal-äldre-backend).
 
 Genomför migrationen i denna ordning:
 

@@ -1,4 +1,4 @@
-# Isolated workspace runtime. Legacy requirements.txt remains untouched.
+# Workspace runtime shared by the API, worker and maintenance/import CLI.
 fastapi==0.159.1
 uvicorn==0.54.0
 SQLAlchemy==2.1.6

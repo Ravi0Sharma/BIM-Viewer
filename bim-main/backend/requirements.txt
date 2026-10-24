@@ -1,9 +1,0 @@
-fastapi
-uvicorn
-openai
-numpy
-llama-parse
-python-dotenv
-python-multipart
-pypdf
-pymupdf
