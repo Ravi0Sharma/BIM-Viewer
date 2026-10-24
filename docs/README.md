@@ -1,5 +1,17 @@
 # Projektdokumentation
 
+[Projektinnehållspanelens namn, D-124](frontend.md#projektinnehållspanelens-namn-d-124): den synliga panelrubriken är “Project content”; panelbeteendet och interna komponentnamnet är oförändrade. [Verifiering](verification.md#d-124--projektinnehållspanelens-namn) redovisar typkontroll, enhetstester, bygge och E2E-gräns.
+
+[Funktioner att tänka över](../FUNKTIONER_ATT_TANKA_PA.md): kort lista i repo-roten. [Chattens funktioner i dag](chat-function-inventory.md) visar kodvägar, separata analyser och vad lazy loading laddar.
+
+[Mjukare modellväxling, D-122](model-switching.md#aktuellt-beteende-d-122): små laddningspass, fortsatt bakgrundsjobb med högre prioritet vid påslag och begränsad cache. D-121:s förundersökning bevaras som historik; [faktiska prov](verification.md#d-122--små-laddningspass-och-prioritet-vid-påslag) skiljer syntetiska kontroller från riktiga stora modeller.
+
+[Workspace-mappar, D-120](frontend.md#mappstruktur-d-120): komponenter, enhetstester, CSS och hjälpkod har egna undermappar. Appskal/API/typer och visarnas funktionsgrupp behåller sina platser; [körkontroller](verification.md#d-120--workspace-mappar).
+
+[Aktuell repokarta och raderingsjournal, D-119](repo-audit.md): en appstart via `workspace`, bevarad legacyimport, fristående datakit och status för äldre appkod. [Backendens filinventering](backend-audit.md) och [frontendens filinventering](frontend-audit.md) visar detaljer. Läs dessa före äldre arkitektur- och planbeskrivningar.
+
+[BIM-frågor och GraphRAG, D-118](bim-query-graphrag-plan.md): reproducerat stopp för elmodellens antalfråga, verifierat IFC-facit och konkret byggplan för frågeplanering, relationssökning och dokumentkopplingar. Förundersökning; ingen ny appfunktion.
+
 [Langfuse, D-115](langfuse.md): installerad backendintegration, aktivering, token/kostnad och granskade kvalitetspoäng. Export kräver projektnycklar; [körbevis](verification.md#d-115--langfuse).
 
 D-114 tillför frysta modell-/PDF-bilder i chatten; se [aktuellt bildkontrakt](visual-chat.md). Äldre beskrivningar av text-only-chatten nedan gäller flödet utan bifogad bild.
