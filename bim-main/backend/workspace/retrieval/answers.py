@@ -1,0 +1,63 @@
+"""Workspace retrieval answers."""
+import re
+
+
+def plain(value):
+    # Record fields are data, including any Markdown a user entered in a title.
+    return re.sub(r'([\\`*_{}\[\]()<>#!|])', r'\\\1', str(value or '')).replace('\n', ' ')
+
+
+def issue_answer(result):
+    scope, coverage = result['scope'], result['coverage']
+    if not scope['includeNotes']:
+        return 'Ärenden och anteckningar är avstängda för denna fråga. Inkludera anteckningar i sökningen för att lista rapporterade problem.'
+    label = 'valt objekt' if scope['objectRef'] else 'byggnaden' if scope['noteScope'] == 'project' else 'valda underlag'
+    statuses = coverage.get('issueStatuses')
+    status_label = ' med status ' + ', '.join({'open': 'Öppet', 'in_progress': 'Pågår', 'resolved': 'Åtgärdat'}[s] for s in statuses) if statuses else ''
+    count = coverage['issueCount']
+    if not count:
+        return f'Inga rapporterade problem{status_label} hittades i urvalet. Detta säger inget om andra urval.'
+    text = f'Rapporterade problem i {label}{status_label}: {count}. Användaruppgifter, inte verifierade fysiska fel.'
+    if len(result['results']) < count:
+        text += f" Visar de första {len(result['results'])}. Avgränsa urvalet för att se fler."
+    return text + '\n\n' + '\n\n'.join(
+        f"- {plain(s['title'])} — {plain(s['statusLabel'])}. {plain(s['locationLabel'])}. [{s['index']}]"
+        for s in result['results'])
+
+
+def calculation_answer(result):
+    """Describe the frozen full-scope calculation, never count the citations."""
+    calculation = result['calculation']
+    status, value = calculation['status'], calculation['value']
+    if status in ('empty-scope', 'no-models'):
+        return 'Ingen modell finns i valt underlag. Välj en modell för att räkna objekt eller summera egenskaper.'
+    if calculation['operation'] == 'unsupported':
+        return calculation['reason']
+    operation = calculation['operation']
+    subject = 'Antal objekt' if operation == 'count' else 'Summa för ' + plain(calculation['propertyPath'])
+    number = format(value, '.12g').replace('.', ',') if value is not None else None
+    if value is None:
+        text = f'{subject}: kan inte beräknas säkert.'
+    else:
+        label = subject if status == 'complete' else 'Ofullständigt underlag — ' + subject.lower()
+        text = f"{label}: {number} {calculation.get('unit') or ''}.".replace(' .', '.')
+    text += f"\n\nBeräkningen omfattar alla {calculation['matchedCount']} matchande indexerade objekt i valda modellrevisioner. Träfflistans gräns påverkar inte beräkningen."
+    text += '\nObjekt räknas per filversion; samma fysiska objekt i flera modeller eller revisioner kan därför räknas flera gånger.'
+    if status != 'complete':
+        text += '\nResultatet är inte en verifierad totalsumma för hela underlaget.'
+    files = result['coverage'].get('files', [])
+    legacy = sum(file.get('status') == 'manifest-only' for file in files)
+    documents = sum(file.get('kind') != 'model' for file in files)
+    if legacy:
+        text += f'\n{legacy} modellrevisioner saknar fullständigt IFC-index; endast tidigare konverterade objekt ingår.'
+    if documents:
+        text += f'\n{documents} dokument ingår inte i modellberäkningen.'
+    if operation == 'sum':
+        text += (f"\nSummerade värden: {calculation['includedCount']}. Saknad egenskap: {calculation['missingCount']}. "
+                 f"Ogiltig eller okänd enhet/värde: {calculation['incompatibleCount']}. Tvetydig egenskap: {calculation['ambiguousCount']}.")
+    if calculation.get('reason'):
+        text += '\n' + calculation['reason']
+    if result['results']:
+        text += '\n\nExempel på matchande objekt:\n' + '\n'.join(
+            f"- {plain(source['title'])} · {plain(source.get('objectId'))} [{source['index']}]" for source in result['results'])
+    return text

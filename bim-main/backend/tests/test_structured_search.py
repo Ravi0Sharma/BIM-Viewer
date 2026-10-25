@@ -5,7 +5,9 @@ from types import SimpleNamespace
 import pytest
 from fastapi import HTTPException
 
-from workspace.structured_search import execute, infer_query, semantic_model_results
+from workspace.retrieval.structured import execute
+from workspace.retrieval.structured import infer_query
+from workspace.retrieval.structured import semantic_model_results
 
 
 def property_row(value, unit='m', path='Qto.Length', scale=1):

@@ -9,8 +9,8 @@ from pathlib import Path
 from fastapi.responses import JSONResponse
 from sqlalchemy.engine import make_url
 
-from workspace.db import Database
-from workspace.main import create_app
+from workspace.core.db import Database
+from workspace.app.main import create_app
 
 profile = Path(__file__).resolve().parents[2] / 'bim-main' / '.runtime' / 'app'
 root = Path(os.environ.get('PERSIST_DIR', str(profile)))

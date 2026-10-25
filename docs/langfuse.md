@@ -25,7 +25,7 @@ URL ovan är Langfuse Cloud EU. Använd projektets faktiska region eller egen se
 Från backendkatalogen:
 
 ```sh
-.venv/bin/python -m workspace.observability check
+.venv/bin/python -m workspace.core.observability check
 ```
 
 Starta om API och eventuell separat worker. Skicka en chattfråga och öppna `workspace-chat` i Langfuse. Sources-läget ger också spårning, utan LLM-token. Dockerbilden inkluderar SDK:t och Compose skickar konfiguration till API/worker; bygg om bilden efter kodändring. `.env.example` listar valfria inställningar. Aktiv konfiguration finns i `.env`; `.env.example` är en delbar mall och laddas inte vid körning. Lokal aktivering och liveprov redovisas i [D-116](verification.md#d-116--env-aktivering).
@@ -52,7 +52,7 @@ Avancerat, valfritt: lokal kostnadsberäkning är separat från Langfuses katalo
 Granska svaret i BIM-appen mot separat facit och frysta källor. Koppla bedömningen till trace-ID från stream-svaret eller strukturloggen:
 
 ```sh
-.venv/bin/python -m workspace.observability score TRACE_ID --correctness 1 --source-support 0.5
+.venv/bin/python -m workspace.core.observability score TRACE_ID --correctness 1 --source-support 0.5
 ```
 
 Ersätt `TRACE_ID` med 32 gemena hextecken. Värdena är 0–1 och kan skickas var för sig: `1` = helt korrekt/fullt källstöd, `0` = underkänt. Mellanvärden kräver samma granskningsregel mellan körningar. Inga poäng sätts automatiskt. Samma trace/mått återanvänder score-ID för rättningar. CLI köar poäng och tömmer kön; kontrollera faktisk leverans i Langfuse.

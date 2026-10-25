@@ -12,8 +12,17 @@ BACKEND = ROOT.parent / "bim-main/backend"
 sys.path.insert(0, str(BACKEND))
 
 from sqlalchemy import delete, select
-from workspace.db import Building, Chunk, Database, Document, Entity, Generation, Job, Page, SchemaVersion, Version
-from workspace.maintenance import backup
+from workspace.core.db import Building
+from workspace.core.db import Chunk
+from workspace.core.db import Database
+from workspace.core.db import Document
+from workspace.core.db import Entity
+from workspace.core.db import Generation
+from workspace.core.db import Job
+from workspace.core.db import Page
+from workspace.core.db import SchemaVersion
+from workspace.core.db import Version
+from workspace.cli.maintenance import backup
 
 
 def main():

@@ -4,8 +4,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from workspace.observability import RequestTrace
-from workspace import observability
+from workspace.core.observability import RequestTrace
+from workspace.core import observability as observability
 
 
 @pytest.fixture(autouse=True)
@@ -262,9 +262,11 @@ def test_operator_cli_reports_failure_without_sdk_error_text(monkeypatch, capsys
 
 
 def test_worker_records_completion_with_chat_parent(tmp_path, monkeypatch):
-    from workspace import model_analysis_jobs
-    from workspace.db import Building, Database, Job
-    from workspace.worker import claim
+    from workspace.analysis import model_jobs as model_analysis_jobs
+    from workspace.core.db import Building
+    from workspace.core.db import Database
+    from workspace.core.db import Job
+    from workspace.jobs.queue import claim
 
     output = tmp_path / 'worker-traces.jsonl'
     monkeypatch.setenv('WORKSPACE_TRACE_FILE', str(output))

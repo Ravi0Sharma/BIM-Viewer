@@ -1,4 +1,4 @@
-from workspace.evaluate_chat import evaluate
+from workspace.cli.evaluate_chat import evaluate
 
 
 def test_offline_smoke_report_has_reviewed_expected_values_without_quality_claims():

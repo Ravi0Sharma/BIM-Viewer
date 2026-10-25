@@ -4,8 +4,12 @@ import threading
 
 import pytest
 
-from workspace.intelligence import (Findings, Finding, analyze_report, drawing_definition,
-                                    build_drawing_preview, DrawingDefinition)
+from workspace.analysis.schemas import Findings
+from workspace.analysis.schemas import Finding
+from workspace.analysis.report import analyze_report
+from workspace.analysis.drawing import drawing_definition
+from workspace.analysis.drawing import build_drawing_preview
+from workspace.analysis.schemas import DrawingDefinition
 
 
 class FakeResponses:

@@ -49,7 +49,7 @@ W0 görs först och avgör planbildens tekniska genomförbarhet. W1–W2 kan fä
 
 [picking.ts](../bim-main/frontend/src/workspace/viewports/picking.ts) returnerar i dag bara en punkt. Utöka internt med träffnormal/triangel och avstånd för startvalidering; bevara befintligt `intersectTriangles`-kontrakt för problemankare. Validera att träffen hör till synlig, laddad modellrevision/generation och tillåten startyta. GPU-djup eller objektets bounds-centrum räcker inte.
 
-[Konverteraren](../bim-main/backend/workspace/model_conversion.py) transformerar placerad IFC-geometri till meter/Y-up. `levels[].elevation` kommer däremot från IFC-våningens skalära Elevation och är inte verifierad world-golvhöjd. Startens Y tas från verklig triangelträff. Modellens vånings-GUID och byggnadens plan-ID får inte likställas utan uttrycklig match. Referensvåning binds till modellversion + generation + vånings-ID; lika våningsnamn eller elevation slår inte ihop modeller automatiskt.
+[Konverteraren](../bim-main/backend/workspace/models/conversion.py) transformerar placerad IFC-geometri till meter/Y-up. `levels[].elevation` kommer däremot från IFC-våningens skalära Elevation och är inte verifierad world-golvhöjd. Startens Y tas från verklig triangelträff. Modellens vånings-GUID och byggnadens plan-ID får inte likställas utan uttrycklig match. Referensvåning binds till modellversion + generation + vånings-ID; lika våningsnamn eller elevation slår inte ihop modeller automatiskt.
 
 ### Planbild utan extra modellkopia
 

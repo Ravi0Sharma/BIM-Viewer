@@ -1,16 +1,24 @@
 # Kravspårbarhet
 
+## Mappar för rotmoduler, D-132
+
+Användarens skärmbild/fråga om återstående rotfiler → `core/`, `app/` och `cli/`, med endast `__init__.py` kvar i roten. W1/W3/W4/W5 behåller HTTP/SSE, jobbsäkerhet, historik, databas och original; manuella Pythonstartvägar ändras enligt [kodkartan](backend.md#mappar-för-rotmoduler-d-132). Repoimporter, subprocesser, testpatchar och driftkonfiguration följer samma ägare. [Default-datarotregression](../bim-main/backend/tests/test_database.py) skyddar samma lagringsbas trots extra mappnivå. Full backendverifiering och reviewer enligt [körprotokollet](verification.md#d-132--mappar-för-rotmoduler); inga nya produktkrav eller höjda funktionsstatusar. [Beslut](decisions.md#mappar-även-för-backendens-rotmoduler), [beroenden](dependencies.md#rotmodulernas-beroenden-d-132). D-129–D-131:s bevarade CLI-vägar nedan gäller historiken före denna flytt.
+
+## Hela backendens organisation, D-131
+
+Användarens förtydligande om hela backend → paket för dokument, modeller, problem, retrieval, chatt, analys och jobb samt delade entities/references. W1/W3/W4:s befintliga funktioner får nya kodhem; produktkrav och tidigare kvalitetsgränser består. [Ägarkarta](backend.md#ansvarsfördelning-d-131) binder gammalt ansvar till faktisk ny kod; [beroenden](dependencies.md#backendens-ansvar-d-131) anger anropsriktning. Gamla interna import-/patchvägar ersätts; HTTP/SSE, CLI, schema, original, historik och transaktionsgränser bevaras. Gemensamma testfixturer finns i conftest/helpers; ett nytt lexical-regressionsfall skyddar det namnbyte reviewern fann. [Körprotokoll](verification.md#d-131--hela-backendens-organisation), [beslut](decisions.md#hela-backendens-ansvarsfördelning). D-129:s organisationsarbete är genomfört; framtida sök-/AI-funktioner är inte implementerade genom flytten.
+
 ## API-flytt, D-130
 
-Användarens genomförandebegäran med reviewer → `workspace/api` och fortsatt `workspace.main:app`. Befintliga W1-/HTTP-/SSE-kontrakt bevaras: versions-/generationskällor, historik, idempotens, mått, chattavbrott och jobbens publiceringsskydd. Inga produktkrav eller kravstatusar höjs. [Två nya regressionsfall](../bim-main/backend/tests/test_api_routing.py) provar appseparerade databaser och kompatibilitet med `main.get_database`-override. Exakt route-/OpenAPI-/AST-jämförelse och backendsvit redovisas i [körprotokollet](verification.md#d-130--försiktig-api-flytt). [Beslut](decisions.md#försiktig-api-flytt-med-oberoende-review), [beroenden](dependencies.md#api-flytt-d-130). D-129:s övriga målbild kvarstår som plan.
+Användarens genomförandebegäran med reviewer → `workspace/api` och dåvarande `workspace.main:app`, före D-132:s nya startväg. Befintliga W1-/HTTP-/SSE-kontrakt bevaras: versions-/generationskällor, historik, idempotens, mått, chattavbrott och jobbens publiceringsskydd. Inga produktkrav eller kravstatusar höjs. [Två nya regressionsfall](../bim-main/backend/tests/test_api_routing.py) provar appseparerade databaser och kompatibilitet med `main.get_database`-override. Exakt route-/OpenAPI-/AST-jämförelse och backendsvit redovisas i [körprotokollet](verification.md#d-130--försiktig-api-flytt). [Beslut](decisions.md#försiktig-api-flytt-med-oberoende-review), [beroenden](dependencies.md#api-flytt-d-130). D-131 genomför senare även resten av D-129:s organisationsarbete.
 
 ## Föreslagen backendorganisation, D-129
 
-Användarens begäran om genomgång och organisationsförslag → [backendguidens dåvarande nuläge, målbild och etapper](backend.md#föreslagen-organisation-d-129). Ursprunglig leverans var statisk granskning/dokumentationskontroll utan backendtester eller driftprov; API-etappen genomfördes och testades senare genom D-130 ovan. Övrig uppdelning av service/worker/intelligence och delade testfixturer är fortsatt förslag. Inga nya produktkrav eller höjda kravstatusar. Fortsatt genomförande måste bevara HTTP/SSE, idempotens, exakta källor, historik, mått och lease/publicering. [Beslut](decisions.md#föreslagen-organisation-av-workspace-backend), [beroenden](dependencies.md#föreslagen-backendorganisation-d-129).
+Användarens begäran om genomgång och organisationsförslag → [backendguidens dåvarande nuläge, målbild och etapper](backend.md#föreslagen-organisation-d-129). Ursprunglig leverans var statisk granskning/dokumentationskontroll utan backendtester eller driftprov; API-etappen genomfördes genom D-130 och resterande organisation genom D-131 ovan. Inga nya produktkrav eller höjda funktionsstatusar. HTTP/SSE, idempotens, exakta källor, historik, mått och lease/publicering ska bestå. [Beslut](decisions.md#föreslagen-organisation-av-workspace-backend), [beroenden](dependencies.md#föreslagen-backendorganisation-d-129).
 
 ## Valt modellobjekt i chatten, D-128
 
-Användarens önskemål om att välja ett modellobjekt och fråga om det → dokumentation av befintlig D-075-kedja: `ModelViewport`/`ModelObjectBrowser` → `App` → `ChatPanel.objectRef` → exakt modellversion/generation/objekt i fryst sökscope. Användaren kan ta bort objektkontexten; vissa kompletta antal-/summefrågor släpper objektbegränsningen. Ingen ny funktion, kravstatus eller verifieringsstatus tillkommer. [3D-granskningsanteckning](../GRANSKA_3D_LADDNING.md#valt-modellobjekt-som-chattkontext-d-128), [inventering](chat-function-inventory.md#valt-modellobjekt-i-chatten-d-128), [D-075](frontend.md#automatisk-chattkontext-d-075), [beslut](decisions.md#valt-modellobjekt-som-chattkontext-i-3d-granskningsanteckningen).
+Användarens önskemål om att välja ett modellobjekt och fråga om det → dokumentation av befintlig D-075-kedja: `ModelViewport`/`ModelObjectBrowser` → `App` → `ChatPanel.objectRef` → exakt modellversion/generation/objekt i fryst sökscope. Användaren kan ta bort objektkontexten; vissa kompletta antal-/summefrågor släpper objektbegränsningen. Ingen ny funktion, kravstatus eller verifieringsstatus tillkommer. [3D-granskningsanteckning](../GRANSKA_3D_LADDNING.md#valt-modellobjekt-som-chattkontext-d-128), [inventering](chat-function-inventory.md#valt-modellobjekt-i-chatten-d-128), [D-075](frontend.md#chatt-och-exakta-källor), [beslut](decisions.md#valt-modellobjekt-som-chattkontext-i-3d-granskningsanteckningen).
 
 ## Möjligt generationsbundet våningsfilter i chatten, D-127
 
@@ -18,7 +26,7 @@ Användarens idé om att återanvända modellvyns våningsidentitet i chatten �
 
 ## Mittflikens vyvärdsnamn, D-125
 
-Användarens begäran om tydligare namn efter genomgång av 3D-mittfliken → `App` laddar `WorkspaceTabHost`, som väljer `ModelViewport`, `PdfViewport` eller `CompareViewport` efter aktiv fliktyp. Beteende, API och produktkrav ändras inte. PDF-sidmetadata hämtas bara för dokument-/jämförelseflikar; chatten och hela appskalet är separata. Komponent, E2E-mockvägar och aktuella dokumentreferenser uppdaterades. Ingen kravstatus ändras. `npm run typecheck` passerade; tester och bygge kördes inte. [Beslut](decisions.md#mittflikens-vyvard), [frontend](frontend.md#mittflikens-vyvard-d-125).
+Användarens begäran om tydligare namn efter genomgång av 3D-mittfliken → `App` laddar `WorkspaceTabHost`, som väljer `ModelViewport`, `PdfViewport` eller `CompareViewport` efter aktiv fliktyp. Beteende, API och produktkrav ändras inte. PDF-sidmetadata hämtas bara för dokument-/jämförelseflikar; chatten och hela appskalet är separata. Komponent, E2E-mockvägar och aktuella dokumentreferenser uppdaterades. Ingen kravstatus ändras. `npm run typecheck` passerade; tester och bygge kördes inte. [Beslut](decisions.md#mittflikens-vyvärd), [frontend](frontend.md#mittflikens-vyvärd-d-125).
 
 ## Projektinnehållspanelens namn, D-124
 
@@ -44,7 +52,7 @@ Användarens önskemål om försiktig strukturering → `frontend/src/workspace/
 
 ## En appversion och historisk kod, D-119
 
-Användarens krav på en aktiv appversion och säker rensning kopplas till [startkedjan och filjournalen](repo-audit.md), `workspace.main:app`, `src/main.tsx`, Docker/Compose/Railway samt [bevarad import](../bim-main/backend/workspace/legacy_import.py). R1/R2/R5 och T01/T02/T11/T12 påverkas av tydligare kod- och datagräns men får ingen höjd funktionsstatus. `test_legacy_import.py` och ordinarie API-/frontendprov ska visa att gammal appkod inte behövs för nuvarande funktion; [faktiska körresultat](verification.md) är separat från denna statiska kartläggning.
+Användarens krav på en aktiv appversion och säker rensning kopplas till [startkedjan och filjournalen](repo-audit.md), `workspace.app.main:app`, `src/main.tsx`, Docker/Compose/Railway samt [bevarad import](../bim-main/backend/workspace/cli/legacy_import.py). R1/R2/R5 och T01/T02/T11/T12 påverkas av tydligare kod- och datagräns men får ingen höjd funktionsstatus. `test_legacy_import.py` och ordinarie API-/frontendprov ska visa att gammal appkod inte behövs för nuvarande funktion; [faktiska körresultat](verification.md) är separat från denna statiska kartläggning.
 
 Historiska K1–K4-/D-001–D-004-belägg beskriver borttagen äldre appkod. Gammal hybridretrieval, referenslista, DOM-highlights och visionsbaserad datum-/tidslinjeberikning är inte krav som automatiskt uppfylls av workspace. Återinförande kräver nya versionsbundna belägg och acceptansprov. `bim-data`-original, facit, scripts och experiment är självständiga databevis och bevaras.
 
@@ -150,11 +158,11 @@ Uppdaterat 22 oktober 2026 efter implementation. Stabila P/R-ID följer [req.md]
 
 | Kod | Aktuell implementation |
 | --- | --- |
-| W1 | [API](../bim-main/backend/workspace/main.py), [schema](../bim-main/backend/workspace/db.py), [service](../bim-main/backend/workspace/service.py), [worker](../bim-main/backend/workspace/worker.py), [schemas](../bim-main/backend/workspace/schemas.py). |
+| W1 | [API](../bim-main/backend/workspace/app/main.py), [schema](../bim-main/backend/workspace/core/db.py), [service](backend.md#ansvarsfördelning-d-131), [worker](../bim-main/backend/workspace/cli/worker.py), [schemas](../bim-main/backend/workspace/core/schemas.py). |
 | W2 | [Arbetsyta](../bim-main/frontend/src/workspace/App.tsx), [chatt](../bim-main/frontend/src/workspace/components/ChatPanel.tsx), [problem](../bim-main/frontend/src/workspace/components/IssuePanel.tsx), [dialoger](../bim-main/frontend/src/workspace/components/Dialogs.tsx), [API-klient](../bim-main/frontend/src/workspace/api.ts). |
-| W3 | [PDF](../bim-main/frontend/src/workspace/viewports/PdfViewport.tsx), [jämförelse](../bim-main/frontend/src/workspace/viewports/CompareViewport.tsx), [modell](../bim-main/frontend/src/workspace/viewports/ModelViewport.tsx), [IFC-konverterare](../bim-main/backend/workspace/model_conversion.py). |
-| W4 | [Analys/ritningsprov](../bim-main/backend/workspace/intelligence.py), worker och förslagsdialogerna. |
-| W5 | [BlobStore](../bim-main/backend/workspace/blobstore.py), [backup/restore](../bim-main/backend/workspace/maintenance.py), [legacyimport](../bim-main/backend/workspace/legacy_import.py). |
+| W3 | [PDF](../bim-main/frontend/src/workspace/viewports/PdfViewport.tsx), [jämförelse](../bim-main/frontend/src/workspace/viewports/CompareViewport.tsx), [modell](../bim-main/frontend/src/workspace/viewports/ModelViewport.tsx), [IFC-konverterare](../bim-main/backend/workspace/models/conversion.py). |
+| W4 | [Analys/ritningsprov](backend.md#ansvarsfördelning-d-131), worker och förslagsdialogerna. |
+| W5 | [BlobStore](../bim-main/backend/workspace/core/blobstore.py), [backup/restore](../bim-main/backend/workspace/cli/maintenance.py), [legacyimport](../bim-main/backend/workspace/cli/legacy_import.py). |
 
 Äldre K1–K4-belägg avsåg legacyappen i `backend/main.py` och `frontend/src/components`, inte nuvarande startpunkt. Historiska teknikval finns kvar i [beslutsloggen](decisions.md); D-040–D-047 beskriver implementationen.
 

@@ -45,13 +45,13 @@ Registrerade filer i denna byggnad           [Öppna i 3D]
 
 | Nuvarande beteende | Belägg och konsekvens |
 | --- | --- |
-| Byggnad äger dokument/modeller; dokument har typ, disciplin, valfri byggnadsvåning och revisioner. | [db.py](../bim-main/backend/workspace/db.py), `Building`/`Document`/`Version`. Ingen projekt-/mapp-/medlemsmodell finns. Tolka mappen som byggnadens visuella behållare. |
+| Byggnad äger dokument/modeller; dokument har typ, disciplin, valfri byggnadsvåning och revisioner. | [db.py](../bim-main/backend/workspace/core/db.py), `Building`/`Document`/`Version`. Ingen projekt-/mapp-/medlemsmodell finns. Tolka mappen som byggnadens visuella behållare. |
 | Workspace returnerar oarkiverade `models`, `documents`, `levels`, problem och jobb. | [api/buildings.py](../bim-main/backend/workspace/api/buildings.py), `workspace`. Första översikten kan byggas med befintligt svar. |
 | Biblioteket har Modeller och Dokument, modellcheckboxar och dokumentrevisioner. | [LibraryPanel.tsx](../bim-main/frontend/src/workspace/components/LibraryPanel.tsx). Dokumentsökning finns; modellrader använder inte samma sökfråga. Icke-ready modell visas som Bearbetas även vid fel. |
 | Helpers faller tillbaka till sista version om aktuell pekare saknas. | [types.ts](../bim-main/frontend/src/workspace/types.ts), `currentVersion`/`modelVersion`. Detta får inte göra ett misslyckat försök till publicerad revision i nya UI:t. |
 | Flikar hålls monterade men döljs; App äger dirty-grind och revisionsöppning. | [App.tsx](../bim-main/frontend/src/workspace/App.tsx). Återanvänd öppning och Spara/Kassera/Avbryt. Montering ensam betyder inte att dold canvas är säker. |
 | PDF-uppladdning förväljer Ritning; tom våning heter Hela byggnaden. | [Dialogs.tsx](../bim-main/frontend/src/workspace/components/Dialogs.tsx), `UploadDialog`. Äldre filtyp kan vara felregistrerad; null betyder ingen registrerad våningskoppling. |
-| Modellens IFC-våningar och byggnadens plan har olika identiteter. | [model_conversion.py](../bim-main/backend/workspace/model_conversion.py), [modellvisaren](../bim-main/frontend/src/workspace/viewports/ModelViewport.tsx). Samma namn eller höjd bevisar inte gemensam våning. |
+| Modellens IFC-våningar och byggnadens plan har olika identiteter. | [model_conversion.py](../bim-main/backend/workspace/models/conversion.py), [modellvisaren](../bim-main/frontend/src/workspace/viewports/ModelViewport.tsx). Samma namn eller höjd bevisar inte gemensam våning. |
 
 ## Innehåll och tillstånd
 
@@ -77,7 +77,7 @@ Härled två separata saker: **publicerad aktuell version** via exakt `currentVe
 | PDF ready, senaste indexering failed | Öppningsbar · senaste indexering misslyckades. Bevarad giltig generation får inte beskrivas som raderad. |
 | Modell ready men inte visad | Öppningsbar, inte Laddad i 3D. Laddad kräver visarens faktiska kvittens. |
 
-Jobbstatus och fil-/indexstatus är olika. [service.py](../bim-main/backend/workspace/service.py), `version_json`/`job_json`, exponerar inte versionens aktiva jobb-ID eller jobbets versions-ID. Workspace innehåller högst 100 jobb. Efter omladdning kan klienten därför inte säkert koppla rätt fel/återförsök till filraden eller skilja avbruten import från annat failed. Första leveransen visar fil-/indexstatus och **Visa byggnadens jobb**; specifik orsak/jobblänk visas bara om exempelvis uppladdningens fångade jobId bevisar relationen. Ett generellt byggnadsfel får inte märka alla filer. Beständig versions→jobbkoppling kräver separat additivt API-arbete om det senare behövs.
+Jobbstatus och fil-/indexstatus är olika. [service.py](backend.md#ansvarsfördelning-d-131), `version_json`/`job_json`, exponerar inte versionens aktiva jobb-ID eller jobbets versions-ID. Workspace innehåller högst 100 jobb. Efter omladdning kan klienten därför inte säkert koppla rätt fel/återförsök till filraden eller skilja avbruten import från annat failed. Första leveransen visar fil-/indexstatus och **Visa byggnadens jobb**; specifik orsak/jobblänk visas bara om exempelvis uppladdningens fångade jobId bevisar relationen. Ett generellt byggnadsfel får inte märka alla filer. Beständig versions→jobbkoppling kräver separat additivt API-arbete om det senare behövs.
 
 ## Teknik och bevarat arbete
 

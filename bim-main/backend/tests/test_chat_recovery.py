@@ -7,9 +7,9 @@ from types import SimpleNamespace
 
 from fastapi.testclient import TestClient
 
-from workspace.db import Entity
-from workspace.main import create_app
-from test_workspace import client, stored_model
+from workspace.core.db import Entity
+from workspace.app.main import create_app
+from helpers import stored_model
 
 
 def endpoint(client):
@@ -36,9 +36,9 @@ def test_hard_process_exit_preserves_partial_answer_and_restart_can_retry(tmp_pa
     database_url = f'sqlite:///{tmp_path / "restart.sqlite"}'
     script = '''
 import asyncio, os, sys
-from workspace.db import Database, Entity
-from workspace.main import create_app
-from workspace.schemas import MessageInput
+from workspace.core.db import Database, Entity
+from workspace.app.main import create_app
+from workspace.core.schemas import MessageInput
 db = Database(sys.argv[2], sys.argv[1])
 db.migrate(seed_demo=True)
 with db.transaction() as session:
@@ -169,7 +169,7 @@ def test_retry_input_distinguishes_implicit_scope_from_explicit_empty(client):
 
 
 def test_producer_renews_valid_lease_but_cannot_revive_expired_lease(client):
-    from workspace.chat_recovery import stream_message
+    from workspace.chat.recovery import stream_message
     url = endpoint(client)
     client.post(url + '/stream', json={'message': 'Fråga', 'requestId': 'lease', 'versionIds': []})
     message_id = client.get(url).json()[-1]['id']

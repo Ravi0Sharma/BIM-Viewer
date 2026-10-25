@@ -5,10 +5,12 @@ import json
 
 import pytest
 
-from workspace.db import Generation, Version
-from workspace import service as D
-from workspace.schemas import MessageInput
-from test_workspace import client, stored_model, issue_payload, upload, work
+from workspace.core.db import Generation
+from workspace.core.db import Version
+
+from workspace.core.schemas import MessageInput
+from helpers import stored_model, issue_payload, upload, work
+from workspace.core import entities as entity_store
 
 
 def indexed_model(client, count=14):
@@ -142,7 +144,7 @@ def test_new_query_field_keeps_previous_message_hash_replay(client):
     body = {'message': 'Hur många rör finns?', 'requestId': 'previous-hash', 'versionIds': [version_id]}
     client.post(endpoint + '/stream', json=body)
     with client.app.state.database.transaction() as session:
-        assistant = next(row for row in D.entities(session, kind='message', parent_id=endpoint.split('/')[-2]) if row.data['role'] == 'assistant')
+        assistant = next(row for row in entity_store.entities(session, kind='message', parent_id=endpoint.split('/')[-2]) if row.data['role'] == 'assistant')
         # Reconstruct the actual older schema, before query and visual fields.
         previous = MessageInput(**body).model_dump(exclude={'structuredQuery', 'visualContextId'})
         assistant.request_hash = hashlib.sha256(json.dumps(previous, sort_keys=True).encode()).hexdigest()

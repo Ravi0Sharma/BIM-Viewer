@@ -19,8 +19,8 @@ Börja med en validerad frågeplan och tydligt beräkningsurval. Bygg sedan Grap
 
 Frågan `hur många delar har alla el sektion totlat` ger precis den rapporterade förtydligandetexten i `infer_query`. Även `Hur många objekt finns i elmodellen?` stoppas. `Hur många objekt finns?` och `Hur många dörrar finns?` känns igen.
 
-1. [structured_search.py](../bim-main/backend/workspace/structured_search.py), `infer_query`: liten substantivtabell och helmatchning; saknar fri ordföljd och disciplinurval.
-2. [search.py](../bim-main/backend/workspace/search.py), `rank_frozen`: okänd antalfråga blir ett beräkningsresultat med `unsupported`. `freeze_scope` kopierar inte dokumentets `discipline`.
+1. [structured_search.py](../bim-main/backend/workspace/retrieval/structured.py), `infer_query`: liten substantivtabell och helmatchning; saknar fri ordföljd och disciplinurval.
+2. [search.py](../bim-main/backend/workspace/retrieval/search.py), `rank_frozen`: okänd antalfråga blir ett beräkningsresultat med `unsupported`. `freeze_scope` kopierar inte dokumentets `discipline`.
 3. [api/chat.py](../bim-main/backend/workspace/api/chat.py), `generate`: beräkningsresultatet besvaras före AI-grenen. Bilden finns bland källorna men skickas inte till modellen i denna väg. Därav endast bildkälla och etiketten Modellberäkning.
 4. [visualContext.ts](../bim-main/frontend/src/workspace/utils/visualContext.ts), `objectRefForQuestion`: separat språkregel kan behålla ett tidigare klickat objekt för samma fråga. Skärmbilden bevisar inte att ett sådant objekt var valt.
 

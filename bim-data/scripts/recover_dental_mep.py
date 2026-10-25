@@ -17,7 +17,7 @@ from urllib.request import urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT.parent / "bim-main/backend"))
-from workspace.ifc_parser import open_ifc
+from workspace.models.parser import open_ifc
 
 REVISION = "7ddf57a201f88a0c213d5322b02ed15e94a60a40"
 UPSTREAM = "https://github.com/buildingsmart-community/Community-Sample-Test-Files"
@@ -103,7 +103,7 @@ def inspect(path, convert=False):
         result["sampleBoundsMetresZUp"] = [*bounds[:, :3].min(axis=0).tolist(), *bounds[:, 3:].max(axis=0).tolist()]
     del model
     if convert:
-        from workspace.model_conversion import convert_model
+        from workspace.models.conversion import convert_model
         output = ROOT / "processed/ifc/dental-recovery" / path.stem
         manifest = convert_model(path, output)
         (output / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n")

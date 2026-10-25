@@ -3,13 +3,13 @@ from types import SimpleNamespace
 
 import pytest
 
-from test_workspace import client, stored_model
+from helpers import stored_model
 from test_visual_chat import capture, conversation, mock_provider, payload
 from test_issue_chat import stream_event
 
 
 def test_enabled_broken_export_keeps_cached_answer_and_trace_header(client, monkeypatch, tmp_path):
-    from workspace import observability
+    from workspace.core import observability as observability
     monkeypatch.setenv('WORKSPACE_TRACE_LANGFUSE', '0')
     output = tmp_path / 'traces.jsonl'
     monkeypatch.setenv('WORKSPACE_TRACE_FILE', str(output))

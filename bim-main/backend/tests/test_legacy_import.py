@@ -2,8 +2,10 @@ import hashlib
 import sqlite3
 
 from sqlalchemy import select
-from workspace.db import Database, Entity, Version
-from workspace.legacy_import import import_legacy
+from workspace.core.db import Database
+from workspace.core.db import Entity
+from workspace.core.db import Version
+from workspace.cli.legacy_import import import_legacy
 
 
 def test_legacy_import_readonly_dry_run_copy_idempotence_and_missing(tmp_path):

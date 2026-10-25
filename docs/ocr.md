@@ -2,9 +2,9 @@
 
 ## Aktuellt beteende
 
-[Extraktionen](../bim-main/backend/workspace/pdf_extract.py) läser först text från varje fysisk PDF-sida. Helt textsaknade sidor rasteriseras och OCR-tolkas lokalt med PyMuPDF/Tesseract, svenska och engelska. Detta täcker både skannade sidor och bokstäver ritade som vektorkonturer. Originalfilen skrivs aldrig om. Sidor med befintlig text använder den texten; bildregioner på sådana blandade sidor OCR-tolkas inte.
+[Extraktionen](../bim-main/backend/workspace/documents/pdf_extract.py) läser först text från varje fysisk PDF-sida. Helt textsaknade sidor rasteriseras och OCR-tolkas lokalt med PyMuPDF/Tesseract, svenska och engelska. Detta täcker både skannade sidor och bokstäver ritade som vektorkonturer. Originalfilen skrivs aldrig om. Sidor med befintlig text använder den texten; bildregioner på sådana blandade sidor OCR-tolkas inte.
 
-OCR följer [bearbetningsprocessens](../bim-main/backend/workspace/processing.py) befintliga tidsgräns. Standard är 300 dpi. Raster begränsas till 25 miljoner pixlar genom sänkt dpi; skulle det kräva mindre än 72 dpi redovisas `page-too-large`. En misslyckad OCR-sida hindrar inte indexering av läsbar text på andra sidor. Saknade språkdata, avstängd OCR, motorfel och resultat utan text redovisas uttryckligen. Att ett index är `ready` betyder därför inte att alla sidor är läsbara.
+OCR följer [bearbetningsprocessens](../bim-main/backend/workspace/cli/processing.py) befintliga tidsgräns. Standard är 300 dpi. Raster begränsas till 25 miljoner pixlar genom sänkt dpi; skulle det kräva mindre än 72 dpi redovisas `page-too-large`. En misslyckad OCR-sida hindrar inte indexering av läsbar text på andra sidor. Saknade språkdata, avstängd OCR, motorfel och resultat utan text redovisas uttryckligen. Att ett index är `ready` betyder därför inte att alla sidor är läsbara.
 
 ## Metadata och relationer
 

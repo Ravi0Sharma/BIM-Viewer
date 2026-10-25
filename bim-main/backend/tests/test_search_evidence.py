@@ -3,10 +3,14 @@ from copy import deepcopy
 import hashlib
 import json
 
-from workspace.db import Document, Generation, Version
-from workspace import service as D
-from workspace.search import freeze_scope, rank_frozen
-from test_workspace import client, issue_payload, pdf, stored_model, upload, work
+from workspace.core.db import Document
+from workspace.core.db import Generation
+from workspace.core.db import Version
+
+from workspace.retrieval.scope import freeze_scope
+from workspace.retrieval.search import rank_frozen
+from helpers import issue_payload, pdf, stored_model, upload, work
+from workspace.core import entities as entity_store
 
 
 def search(client, **body):
@@ -103,7 +107,7 @@ def test_pipe_inflection_finds_legacy_model_summary_without_reclassifying_generi
 
 
 def test_pdf_heading_keeps_finding_across_chunk_boundary_on_same_physical_page(client):
-    from workspace.pdf_engine import fitz
+    from workspace.documents.pdf_engine import fitz
     pdf = fitz.open()
     page = pdf.new_page(width=500, height=700)
     finding = '1.4 Flodesbrist i sal B173: skall atgardas.'
@@ -187,7 +191,7 @@ def test_freeze_before_ranking_keeps_note_metadata_and_manifest(client):
         session.flush()
         version.generation_id, version.manifest, version.revision = generation.id, manifest, 'REPLACED REVISION'
         session.get(Document, model_id).title = 'REPLACED TITLE'
-        D.mutate(session, D.entity(session, note['id']), 1, {'title': 'REPLACED NOTE'})
+        entity_store.mutate(session, entity_store.entity(session, note['id']), 1, {'title': 'REPLACED NOTE'})
         ranked = rank_frozen(frozen, 'unikpumpnotering Brandvägg')
         assert 'REPLACED' not in json.dumps(ranked, ensure_ascii=False)
         model_source = next(source for source in ranked['results'] if source.get('kind') == 'model')
@@ -245,7 +249,7 @@ def test_legacy_message_hash_replays_without_retrieving_new_evidence(client):
     body = {'message': 'Spricka', 'requestId': 'legacy-hash', 'versionIds': [document['versionId']], 'issueId': None}
     assert client.post(endpoint, json=body).status_code == 200
     with client.app.state.database.transaction() as session:
-        assistant = next(row for row in D.entities(session, kind='message', parent_id=conversation['id']) if row.data['role'] == 'assistant')
+        assistant = next(row for row in entity_store.entities(session, kind='message', parent_id=conversation['id']) if row.data['role'] == 'assistant')
         assistant.request_hash = hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest()
     assert client.post(endpoint, json=body).status_code == 200
     assert client.post(endpoint, json={**body, 'includeNotes': False}).status_code == 409

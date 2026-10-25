@@ -8,10 +8,20 @@ import pytest
 from sqlalchemy import event, inspect, select
 from sqlalchemy.orm import defer
 
-from workspace.db import Building, Database, Document, Generation, Job, Version
-from workspace.model_generations import ViewerManifestCache, model_generation
-from workspace.service import add_version, queue_job, validate_location
-from workspace.worker import claim, process_next, process_version
+from workspace.core.db import Building
+from workspace.core.db import Database
+from workspace.core.db import Document
+from workspace.core.db import Generation
+from workspace.core.db import Job
+from workspace.core.db import Version
+from workspace.models.generations import ViewerManifestCache
+from workspace.models.generations import model_generation
+from workspace.documents.versions import add_version
+from workspace.jobs.queue import queue_job
+from workspace.core.references import validate_location
+from workspace.jobs.queue import claim
+from workspace.jobs.runner import process_next
+from workspace.jobs.indexing import process_version
 
 
 @pytest.fixture
@@ -61,7 +71,7 @@ def converter(monkeypatch, before_return=None):
             before_return(len(calls))
         return result
 
-    monkeypatch.setattr('workspace.processing.run_bounded', convert)
+    monkeypatch.setattr('workspace.cli.processing.run_bounded', convert)
     return calls
 
 
@@ -100,7 +110,8 @@ def test_reindex_preserves_exact_generation_and_artifact(database, monkeypatch):
 @pytest.mark.parametrize('format', ['mesh-json', 'xkt'])
 def test_viewer_manifest_is_small_and_generation_bound(database, monkeypatch, format):
     from fastapi.testclient import TestClient
-    from workspace.main import create_app, get_database
+    from workspace.app.main import create_app
+    from workspace.app.main import get_database
 
     monkeypatch.setenv('SITE_PASSWORD', '')
     converter(monkeypatch)
@@ -139,7 +150,8 @@ def test_viewer_manifest_is_small_and_generation_bound(database, monkeypatch, fo
 
 def test_model_lists_do_not_read_large_manifest_column(database, monkeypatch):
     from fastapi.testclient import TestClient
-    from workspace.main import create_app, get_database
+    from workspace.app.main import create_app
+    from workspace.app.main import get_database
 
     monkeypatch.setenv('SITE_PASSWORD', '')
     converter(monkeypatch)
@@ -403,7 +415,7 @@ def test_generation_cannot_be_reused_for_another_version(database, monkeypatch):
 
 
 def test_drawing_preview_also_publishes_a_frozen_generation(database):
-    from workspace.intelligence import publish_draft
+    from workspace.analysis.publication import publish_draft
     definition = {'versionId': 'source-A', 'page': 1, 'width': 300, 'height': 300,
                   'metresPerPoint': .1, 'heightMetres': 3, 'method': 'pdf-vector-trace',
                   'observations': [], 'segments': [{'start': [10, 10], 'end': [100, 10], 'widthMetres': .15}]}
@@ -422,7 +434,7 @@ def test_drawing_preview_also_publishes_a_frozen_generation(database):
 
 
 def test_location_checks_the_explicit_generation_instead_of_current_geometry(database, monkeypatch):
-    from workspace.schemas import Location
+    from workspace.core.schemas import Location
     converter(monkeypatch)
     _, version_id, _ = upload(database)
     assert process_next(database)

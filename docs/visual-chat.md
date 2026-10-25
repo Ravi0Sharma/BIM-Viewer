@@ -40,7 +40,7 @@ Valfri Langfuse-export aktiveras med `WORKSPACE_TRACE_LANGFUSE=1`, `LANGFUSE_PUB
 
 För lokalt beräknad USD-kostnad krävs `WORKSPACE_TRACE_PRICE_MODEL` (exakt modellnamn), `WORKSPACE_TRACE_PRICE_VERSION`, `WORKSPACE_TRACE_PRICE_INPUT_USD_PER_MILLION` och `WORKSPACE_TRACE_PRICE_OUTPUT_USD_PER_MILLION`. Cacheanvändning kräver även `WORKSPACE_TRACE_PRICE_CACHED_INPUT_USD_PER_MILLION`. Langfuses egen katalogberäkning kräver inte dessa lokala prisvariabler. Kodleveransen gissar inga leverantörspriser; belopp är beräkningar, inte fakturor. Workerjobb loggar eget trace med förälderns trace-ID för korrelation.
 
-Offlinekontroll från `bim-main/backend`: `.venv/bin/python -m workspace.evaluate_chat --output /ny/sokvag/resultat.json`. Sex syntetiska fall provar antal före källimit, tomt urval, kvalificerade/blandade frågor och geometrirouting. Rapportfil får inte redan finnas. Ingen databas, nätverkstrafik eller AI används. Detta ersätter inte [A/B-protokollet](../bim-data/docs/ab-test.md) eller verklig visuell kvalitetsutvärdering.
+Offlinekontroll från `bim-main/backend`: `.venv/bin/python -m workspace.cli.evaluate_chat --output /ny/sokvag/resultat.json`. Sex syntetiska fall provar antal före källimit, tomt urval, kvalificerade/blandade frågor och geometrirouting. Rapportfil får inte redan finnas. Ingen databas, nätverkstrafik eller AI används. Detta ersätter inte [A/B-protokollet](../bim-data/docs/ab-test.md) eller verklig visuell kvalitetsutvärdering.
 
 ## Kvarstående gränser
 

@@ -1,13 +1,19 @@
 """Workspace dev HTTP routes."""
 import hashlib
 import os
+
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
 
-from ..db import Building, Document, Generation, Version, uid
-from .. import service as D
-from ..blobstore import blobs
+from workspace.core.blobstore import blobs
+from workspace.core.db import Building
+from workspace.core.db import Document
+from workspace.core.db import Generation
+from workspace.core.db import Version
+from workspace.core.db import uid
 from .dependencies import get_database
+from workspace.core import entities as entity_store
+from workspace.documents import versions as document_versions
 
 router = APIRouter()
 
@@ -17,12 +23,12 @@ def demo_seed(building_id: str, db=Depends(get_database)):
     if os.getenv('WORKSPACE_ENABLE_DEV_ENDPOINTS') != '1':
         raise HTTPException(404, 'Development endpoints are disabled')
     with db.transaction() as session:
-        building = D.required(session, Building, building_id)
+        building = entity_store.required(session, Building, building_id)
         level_id = building.levels[0]['id'] if building.levels else None
         if session.scalar(select(Document).where(Document.building_id == building_id, Document.title == 'Demomodell · ej verkligt underlag')):
             return {'ok': True, 'created': False}
-        from ..pdf_engine import fitz
-        from ..model_conversion import create_demo_model
+        from workspace.documents.pdf_engine import fitz
+        from workspace.models.conversion import create_demo_model
         model = Document(building_id=building_id, title='Demomodell · ej verkligt underlag', kind='model', discipline='A', level_id=level_id)
         session.add(model)
         session.flush()
@@ -62,5 +68,5 @@ def demo_seed(building_id: str, db=Depends(get_database)):
         with path.open('xb') as target:
             target.write(raw)
         blobs(db).publish(str(path.relative_to(db.root)))
-        pdf_version, job = D.add_version(session, document, 'exempelrapport.pdf', str(path.relative_to(db.root)), hashlib.sha256(raw).hexdigest(), 'DEMO')
+        pdf_version, job = document_versions.add_version(session, document, 'exempelrapport.pdf', str(path.relative_to(db.root)), hashlib.sha256(raw).hexdigest(), 'DEMO')
         return {'ok': True, 'created': True, 'modelVersionId': version_id, 'versionId': pdf_version.id, 'jobId': job.id}

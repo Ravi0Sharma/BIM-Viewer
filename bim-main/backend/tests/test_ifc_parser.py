@@ -4,7 +4,7 @@ import hashlib
 import ifcopenshell
 import pytest
 
-from workspace.ifc_parser import open_ifc
+from workspace.models.parser import open_ifc
 
 
 def test_source_identity_and_original_bytes_are_preserved(tmp_path):

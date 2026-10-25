@@ -10,11 +10,13 @@ from fastapi.testclient import TestClient
 import pymupdf
 import pytest
 
-from test_workspace import client, stored_model, upload, work
+from helpers import stored_model, upload, work
 from test_issue_chat import stream_event
-from workspace.db import Generation, Version
-from workspace.main import create_app
-from workspace.maintenance import backup, restore
+from workspace.core.db import Generation
+from workspace.core.db import Version
+from workspace.app.main import create_app
+from workspace.cli.maintenance import backup
+from workspace.cli.maintenance import restore
 
 
 def image():
@@ -199,7 +201,7 @@ def test_drawing_capture_backup_restore_preserves_exact_png_and_history(client, 
         assert restored_client.get(f"/api/v1/visual-context/{visual['id']}").json() == visual
         assert restored_client.get(endpoint).json()[-1] == saved
     with client.app.state.database.transaction() as session:
-        from workspace.db import Entity
+        from workspace.core.db import Entity
         row = session.get(Entity, visual['id'])
         path = client.app.state.database.root / row.data['blobPath']
     path.write_bytes(b'corrupt pixels')

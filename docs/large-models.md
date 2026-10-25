@@ -18,7 +18,7 @@ Bilagans ”55 KB of code” avser kod som genererar ett förenklat hotellplan m
 - **Avbrott:** Avbryt laddning stoppar fetch/läsare och förstör ofärdiga scener; föregående färdiga vy behålls. Byte/unmount städar staging direkt. Efter publicering äger den färdiga scenen modellerna. Grafikavbrott fångas före SDK:s automatiska destroy så appen inte förstör samma scen igen. Input får tid mellan objekt efter cirka 12 ms arbete; enskild JSON.parse/meshskapande och slutlig finalize är fortsatt synkrona.
 - **XKT:** tillfällig loader och loaded/error/abort-lyssnare städas. Map ersätter upprepad linjär metadatasökning.
 
-Kedja: versionslista → generationsbundet visningsmanifest → objektström → RTC-batch/SDK och exakt CPU-geometri → atomiskt scenbyte. Inga nya paket, lagringsformat eller migreringar. [Visare](../bim-main/frontend/src/workspace/viewports/ModelViewport.tsx), [geometri](../bim-main/frontend/src/workspace/viewports/meshGeometry.ts), [manifest](../bim-main/backend/workspace/model_generations.py).
+Kedja: versionslista → generationsbundet visningsmanifest → objektström → RTC-batch/SDK och exakt CPU-geometri → atomiskt scenbyte. Inga nya paket, lagringsformat eller migreringar. [Visare](../bim-main/frontend/src/workspace/viewports/ModelViewport.tsx), [geometri](../bim-main/frontend/src/workspace/viewports/meshGeometry.ts), [manifest](../bim-main/backend/workspace/models/generations.py).
 
 Aktiverat i ordinarie lokalapp på port 8000 efter kontroll att inga jobb eller chattsvar pågick. Samma dataprofil och miljö bevarades. Hälsa/databas/worker godkända; sju generationsbundna visningsmanifest kontrollerade och processcachen fylld. [Aktiveringsbevis](../bim-data/reports/viewer-activation.json). Ladda om redan öppna browsersidor för ny frontend.
 

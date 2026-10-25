@@ -3,7 +3,7 @@ from types import SimpleNamespace
 import json
 import pytest
 
-from test_workspace import client, stored_model, issue_payload
+from helpers import stored_model, issue_payload
 
 
 def create_issue(client, version, key, title):
@@ -207,7 +207,7 @@ def stream_event(response, name):
 
 
 def test_stream_evidence_metadata_is_frozen_and_replayed(client):
-    from workspace.db import Document
+    from workspace.core.db import Document
     model_id, version = stored_model(client)
     issue = create_issue(client, version, 'metadata', 'Ursprunglig anteckning')
     conversation = client.post('/api/v1/buildings/demo-building/conversations', json={}).json()

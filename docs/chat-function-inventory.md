@@ -21,20 +21,21 @@ Hjälpfunktionerna delar upp urvalslogiken: [`chatContext.ts`](../bim-main/front
 
 ## Valt modellobjekt i chatten, D-128
 
-Klick i 3D-modellen eller på ett objekt i [`ModelObjectBrowser`](../bim-main/frontend/src/workspace/viewports/ModelObjectBrowser.tsx) skickar vald modellversion, objekt-ID och `indexGenerationId` via `App` till `ChatPanel`. När modellversionen ingår i chattens filurval läggs referensen till som `objectRef`; användaren kan ta bort den i kontext-raden. `objectRefForQuestion` behåller den för frågor om det valda objektet och släpper den för vissa kompletta antal-/summefrågor. Detta är en exakt referens till indexerat objekt, inte hela 3D-geometrin. [3D-granskningsanteckning](../GRANSKA_3D_LADDNING.md#valt-modellobjekt-som-chattkontext-d-128), [D-075-kontrakt](frontend.md#automatisk-chattkontext-d-075).
+Klick i 3D-modellen eller på ett objekt i [`ModelObjectBrowser`](../bim-main/frontend/src/workspace/viewports/ModelObjectBrowser.tsx) skickar vald modellversion, objekt-ID och `indexGenerationId` via `App` till `ChatPanel`. När modellversionen ingår i chattens filurval läggs referensen till som `objectRef`; användaren kan ta bort den i kontext-raden. `objectRefForQuestion` behåller den för frågor om det valda objektet och släpper den för vissa kompletta antal-/summefrågor. Detta är en exakt referens till indexerat objekt, inte hela 3D-geometrin. [3D-granskningsanteckning](../GRANSKA_3D_LADDNING.md#valt-modellobjekt-som-chattkontext-d-128), [D-075-kontrakt](frontend.md#chatt-och-exakta-källor).
 
 ## Vad servern gör med frågan
 
-[`workspace.api.chat.stream_message`](../bim-main/backend/workspace/api/chat.py) validerar begäran, fryser underlaget, söker, sparar meddelanden och skickar svarshändelser. Ett återspelat request-ID kan ge det sparade svaret utan ett nytt AI-anrop.
+[`workspace.api.chat.stream_message`](../bim-main/backend/workspace/api/chat.py) är HTTP-adapter till [`chat.workflow.stream_message`](../bim-main/backend/workspace/chat/workflow.py), som fryser underlaget, söker, sparar meddelanden och skickar svarshändelser. Ett återspelat request-ID kan ge det sparade svaret utan ett nytt AI-anrop. [D-131:s ägarkarta](backend.md#ansvarsfördelning-d-131) visar hela organisationen.
 
 | Kod | Nuvarande uppgift |
 |---|---|
-| [`search.py`](../bim-main/backend/workspace/search.py) | Söker i fryst PDF-text, IFC-/modellmetadata och sparade anteckningar/problem. Urvalet binds till revision/generation. |
-| [`structured_search.py`](../bim-main/backend/workspace/structured_search.py) | Tolkar en begränsad uppsättning svenska antal- och egenskapsfrågor och räknar på IFC-indexet. |
-| [`chat_tools.py`](../bim-main/backend/workspace/chat_tools.py) | Kombinerar stödda IFC-frågor, våningsuppslag och uttrycklig geometrikontroll med en eventuell återstående textfråga. |
-| [`chat_evidence.py`](../bim-main/backend/workspace/chat_evidence.py) | Formar svar för modellberäkningar och rapporterade problem, kontrollerar källnummer och ger lokalt reservsvar. |
-| [`chat_recovery.py`](../bim-main/backend/workspace/chat_recovery.py) | Hanterar övergivna strömmar och hindrar sena svar från att återöppna avslutade meddelanden. |
-| [`observability.py`](../bim-main/backend/workspace/observability.py) | Mäter sökning, verktyg, AI-anrop, källkontroll, tid och token. Langfuse-export är valfri. |
+| [`search.py`](../bim-main/backend/workspace/retrieval/search.py) | Söker i fryst PDF-text, IFC-/modellmetadata och sparade anteckningar/problem. Urvalet binds till revision/generation. |
+| [`retrieval/structured.py`](../bim-main/backend/workspace/retrieval/structured.py) | Tolkar en begränsad uppsättning svenska antal- och egenskapsfrågor och räknar på IFC-indexet. |
+| [`chat/tools.py`](../bim-main/backend/workspace/chat/tools.py) | Kombinerar stödda IFC-frågor, våningsuppslag och uttrycklig geometrikontroll med en eventuell återstående textfråga. |
+| [`retrieval/answers.py`](../bim-main/backend/workspace/retrieval/answers.py), [`notes.py`](../bim-main/backend/workspace/retrieval/notes.py) | Formar modell-/ärendesvar och äger anteckningsurval/källor. |
+| [`chat/evidence.py`](../bim-main/backend/workspace/chat/evidence.py) | Kontrollerar källnummer och ger lokalt reservsvar. |
+| [`chat/recovery.py`](../bim-main/backend/workspace/chat/recovery.py) | Hanterar övergivna strömmar och hindrar sena svar från att återöppna avslutade meddelanden. |
+| [`observability.py`](../bim-main/backend/workspace/core/observability.py) | Mäter sökning, verktyg, AI-anrop, källkontroll, tid och token. Langfuse-export är valfri. |
 
 OpenAI-läge betyder inte att varje fråga når språkmodellen. Kända beräkningar, kompletta verktygssvar och problemfrågor kan besvaras direkt. En okänd antalfråga kan stoppas före AI-steget. D-118 föreslår en typad AI-planerare för frågor som dagens regler inte känner igen; det är inte implementerat. Tidigare assistentsvar skickas inte in som fakta eftersom deras källor kan komma från ett annat urval.
 
@@ -54,9 +55,9 @@ De här funktionerna startar som egna granskningsjobb; de körs inte för varje 
 
 | Funktion | Vad den gör |
 |---|---|
-| **Rapportanalys** | `ReviewDialog` startar granskning av indexerad PDF-text. `ReportAnalysisResults.tsx` visar jobb, täckning, utelämnade delar och fynd. Backend använder bland annat `worker.process_analysis`, `intelligence.analyze_report` och `report_coverage.py`. AI-läge kan ge strukturerade fynd; lokalt läge använder nyckelord. |
-| **IFC-modellanalys** | `ModelAnalysisResults.tsx` visar resultat från `model_analysis.analyze_models` och `model_analysis_jobs.py`: bland annat geometriska överlappningar/osäkra ytträffar, rörmått och anslutningsavvikelser när underlag finns. Ett fynd är inte i sig bevis för ett projekteringsfel. |
-| **Ritning → modell** | Finns som begränsat genomförbarhetsprov. Det tar en kalibrerad PDF-sida och våningshöjd. `intelligence.drawing_definition` använder bildtolkning eller lokal vektorspårning, med högst 150 segment. `build_drawing_preview` gör segmenten till schematiska 3D-väggar. Dolda installationer återskapas inte. |
+| **Rapportanalys** | `ReviewDialog` startar granskning av indexerad PDF-text. `ReportAnalysisResults.tsx` visar jobb, täckning, utelämnade delar och fynd. Backend använder bland annat `analysis.jobs.process_analysis`, `analysis.report.analyze_report` och `analysis.coverage.py`. AI-läge kan ge strukturerade fynd; lokalt läge använder nyckelord. |
+| **IFC-modellanalys** | `ModelAnalysisResults.tsx` visar resultat från `models.analysis.analyze_models` och `analysis.model_jobs.py`: bland annat geometriska överlappningar/osäkra ytträffar, rörmått och anslutningsavvikelser när underlag finns. Ett fynd är inte i sig bevis för ett projekteringsfel. |
+| **Ritning → modell** | Finns som begränsat genomförbarhetsprov. Det tar en kalibrerad PDF-sida och våningshöjd. `analysis.drawing.drawing_definition` använder bildtolkning eller lokal vektorspårning, med högst 150 segment. `build_drawing_preview` gör segmenten till schematiska 3D-väggar. Dolda installationer återskapas inte. |
 | **Granska modellförslag** | `ModelProposal.tsx` visar och låter användaren korrigera titel, beskrivning, plats och väggsegment/höjd/bredd, se plan/3D-förhandsvisning och godkänna eller avvisa. Det är förslagets granskningsvy, inte chattens svarsfunktion. |
 
 ## Lazy loading

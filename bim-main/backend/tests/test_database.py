@@ -1,6 +1,19 @@
 from sqlalchemy import select
 
-from workspace.db import Building, Database
+from workspace.core.db import Building
+from workspace.core.db import Database
+from workspace.core import db as db_module
+
+
+def test_default_storage_root_stays_under_backend_after_package_move(tmp_path, monkeypatch):
+    monkeypatch.delenv('PERSIST_DIR', raising=False)
+    monkeypatch.setattr(db_module, '__file__', str(tmp_path / 'backend/workspace/core/db.py'))
+    db = Database('sqlite:///:memory:')
+    try:
+        assert db.root == tmp_path / 'backend/.workspace-data/workspace'
+        assert db.root.is_dir()
+    finally:
+        db.engine.dispose()
 
 
 def test_normal_migration_stays_empty_after_restart(tmp_path):

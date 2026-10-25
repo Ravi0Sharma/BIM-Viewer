@@ -28,4 +28,9 @@ Användaren kan klicka på ett objekt i 3D-vyn eller [objektlistan](bim-main/fro
 - Kontrollera minne separat för CPU och GPU. Cachegränsen 256 MiB räknar CPU-geometri, inte allt browser- eller GPU-minne.
 - Överväg worker först om profileringen visar att strömtolkning eller geometriomvandling fortfarande blockerar gränssnittet. xeokit-anrop flyttas inte automatiskt med den.
 
-Detta är granskningspunkter, inte bekräftade fel eller beslut om implementation.
+Detta är granskningspunkter, inte bekräftade fel eller beslut om implementation
+
+
+Local review i capabilities kanske något sin ska bort 
+
+Vi får går igenom nogrant t.ex aimode , report analys 

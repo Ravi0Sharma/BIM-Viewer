@@ -1,12 +1,24 @@
 # Utveckling och drift
 
+## Mappar för rotmoduler, D-132
+
+Aktuell API-start är `workspace.app.main:app`. Driftkommandon körs med `python -m workspace.cli.worker`, `workspace.cli.processing`, `workspace.cli.maintenance`, `workspace.cli.index_models`, `workspace.cli.legacy_import` eller `workspace.cli.evaluate_chat`. Observability-kontroll: `python -m workspace.core.observability`. Tidigare `workspace.main` och motsvarande rotmoduler finns inte kvar; uppdatera egna externa skript/importer.
+
+`start-dev.sh`, `bim-data/scripts/start_workspace.sh`, Docker och Compose använder nya vägar. Samma `.env`, datarot och frontend `dist`; inga databaser flyttas och ingen schema-/indexuppgradering krävs. Starta om äldre API-/workerprocesser för att undvika sena importer från borttagna rotmoduler. [Kodkarta](backend.md#mappar-för-rotmoduler-d-132), [kontroller](verification.md#d-132--mappar-för-rotmoduler).
+
+## Hela backendens organisation, D-131
+
+Alla kända repoimporter följer [funktionspaketen](backend.md#ansvarsfördelning-d-131). Efter D-132 är driftkommandon `workspace.app.main:app`, `python -m workspace.cli.worker`, `workspace.cli.processing`, `workspace.cli.maintenance`, `workspace.cli.index_models`, `workspace.cli.legacy_import`, `workspace.cli.evaluate_chat` och `workspace.core.observability`. Worker-CLI delegerar till jobs.runner; dess `.env`-bas är samma appkatalog trots extra mappnivå. Ingen schema-/indexuppgradering krävs.
+
+Starta om äldre API-/workerprocesser när filflytten tas i bruk: redan importerad kod kan ha lokala importer till de gamla modulvägarna. Kontrollera pågående jobb/strömning före omstart. Testfixturen `client` finns i tests/conftest.py; pdf/upload/work/issue_payload/stored_model i tests/helpers.py. Patcha ägarmodulen (entities, jobs.queue/runner/indexing eller analysis.provider), inte en gammal samlingsfil. [Faktiska körningar](verification.md#d-131--hela-backendens-organisation).
+
 ## Backendens API-mappar, D-130
 
-`workspace.main:app` och `create_app` är samma start-/testvägar. Appfabriken registrerar grupperna från `workspace/api/router.py`; endpoints finns nu under `workspace/api/`. `get_database` definieras i `api/dependencies.py` och återexporteras från `main` med samma identitet för befintliga testoverrides. Databas, worker, subprocess-/CLI-kommandon, `.env`-bas och frontendmount ligger kvar. [Filkarta](backend.md#api-mappar-d-130), [körbevis](verification.md#d-130--försiktig-api-flytt). Kör backendtester enligt de befintliga kommandona nedan; ingen omindexering eller migrering behövs.
+Appen och `create_app` ligger efter D-132 i `workspace.app.main`. Appfabriken registrerar grupperna från `workspace/api/router.py`; endpoints finns nu under `workspace/api/`. `get_database` definieras i `api/dependencies.py` och återexporteras från `main` med samma identitet för befintliga testoverrides. Databas-/workerbeteende, `.env`-bas och frontendmount är bevarade; modul-/CLI-vägar följer D-132. [Filkarta](backend.md#api-mappar-d-130), [körbevis](verification.md#d-130--försiktig-api-flytt). Kör backendtester enligt de befintliga kommandona nedan; ingen omindexering eller migrering behövs.
 
 ## En aktiv app, D-119
 
-Startkedjan är verifierad i källkod: `start-dev.sh` → `bim-data/scripts/start_workspace.sh` → `workspace.main:app`, och `frontend/index.html` → `src/main.tsx` → `workspace/App.tsx`. Docker använder samma API och byggda frontend; Compose startar dessutom `workspace.worker`. Äldre appkod är borttagen efter inventering, medan `workspace.legacy_import`, schemaövergångar och backup/restore finns kvar. [Funktionskarta och raderingsjournal](repo-audit.md), [säkerhetsgränser](backend-audit.md), [aktuella körresultat](verification.md#d-119--repogranskning-och-en-appversion).
+Startkedjan är verifierad i källkod: `start-dev.sh` → `bim-data/scripts/start_workspace.sh` → `workspace.app.main:app`, och `frontend/index.html` → `src/main.tsx` → `workspace/App.tsx`. Docker använder samma API och byggda frontend; Compose startar dessutom `workspace.cli.worker`. Äldre appkod är borttagen efter inventering, medan `workspace.cli.legacy_import`, schemaövergångar och backup/restore finns kvar. [Funktionskarta och raderingsjournal](repo-audit.md), [säkerhetsgränser](backend-audit.md), [aktuella körresultat](verification.md#d-119--repogranskning-och-en-appversion).
 
 Compose kontrollerar nu `http://127.0.0.1:8000/status`, samma port som Dockerbildens API. Den tidigare porten 5173 var Vites utvecklingsport och hindrade en separat worker från att starta efter en frisk API-container. `docker compose --env-file /dev/null config --quiet` validerar strukturen utan att läsa privat `.env`; det bevisar inte containerdrift.
 
@@ -85,7 +97,7 @@ Python 3.11 verifierades lokalt; containern använder 3.12. Frontend bygger med 
 cd bim-main/backend
 python3.11 -m venv .venv
 .venv/bin/python -m pip install -r requirements-workspace.txt
-SITE_PASSWORD='' WORKSPACE_AI_MODE=sources WORKSPACE_RUN_WORKER=1 WORKSPACE_ENABLE_DEV_ENDPOINTS=0 PERSIST_DIR=../.runtime/local .venv/bin/python -m uvicorn workspace.main:app --host 127.0.0.1 --port 8000
+SITE_PASSWORD='' WORKSPACE_AI_MODE=sources WORKSPACE_RUN_WORKER=1 WORKSPACE_ENABLE_DEV_ENDPOINTS=0 PERSIST_DIR=../.runtime/local .venv/bin/python -m uvicorn workspace.app.main:app --host 127.0.0.1 --port 8000
 ```
 
 Tom/utelämnad `DATABASE_URL` ger en separat SQLite-databas under lagringsroten. För delad pilot: `DATABASE_URL=postgresql+psycopg://USER:PASSWORD@HOST:5432/DATABASE`. API och worker måste ha samma URL och bloblager.
@@ -102,7 +114,7 @@ För separat worker: sätt `WORKSPACE_RUN_WORKER=0` i API och kör med samma ser
 
 ```sh
 cd bim-main/backend
-.venv/bin/python -m workspace.worker
+.venv/bin/python -m workspace.cli.worker
 ```
 
 `--once` bearbetar väntande jobb och avslutar. Demo skapas bara med uttrycklig knapp/endpoint och `WORKSPACE_ENABLE_DEV_ENDPOINTS=1`; den består av märkt exempelrapport och egen exempelgeometri. Testbyggnader och demo är inte kundunderlag.
@@ -161,9 +173,9 @@ Docker-daemon var inte igång under implementationens verifiering. Containerbygg
 D-066 kräver uttrycklig uppgradering för en befintlig schema-1-installation. Ny databas får schema 2. Kör med installationens befintliga `DATABASE_URL` och `PERSIST_DIR`; stoppa API och workers före uppgraderingen. Skriv aldrig över `.env`. Från `bim-main/backend`:
 
 ```sh
-.venv/bin/python -m workspace.maintenance backup /ny/saker/plats/fore-schema2.zip
-.venv/bin/python -m workspace.maintenance restore /ny/saker/plats/fore-schema2.zip --root /ny/tom/provaterstallning
-.venv/bin/python -m workspace.maintenance upgrade
+.venv/bin/python -m workspace.cli.maintenance backup /ny/saker/plats/fore-schema2.zip
+.venv/bin/python -m workspace.cli.maintenance restore /ny/saker/plats/fore-schema2.zip --root /ny/tom/provaterstallning
+.venv/bin/python -m workspace.cli.maintenance upgrade
 ```
 
 Restore uppgraderar gamla backuper endast i det nya målet. Kontrollera kopian före uppgradering av originaldatabasen och starta sedan API/worker med samma profil. Uppgraderingen är additiv: anteckningsbaslinjer och kända modellgenerationer bevaras, äldre förlorad historik förblir okänd. En gammal server ska inte fortsätta skriva efter övergången. D-060:s `clear_demo_workspace.py --apply` är ett schema-1-engångsverktyg och vägrar schema 2 för att skydda revisionshistoriken.
@@ -174,18 +186,18 @@ Backup tar en konsistent databassnapshot och samlar alla refererade original/art
 
 ```sh
 cd bim-main/backend
-.venv/bin/python -m workspace.maintenance backup /ny/saker/plats/workspace.zip
-.venv/bin/python -m workspace.maintenance restore /ny/saker/plats/workspace.zip --root /ny/tom/aterstallning
+.venv/bin/python -m workspace.cli.maintenance backup /ny/saker/plats/workspace.zip
+.venv/bin/python -m workspace.cli.maintenance restore /ny/saker/plats/workspace.zip --root /ny/tom/aterstallning
 ```
 
 Återställning kräver tom databas och ny tom rot. `--database-url` väljer separat tom mål-PostgreSQL; utelämnat ger ny SQLite. Produktionsåtkomstdata ska hanteras i servermiljö. Skrivstopp behövs för slutlig övergång, trots att backupens databasläsning är konsistent.
 
 ### Återställning och chattomstart, D-105
 
-Restore skriver SQLite till `<--root>/workspace/workspace.db`. Starta vanlig app med samma rot. Ange tom `DATABASE_URL` uttryckligen för SQLite så att en befintlig `.env` inte väljer en annan databas. Från `bim-main/backend`:
+Restore skriver SQLite till `<--root>/workspace/workspace.core.db`. Starta vanlig app med samma rot. Ange tom `DATABASE_URL` uttryckligen för SQLite så att en befintlig `.env` inte väljer en annan databas. Från `bim-main/backend`:
 
 ```sh
-PERSIST_DIR=/ny/tom/aterstallning DATABASE_URL='' .venv/bin/python -m uvicorn workspace.main:app --host 127.0.0.1 --port 8000
+PERSIST_DIR=/ny/tom/aterstallning DATABASE_URL='' .venv/bin/python -m uvicorn workspace.app.main:app --host 127.0.0.1 --port 8000
 ```
 
 För explicit återställd PostgreSQL måste startens `DATABASE_URL` vara samma mål-URL. Restore utan `--database-url` ignorerar processens URL för att skydda källdatabasen. Äldre återställningar i `<root>/restored.db` flyttas inte: starta dem med uttrycklig SQLite-URL till den filen och samma `PERSIST_DIR`, eller skapa backup därifrån och återställ till en ny tom rot. Originalet ska bevaras tills kopian kontrollerats.
@@ -198,8 +210,8 @@ Legacyimport är ett separat uttryckligt kommando. Standard gör endast inventer
 
 ```sh
 cd bim-main/backend
-.venv/bin/python -m workspace.legacy_import --database /gammal/ffu.db --files /gammal/data
-.venv/bin/python -m workspace.legacy_import --database /gammal/ffu.db --files /gammal/data --building BEFINTLIGT_BYGGNADS_ID --apply
+.venv/bin/python -m workspace.cli.legacy_import --database /gammal/ffu.db --files /gammal/data
+.venv/bin/python -m workspace.cli.legacy_import --database /gammal/ffu.db --files /gammal/data --building BEFINTLIGT_BYGGNADS_ID --apply
 ```
 
 Gör backup och provåterställning först, kontrollera inventeringen och stoppa gamla skrivningar före slutimport. Implementationens tester använder egna syntetiska filer; befintlig `ffu.db` och privata PDF:er har inte migrerats automatiskt.
@@ -211,8 +223,8 @@ Gör backup och provåterställning först, kontrollera inventeringen och stoppa
 Nya IFC-importer får ett separat strukturerat produktindex. Befintliga generationer ändras inte automatiskt. Kör först inventering från `bim-main/backend` med rätt installationsmiljö (`DATABASE_URL`/`PERSIST_DIR`); `.env` fyller bara saknade värden:
 
 ```sh
-.venv/bin/python -m workspace.index_models --building BYGGNADS_ID
-.venv/bin/python -m workspace.index_models --building BYGGNADS_ID --apply
+.venv/bin/python -m workspace.cli.index_models --building BYGGNADS_ID
+.venv/bin/python -m workspace.cli.index_models --building BYGGNADS_ID --apply
 ```
 
 `--version VERSION_ID` kan upprepas för exakta äldre revisioner. Utan urvalsflaggor avses aktuella versioner i oarkiverade modeller. Utan `--apply` sker endast inventering. Verktyget kräver befintligt schema 2, verifierar originalets och återanvänd mesh-artefakts SHA-256, läser IFC-semantik och publicerar en ny generation utan ny triangulering. Gamla generationer/källor och original bevaras. Köad/pågående konvertering hoppas över; ändrad generation eller jobbpekare under extraktionen förhindrar publicering. Redan indexerade modeller hoppas över.
@@ -257,7 +269,7 @@ D-069 tar bort startscriptets hårdkodade AI-läge. Processmiljö → `bim-main/
 Det nya `tests/e2e/issue-chat-live.spec.ts` skapar syntetiska dokument, ärenden och historik. Kör det mot separat SQLite-rot, aldrig den vanliga dataprofilen. Exempel från `bim-main/backend`:
 
 ```sh
-PERSIST_DIR=/private/tmp/bim-issue-test DATABASE_URL=sqlite:////private/tmp/bim-issue-test.sqlite SITE_PASSWORD='' WORKSPACE_AI_MODE=sources WORKSPACE_RUN_WORKER=1 WORKSPACE_ENABLE_DEV_ENDPOINTS=1 .venv/bin/python -m uvicorn workspace.main:app --host 127.0.0.1 --port 8014
+PERSIST_DIR=/private/tmp/bim-issue-test DATABASE_URL=sqlite:////private/tmp/bim-issue-test.sqlite SITE_PASSWORD='' WORKSPACE_AI_MODE=sources WORKSPACE_RUN_WORKER=1 WORKSPACE_ENABLE_DEV_ENDPOINTS=1 .venv/bin/python -m uvicorn workspace.app.main:app --host 127.0.0.1 --port 8014
 ```
 
 Bygg frontend först. Från frontend: `WORKSPACE_E2E_URL=http://127.0.0.1:8014 npx playwright test tests/e2e/issue-chat-live.spec.ts`. Listvägen anropar ingen AI, även i openai-läge. Backendens `tests/test_issue_chat.py` provar providerfel med fake-klient. PostgreSQL-fullsvit kräver fortsatt separat databas med namn som slutar `_test`; testfixturerna raderar dess workspace-tabeller. [Körresultat](verification.md#d-072--ärendechatt-och-källkontroll-22-oktober-2026).

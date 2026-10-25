@@ -4,10 +4,13 @@ from copy import deepcopy
 import pytest
 from sqlalchemy import select, update
 
-from workspace.db import Document, Generation, SchemaVersion, Version
-from workspace.index_models import index_models
-from workspace.model_generations import model_generation
-from workspace.worker import process_next
+from workspace.core.db import Document
+from workspace.core.db import Generation
+from workspace.core.db import SchemaVersion
+from workspace.core.db import Version
+from workspace.cli.index_models import index_models
+from workspace.models.generations import model_generation
+from workspace.jobs.runner import process_next
 from test_model_generations import database, converter, current, reindex, upload
 
 
@@ -23,7 +26,7 @@ def semantic_extractor(monkeypatch, before_return=None):
                 'objects': [{'id': 'same-guid', 'type': 'IfcWall'},
                             {'id': 'no-mesh', 'type': 'IfcDoor'}], 'warnings': []}
 
-    monkeypatch.setattr('workspace.index_models._extract', extract)
+    monkeypatch.setattr('workspace.cli.index_models._extract', extract)
     return calls
 
 
@@ -123,7 +126,7 @@ def test_bad_source_or_extractor_keeps_previous_generation(database, monkeypatch
         index_models(database, version_ids=[version_id], apply=True)
     assert calls == [] and current(database, version_id) == before
     source.write_bytes(b'Synthetic IFC original, never parsed')
-    monkeypatch.setattr('workspace.index_models._extract', lambda _: {})
+    monkeypatch.setattr('workspace.cli.index_models._extract', lambda _: {})
     with pytest.raises(ValueError, match='invalid semantic index'):
         index_models(database, version_ids=[version_id], apply=True)
     assert current(database, version_id) == before

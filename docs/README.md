@@ -1,10 +1,12 @@
 # Projektdokumentation
 
-[Backendens API-mappar, D-130](backend.md#api-mappar-d-130): routes flyttade från `main.py` till nio grupper med samma kontrakt. Oberoende reviewer och före-/efterkontroller. [D-129:s övriga organisationsförslag](backend.md#föreslagen-organisation-d-129) är fortsatt plan.
+[Även rotmoduler i mappar, D-132](backend.md#mappar-för-rotmoduler-d-132): `core/` för gemensam kod, `app/` för appstart och `cli/` för drift/processkommandon. Bara `__init__.py` kvar i roten. Manuella Pythonmodulvägar ändras; repoets startskript, Docker och Compose är uppdaterade. [Verifiering](verification.md#d-132--mappar-för-rotmoduler).
+
+[Hela backendens ansvar, D-131](backend.md#ansvarsfördelning-d-131): dokument, modeller, problem, retrieval, chatt, analys och jobb har egna paket. Samlingsfilerna är uppdelade; D-132 ovan ersätter därefter de gamla manuella startvägarna. [Verifiering och oberoende review](verification.md#d-131--hela-backendens-organisation).
 
 [Projektinnehållspanelens namn, D-124](frontend.md#projektinnehållspanelens-namn-d-124): den synliga panelrubriken är “Project content”; panelbeteendet och interna komponentnamnet är oförändrade. [Verifiering](verification.md#d-124--projektinnehållspanelens-namn) redovisar typkontroll, enhetstester, bygge och E2E-gräns.
 
-[Mittflikens vyvärd, D-125](frontend.md#mittflikens-vyvard-d-125): `WorkspaceTabHost` väljer modell-, dokument- eller jämförelsevy för aktiv arbetsfliks mittpanel. PDF-sidmetadata hämtas bara för dokument- och jämförelseflikar.
+[Mittflikens vyvärd, D-125](frontend.md#mittflikens-vyvärd-d-125): `WorkspaceTabHost` väljer modell-, dokument- eller jämförelsevy för aktiv arbetsfliks mittpanel. PDF-sidmetadata hämtas bara för dokument- och jämförelseflikar.
 
 [Funktioner att tänka över](../FUNKTIONER_ATT_TANKA_PA.md): kort lista i repo-roten. [Chattens funktioner i dag](chat-function-inventory.md) visar kodvägar, separata analyser och vad lazy loading laddar.
 

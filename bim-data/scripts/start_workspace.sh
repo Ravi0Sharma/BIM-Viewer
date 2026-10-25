@@ -14,4 +14,4 @@ export WORKSPACE_JOB_TIMEOUT_SECONDS='1800'
 if [ -z "${TESSDATA_PREFIX:-}" ] && [ -d "$BIM_PROJECT_ROOT/bim-main/.runtime/tessdata" ]; then
     export TESSDATA_PREFIX="$BIM_PROJECT_ROOT/bim-main/.runtime/tessdata"
 fi
-exec .venv/bin/python -m uvicorn workspace.main:app --host 127.0.0.1 --port 8000 --log-level warning
+exec .venv/bin/python -m uvicorn workspace.app.main:app --host 127.0.0.1 --port 8000 --log-level warning

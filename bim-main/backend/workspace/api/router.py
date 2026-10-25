@@ -1,5 +1,6 @@
 """Register API groups in their original route order."""
 from fastapi import APIRouter
+
 from . import capabilities, buildings, documents, issues, drawing_tools, search, chat, jobs, dev
 
 router = APIRouter(prefix='/api/v1')

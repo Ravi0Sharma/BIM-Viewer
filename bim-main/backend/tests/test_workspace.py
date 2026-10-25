@@ -1,70 +1,21 @@
 """Synthetic fixtures only. No legacy files or external AI calls."""
 import json
-import os
-from pathlib import Path
 import threading
 
+from sqlalchemy import select
 import pymupdf as fitz
 import pytest
-from fastapi.testclient import TestClient
-from sqlalchemy import select, update
 
-from workspace.db import Base, Chunk, Database, Document, Entity, Generation, Job, Version
-from workspace.main import create_app
-from workspace.worker import claim, process_next, process_pending, process_version
-
-
-@pytest.fixture
-def client(tmp_path, monkeypatch):
-    monkeypatch.setenv('WORKSPACE_AI_MODE', 'sources')
-    monkeypatch.setenv('WORKSPACE_S3_BUCKET', '')
-    monkeypatch.setenv('WORKSPACE_ENABLE_DEV_ENDPOINTS', '1')
-    monkeypatch.setenv('WORKSPACE_RUN_WORKER', '0')
-    monkeypatch.setenv('SITE_PASSWORD', '')
-    monkeypatch.delenv('OPENAI_API_KEY', raising=False)
-    test_url = os.getenv('WORKSPACE_TEST_DATABASE_URL')
-    if test_url:
-        from sqlalchemy.engine import make_url
-        if not (make_url(test_url).database or '').endswith('_test'):
-            raise RuntimeError('WORKSPACE_TEST_DATABASE_URL must point to a dedicated *_test database')
-        reset = Database(test_url, tmp_path)
-        Base.metadata.drop_all(reset.engine)
-        reset.engine.dispose()
-    fixture_database = Database(test_url or f'sqlite:///{tmp_path / "test.db"}', tmp_path)
-    fixture_database.migrate(seed_demo=True)
-    fixture_database.engine.dispose()
-    app = create_app(test_url or f'sqlite:///{tmp_path / "test.db"}', tmp_path)
-    with TestClient(app) as client:
-        yield client
-
-
-def pdf(text='Brist: Spricka i vagg. Atgard behovs.', blank=False):
-    document = fitz.open()
-    page = document.new_page(width=500, height=600)
-    page.insert_text((30, 40), text)
-    if blank:
-        document.new_page(width=700, height=300)
-    data = document.tobytes()
-    document.close()
-    return data
-
-
-def upload(client, content=None, building='demo-building', document_id=None):
-    path = f'/api/v1/documents/{document_id}/versions' if document_id else f'/api/v1/buildings/{building}/documents'
-    response = client.post(path, files={'file': ('same.pdf', content if content is not None else pdf(), 'application/pdf')}, data={'title': 'Rapport', 'kind': 'report'} if not document_id else {})
-    assert response.status_code == 202, response.text
-    return response.json()
-
-
-def work(client):
-    response = client.post('/api/v1/jobs/process-pending')
-    assert response.status_code == 200, response.text
-
-
-def issue_payload(version_id=None, document_id=None, key='request-1'):
-    return {'title': 'Spricka', 'description': 'Kontrollera', 'createRequestId': key,
-            'location': {'kind': 'drawing', 'versionId': version_id, 'page': 1, 'point': [50, 60]} if version_id else None,
-            'sources': [{'documentId': document_id, 'versionId': version_id, 'page': 1}] if version_id else []}
+from helpers import pdf, upload, work, issue_payload, stored_model
+from workspace.core import entities as entity_store
+from workspace.core.db import Chunk
+from workspace.core.db import Document
+from workspace.core.db import Generation
+from workspace.core.db import Job
+from workspace.core.db import Version
+from workspace.jobs import queue as job_queue
+from workspace.jobs.indexing import process_version
+from workspace.jobs.queue import claim
 
 
 def test_immutable_versions_failed_import_and_exact_source(client):
@@ -204,12 +155,12 @@ def test_lease_recovery_cancellation_and_attempt_limit(client):
     with db.transaction() as session:
         job = session.get(Job, old_id)
         job.lease_until = '2000-01-01T00:00:00+00:00'
-    from workspace.worker import LostLease
+    from workspace.jobs.queue import LostLease
     with pytest.raises(LostLease):
         process_version(db, old_id, old_token)
     new_id, new_token = claim(db)
     assert old_id == new_id and old_token != new_token
-    from workspace.worker import LostLease
+    from workspace.jobs.queue import LostLease
     with pytest.raises(LostLease):
         process_version(db, old_id, old_token)
     client.post(f'/api/v1/jobs/{new_id}/cancel')
@@ -264,12 +215,12 @@ def test_annotation_lost_ack_retry_and_stale_content(client):
 
 
 def test_stream_cancel_cannot_be_reopened_by_late_write(client, monkeypatch):
-    import workspace.service as service
+
     a = upload(client)
     work(client)
     conversation = client.post('/api/v1/buildings/demo-building/conversations', json={}).json()
     waiting, release = threading.Event(), threading.Event()
-    mutation = service.mutate
+    mutation = entity_store.mutate
     captured = {}
     def delayed(session, row, revision, patch):
         if 'content' in patch and 'status' not in patch and not waiting.is_set():
@@ -278,7 +229,7 @@ def test_stream_cancel_cannot_be_reopened_by_late_write(client, monkeypatch):
             if not release.wait(5):
                 raise RuntimeError('Test barrier expired')
         return mutation(session, row, revision, patch)
-    monkeypatch.setattr(service, 'mutate', delayed)
+    monkeypatch.setattr(entity_store, 'mutate', delayed)
     response = {}
     def send():
         response['stream'] = client.post(f"/api/v1/conversations/{conversation['id']}/messages/stream", json={'message': 'Spricka', 'requestId': 'cancel-race', 'versionIds': [a['versionId']]})
@@ -296,7 +247,7 @@ def test_stream_cancel_cannot_be_reopened_by_late_write(client, monkeypatch):
 
 
 def test_pdf_crop_rotation_and_userunit_use_one_unrotated_frame(tmp_path):
-    from workspace.worker import extract_pdf
+    from workspace.documents.pdf_extract import extract_pdf
     document = fitz.open()
     page = document.new_page(width=500, height=600)
     page.set_cropbox(fitz.Rect(50, 50, 450, 550))
@@ -451,13 +402,13 @@ def test_simultaneous_proposal_accepts_are_idempotent(client):
 
 
 def test_publication_finishes_before_waiting_cancel_without_terminal_regression(client, monkeypatch):
-    import workspace.worker as worker_module
+
     from sqlalchemy import event
     a = upload(client)
     db = client.app.state.database
     job_id, token = claim(db)
     publication_locked, cancel_attempted, release = threading.Event(), threading.Event(), threading.Event()
-    owns = worker_module.owns
+    owns = job_queue.owns
     calls = {'value': 0}
     failures, results = [], []
     def pause_publication(session, owned_job_id, owned_token):
@@ -472,7 +423,7 @@ def test_publication_finishes_before_waiting_cancel_without_terminal_regression(
     def observe_cancel(conn, cursor, statement, parameters, context, many):
         if publication_locked.is_set() and 'UPDATE workspace_jobs SET attempts' in statement and threading.current_thread().name != 'test-publisher':
             cancel_attempted.set()
-    monkeypatch.setattr(worker_module, 'owns', pause_publication)
+    monkeypatch.setattr(job_queue, 'owns', pause_publication)
     event.listen(db.engine, 'before_cursor_execute', observe_cancel)
     def publish():
         try:
@@ -504,7 +455,7 @@ def test_publication_finishes_before_waiting_cancel_without_terminal_regression(
 
 
 def test_report_job_uses_enqueued_generation_after_reindex(client):
-    from workspace.worker import process_analysis
+    from workspace.analysis.jobs import process_analysis
     a = upload(client)
     work(client)
     db = client.app.state.database
@@ -548,7 +499,7 @@ def test_simultaneous_identical_stream_requests_never_duplicate_or_error(client)
 
 
 def test_issue_chat_context_and_scope_are_frozen_and_explicit_versions_win(client, monkeypatch):
-    import workspace.service as service
+
     from types import SimpleNamespace
     a = upload(client, pdf('Spricka ALPHA endast i A'))
     b = upload(client, pdf('Spricka BETA endast i B'))
@@ -562,14 +513,14 @@ def test_issue_chat_context_and_scope_are_frozen_and_explicit_versions_win(clien
     conversation = client.post('/api/v1/buildings/demo-building/conversations', json={}).json()
     endpoint = f"/api/v1/conversations/{conversation['id']}/messages/stream"
     waiting, release = threading.Event(), threading.Event()
-    mutation = service.mutate
+    mutation = entity_store.mutate
     def pause_first_token(session, row, revision, patch):
         if 'content' in patch and 'status' not in patch and not waiting.is_set():
             waiting.set()
             if not release.wait(5):
                 raise RuntimeError('Test context barrier expired')
         return mutation(session, row, revision, patch)
-    monkeypatch.setattr(service, 'mutate', pause_first_token)
+    monkeypatch.setattr(entity_store, 'mutate', pause_first_token)
     responses = {}
     def send():
         responses['first'] = client.post(endpoint, json={'message': 'Spricka', 'requestId': 'issue-context-first', 'issueId': issue['id']})
@@ -628,33 +579,6 @@ def test_demo_for_new_building_without_levels_allows_next_revision(client):
     assert document['levelId'] is None and workspace['models'][0]['levelId'] is None
     next_revision = client.post(f"/api/v1/documents/{document['id']}/versions", files={'file': ('revision-B.pdf', pdf('Revision B'))})
     assert next_revision.status_code == 202, next_revision.text
-
-
-def stored_model(client, building='demo-building', document_id=None, level_count=2, ready=True, archived=False):
-    """Persist conversion metadata without requiring native IFC processing."""
-    with client.app.state.database.transaction() as session:
-        document = session.get(Document, document_id) if document_id else Document(
-            building_id=building, title='Arkitektur', kind='model', archived=int(archived))
-        session.add(document)
-        session.flush()
-        sequence = document.current_sequence + 1
-        version = Version(document_id=document.id, sequence=sequence, revision=f'M{sequence}',
-                          filename='architecture.ifc', sha256='a' * 64, blob_path='test/model.ifc',
-                          status='ready' if ready else 'processing', index_status='ready' if ready else 'running',
-                          manifest={'bounds': [0, 0, -10, 10, 6, 0],
-                                    'levels': [{'id': f'level-{i}', 'name': f'Plan {i}', 'elevation': i * 3} for i in range(level_count)],
-                                    'objects': [{'id': 'wall-a', 'name': 'Brandvägg', 'type': 'IfcWall', 'levelId': 'level-0',
-                                                 'bounds': [1, 0, -2, 3, 3, 0], 'properties': {'Pset_WallCommon': {'FireRating': 'EI60'}}},
-                                                {'id': 'window-a', 'name': 'Fönster', 'type': 'IfcWindow', 'levelId': 'level-1', 'properties': {}}]})
-        session.add(version)
-        session.flush()
-        if ready:
-            generation = Generation(version_id=version.id, status='ready', config={'manifest': version.manifest, 'parser': 'test-model'})
-            session.add(generation)
-            session.flush()
-            version.generation_id = generation.id
-        document.current_version_id, document.current_sequence = version.id, sequence
-        return document.id, version.id
 
 
 def test_chat_all_content_and_explicit_mixed_scopes(client):

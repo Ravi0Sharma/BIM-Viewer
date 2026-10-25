@@ -3,11 +3,17 @@ from copy import deepcopy
 import json
 from types import SimpleNamespace
 
-from workspace import intelligence, processing
-from workspace.db import Generation, Version
-from workspace.worker import claim, process_analysis, process_next, process_version
+from workspace.cli import processing as processing
+from workspace.core.db import Generation
+from workspace.core.db import Version
+from workspace.jobs.queue import claim
+from workspace.analysis.jobs import process_analysis
+from workspace.jobs.runner import process_next
+from workspace.jobs.indexing import process_version
 from test_intelligence import FakeResponses
-from test_workspace import client, upload, work
+from helpers import upload, work
+from workspace.analysis import provider as analysis_provider
+from workspace.analysis import schemas as analysis_schemas
 
 
 def extracted_page(number, source='native'):
@@ -33,9 +39,9 @@ def queue_report(client, version_ids):
 
 
 def fake_cloud(monkeypatch, parsed=None):
-    responses = FakeResponses(parsed or intelligence.Findings(findings=[]))
-    monkeypatch.setattr(intelligence, 'cloud_enabled', lambda: True)
-    monkeypatch.setattr(intelligence, '_client', lambda: SimpleNamespace(responses=responses))
+    responses = FakeResponses(parsed or analysis_schemas.Findings(findings=[]))
+    monkeypatch.setattr(analysis_provider, 'cloud_enabled', lambda: True)
+    monkeypatch.setattr(analysis_provider, '_client', lambda: SimpleNamespace(responses=responses))
     return responses
 
 
@@ -193,7 +199,7 @@ def test_provider_failure_does_not_publish_success_receipt(client, monkeypatch):
     fake_cloud(monkeypatch)
     def fail(**kwargs):
         raise RuntimeError('Provider unavailable')
-    monkeypatch.setattr(intelligence, '_client', lambda: SimpleNamespace(responses=SimpleNamespace(parse=fail)))
+    monkeypatch.setattr(analysis_provider, '_client', lambda: SimpleNamespace(responses=SimpleNamespace(parse=fail)))
     job = queue_report(client, [uploaded['versionId']])
     work(client)
     saved = client.get('/api/v1/jobs/' + job['id']).json()
@@ -215,7 +221,7 @@ def test_failed_batch_publishes_no_partial_findings_and_retry_keeps_frozen_sourc
         blocks = json.loads(kwargs['input'][0]['content'][0]['text'])
         if blocks[0]['text'] == 'Brist 41':
             raise RuntimeError('Second batch unavailable')
-        return intelligence.Findings(findings=[intelligence.Finding(sourceIndex=block['sourceIndex'],
+        return analysis_schemas.Findings(findings=[analysis_schemas.Finding(sourceIndex=block['sourceIndex'],
             quote=block['text'], title=block['text'], description='Kontrollera') for block in blocks])
     responses.parsed = findings_or_failure
     job = queue_report(client, [uploaded['versionId']])
@@ -235,7 +241,7 @@ def test_failed_batch_publishes_no_partial_findings_and_retry_keeps_frozen_sourc
         assert session.get(Version, uploaded['versionId']).generation_id != original_generation
     def findings_for_retry(kwargs):
         blocks = json.loads(kwargs['input'][0]['content'][0]['text'])
-        return intelligence.Findings(findings=[intelligence.Finding(sourceIndex=block['sourceIndex'],
+        return analysis_schemas.Findings(findings=[analysis_schemas.Finding(sourceIndex=block['sourceIndex'],
             quote=block['text'], title=block['text'], description='Kontrollera') for block in blocks])
     responses.parsed = findings_for_retry
     assert client.post('/api/v1/jobs/' + job['id'] + '/retry').status_code == 200
@@ -257,8 +263,8 @@ def test_cancellation_during_provider_call_cannot_publish_receipt_or_proposals(c
     fake_cloud(monkeypatch)
     def cancel(**kwargs):
         assert client.post('/api/v1/jobs/' + job['id'] + '/cancel').json()['status'] == 'cancelled'
-        return SimpleNamespace(output_parsed=intelligence.Findings(findings=[]))
-    monkeypatch.setattr(intelligence, '_client', lambda: SimpleNamespace(responses=SimpleNamespace(parse=cancel)))
+        return SimpleNamespace(output_parsed=analysis_schemas.Findings(findings=[]))
+    monkeypatch.setattr(analysis_provider, '_client', lambda: SimpleNamespace(responses=SimpleNamespace(parse=cancel)))
     assert process_next(client.app.state.database)
     saved = client.get('/api/v1/jobs/' + job['id']).json()
     assert saved['status'] == 'cancelled'

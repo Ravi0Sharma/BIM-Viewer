@@ -9,7 +9,9 @@ import ifcopenshell
 import ifcopenshell.api
 import numpy as np
 
-from workspace.model_conversion import IDENTITY, convert_model, create_demo_model
+from workspace.models.conversion import IDENTITY
+from workspace.models.conversion import convert_model
+from workspace.models.conversion import create_demo_model
 
 
 def make_ifc(path: Path, offset_metres=100.0):

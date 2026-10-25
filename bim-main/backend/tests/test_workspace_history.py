@@ -5,9 +5,16 @@ from concurrent.futures import ThreadPoolExecutor
 import pytest
 from sqlalchemy import select, update
 
-from workspace.db import Database, Document, Entity, EntityRevision, Generation, SchemaVersion, Version
-from workspace.maintenance import backup, restore
-from test_workspace import client, issue_payload, upload, work
+from workspace.core.db import Database
+from workspace.core.db import Document
+from workspace.core.db import Entity
+from workspace.core.db import EntityRevision
+from workspace.core.db import Generation
+from workspace.core.db import SchemaVersion
+from workspace.core.db import Version
+from workspace.cli.maintenance import backup
+from workspace.cli.maintenance import restore
+from helpers import issue_payload, upload, work
 
 
 def history(client, entity_id, building='demo-building'):
@@ -121,7 +128,7 @@ def test_document_attachment_requests_are_idempotent_and_can_be_relinked_with_ne
 
 
 def test_failed_transaction_and_competing_edits_leave_one_committed_revision(client, monkeypatch):
-    from workspace import history as H
+    from workspace.core import history as H
     issue = client.post('/api/v1/buildings/demo-building/issues', json=issue_payload()).json()
     real_record = H.record_revision
 

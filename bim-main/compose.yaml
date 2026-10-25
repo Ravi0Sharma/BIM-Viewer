@@ -48,7 +48,7 @@ services:
     build: .
     mem_limit: 4g
     cpus: 2
-    command: [python, -m, workspace.worker]
+    command: [python, -m, workspace.cli.worker]
     environment: *workspace-env
     volumes:
       - workspace-data:/data

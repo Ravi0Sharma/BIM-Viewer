@@ -3,8 +3,10 @@ from copy import deepcopy
 import pytest
 from sqlalchemy import select
 
-from workspace import chat_tools
-from workspace.db import Building, Database, Job
+from workspace.chat import tools as chat_tools
+from workspace.core.db import Building
+from workspace.core.db import Database
+from workspace.core.db import Job
 from test_structured_search import file, frozen, obj
 
 

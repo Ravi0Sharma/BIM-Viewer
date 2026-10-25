@@ -1,14 +1,28 @@
 # Stack, beroenden och ändringspåverkan
 
+## Rotmodulernas beroenden, D-132
+
+`app.main` → `api.router` och `jobs.runner`; API och funktionspaket → delad `core.db/blobstore/entities/references/history/schemas/observability`. `core` importerar inte appstart eller API-routers. CLI → respektive arbetsflöde; `cli.worker` → `jobs.runner`, `cli.processing` kör samma tidsbegränsade PDF-/IFC-/analysprocess som tidigare. En ORM-modul, inga rotalias eller dubbla klassidentiteter.
+
+Docker/start_workspace startar `workspace.app.main:app`; Compose använder `workspace.cli.worker`; subprocessargument följer `workspace.cli.processing`. `.env`, standarddata och frontend/dist behåller basen genom justerade `__file__.parents`-nivåer. D-131:s startvägar nedan är historiska och ersatta av D-132. [Kodkarta](backend.md#mappar-för-rotmoduler-d-132), [beslut](decisions.md#mappar-även-för-backendens-rotmoduler), [verifiering](verification.md#d-132--mappar-för-rotmoduler).
+
+## Backendens ansvar, D-131
+
+Funktionskedja efter D-131, med D-132:s nya kodhem: `app.main` → API-grupper → dokument-/problem-/retrieval-/chatt-/analysfunktioner. Chattens HTTP-adapter → `chat.workflow` → `retrieval.scope/search/structured`, `chat.tools/evidence/recovery/visual_context` och delad entitetslagring. Fråge-/anteckningskällor och deterministiska beräkningssvar ägs av retrieval; vanlig sökning behöver ingen chattformatterare.
+
+`cli.worker` är CLI → `jobs.runner` → `jobs.indexing` eller `analysis.jobs/model_jobs`. Samtliga använder `jobs.queue` för claim/lease/ägarskap och samma LostLease-klass. Kön importerar inte runner eller hanterare. Analysens provider och schema delas av rapport-/ritningsmoduler; publicering är separat. `entities` och `references` ersätter service-samlingsfilen utan egen commit per hjälpfunktion. Gemensamt db/blob/history/schema/observability-beteende består; kodhem och manuella CLI-vägar följer D-132 ovan. [Ägarkarta och importgränser](backend.md#ansvarsfördelning-d-131), [körbevis](verification.md#d-131--hela-backendens-organisation).
+
+Samtliga kända interna Pythonimporter och monkeypatchmål har uppdaterats; externa användare av gamla interna modulvägar behöver följa nya ägare. Testernas `client` upptäcks via conftest och syntetiska byggare importeras från helpers. Inga nya paket, API:er, miljövariabler eller lagringsrelationer införs.
+
 ## API-flytt, D-130
 
-`workspace.main` → `api/router` → nio API-grupper → befintlig service/sökning/chattstöd/worker. Grupperna läser databasen via `api/dependencies.get_database`; `main.get_database` är återexport av samma funktionsobjekt, så äldre overrides fungerar. Routers importerar inte appfabriken. Delade endpointfunktioner använder requestens appstate; appinstanser behåller egna databaser/cache/overrides. Handlerkroppar, lokala importer, routeordning och OpenAPI är oförändrade. `main` äger fortsatt lifespan, auth/status, frontendmount och filbaser. Inga nya beroenden eller startkommandon. [Filkarta](backend.md#api-mappar-d-130), [verifiering](verification.md#d-130--försiktig-api-flytt).
+Dåvarande kedja vid API-etappen, före D-131: `workspace.main` → `api/router` → nio API-grupper → befintlig service/sökning/chattstöd/worker. Grupperna läser databasen via `api/dependencies.get_database`; `main.get_database` är återexport av samma funktionsobjekt, så äldre overrides fungerar. Routers importerar inte appfabriken. Delade endpointfunktioner använder requestens appstate; appinstanser behåller egna databaser/cache/overrides. Handlerkroppar, lokala importer, routeordning och OpenAPI är oförändrade. `main` äger fortsatt lifespan, auth/status, frontendmount och filbaser. Inga nya beroenden eller startkommandon. [Filkarta](backend.md#api-mappar-d-130), [verifiering](verification.md#d-130--försiktig-api-flytt).
 
 ## Föreslagen backendorganisation, D-129
 
-Före D-130: `main` → service/sökning/chatt/worker. Efter API-flytten ligger handleranropen i `api/`. Kvar: sökning och strukturerad sökning → privata servicehjälpare; `service.retrieve` → sökning via lokal import; worker → modellanalysjobb → `worker.owns` via lokal import. Även vanliga sök-API:t använder fråge-/anteckningsregler från `chat_evidence`. Detta beskriver kopplingar, inte reproducerade importfel.
+Historiskt läge före D-131: före D-130 anropade `main` service/sökning/chatt/worker. Efter API-etappen låg handleranropen i `api/`, men följande kopplingar fanns kvar: sökning och strukturerad sökning → privata servicehjälpare; `service.retrieve` → sökning via lokal import; worker → modellanalysjobb → `worker.owns` via lokal import. Även vanliga sök-API:t använder fråge-/anteckningsregler från `chat_evidence`. Detta beskriver kopplingar, inte reproducerade importfel.
 
-Förslag: API-routers → funktionernas arbetsflöden; chatt → retrieval/köläggning; runner → jobbhanterare; runner och hanterare → gemensamt köprotokoll. Kömodulen ska inte importera runner/hanterare. Gemensam databas, bloblagring, historik och observability återanvänds; affärsmoduler ska inte importera API/appstart. CLI-/subprocessvägar, filbaser och testernas monkeypatchmål måste följa filflytt. Inga paket eller runtimevägar ändras genom förslaget. [Målbild, nuvarande kod och verifieringskrav](backend.md#föreslagen-organisation-d-129), [beslut](decisions.md#föreslagen-organisation-av-workspace-backend).
+Ursprungligt förslag, därefter genomfört i D-130/D-131: API-routers → funktionernas arbetsflöden; chatt → retrieval/köläggning; runner → jobbhanterare; runner och hanterare → gemensamt köprotokoll. Kömodulen ska inte importera runner/hanterare. Gemensam databas, bloblagring, historik och observability återanvänds; affärsmoduler ska inte importera API/appstart. CLI-/subprocessvägar, filbaser och testernas monkeypatchmål måste följa filflytt. Inga paket eller runtimevägar ändras genom förslaget. [Målbild, nuvarande kod och verifieringskrav](backend.md#föreslagen-organisation-d-129), [beslut](decisions.md#föreslagen-organisation-av-workspace-backend).
 
 ## Valt modellobjekt i chatt, D-128
 
@@ -20,7 +34,7 @@ Nuvarande kedjor är separata: `ModelViewport/storeys` håller modellvyns explic
 
 ## Mittflikens vyvärd, D-125
 
-`App` → `LazyViewport` → `WorkspaceTabHost` väljer komponent efter `WorkspaceTab.kind`: modell → `ModelViewport`, dokument → `PdfViewport`, jämförelse → `CompareViewport`. PDF-sidmetadata och sparfunktioner används endast i dokument-/jämförelsegrenarna. Chatt, toppfält och byggnadsöversikt ägs separat av `App`; namnändringen tillför inget runtimeberoende eller produktkrav. [Kod och ansvar](frontend.md#mittflikens-vyvard-d-125), [beslut](decisions.md#mittflikens-vyvard).
+`App` → `LazyViewport` → `WorkspaceTabHost` väljer komponent efter `WorkspaceTab.kind`: modell → `ModelViewport`, dokument → `PdfViewport`, jämförelse → `CompareViewport`. PDF-sidmetadata och sparfunktioner används endast i dokument-/jämförelsegrenarna. Chatt, toppfält och byggnadsöversikt ägs separat av `App`; namnändringen tillför inget runtimeberoende eller produktkrav. [Kod och ansvar](frontend.md#mittflikens-vyvärd-d-125), [beslut](decisions.md#mittflikens-vyvärd).
 
 ## Projektinnehållspanelens namn, D-124
 
@@ -28,7 +42,7 @@ App → `LibraryPanel` visar samma byggnadsunderlag, problem och jobb. UI-namnet
 
 ## Chattkarta, D-123
 
-`ChatPanel` → workspace-API och fryst urval → `workspace.api.chat.stream_message` → sökning/strukturerade IFC-verktyg → direkt evidenssvar eller eventuellt provideranrop. Rapportanalys, modellanalys och ritning-till-modell startas som separata arbetsflöden. `PlanPageEditor` kopplar PDF-sidan till en våning; `CompareViewport` visar två PDF-revisioner och sparar deras inpassning. `LazyViewport` laddar komponentkod; `ModelLoading` laddar modellgeometri. [Aktuell funktionskarta](chat-function-inventory.md) och [förbättringspunkter](../FUNKTIONER_ATT_TANKA_PA.md). Inga runtimeberoenden eller anropsvägar ändras av dokumentationen.
+`ChatPanel` → workspace-API och fryst urval → `workspace.api.chat.stream_message` → `workspace.chat.workflow.stream_message` → sökning/strukturerade IFC-verktyg → direkt evidenssvar eller eventuellt provideranrop. Rapportanalys, modellanalys och ritning-till-modell startas som separata arbetsflöden. `PlanPageEditor` kopplar PDF-sidan till en våning; `CompareViewport` visar två PDF-revisioner och sparar deras inpassning. `LazyViewport` laddar komponentkod; `ModelLoading` laddar modellgeometri. [Aktuell funktionskarta](chat-function-inventory.md) och [förbättringspunkter](../FUNKTIONER_ATT_TANKA_PA.md). Inga runtimeberoenden eller anropsvägar ändras av dokumentationen.
 
 ## Prioriterad modelladdning, D-122
 
@@ -110,13 +124,13 @@ D-038 är en preliminär rekommendation: workspace-indexering → embeddings och
 
 D-066–D-068 implementerar B0/B1 från D-061–D-063:s [byggplan](bim-rag-analysis.md#byggpaket-och-agentansvar): `EntityRevision`/`history.py` → gemensam `search.py`/källunion → SSE/problem → klientens sparade revisionsvy. `Generation.config.manifest`/`model_generations.py` → generationsbundna modellkällor/platser → manifest-/artefakt-API → staged modellscen. `maintenance` samlar båda kedjornas historiska blobbar och kan återställa schema-1-backup till uppgraderat nytt mål. Separat objektcallback bär metadataurval utan uppfunnen problemplats. Inga nya paket; befintlig SQLAlchemy/JSON och BlobStore används. D-083 inför avgränsad IFC-semantik; hela IFC-schemat, explicita revisionsjämförelser och hybrid är fortsatt senare arbete.
 
-Aktuell runtime är `workspace`-applikationen. Äldre `backend/main.py` och `requirements.txt` behövs inte för migration eller återställning: `workspace.legacy_import` läser gammal databas/original direkt. [Repoinventering D-119](repo-audit.md) skiljer kod, data och historik.
+Aktuell runtime är `workspace`-applikationen. Äldre `backend/main.py` och `requirements.txt` behövs inte för migration eller återställning: `workspace.cli.legacy_import` läser gammal databas/original direkt. [Repoinventering D-119](repo-audit.md) skiljer kod, data och historik.
 
 ## Aktuell kedja
 
 ```mermaid
 flowchart LR
-  UI[React + TypeScript + Vite] -->|/api/v1, samma origin| API[FastAPI workspace.main]
+  UI[React + TypeScript + Vite] -->|/api/v1, samma origin| API[FastAPI workspace.app.main]
   UI --> PDF[PDF.js + lokal worker]
   UI --> VIEW[Xeokit SDK]
   API --> DB[(PostgreSQL / SQLAlchemy)]
@@ -209,7 +223,7 @@ Rapportanalys har en lokal regelväg och en valfri AI-väg. Ritning-till-modell 
 ## Drift, kopplingar och ändringsrisk
 
 - Vite dev och preview proxar `/api/v1` utan att ta bort prefixet och `/auth` till backend. Klienten använder samma vägar i produktion. Den äldre `/api`-rewritevägen är borttagen; se [frontendinventeringen](frontend-audit.md).
-- `workspace.main:app` monterar byggda statiska filer efter API-/authvägarna. Docker startar denna app, inte gamla `main:app`.
+- `workspace.app.main:app` monterar byggda statiska filer efter API-/authvägarna. Docker startar denna app, inte gamla `main:app`.
 - API, worker, PostgreSQL och BlobStore måste dela samma schema och original/artefakter. Beständig lagring och backup är separata driftskrav. S3-kod finns, men en verklig S3-installation är inte verifierad av lokala diskprov.
 - En gammal `entityRevision` ska ge 409. Originalrevisioner och historiska källor ska bevaras även när ett nytt index eller en modellkonvertering misslyckas.
 - Vid PDF.js-/PyMuPDF-byte: verifiera rotation, CropBox, UserUnit, verklig källsida och mätning. Vid IfcOpenShell-/xeokit-byte: verifiera koordinater, GUID:er, våningar, dolda/snittade ytträffar och återställd kamera.
@@ -226,7 +240,7 @@ Frontendens aktuella state- och livscykelkontrakt finns i [frontendguiden](front
 
 `npm audit` den 22 oktober 2026 rapporterade sju transitiva träffar (fem high, två moderate) via xeokit → loaders.gl → texture-compressor: image-size och sprintf-js. Dessa paket tillhör även CLI-verktyg i beroendeträdet; applikationen använder IFC/mesh-JSON och kör inte texture-compressor. Ingen tillräcklig kompatibel korrigering verifierades. Audits föreslagna automatiska byte till xeokit 2.2.5 genomfördes inte. Separat dependencyuppföljning behövs inför distribution; kör audit igen i målbygget och bedöm faktisk exponerad kod. Testresultat innebär inte att paketgranskningen är helt ren.
 
-PyMuPDF 2:s medföljande layout/ONNX används inte för arbetsytans plain-page-kontrakt. `workspace/pdf_engine.py` stänger av layout och ONNX-telemetri. Den disponibla konverteringsprocessen avslutar explicit efter fsync:at resultat för att undvika observerad native shutdown-loop; D-048.
+PyMuPDF 2:s medföljande layout/ONNX används inte för arbetsytans plain-page-kontrakt. `workspace/documents/pdf_engine.py` stänger av layout och ONNX-telemetri. Den disponibla konverteringsprocessen avslutar explicit efter fsync:at resultat för att undvika observerad native shutdown-loop; D-048.
 
 ## Lokalt designtypsnitt
 

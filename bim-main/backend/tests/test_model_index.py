@@ -7,8 +7,9 @@ import ifcopenshell
 import ifcopenshell.api
 import pytest
 
-from workspace.model_conversion import convert_model
-from workspace.model_index import build_ifc_index, semantic_index
+from workspace.models.conversion import convert_model
+from workspace.models.index import build_ifc_index
+from workspace.models.index import semantic_index
 
 
 def create_model():

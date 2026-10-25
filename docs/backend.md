@@ -1,10 +1,60 @@
 # Backend: versionsbunden arbetsyta
 
-[API-flytten D-130](#api-mappar-d-130) genomför första etappen av [organisationsförslaget D-129](#föreslagen-organisation-d-129). Chattens interna arbetsflöde samt service-/worker-/domänuppdelningen är fortsatt förslag.
+## Mappar för rotmoduler, D-132
+
+Även återstående rotfiler är nu sorterade. `workspace/` innehåller bara `__init__.py` och paketen nedan. D-132 kompletterar D-131:s funktionsuppdelning med tre mappar:
+
+| Paket | Innehåll |
+| --- | --- |
+| `core/` | `db`, `blobstore`, `entities`, `references`, `history`, `schemas`, `observability`: gemensam infrastruktur och datakontrakt. |
+| `app/` | [main.py](../bim-main/backend/workspace/app/main.py): appfabrik, lifespan, auth/status och frontendmount. API-grupper finns fortsatt i `api/`. |
+| `cli/` | `worker`, `processing`, `maintenance`, `index_models`, `legacy_import`, `evaluate_chat`: körkommandon och processgräns. |
+
+Start: `workspace.app.main:app`. Drift: `python -m workspace.cli.<kommando>`; telemetrikontroll: `python -m workspace.core.observability`. De gamla rotmodulvägarna är borttagna; alla kända repoanrop, inklusive Docker, Compose och shellstartare, följer nya namn. Filbaserna för `.env`, standarddata och frontend `dist` är oförändrade. Processing behåller timeout/processgrupp, fsync och explicit native-processavslut. Ingen databas eller originalfil flyttas. [Beslut](decisions.md#mappar-även-för-backendens-rotmoduler), [körbevis](verification.md#d-132--mappar-för-rotmoduler).
+
+[D-131](#ansvarsfördelning-d-131) delade funktionsansvaret efter [API-flytten D-130](#api-mappar-d-130). D-132 ovan sorterar även rotmodulerna. D-129 nedan bevarar förslagets ursprungliga inventering.
+
+## Ansvarsfördelning, D-131
+
+Hela `bim-main/backend/workspace` har nu tydliga funktionspaket. `service.py` och `intelligence.py` är ersatta av ansvarsspecifika moduler; `worker.py` är tunn CLI-ingång. Efter D-132 ligger även gemensam kod, appstart och driftverktyg i egna mappar. Tabellen visar aktuella kodhem.
+
+| Hem | Aktuellt ansvar och viktiga filer |
+| --- | --- |
+| `api/` | HTTP-adaptrar och routeordning. Chattens stream-endpoint delegerar nu till `chat/workflow.py`. |
+| `documents/` | [versions.py](../bim-main/backend/workspace/documents/versions.py): uppladdning, versionssekvens och dokumentdata. [geometry.py](../bim-main/backend/workspace/documents/geometry.py): sidkontroll, geometri och mått. PDF/OCR och planPage finns i samma paket. |
+| `models/` | IFC-parser, konvertering, semantiskt index, generationsåtkomst, bounds och geometrisk analys: `parser`, `conversion`, `index`, `generations`, `bounds`, `analysis`. |
+| `issues/` | [service.py](../bim-main/backend/workspace/issues/service.py): problemskapande och problemdata. HTTP/bilagehanteringen ligger i `api/issues.py`; revisionsjournalen delas med övriga entiteter. |
+| `retrieval/` | [scope.py](../bim-main/backend/workspace/retrieval/scope.py): exakta versioner/generationer/anteckningar. `search` rankar, `structured` beräknar, `lexical` poängsätter. `notes` äger anteckningsurval/källor och `answers` formar beräknings-/ärendesvar. Sökningen importerar inte längre chattens formatteringsmodul. |
+| `chat/` | [workflow.py](../bim-main/backend/workspace/chat/workflow.py): beständigt request-/provider-/SSE-flöde med bevarad generator. `tools`, `evidence`, `recovery` och `visual_context` har separata roller. |
+| `analysis/` | `schemas` och `provider` delar analyskontrakt/klientinställningar. `report` och `drawing` tolkar underlag; `publication` publicerar ritningsmodell. `jobs`/`model_jobs` driver frysta jobb, `coverage` räknar täckning och `placement`/`proposals` hanterar förslagsdata. |
+| `jobs/` | [queue.py](../bim-main/backend/workspace/jobs/queue.py): köläggning, claim, lease, heartbeat och enda `LostLease`-klassen. [runner.py](../bim-main/backend/workspace/jobs/runner.py): hälsa, körloop och dispatch. `indexing` publicerar PDF-/IFC-generationer; `status` formar jobbdata. |
+| `core/` | [entities.py](../bim-main/backend/workspace/core/entities.py): entitetsåtkomst och atomisk revisionsuppdatering. [references.py](../bim-main/backend/workspace/core/references.py): byggnads-/versions-/käll-/platsvalidering. `db`, `blobstore`, `history`, `schemas` och `observability` återanvänds; processgränsen ligger i `cli/processing`. |
+| `app/`, `cli/` | Appstart i `app/main.py`; worker, processing, maintenance, index_models, legacy_import och evaluate_chat i `cli/`. Telemetrikontroll i `core/observability.py`. |
+
+```text
+workspace/
+  api/          HTTP, indata och routing
+  documents/    PDF/OCR, versioner, sidmetadata och mått
+  models/       IFC, mesh, semantik, generationer och geometri
+  issues/       problemskapande och problemdata
+  retrieval/    fryst urval, sökning, beräkningar och underlagssvar
+  chat/         meddelandeflöde, verktyg, bild och återhämtning
+  analysis/     rapporter, ritningsmodell, analysjobb och förslag
+  jobs/         kö, lease, workerloop och indexeringsjobb
+  core/         databas, bloblager, entiteter, referenser, historik, schema, telemetri
+  app/          appfabrik, lifespan, auth/status och frontendmount
+  cli/          worker, processing, maintenance, index_models, legacy_import, evaluate_chat
+```
+
+Anropsriktning: API → arbetsflöden → ansvarsspecifika funktioner. `chat.workflow` använder retrieval, källkontroll och samma beständiga meddelanden. Runner → index-/analysjobb → gemensam kökontroll; kön importerar inte runner/hanterare. Delade servicehjälpare har en ägare och anropas genom den ägarens modul. Funktioner som tar `session` använder fortsatt anroparens transaktion. Modell-/PDF-motorer kör i samma subprocessgräns som tidigare.
+
+De gamla interna Python-importvägarna för flyttade moduler ersätts av paketen ovan. Samtliga kända repoanrop, inklusive `bim-data/scripts/recover_dental_mep.py`, är uppdaterade. Testernas monkeypatchar pekar på den modul som verkligen äger funktionen; återexporter används inte som generell proxy. Gemensam `client`-fixtur finns i `tests/conftest.py`, syntetiska byggare i `tests/helpers.py`; tester importerar inte längre andra testmoduler för dem.
+
+Handler-/algoritmkroppar, konstanter, felstatusar, källidentiteter och transaktioner är bevarade efter normalisering av import-/ägarreferenser. Chattgeneratorn har flyttats sammanhållen och dess OpenAI-/källpolicy är densamma. Worker-CLI:ns `.env`-bas har justerats för den extra mappnivån; loggernamnet `workspace.worker` behålls. Inga nya paket, databasmigreringar, sökfunktioner eller AI-planerare tillkommer. [Körda kontroller och avgränsningar](verification.md#d-131--hela-backendens-organisation), [beroenden](dependencies.md#backendens-ansvar-d-131), [beslut](decisions.md#hela-backendens-ansvarsfördelning).
 
 ## API-mappar, D-130
 
-24 oktober 2026: `main.py` är nu 114 rader, från 1 218. Appfabrik, lifespan, auth/status, valideringsfel, cacheägande och frontendmount ligger kvar. 62 funktioner har flyttats mekaniskt till `api/`; handlerkroppar och transaktionsgränser är oförändrade. Samtliga 69 HTTP-registreringar, deras ordning och hela OpenAPI-kontraktet är identiska med före flytten.
+24 oktober 2026: API-etappen minskade `main.py` från 1 218 till 114 rader. Appfabrik, lifespan, auth/status, valideringsfel, cacheägande och frontendmount låg kvar. 62 funktioner flyttades mekaniskt till `api/`; handlerkroppar och transaktionsgränser behölls. Samtliga 69 HTTP-registreringar, deras ordning och hela OpenAPI-kontraktet var identiska med före flytten. D-131 ovan anger dagens vidare uppdelning.
 
 | Fil under `workspace/api/` | Ansvar |
 | --- | --- |
@@ -14,12 +64,12 @@
 | [documents.py](../bim-main/backend/workspace/api/documents.py) | PDF-/modelluppladdning, versioner, sidkoppling, sidtext och modellmanifest/artefakt. |
 | [issues.py](../bim-main/backend/workspace/api/issues.py) | Problem, revisionshistorik och aktuella/historiska bilagor. |
 | [drawing_tools.py](../bim-main/backend/workspace/api/drawing_tools.py) | Annotationer, kalibrering, mått och revisionsinpassning. |
-| [search.py](../bim-main/backend/workspace/api/search.py) | Sök-API; själva sökningen ligger kvar i `workspace/search.py`. |
-| [chat.py](../bim-main/backend/workspace/api/chat.py) | Bildkontext, konversationer, meddelanden, SSE och beständigt stopp. Generatorn är fortsatt sammanhållen. |
+| [search.py](../bim-main/backend/workspace/api/search.py) | Sök-API; själva sökningen ligger efter D-131 i `retrieval/`. |
+| [chat.py](../bim-main/backend/workspace/api/chat.py) | Bildkontext, konversationer och beständigt stopp. Stream-endpointen delegerar efter D-131 till `chat/workflow.py`. |
 | [jobs.py](../bim-main/backend/workspace/api/jobs.py) | Jobbstatus/retry/cancel, analysköläggning och förslagsbeslut. |
 | [dev.py](../bim-main/backend/workspace/api/dev.py) | Befintlig flaggskyddad demoseedning. Process-pending ligger med övriga jobbroutes. |
 
-Routers importerar inte `main`. De använder samma service-/schema-/worker-moduler som tidigare; även lokala importer har behållits lokala. Flera appinstanser delar statslösa routefunktioner, medan databaser, viewer-cache och dependency-overrides ägs per app. Start-/CLI-vägar, `.env`, datarot och frontendens `dist` ändras inte. [Verifiering](verification.md#d-130--försiktig-api-flytt), [beroenden](dependencies.md#api-flytt-d-130), [beslut](decisions.md#försiktig-api-flytt-med-oberoende-review).
+Under D-130 importerade routers inte `main` och använde då befintliga service-/schema-/worker-moduler; D-131 ersätter deras interna importvägar enligt ansvarskartan ovan. Flera appinstanser delar statslösa routefunktioner, medan databaser, viewer-cache och dependency-overrides ägs per app. Under denna API-etapp ändrades inte start-/CLI-vägar, `.env`, datarot eller frontendens `dist`; D-132 ändrar senare modulnamnen. [Verifiering](verification.md#d-130--försiktig-api-flytt), [beroenden](dependencies.md#api-flytt-d-130), [beslut](decisions.md#försiktig-api-flytt-med-oberoende-review).
 
 [D-118:s förundersökning](bim-query-graphrag-plan.md) reproducerar ett språk-/routingstopp: en okänd antalfras ger beräkningsförtydligande före AI-anropet, även med bifogad bild. Bättre frågeplan och BIM-graf är föreslagna etapper, inte aktuella funktioner.
 
@@ -29,31 +79,26 @@ D-114 tillför frysta modell-/PDF-bilder i chatten; se [aktuellt bildkontrakt](v
 
 För källbelägg och återstående BIM-RAG, se [analysen](bim-rag-analysis.md). D-066–D-068 implementerar B0–B1 i [byggplanen](bim-rag-analysis.md#byggplan-för-objekt-anteckningar-och-utveckling): anteckningsrevisioner, generationsbundna modellkällor och gemensam objekt-/anteckningssökning. D-083 tillför en produktinventering från IFC, typade egenskaper/enheter/relationer och beräkningar över valt underlag. Hela IFC-schemat, tidsjämförelse och hybridrankning täcks inte av D-083.
 
-Aktuell implementation är [workspace.main:app](../bim-main/backend/workspace/main.py). Den äldre FFU-appens routes, LlamaParse, embeddings och datumfunktioner är dokumenterad historik i [backendinventeringen](backend-audit.md) och [raderingsjournalen](repo-audit.md#raderingsjournal-äldre-backend). Workspace importerar inte legacy-appen, öppnar inte dess databas automatiskt och använder inte dess index. Den gamla hybrid-, referens-, highlight- och tidslinjefunktionen har ingen full workspace-motsvarighet.
+Aktuell implementation är [workspace.app.main:app](../bim-main/backend/workspace/app/main.py). Den äldre FFU-appens routes, LlamaParse, embeddings och datumfunktioner är dokumenterad historik i [backendinventeringen](backend-audit.md) och [raderingsjournalen](repo-audit.md#raderingsjournal-äldre-backend). Workspace importerar inte legacy-appen, öppnar inte dess databas automatiskt och använder inte dess index. Den gamla hybrid-, referens-, highlight- och tidslinjefunktionen har ingen full workspace-motsvarighet.
 
 [Data och API](data-and-api.md) äger HTTP-kontrakten. [Utveckling](development.md) äger start, miljö och drift. [Implementationsplanen](../IMPLEMENTATION_PLAN.md) innehåller även sådant som fortfarande återstår; dess tidigare rekommendationer är inte alla implementerade.
 
 ## Moduler och faktisk funktion
 
+[Ansvarskartan ovan](#ansvarsfördelning-d-131) äger funktionspaketens filkarta. D-132 placerar gemensam infrastruktur i `core/` och driftkommandon i `cli/`:
+
 | Modul | Ansvar |
 | --- | --- |
-| [db.py](../bim-main/backend/workspace/db.py) | SQLAlchemy-schema version 2, explicit uppgradering från 1, PostgreSQL/SQLite och transaktioner. |
-| [schemas.py](../bim-main/backend/workspace/schemas.py) | Strikta Pydantic-indata, finita tal och typade koordinater. |
-| [service.py](../bim-main/backend/workspace/service.py) | Versionssekvenser, scope, idempotens, optimistisk uppdatering, lokal sökning och mått. |
-| [search.py](../bim-main/backend/workspace/search.py) | Gemensam sökning för träfflista/chatt; frys filgenerationer och anteckningsrevisioner före ranking eller strukturerad fråga. |
-| [model_index.py](../bim-main/backend/workspace/model_index.py) | IFC-produktinventering, typade egenskaper, verifierad enhetsomräkning och relationer; märkt reservväg för äldre manifest. |
-| [structured_search.py](../bim-main/backend/workspace/structured_search.py) | Typ-/vånings-/egenskaps-/relationsfilter samt antal och summor före källistans limit. |
-| [index_models.py](../bim-main/backend/workspace/index_models.py) | Uttrycklig semantisk indexering av befintliga IFC-versioner till nya generationer med bevarad mesh. |
-| [history.py](../bim-main/backend/workspace/history.py) | Oföränderliga problem-/annotationssnapshotar, tombstones och historiska bilagelänkar. |
-| [model_generations.py](../bim-main/backend/workspace/model_generations.py) | Exakt modellgeneration, bevarat manifest och generationsbunden artefaktöppning. |
-| [worker.py](../bim-main/backend/workspace/worker.py) | Beständig databasbaserad jobbkö, lease, PDF-indexering och analys/publicering. |
-| [processing.py](../bim-main/backend/workspace/processing.py) | PDF- och IFC-bearbetning i tidsbegränsad separat process. |
-| [model_conversion.py](../bim-main/backend/workspace/model_conversion.py) | Verklig IFC-geometri via IfcOpenShell till `mesh-json`, samt uttrycklig demogeometri. |
-| [intelligence.py](../bim-main/backend/workspace/intelligence.py) | Källbundna rapportförslag och korrigerbar schematisk modell från ritning. |
-| [blobstore.py](../bim-main/backend/workspace/blobstore.py) | Oföränderliga lagringsnycklar, SHA-256-kontroll och valfri S3-lagring. |
-| [maintenance.py](../bim-main/backend/workspace/maintenance.py) | Konsekvent databasögonblicksbild, backup och återställning till tomt mål. |
-| [chat_recovery.py](../bim-main/backend/workspace/chat_recovery.py) | D-105: återhämtning av övergivna svar, giltighetskontroll och förnyelse av strömmens lease. |
-| [legacy_import.py](../bim-main/backend/workspace/legacy_import.py) | Uttrycklig read-only-inventering och kopiering av tillgängliga legacy-original. |
+| [db.py](../bim-main/backend/workspace/core/db.py) | Schema 2, explicit uppgradering, PostgreSQL/SQLite och transaktioner. |
+| [schemas.py](../bim-main/backend/workspace/core/schemas.py) | Strikta Pydantic-indata, finita tal och typade koordinater. Analysens interna schemas finns i analysis/schemas.py. |
+| [entities.py](../bim-main/backend/workspace/core/entities.py), [references.py](../bim-main/backend/workspace/core/references.py) | Gemensam entitetsåtkomst/revisionsuppdatering respektive käll-/plats-/versionskontroll. |
+| [history.py](../bim-main/backend/workspace/core/history.py) | Oföränderliga snapshotar, tombstones och historiska bilagor. |
+| [blobstore.py](../bim-main/backend/workspace/core/blobstore.py) | Oföränderliga nycklar, SHA-256 och valfri S3-lagring. |
+| [observability.py](../bim-main/backend/workspace/core/observability.py) | Spårning och valfri Langfuse-export samt operatörs-CLI. |
+| [processing.py](../bim-main/backend/workspace/cli/processing.py) | Tidsbegränsad PDF-/IFC-/analys-subprocess och bevarad barnprocessingång. |
+| [worker.py](../bim-main/backend/workspace/cli/worker.py) | Tunn CLI till jobs.runner; kö/index-/analysarbete ligger i respektive paket. |
+| [maintenance.py](../bim-main/backend/workspace/cli/maintenance.py) | Databassnapshot, backup, restore och explicit schemaövergång. |
+| [index_models.py](../bim-main/backend/workspace/cli/index_models.py), [legacy_import.py](../bim-main/backend/workspace/cli/legacy_import.py), [evaluate_chat.py](../bim-main/backend/workspace/cli/evaluate_chat.py) | Uttrycklig omindexering, legacyinventering/import respektive avgränsad chattutvärdering. |
 
 Runtimeberoenden är versionslåsta i [requirements-workspace.txt](../bim-main/backend/requirements-workspace.txt) och den valfria observability-filen. Den gamla opinnade kravfilen beskrivs i [raderingsjournalen](repo-audit.md#raderingsjournal-äldre-backend).
 
@@ -61,7 +106,7 @@ Runtimeberoenden är versionslåsta i [requirements-workspace.txt](../bim-main/b
 
 FastAPI-livscykeln skapar en separat workspace-databas. `DATABASE_URL` väljer PostgreSQL eller SQLite. Utan variabeln används `workspace.db` under `PERSIST_DIR/workspace`; utan `PERSIST_DIR` blir roten `backend/.workspace-data/workspace`. Inga gamla PDF:er eller `ffu.db` kopieras vid start.
 
-`Database.migrate()` skapar nytt schema 2 och avvisar befintligt schema 1 före någon tabelländring. `Database.upgrade()`/`python -m workspace.maintenance upgrade` uppgraderar uttryckligen 1→2 med skrivande processer stoppade; se [utveckling](development.md#uppgradering-till-schema-2). Ingen generell ALTER-/Alembic-kedja finns. Befintliga anteckningsheads får baslinje med känt revisionsnummer och separat registreringstid; förlorade mellanrevisioner uppfinns inte. Kända aktuella modellmanifest binds till sin generation; generationlös legacy-modell får en ny märkt baslinje. Första tabellskapandet ska slutföras i API:t före parallell workerstart. Ingen byggnad/demodata skapas automatiskt; testseed kräver `seed_demo=True`. D-060/D-066.
+`Database.migrate()` skapar nytt schema 2 och avvisar befintligt schema 1 före någon tabelländring. `Database.upgrade()`/`python -m workspace.cli.maintenance upgrade` uppgraderar uttryckligen 1→2 med skrivande processer stoppade; se [utveckling](development.md#uppgradering-till-schema-2). Ingen generell ALTER-/Alembic-kedja finns. Befintliga anteckningsheads får baslinje med känt revisionsnummer och separat registreringstid; förlorade mellanrevisioner uppfinns inte. Kända aktuella modellmanifest binds till sin generation; generationlös legacy-modell får en ny märkt baslinje. Första tabellskapandet ska slutföras i API:t före parallell workerstart. Ingen byggnad/demodata skapas automatiskt; testseed kräver `seed_demo=True`. D-060/D-066.
 
 Originalfilen strömmas i bitar till en ny UUID-baserad lagringsnyckel. Standardgränsen är 100 MiB per fil. Namn används för presentation, aldrig för att ersätta en tidigare fil. Versionspost och köjobb skapas i samma databastransaktion. En misslyckad ny version ersätter inte föregående färdiga version.
 
@@ -81,7 +126,7 @@ Dokumentets aktuella version flyttas endast framåt i versionssekvens efter lyck
 
 ## Jobb, lease och publicering
 
-Kön är implementerad i `workspace_jobs`. **Procrastinate används inte.** API och separat `python -m workspace.worker` delar samma kö. Lokal startupworker kan uttryckligen aktiveras; utvecklingsendpointen `process-pending` kräver separat flagga.
+Kön är implementerad i `workspace_jobs`. **Procrastinate används inte.** API och separat `python -m workspace.cli.worker` delar samma kö. Lokal startupworker kan uttryckligen aktiveras; utvecklingsendpointen `process-pending` kräver separat flagga.
 
 Status är `queued`, `running`, `succeeded`, `failed` eller `cancelled`. Claim sker med villkorad uppdatering; PostgreSQL använder även `FOR UPDATE SKIP LOCKED`. SQLite tar skrivlås före läsning i claim/publicering eftersom SQLite ignorerar `FOR UPDATE`.
 
@@ -111,9 +156,9 @@ Indexet bevarar skalärtyper, Pset-/Qto-sökvägar, ärvda typegenskaper med fö
 
 `structuredQuery` i sök-/chattrequest kan filtrera objektklass, exakt vånings-ID, typade egenskaper och relationsmål. Antal och summor beräknas över alla matchande indexobjekt i det frysta urvalet före källistans limit. Identiteten är filversion + indexgeneration + objekt-ID; samma GUID i olika discipliner slås inte ihop till ett byggnadsantal. Summering kräver exakt egenskapssökväg och kompatibla SI-värden. Saknade, okända eller tvetydiga värden och ofullständig täckning redovisas, inte som verifierade totaler. Enkla svenska antalfrågor och summor med exakt sökväg kan tolkas lokalt; okända avgränsningar ger ett förtydligande. Beräkningsresultat, fråga och täckning sparas med meddelandet och besvaras lokalt utan AI-beräkning.
 
-Äldre generationer får read-only-adaptern `coverage:manifest-only` och okända egenskapsenheter. `python -m workspace.index_models` inventerar utan ändring; `--apply` extraherar originalets semantik och publicerar en ny generation med samma hashkontrollerade mesh. Originalhash, pågående jobb och aktuell generation kontrolleras; en konkurrerande publicering ersätts inte. Gamla generationer och deras citationer bevaras. Nya importer får indexet automatiskt; importens tidigare krav på användbar mesh består. [Kontrakt och drift](data-and-api.md), [utveckling](development.md), [verifiering](verification.md).
+Äldre generationer får read-only-adaptern `coverage:manifest-only` och okända egenskapsenheter. `python -m workspace.cli.index_models` inventerar utan ändring; `--apply` extraherar originalets semantik och publicerar en ny generation med samma hashkontrollerade mesh. Originalhash, pågående jobb och aktuell generation kontrolleras; en konkurrerande publicering ersätts inte. Gamla generationer och deras citationer bevaras. Nya importer får indexet automatiskt; importens tidigare krav på användbar mesh består. [Kontrakt och drift](data-and-api.md), [utveckling](development.md), [verifiering](verification.md).
 
-`search.freeze_scope` kopierar exakt filgeneration, modellmanifest, chunkinnehåll och anteckningsrevisioner före `rank_frozen`. Nuvarande problem-/anteckningstext och PDF-kommentarer söks med egna `entityRevision`-källor; bilageinnehåll indexeras inte. `includeNotes` väljer anteckningar. `noteScope:linked` kräver uttrycklig koppling till valt underlag; `project` inkluderar även Ej placerade i byggnaden. Explicit `versionIds:[]` ger inga källor. `objectRef` validerar modellversion/generation/objekt inom filurvalet och begränsar anteckningarna till verkliga objektlänkar. Dokumenttext vid objektsökning kräver underlagslänk och ska fortfarande ingå i valt filscope. D-083:s beräkningar använder samma frysta urval och breddar det inte.
+`retrieval.scope.freeze_scope` kopierar exakt filgeneration, modellmanifest, chunkinnehåll och anteckningsrevisioner före `rank_frozen`. Nuvarande problem-/anteckningstext och PDF-kommentarer söks med egna `entityRevision`-källor; bilageinnehåll indexeras inte. `includeNotes` väljer anteckningar. `noteScope:linked` kräver uttrycklig koppling till valt underlag; `project` inkluderar även Ej placerade i byggnaden. Explicit `versionIds:[]` ger inga källor. `objectRef` validerar modellversion/generation/objekt inom filurvalet och begränsar anteckningarna till verkliga objektlänkar. Dokumenttext vid objektsökning kräver underlagslänk och ska fortfarande ingå i valt filscope. D-083:s beräkningar använder samma frysta urval och breddar det inte.
 
 D-070 filtrerar vanliga svenska frågeord före ordmatchning. Gemener `du` ska inte träffa den tekniska egenskapen `DU`; uttryckligt versalt `DU` kan fortfarande sökas. Sju uttryckliga rörformer lägger till `IfcPipeSegment`/`IfcPipeFitting` som söktermer utan att ta bort de svenska orden. Scope, frysta källor, ordpoäng och högst sex träffar består. Detta är en avgränsad lexikal rättning, inte generell språk-/IFC-förståelse; [körbevis](verification.md#d-070--svenska-rörfrågor-22-oktober-2026).
 
@@ -167,34 +212,34 @@ Fokuserade tester finns för [versioner/API/racefall](../bim-main/backend/tests/
 
 ## Native PDF-runtime
 
-`pdf_engine.py` stänger av oanvänd layoutinference och ONNX-telemetri. PDF-/IFC-barnprocessen skriver och fsync:ar sitt resultat efter stängda filer och avslutas uttryckligen; förälderns timeout och generationspublicering gäller fortfarande. Detta undviker en observerad ONNX shutdown-loop efter redan färdig PDF-extraktion; D-048 och verifieringsprotokollet beskriver felet.
+`documents.pdf_engine.py` stänger av oanvänd layoutinference och ONNX-telemetri. PDF-/IFC-barnprocessen skriver och fsync:ar sitt resultat efter stängda filer och avslutas uttryckligen; förälderns timeout och generationspublicering gäller fortfarande. Detta undviker en observerad ONNX shutdown-loop efter redan färdig PDF-extraktion; D-048 och verifieringsprotokollet beskriver felet.
 
 ## Verkliga sökfall, D-076
 
-`chat_evidence.issue_statuses` filtrerar igenkända ärendelistor före antal/limit. `search._query_terms` normaliserar avgränsade svenska dörr-/fönster-/rums-/väggord till IFC-typer samt rörformer till `rör`. Generiska IfcFlowSegment omklassas inte. Detta utökar lexikal sökning; det inför ingen generell språkförståelse eller helmodellberäkning.
+`retrieval.notes.issue_statuses` filtrerar igenkända ärendelistor före antal/limit. `retrieval.search._query_terms` normaliserar avgränsade svenska dörr-/fönster-/rums-/väggord till IFC-typer samt rörformer till `rör`. Generiska IfcFlowSegment omklassas inte. Detta utökar lexikal sökning; det inför ingen generell språkförståelse eller helmodellberäkning.
 
 PDF-sökningen behåller frysta textblocks hela innehåll, även de sista 200 överlappstecknen. En träff ger också lägre rankad kontext från samma fysiska sida, så en rubrikträff kan följas av sin fortsatta anmärkning. Varje källa behåller eget chunk-ID, revision, generation och sida; andra sidor tillkommer inte utan egen träff. Samma totala limit gäller, så långa sidor/rapporter kan fortfarande vara ofullständigt representerade. Vanliga `finns`/`många` filtreras som frågeord. [Verkliga bevis och begränsningar](real-buildings-verification.md).
 
 ## Sidbundna planritningar, D-084
 
-plan_pages.py validerar byggnad, dokument, färdig PDF-version, verklig sida och registrerade våningar före skrivning. Dokumentlås serialiserar ändringar även på SQLite. Entity(kind=planPage) är aktuell head; history bevarar snapshotar. Borttagning behåller inaktiv head och revisionsnummer. service.document_json exponerar planPages; schema 2 och befintlig backup/restore återanvänds. Plansidesmetadata blir inte automatiskt chattkälla. [Kontrakt](data-and-api.md#säker-sidkoppling-för-planritningar-d-084).
+documents.plan_pages.py validerar byggnad, dokument, färdig PDF-version, verklig sida och registrerade våningar före skrivning. Dokumentlås serialiserar ändringar även på SQLite. Entity(kind=planPage) är aktuell head; history bevarar snapshotar. Borttagning behåller inaktiv head och revisionsnummer. documents.versions.document_json exponerar planPages; schema 2 och befintlig backup/restore återanvänds. Plansidesmetadata blir inte automatiskt chattkälla. [Kontrakt](data-and-api.md#säker-sidkoppling-för-planritningar-d-084).
 
 ## Modellanalys och strikt parser, D-091/D-092
 
-`ifc_parser.open_ifc` används av konvertering och geometrisk analys. Källhash och parserprovenance följer manifest/rapport. NUL-skadad STEP ger ett explicit korruptionsfel; partiella modeller accepteras inte som reparation. Dental får separata källbelagda disciplinexporter med egna revisioner.
+`models.parser.open_ifc` används av konvertering och geometrisk analys. Källhash och parserprovenance följer manifest/rapport. NUL-skadad STEP ger ett explicit korruptionsfel; partiella modeller accepteras inte som reparation. Dental får separata källbelagda disciplinexporter med egna revisioner.
 
 `model-analysis` använder befintlig jobbkö, frysta generationer och tidsbegränsad barnprocess. `model_analysis_jobs` validerar källor och publicerar rapport/granskningsförslag under claim-lås; avbrutna resultat publiceras inte. Ingen direkt ändring av sparade problem. [Metod, täckning, rörmätning och källkedja](model-analysis.md).
 
 
 ## Rapportanalysens täckningskvitto, D-103
 
-`intelligence.analyze_report` returnerar validerade förslag samt faktisk skickad teckenlängd per källblock. Efter D-106 måste alla delar lyckas; citat valideras i respektive dels faktiska segment. Identiska citat/titlar/beskrivningar på samma revisions-/generationsbundna sida dedupliceras, medan olika fynd bevaras. Citat kontrolleras mot skickat prefix, och ett ofullständigt leverantörssvar avvisas. `worker.process_analysis` läser jobbets frysta generationers sidmetadata och text; `report_coverage` bygger sid-/blockräknare och begränsningar. Kvittot sparas atomiskt med förslagen även när fyndlistan är tom. Lokal nyckelordssökning läser alla block även när fyndlistans gräns nåtts och redovisar bortfall av matchningar separat.
+`analysis.report.analyze_report` returnerar validerade förslag samt faktisk skickad teckenlängd per källblock. Efter D-106 måste alla delar lyckas; citat valideras i respektive dels faktiska segment. Identiska citat/titlar/beskrivningar på samma revisions-/generationsbundna sida dedupliceras, medan olika fynd bevaras. Citat kontrolleras mot skickat prefix, och ett ofullständigt leverantörssvar avvisas. `analysis.jobs.process_analysis` läser jobbets frysta generationers sidmetadata och text; `report_coverage` bygger sid-/blockräknare och begränsningar. Kvittot sparas atomiskt med förslagen även när fyndlistan är tom. Lokal nyckelordssökning läser alla block även när fyndlistans gräns nåtts och redovisar bortfall av matchningar separat.
 
 D-106 ersätter totalgränsen med automatisk delning av all indexerad text. Högst tre anrop pågår samtidigt per jobb; varje del innehåller upp till 40 segment om 1 800 tecken. Långa block delas med 200 teckens överlapp. Fler anrop innebär högre kostnad och längre total tid för stora rapporter. Generationsmetadata saknas för vissa äldre index; de får okänd extraktionstäckning. [Fullt kontrakt](data-and-api.md#rapportanalysens-täckning-d-103).
 
 ## Föreslagen organisation, D-129
 
-Status: ursprungligt förslag 24 oktober 2026. API-etappen har därefter genomförts genom D-130 ovan; övriga etapper och målbilden är fortsatt förslag. Omfattning: `bim-main/backend/workspace` och dess tester. Målet är att hitta rätt ansvar och kunna ändra en funktion utan att gå genom en gemensam samlingsfil. Ingen prestandaförbättring är uppmätt eller utlovad.
+Status: ursprungligt förslag 24 oktober 2026, genomfört i D-130/D-131 ovan. Avsnittets inventering och rekommenderade etapper bevarar planeringshistoriken. Omfattning: `bim-main/backend/workspace` och dess tester. Målet var att hitta rätt ansvar och kunna ändra en funktion utan att gå genom en gemensam samlingsfil. Ingen prestandaförbättring är uppmätt eller utlovad.
 
 ### Vad som behöver delas
 
@@ -202,12 +247,12 @@ Inventeringen före D-130 visade 31 Python-moduler plus `__init__.py`, totalt 6 
 
 | Nuläge | Konsekvens | Föreslagen delning |
 | --- | --- | --- |
-| [main.py](../bim-main/backend/workspace/main.py): 1 218 rader, 69 HTTP-registreringar inklusive routealias. Nästan allt ligger inuti `create_app`. | Appstart, HTTP, databasändringar, geometri och AI-flöde måste läsas tillsammans. | Separata API-routers; `main.py` behåller appfabrik och registrering. |
+| [main.py](../bim-main/backend/workspace/app/main.py): 1 218 rader, 69 HTTP-registreringar inklusive routealias. Nästan allt ligger inuti `create_app`. | Appstart, HTTP, databasändringar, geometri och AI-flöde måste läsas tillsammans. | Separata API-routers; `main.py` behåller appfabrik och registrering. |
 | `main.stream_message`: 270 rader inklusive nästlad generator. | Requesthash, fryst underlag, provider, källkontroll, lagring och SSE delar closure-state. | Flytta först sammanhållet till chattmodulen; skilj därefter förberedelse, svarsgenerering och HTTP/SSE. |
-| [service.py](../bim-main/backend/workspace/service.py): 447 rader, 27 funktioner. | Uppladdning, versioner, problem, källvalidering, ranking och mått har samma hem. | Flytta varje ansvar med sina anropare; behåll en liten gemensam bas för entitetsåtkomst och revisionsuppdatering. |
-| [search.py](../bim-main/backend/workspace/search.py) och [structured_search.py](../bim-main/backend/workspace/structured_search.py) använder `service._lexical_score`/`_model_center`. `service.retrieve` importerar sökningen lokalt. | Funktionerna är praktiskt delade trots privata namn; beroendet går åt båda håll. | Ge ranking och geometriska hjälpfunktioner tydliga ägare. Flytta fråge-/anteckningsregler från `chat_evidence` till retrieval så vanlig sökning inte behöver en chattmodul. Lokala importer är inte i sig ett fel. |
-| [worker.py](../bim-main/backend/workspace/worker.py): 372 rader med kö, hälsa, indexering, rapport- och ritningsanalys. [model_analysis_jobs.py](../bim-main/backend/workspace/model_analysis_jobs.py) importerar `worker.owns` lokalt. | Jobbhanterare behöver den runner som i sin tur anropar dem. | Egen kömodul för claim/lease/ägarskap; runner anropar separata jobbhanterare. |
-| [intelligence.py](../bim-main/backend/workspace/intelligence.py): 307 rader med rapportgranskning, ritningstolkning och modellpublicering. | Två olika analysflöden och beständig publicering blandas. | Dela rapport och ritningsmodell; håll publicering separat från leverantörsanrop. |
+| [service.py](backend.md#ansvarsfördelning-d-131): 447 rader, 27 funktioner. | Uppladdning, versioner, problem, källvalidering, ranking och mått har samma hem. | Flytta varje ansvar med sina anropare; behåll en liten gemensam bas för entitetsåtkomst och revisionsuppdatering. |
+| [search.py](../bim-main/backend/workspace/retrieval/search.py) och [structured_search.py](../bim-main/backend/workspace/retrieval/structured.py) använder `service._lexical_score`/`_model_center`. `service.retrieve` importerar sökningen lokalt. | Funktionerna är praktiskt delade trots privata namn; beroendet går åt båda håll. | Ge ranking och geometriska hjälpfunktioner tydliga ägare. Flytta fråge-/anteckningsregler från `chat_evidence` till retrieval så vanlig sökning inte behöver en chattmodul. Lokala importer är inte i sig ett fel. |
+| [worker.py](../bim-main/backend/workspace/cli/worker.py): 372 rader med kö, hälsa, indexering, rapport- och ritningsanalys. [model_analysis_jobs.py](../bim-main/backend/workspace/analysis/model_jobs.py) importerar `worker.owns` lokalt. | Jobbhanterare behöver den runner som i sin tur anropar dem. | Egen kömodul för claim/lease/ägarskap; runner anropar separata jobbhanterare. |
+| [intelligence.py](backend.md#ansvarsfördelning-d-131): 307 rader med rapportgranskning, ritningstolkning och modellpublicering. | Två olika analysflöden och beständig publicering blandas. | Dela rapport och ritningsmodell; håll publicering separat från leverantörsanrop. |
 
 ### Målbild
 
@@ -249,7 +294,7 @@ Behåll SQLAlchemy, datamodell och transaktionsmodell. Funktioner som i dag tar 
 4. **Kö och analys.** Bryt ut köprotokollet före runner och jobbhanterare. Dela sedan `intelligence` i rapport-/ritningsansvar. Bevara claim-token, lås, heartbeat och atomisk publicering; V2 efter V3, cancel och tappat commitsvar får samma utfall som nu.
 5. **Samla återstående domänfiler och teststöd.** Flytta stabila IFC-/PDF-filer när anroparna är tydliga. `tests/conftest.py` får gemensamma fixturer; rena byggare kan ligga i `tests/helpers.py`. Flera testmoduler importerar i dag `client`, `upload` och `stored_model` från `test_workspace.py`. Flytta dessa före en eventuell uppdelning av testfilerna. Testernas mappar behöver inte ändras samtidigt som produktionsmodulerna.
 
-Varje etapp ska lämna appen körbar. Befintliga `python -m workspace.worker/processing/maintenance/index_models/legacy_import/evaluate_chat` och `workspace.main:app` behålls. Uppdatera interna importer och monkeypatchmål tillsammans; en återexport från gammal modul garanterar inte att en patch fortfarande träffar rätt anrop. Vid filflytt måste `.env`, datarot och frontendens `dist` fortfarande upplösas från samma bas; flera moduler använder i dag `Path(__file__).parents[...]`.
+Varje etapp ska lämna appen körbar. Dåvarande plan var att behålla `python -m workspace.worker/processing/maintenance/index_models/legacy_import/evaluate_chat` och `workspace.main:app`; D-132 ersätter senare detta med mappar även för startmodulerna. Uppdatera interna importer och monkeypatchmål tillsammans; en återexport från gammal modul garanterar inte att en patch fortfarande träffar rätt anrop. Vid filflytt måste `.env`, datarot och frontendens `dist` fortfarande upplösas från samma bas; flera moduler använder i dag `Path(__file__).parents[...]`.
 
 Godkänn först när HTTP/SSE-kontrakt, requesthashar, historiska källor, tomt scope, versions-/generationspekare och transaktionsgränser ger samma utfall. Kör berörda tester efter varje etapp och hela backendsviten enligt [utvecklingsguiden](development.md#testkommandon) före färdig leverans. Delad PostgreSQL-drift behöver egen `_test`-databas; SQLite ensam verifierar inte dess låsbeteende. Inga nya paket, databasmigreringar, sökfunktioner eller AI-planerare behövs för organisationsarbetet.
 

@@ -1,0 +1,1 @@
+"""Workspace jobs responsibilities."""

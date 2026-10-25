@@ -6,9 +6,13 @@ import json
 from fastapi.testclient import TestClient
 import pytest
 
-from workspace.db import Building, Document, Generation, Job, Version
-from workspace.main import create_app
-from workspace.worker import process_next
+from workspace.core.db import Building
+from workspace.core.db import Document
+from workspace.core.db import Generation
+from workspace.core.db import Job
+from workspace.core.db import Version
+from workspace.app.main import create_app
+from workspace.jobs.runner import process_next
 
 
 @pytest.fixture
@@ -54,7 +58,7 @@ def fake_engine(monkeypatch, callback=None):
         if callback:
             callback(result)
         return result
-    monkeypatch.setattr('workspace.processing.run_bounded', run)
+    monkeypatch.setattr('workspace.cli.processing.run_bounded', run)
 
 
 def test_frozen_generation_survives_reindex_and_proposal_acceptance(client, monkeypatch):
@@ -136,8 +140,8 @@ def test_measured_finding_places_and_accepts_exact_generation(client, monkeypatc
 
 @pytest.mark.parametrize('change', ['missing-point', 'bad-point', 'unknown-method', 'no-generation', 'non-rendered'])
 def test_analysis_placement_does_not_guess(client, change):
-    from workspace.analysis_placement import analysis_location
-    from workspace.db import Version
+    from workspace.analysis.placement import analysis_location
+    from workspace.core.db import Version
     finding = {'method': 'ifcopenshell-triangle-intersection', 'points': [[1, 2, 3]],
                'sources': [{'kind': 'model', 'documentId': 'model', 'versionId': 'v1',
                             'indexGenerationId': 'g1', 'objectId': 'a'}]}
@@ -158,7 +162,7 @@ def test_analysis_placement_does_not_guess(client, change):
 
 
 def test_legacy_proposals_and_issues_resolve_without_rewriting_history(client, monkeypatch):
-    from workspace.db import Entity
+    from workspace.core.db import Entity
     job_id = enqueue(client).json()['id']
     fake_engine(monkeypatch, measured_finding)
     db = client.app.state.database

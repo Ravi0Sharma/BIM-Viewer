@@ -2,7 +2,7 @@
 
 ## Mittflikens vyvärd, D-125
 
-`WorkspaceTabHost` är arbetsytans mittfliks växel: den skickar modellfliken till `ModelViewport`, dokumentfliken till `PdfViewport` och jämförelsefliken till `CompareViewport`. Den visar inte hela startsidan och hanterar inte chattpanelen. `getPages` och PDF-annotationer/kalibrering/mått hör endast till dokumentgrenen; jämförelsegrenen hämtar sidmetadata för båda PDF-revisionerna. Modellfliken går inte genom PDF-kod. [Kod](../bim-main/frontend/src/workspace/viewports/WorkspaceTabHost.tsx), [kravspårning](traceability.md#mittflikens-vyvard-d-125).
+`WorkspaceTabHost` är arbetsytans mittfliks växel: den skickar modellfliken till `ModelViewport`, dokumentfliken till `PdfViewport` och jämförelsefliken till `CompareViewport`. Den visar inte hela startsidan och hanterar inte chattpanelen. `getPages` och PDF-annotationer/kalibrering/mått hör endast till dokumentgrenen; jämförelsegrenen hämtar sidmetadata för båda PDF-revisionerna. Modellfliken går inte genom PDF-kod. [Kod](../bim-main/frontend/src/workspace/viewports/WorkspaceTabHost.tsx), [kravspårning](traceability.md#mittflikens-vyvärdsnamn-d-125).
 
 ## Projektinnehållspanelens namn, D-124
 

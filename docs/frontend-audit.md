@@ -6,7 +6,7 @@ Status: rensning genomförd 23 oktober 2026 mot basrevision `6774ec8`. Den här 
 
 Filvägarna nedan följer D-120:s genomförda mappflytt. [Aktuell struktur](frontend.md#mappstruktur-d-120) samlar komponenter, enhetstester, CSS och hjälpkod; raderingsjournalens `src/components/*` avser fortfarande den separata äldre appen.
 
-`frontend/index.html` laddar `src/styles.css` och `src/main.tsx`. `main.tsx` hämtar `/auth/session`, skickar lösenord till `/auth/login` och monterar sedan `WorkspaceApp` i `src/workspace/App.tsx`. Vite dev och preview skickar `/auth` och `/api/v1` vidare till workspace-servern. Byggd frontend serveras av `backend/workspace/main.py` när `dist` finns. Ingen av de äldre filerna nedan importeras av denna kedja eller av frontendens tester.
+`frontend/index.html` laddar `src/styles.css` och `src/main.tsx`. `main.tsx` hämtar `/auth/session`, skickar lösenord till `/auth/login` och monterar sedan `WorkspaceApp` i `src/workspace/App.tsx`. Vite dev och preview skickar `/auth` och `/api/v1` vidare till workspace-servern. Byggd frontend serveras av `backend/workspace/app/main.py` när `dist` finns. Ingen av de äldre filerna nedan importeras av denna kedja eller av frontendens tester.
 
 | Användarflöde | Aktuell kedja och tillstånd |
 | --- | --- |

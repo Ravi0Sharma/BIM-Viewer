@@ -35,7 +35,7 @@ Följande är föreslagna användningar, inte nuvarande Mercell- eller appfunkti
 | Kompletteringar | Testa om svaret väljer rätt underlag när en ändring ersätter ett tidigare krav. | Daterad ändringskedja och granskad påverkan. En Q&A-fil eller två liknande filnamn är inte automatiskt ett revisionspar. |
 | Nordisk variation | Jämföra svensk, norsk, dansk och finsk terminologi, ritningsnummer och dokumentstruktur i separata projekt. | Språk-/projektspecifikt facit. Nationella beteckningar och krav får inte blandas. |
 
-Appens byggnads-, dokument- och versionsmodell ger en grund för att hålla projekten åtskilda och binda källor till originalhash och generation. PDF-sidkoppling är användarbekräftad; den verifierar inte geometrisk inpassning. Chatten får textutdrag, inte en bild av den öppna 3D-vyn. Mer data räcker därför inte ensamt för att bevisa visuell ritningsförståelse. [Datamodell](../bim-main/backend/workspace/db.py), [sökning](../bim-main/backend/workspace/search.py), [sidkoppling och källkontrakt](data-and-api.md#säker-sidkoppling-för-planritningar-d-084), [gotchas](gotchas.md).
+Appens byggnads-, dokument- och versionsmodell ger en grund för att hålla projekten åtskilda och binda källor till originalhash och generation. PDF-sidkoppling är användarbekräftad; den verifierar inte geometrisk inpassning. Chatten får textutdrag, inte en bild av den öppna 3D-vyn. Mer data räcker därför inte ensamt för att bevisa visuell ritningsförståelse. [Datamodell](../bim-main/backend/workspace/core/db.py), [sökning](../bim-main/backend/workspace/retrieval/search.py), [sidkoppling och källkontrakt](data-and-api.md#säker-sidkoppling-för-planritningar-d-084), [gotchas](gotchas.md).
 
 ## Åtkomst, export och API
 

@@ -4,10 +4,12 @@ import hashlib
 
 import pytest
 
-from workspace import pdf_extract, processing
-from workspace.db import Generation, Version
-from workspace.pdf_engine import fitz
-from test_workspace import client, pdf, upload, work
+from workspace.documents import pdf_extract as pdf_extract
+from workspace.cli import processing as processing
+from workspace.core.db import Generation
+from workspace.core.db import Version
+from workspace.documents.pdf_engine import fitz
+from helpers import pdf, upload, work
 
 
 def raster_pdf():

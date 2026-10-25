@@ -6,7 +6,7 @@ import ifcopenshell.api
 import numpy as np
 import pytest
 
-from workspace.model_analysis import analyze_models
+from workspace.models.analysis import analyze_models
 
 
 def model_fixture(path, *, prefix="MILLI"):
@@ -145,7 +145,7 @@ def test_caps_report_incomplete_coverage_and_truncated_findings(tmp_path, monkey
     assert result["summary"]["clashCount"] == 2
     assert len(result["findings"]) == 1
     assert result["summary"]["truncated"]
-    monkeypatch.setattr("workspace.model_analysis.MAX_PRODUCTS", 1)
+    monkeypatch.setattr('workspace.models.analysis.MAX_PRODUCTS', 1)
     result = analyze_models([identity])
     assert not result["coverage"]["complete"]
     assert result["coverage"]["models"][0]["geometryLimitSkipped"] == 2

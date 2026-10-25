@@ -5,9 +5,14 @@ import threading
 import pytest
 from sqlalchemy import delete, select
 
-from workspace.db import Document, Entity, EntityRevision, Page, Version
-from workspace.maintenance import backup, restore
-from test_workspace import client, pdf, upload, work
+from workspace.core.db import Document
+from workspace.core.db import Entity
+from workspace.core.db import EntityRevision
+from workspace.core.db import Page
+from workspace.core.db import Version
+from workspace.cli.maintenance import backup
+from workspace.cli.maintenance import restore
+from helpers import pdf, upload, work
 
 
 def endpoint(document, page=1, building='demo-building'):
@@ -162,7 +167,7 @@ def test_competing_plan_page_creates_and_edits_allow_one_winner(client):
 
 
 def test_plan_page_head_and_history_roll_back_together(client, monkeypatch):
-    from workspace import history as H
+    from workspace.core import history as H
     document = upload(client)
     work(client)
     path = endpoint(document)

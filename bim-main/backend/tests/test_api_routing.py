@@ -2,8 +2,10 @@
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 
-from workspace.db import Building, Database
-from workspace.main import create_app, get_database
+from workspace.core.db import Building
+from workspace.core.db import Database
+from workspace.app.main import create_app
+from workspace.app.main import get_database
 
 
 def test_shared_routers_keep_app_databases_separate(tmp_path, monkeypatch):

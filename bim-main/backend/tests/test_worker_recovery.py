@@ -8,10 +8,17 @@ from fastapi.testclient import TestClient
 from sqlalchemy import event, select
 from sqlalchemy.exc import OperationalError
 
-from workspace import worker
-from workspace.db import Chunk, Document, Generation, Job, Version
-from workspace.main import create_app
-from test_workspace import client, upload
+
+from workspace.core.db import Chunk
+from workspace.core.db import Document
+from workspace.core.db import Generation
+from workspace.core.db import Job
+from workspace.core.db import Version
+from workspace.app.main import create_app
+from helpers import upload
+from workspace.jobs import indexing
+from workspace.jobs import queue as job_queue
+from workspace.jobs import runner
 
 
 def database_error():
@@ -32,7 +39,7 @@ def test_import_recovers_without_restarting_worker(client, monkeypatch, failure_
     uploaded = upload(client)
     db = client.app.state.database
     original_transaction = db.transaction
-    original_process = worker.process_version
+    original_process = indexing.process_version
     broken = threading.Event()
     failed_once = False
 
@@ -65,7 +72,7 @@ def test_import_recovers_without_restarting_worker(client, monkeypatch, failure_
     if failure_point == 'claim':
         broken.set()
     elif failure_point == 'publication':
-        from workspace import processing
+        from workspace.cli import processing as processing
         original_bounded = processing.run_bounded
 
         def bounded(*args, **kwargs):
@@ -76,9 +83,9 @@ def test_import_recovers_without_restarting_worker(client, monkeypatch, failure_
 
         monkeypatch.setattr(processing, 'run_bounded', bounded)
     monkeypatch.setattr(db, 'transaction', transaction)
-    monkeypatch.setattr(worker, 'process_version', process)
-    health, stop = worker.WorkerHealth(), threading.Event()
-    thread = threading.Thread(target=worker.run_loop, args=(db, stop, health))
+    monkeypatch.setattr(indexing, 'process_version', process)
+    health, stop = runner.WorkerHealth(), threading.Event()
+    thread = threading.Thread(target=runner.run_loop, args=(db, stop, health))
     client.app.state.worker = thread
     client.app.state.worker_health = health
     thread.start()
@@ -112,16 +119,16 @@ def test_import_recovers_without_restarting_worker(client, monkeypatch, failure_
 def test_ambiguous_commit_does_not_publish_twice(client, monkeypatch):
     uploaded = upload(client)
     db = client.app.state.database
-    original = worker.process_version
+    original = indexing.process_version
 
     def committed_then_disconnected(*args):
         original(*args)
         raise database_error()
 
-    monkeypatch.setattr(worker, 'process_version', committed_then_disconnected)
+    monkeypatch.setattr(indexing, 'process_version', committed_then_disconnected)
     with pytest.raises(OperationalError):
-        worker.process_next(db)
-    assert worker.process_next(db) is False
+        runner.process_next(db)
+    assert runner.process_next(db) is False
     with db.transaction() as session:
         assert session.get(Job, uploaded['jobId']).status == 'succeeded'
         assert len(session.scalars(select(Generation).where(Generation.version_id == uploaded['versionId'])).all()) == 1
@@ -131,7 +138,7 @@ def test_retry_backoff_caps_resets_and_honours_stop(monkeypatch):
     outcomes = iter([database_error()] * 7 + [False, database_error()])
     delays = []
     stop = threading.Event()
-    health = worker.WorkerHealth()
+    health = runner.WorkerHealth()
 
     def process(*args):
         result = next(outcomes)
@@ -145,9 +152,9 @@ def test_retry_backoff_caps_resets_and_honours_stop(monkeypatch):
             stop.set()
         return stop.is_set()
 
-    monkeypatch.setattr(worker, 'process_next', process)
+    monkeypatch.setattr(runner, 'process_next', process)
     monkeypatch.setattr(stop, 'wait', wait)
-    worker.run_loop(None, stop, health)
+    runner.run_loop(None, stop, health)
     assert delays == [1, 2, 4, 8, 16, 30, 30, 1, 1]
     assert health.status() == 'stopped'
 
@@ -156,7 +163,7 @@ def test_retry_backoff_caps_resets_and_honours_stop(monkeypatch):
 def test_heartbeat_recovers_but_never_revives_expired_lease(client, monkeypatch, expired):
     uploaded = upload(client)
     db = client.app.state.database
-    job_id, token = worker.claim(db)
+    job_id, token = job_queue.claim(db)
     with db.transaction() as session:
         job = session.get(Job, job_id)
         if expired:
@@ -174,11 +181,11 @@ def test_heartbeat_recovers_but_never_revives_expired_lease(client, monkeypatch,
         with original() as session:
             yield session
 
-    stop, health = threading.Event(), worker.WorkerHealth()
+    stop, health = threading.Event(), runner.WorkerHealth()
     waits = iter([False, False, True])
     monkeypatch.setattr(stop, 'wait', lambda _: next(waits))
     monkeypatch.setattr(db, 'transaction', transaction)
-    worker.heartbeat(db, job_id, token, stop, health)
+    job_queue.heartbeat(db, job_id, token, stop, health)
     assert attempts == 2
     with original() as session:
         after = session.get(Job, uploaded['jobId']).lease_until
@@ -195,7 +202,7 @@ def test_health_reports_database_dead_worker_and_stale_progress(client, monkeypa
         assert response.status_code == 503
         assert response.json()['database'] == 'unavailable'
         assert 'private_data' not in response.text
-    health = worker.WorkerHealth()
+    health = runner.WorkerHealth()
     health.record('ok')
     client.app.state.worker_health = health
     client.app.state.worker = threading.Thread()
@@ -203,7 +210,7 @@ def test_health_reports_database_dead_worker_and_stale_progress(client, monkeypa
     assert client.get('/status').status_code == 503
     monkeypatch.setattr(client.app.state.worker, 'is_alive', lambda: True)
     assert client.get('/status').status_code == 200
-    health.progress = ('ok', time.monotonic() - worker.HEALTH_STALE_SECONDS - 1)
+    health.progress = ('ok', time.monotonic() - runner.HEALTH_STALE_SECONDS - 1)
     response = client.get('/status')
     assert response.status_code == 503 and response.json()['worker'] == 'stale'
     health.record('ok')
@@ -219,7 +226,7 @@ def test_embedded_worker_lifecycle_and_interruptible_retry(tmp_path, monkeypatch
         retrying.set()
         raise database_error()
 
-    monkeypatch.setattr(worker, 'claim', broken_claim)
+    monkeypatch.setattr(job_queue, 'claim', broken_claim)
     app = create_app(f'sqlite:///{tmp_path / "test.db"}', tmp_path)
     with TestClient(app) as running:
         assert retrying.wait(5)
@@ -240,8 +247,8 @@ def test_processing_error_does_not_overwrite_cancel(client, monkeypatch):
         assert response.status_code == 200
         raise ValueError('Parser failed after cancellation')
 
-    monkeypatch.setattr(worker, 'process_version', cancelled_then_failed)
-    assert worker.process_next(db)
+    monkeypatch.setattr(indexing, 'process_version', cancelled_then_failed)
+    assert runner.process_next(db)
     with db.transaction() as session:
         assert session.get(Job, uploaded['jobId']).status == 'cancelled'
 
@@ -249,11 +256,11 @@ def test_processing_error_does_not_overwrite_cancel(client, monkeypatch):
 def test_heartbeat_checks_expiry_after_waiting_for_lock(client, monkeypatch):
     upload(client)
     db = client.app.state.database
-    job_id, token = worker.claim(db)
+    job_id, token = job_queue.claim(db)
     with db.transaction() as session:
         before = session.get(Job, job_id).lease_until
-    clock = [worker.now()]
-    monkeypatch.setattr(worker, 'now', lambda: clock[0])
+    clock = [job_queue.now()]
+    monkeypatch.setattr(job_queue, 'now', lambda: clock[0])
 
     def lock_wait_finished(connection, cursor, statement, parameters, context, many):
         # Simulate the lease expiring while the heartbeat SQL waits for its lock.
@@ -264,7 +271,7 @@ def test_heartbeat_checks_expiry_after_waiting_for_lock(client, monkeypatch):
     monkeypatch.setattr(stop, 'wait', lambda _: next(waits))
     event.listen(db.engine, 'before_cursor_execute', lock_wait_finished)
     try:
-        worker.heartbeat(db, job_id, token, stop)
+        job_queue.heartbeat(db, job_id, token, stop)
     finally:
         event.remove(db.engine, 'before_cursor_execute', lock_wait_finished)
     with db.transaction() as session:

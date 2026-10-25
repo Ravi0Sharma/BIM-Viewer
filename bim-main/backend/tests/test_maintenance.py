@@ -6,9 +6,12 @@ import zipfile
 import pytest
 from fastapi.testclient import TestClient
 
-from workspace.blobstore import BlobStore
-from workspace.db import Database, Document, Version
-from workspace.maintenance import backup, restore
+from workspace.core.blobstore import BlobStore
+from workspace.core.db import Database
+from workspace.core.db import Document
+from workspace.core.db import Version
+from workspace.cli.maintenance import backup
+from workspace.cli.maintenance import restore
 
 
 @pytest.mark.parametrize('relative_root', [False, True])
@@ -43,7 +46,7 @@ def test_backup_restore_preserves_version_bytes_and_rejects_existing_target(tmp_
     monkeypatch.setenv('WORKSPACE_RUN_WORKER', '0')
     monkeypatch.setenv('WORKSPACE_AI_MODE', 'sources')
     monkeypatch.setenv('SITE_PASSWORD', '')
-    from workspace.main import create_app
+    from workspace.app.main import create_app
     with TestClient(create_app()) as client:
         response = client.get('/api/v1/buildings')
         assert response.status_code == 200
@@ -82,7 +85,7 @@ def test_blobstore_fetches_shared_object_without_a_shared_local_disk(tmp_path):
 
 def test_backup_rejects_corrupted_version_bytes_and_restore_requires_all_references(tmp_path):
     import json
-    from workspace.db import Entity
+    from workspace.core.db import Entity
     db = Database(f'sqlite:///{tmp_path / "source.db"}', tmp_path / 'source')
     db.migrate(seed_demo=True)
     path = db.root / 'blobs' / 'source'
@@ -117,7 +120,7 @@ def test_backup_rejects_corrupted_version_bytes_and_restore_requires_all_referen
 
 def test_restore_rejects_blob_checksum_that_disagrees_with_version_metadata(tmp_path):
     import json
-    from workspace.db import Base
+    from workspace.core.db import Base
     tables = {table.name: [] for table in Base.metadata.sorted_tables}
     tables['workspace_versions'] = [{'blob_path': 'blobs/original', 'sha256': hashlib.sha256(b'original').hexdigest()}]
     altered = b'altered payload'
