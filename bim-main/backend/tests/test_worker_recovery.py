@@ -217,6 +217,33 @@ def test_health_reports_database_dead_worker_and_stale_progress(client, monkeypa
     assert client.get('/status').status_code == 200
 
 
+@pytest.mark.parametrize('setting', ['5', 'true', '', ' 1 '])
+def test_invalid_worker_setting_stops_startup_before_database(tmp_path, monkeypatch, setting):
+    monkeypatch.setenv('WORKSPACE_RUN_WORKER', setting)
+
+    def unexpected_database(*args, **kwargs):
+        pytest.fail('Invalid worker configuration must not open the database')
+
+    monkeypatch.setattr('workspace.app.main.Database', unexpected_database)
+    app = create_app(f'sqlite:///{tmp_path / "test.db"}', tmp_path)
+    with pytest.raises(ValueError, match='WORKSPACE_RUN_WORKER must be 1 .* or 0'):
+        with TestClient(app):
+            pytest.fail('API startup must reject invalid worker configuration')
+
+
+@pytest.mark.parametrize('setting', ['0', None])
+def test_disabled_or_unset_worker_uses_external_mode(tmp_path, monkeypatch, setting):
+    if setting is None:
+        monkeypatch.delenv('WORKSPACE_RUN_WORKER', raising=False)
+    else:
+        monkeypatch.setenv('WORKSPACE_RUN_WORKER', setting)
+    monkeypatch.setenv('SITE_PASSWORD', '')
+    app = create_app(f'sqlite:///{tmp_path / "test.db"}', tmp_path)
+    with TestClient(app) as client:
+        assert app.state.worker is None
+        assert client.get('/status').json()['worker'] == 'external'
+
+
 def test_embedded_worker_lifecycle_and_interruptible_retry(tmp_path, monkeypatch):
     monkeypatch.setenv('WORKSPACE_RUN_WORKER', '1')
     monkeypatch.setenv('SITE_PASSWORD', '')

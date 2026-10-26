@@ -134,7 +134,7 @@ Regression: från `bim-main/backend`, kör `.venv/bin/python -m pytest -q tests/
 | `DATABASE_URL` | Tomt: lokal SQLite. PostgreSQL för delad databas. |
 | `PERSIST_DIR` | Lokal separat `.workspace-data`; arbetsytan lägger data under `workspace/`. |
 | `SITE_PASSWORD` | Tomt: ingen grind. Annars gemensam cookie-session, inte användarroller. |
-| `WORKSPACE_RUN_WORKER` | `1` startar inbyggd worker; annars separat process. |
+| `WORKSPACE_RUN_WORKER` | `1`: inbyggd worker. `0` eller saknat värde: ingen inbyggd worker; separat process behövs för jobb. Övriga värden stoppar API-start. |
 | `WORKSPACE_ENABLE_DEV_ENDPOINTS` | Endast `1` öppnar demo-seed/process-pending. Standard stängt. |
 | `WORKSPACE_AI_MODE` | `sources` standard. `openai` aktiverar externa AI-anrop. |
 | `OPENAI_API_KEY` | Krävs bara för explicit AI-läge. Skickas aldrig till frontend. |
@@ -144,6 +144,12 @@ Regression: från `bim-main/backend`, kör `.venv/bin/python -m pytest -q tests/
 | `WORKSPACE_S3_BUCKET` | Valfritt: gemensamt S3-lager med checksumkontrollerad lokal cache. |
 | `WORKSPACE_S3_PREFIX` / `WORKSPACE_S3_ENDPOINT` | `workspace` / standard AWS-endpoint. |
 | `AWS_REGION` | `eu-north-1`; credentials via vanliga AWS-miljövariabler eller IAM-roll. |
+
+### Workerval, D-133
+
+API validerar `WORKSPACE_RUN_WORKER` före databasstart: exakt `1` startar inbyggd worker och exakt `0` stänger av den. Saknat värde använder `0`; tom sträng, `5`, `true` och omgivande blanksteg är ogiltiga och ger ett tydligt startfel. `.env.example` väljer `1` och förklarar båda lägena. `main.py` använder därefter det booleska värdet `run_worker` för startvillkoret.
+
+Processmiljön har fortsatt företräde framför `.env`. Den maskinspecifika profilen `start_workspace.sh` exporterar uttryckligen `1`, så ett annat värde i `.env` påverkar inte den profilens workerval. Compose använder fortsatt `0` i API:t och startar separat worker. Inställningen startar eller övervakar inte den separata processen; `/status` visar då `worker:external`. Privat `.env` och startprofilernas prioritet ändras inte. [Beslut](decisions.md#tydligt-workerval), [kontroller](verification.md#d-133--tydligt-workerval).
 
 ### Rensad standardkonfiguration, D-113
 

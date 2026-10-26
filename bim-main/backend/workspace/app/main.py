@@ -28,6 +28,10 @@ load_dotenv(Path(__file__).parents[3] / '.env')
 def create_app(database_url=None, persist_dir=None):
     @asynccontextmanager
     async def lifespan(application):
+        worker_setting = os.getenv('WORKSPACE_RUN_WORKER', '0')
+        if worker_setting not in ('0', '1'):
+            raise ValueError('WORKSPACE_RUN_WORKER must be 1 (embedded worker on) or 0 (embedded worker off; run a separate worker).')
+        run_worker = worker_setting == '1'
         database = Database(database_url, persist_dir)
         database.migrate()
         with database.transaction() as session:
@@ -36,7 +40,7 @@ def create_app(database_url=None, persist_dir=None):
         stop = threading.Event()
         worker = None
         application.state.worker_health = WorkerHealth()
-        if os.getenv('WORKSPACE_RUN_WORKER') == '1':
+        if run_worker:
             worker = threading.Thread(target=run_loop, args=(database, stop, application.state.worker_health), daemon=True)
             worker.start()
         application.state.worker = worker

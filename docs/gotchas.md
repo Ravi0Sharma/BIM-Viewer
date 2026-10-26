@@ -1,5 +1,7 @@
 # Gotchas
 
+**Workerval, D-133:** API accepterar bara exakt `1`/`0` för `WORKSPACE_RUN_WORKER`; saknat värde betyder `0`, men tom sträng är ett startfel. Valideringen sker före databasåtkomst. `start_workspace.sh` exporterar fortsatt `1` och överstyr därför `.env`; Compose använder separat worker. [Konfiguration](development.md#workerval-d-133), [prov](verification.md#d-133--tydligt-workerval).
+
 **Rotmappar, D-132:** använd `workspace.app.main`, `workspace.cli.*` och `workspace.core.*`; inga gamla rotalias finns. Ändra även Pythonkod inuti subprocess-/teststrängar. Flytt under en ny nivå kräver kontroll av `.env`, frontend/dist och standardlagring (`core.db` använder backend som bas, inte workspace). Bevara processing-modulens fsync och explicita native-processavslut. Starta om gamla processer efter flytten. [Kodhem](backend.md#mappar-för-rotmoduler-d-132), [regressionsprov](verification.md#d-132--mappar-för-rotmoduler).
 
 **Backendpaket, D-131:** återexport av en funktion flyttar inte dess globala namn. Patcha den verkliga ägarmodulen; runner och analys/indexering ska dela jobs.queue och dess enda LostLease-klass. Ett hjälparnamn får inte kollidera med lokala poängvariabler (`lexical_score`, inte `score`). Behåll importer som bara används i future-annotations: Pydantic behöver exempelvis Literal och type_hints behöver Path. Starta om äldre processer efter modulflytten; deras sena lokala importer kan annars peka på borttagna filer. [Ägare](backend.md#ansvarsfördelning-d-131), [regressionskontroll](verification.md#d-131--hela-backendens-organisation).

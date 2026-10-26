@@ -1,5 +1,7 @@
 # Projektdokumentation
 
+[Tydligt workerval, D-133](development.md#workerval-d-133): `1` startar inbyggd worker, `0` stänger av den och andra värden stoppar API-start före databasåtkomst. Saknat värde ger fortsatt `0`. [Verifiering](verification.md#d-133--tydligt-workerval).
+
 [Även rotmoduler i mappar, D-132](backend.md#mappar-för-rotmoduler-d-132): `core/` för gemensam kod, `app/` för appstart och `cli/` för drift/processkommandon. Bara `__init__.py` kvar i roten. Manuella Pythonmodulvägar ändras; repoets startskript, Docker och Compose är uppdaterade. [Verifiering](verification.md#d-132--mappar-för-rotmoduler).
 
 [Hela backendens ansvar, D-131](backend.md#ansvarsfördelning-d-131): dokument, modeller, problem, retrieval, chatt, analys och jobb har egna paket. Samlingsfilerna är uppdelade; D-132 ovan ersätter därefter de gamla manuella startvägarna. [Verifiering och oberoende review](verification.md#d-131--hela-backendens-organisation).

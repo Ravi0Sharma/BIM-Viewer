@@ -1,5 +1,9 @@
 # Stack, beroenden och ändringspåverkan
 
+## Workerval, D-133
+
+`app.main` läser och validerar `WORKSPACE_RUN_WORKER` vid lifespan-start före `core.db.Database`. Därefter styr booleska `run_worker` om `jobs.runner.run_loop` startas i en tråd. Ingen ny modul eller extern dependency. Lokal startprofil exporterar fortsatt `1`; Compose behåller `0` i API och separat `cli.worker`. [Konfiguration](development.md#workerval-d-133), [beslut](decisions.md#tydligt-workerval), [verifiering](verification.md#d-133--tydligt-workerval).
+
 ## Rotmodulernas beroenden, D-132
 
 `app.main` → `api.router` och `jobs.runner`; API och funktionspaket → delad `core.db/blobstore/entities/references/history/schemas/observability`. `core` importerar inte appstart eller API-routers. CLI → respektive arbetsflöde; `cli.worker` → `jobs.runner`, `cli.processing` kör samma tidsbegränsade PDF-/IFC-/analysprocess som tidigare. En ORM-modul, inga rotalias eller dubbla klassidentiteter.

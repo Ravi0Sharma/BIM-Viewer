@@ -1,5 +1,9 @@
 # Kravspårbarhet
 
+## Workerval, D-133
+
+Användarens önskemål om tydligare `if`/konfiguration → `app/main.py` validerar `WORKSPACE_RUN_WORKER` före databasinitiering och använder booleska `run_worker`. Befintlig drift/jobbsäkerhet preciseras utan nytt produktkrav eller höjd funktionsstatus. [Regressionsprov](../bim-main/backend/tests/test_worker_recovery.py) täcker felvärden utan databasåtkomst, `0`/saknat värde och inbyggd workers livscykel. [Drift](development.md#workerval-d-133), [beroenden](dependencies.md#workerval-d-133), [beslut](decisions.md#tydligt-workerval), [faktisk körstatus](verification.md#d-133--tydligt-workerval).
+
 ## Mappar för rotmoduler, D-132
 
 Användarens skärmbild/fråga om återstående rotfiler → `core/`, `app/` och `cli/`, med endast `__init__.py` kvar i roten. W1/W3/W4/W5 behåller HTTP/SSE, jobbsäkerhet, historik, databas och original; manuella Pythonstartvägar ändras enligt [kodkartan](backend.md#mappar-för-rotmoduler-d-132). Repoimporter, subprocesser, testpatchar och driftkonfiguration följer samma ägare. [Default-datarotregression](../bim-main/backend/tests/test_database.py) skyddar samma lagringsbas trots extra mappnivå. Full backendverifiering och reviewer enligt [körprotokollet](verification.md#d-132--mappar-för-rotmoduler); inga nya produktkrav eller höjda funktionsstatusar. [Beslut](decisions.md#mappar-även-för-backendens-rotmoduler), [beroenden](dependencies.md#rotmodulernas-beroenden-d-132). D-129–D-131:s bevarade CLI-vägar nedan gäller historiken före denna flytt.

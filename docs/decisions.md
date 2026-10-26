@@ -1,5 +1,14 @@
 # Beslut och öppna vägval
 
+## Tydligt workerval
+
+**D-133 — Validera workerval före API-start och namnge det booleska startvillkoret.**
+
+- Datum/status: 25 oktober 2026, implementerat. Källa: användarens genomgång av `main.py` och önskemål om tydligare beteende när exempelvis `WORKSPACE_RUN_WORKER=5` tidigare tyst stängde av workern.
+- Val/skäl: endast exakt `1` och `0` är giltiga explicita värden. Ogiltig konfiguration ger ett begripligt `ValueError` före databasinitiering; `run_worker` gör startvillkoret läsbart. Saknat värde behåller tidigare avstängda läge. Exempelkonfigurationen förklarar lägena. Ingen generell konfigurationsabstraktion behövs för denna flagga.
+- Kompatibilitet/beroenden: avsiktlig ändring för tidigare tyst avstängande värden, inklusive tom sträng och `true`. Befintliga `1`/`0`, dotenvprioritet, lokal profil och Compose med separat worker består. Ingen privat `.env`, datamodell, HTTP/SSE eller runtimeberoende ändras.
+- Krav/verifiering: precisering av befintlig drift/jobbsäkerhet, inget nytt produktkrav. Tester provar ogiltiga värden före databasåtkomst, explicit/utelämnat avstängt läge samt befintlig start/stopp av inbyggd worker. [Drift](development.md#workerval-d-133), [beroenden](dependencies.md#workerval-d-133), [spårning](traceability.md#workerval-d-133), [körresultat](verification.md#d-133--tydligt-workerval).
+
 ## Mappar även för backendens rotmoduler
 
 **D-132 — Samla återstående rotfiler i core, app och cli.**

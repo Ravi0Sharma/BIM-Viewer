@@ -1,5 +1,14 @@
 # Verifiering av workspace-piloten
 
+## D-133 — Tydligt workerval
+
+25 oktober 2026. [Beslut](decisions.md#tydligt-workerval), [drift](development.md#workerval-d-133), [spårning](traceability.md#workerval-d-133).
+
+- **49 godkända, 7 SWIG/PyMuPDF-varningar**, 28,30 s. Från `bim-main/backend`: `PYTHON_DOTENV_DISABLED=1 WORKSPACE_TEST_DATABASE_URL='' WORKSPACE_AI_MODE=sources WORKSPACE_S3_BUCKET='' WORKSPACE_TRACE_LANGFUSE=0 .venv/bin/python -m pytest -q tests/test_worker_recovery.py tests/test_api_routing.py tests/test_workspace.py tests/test_chat_recovery.py`.
+- Fyra nya startprov avvisar `5`, `true`, tom sträng och ` 1 ` innan databaskonstruktorn anropas. Två nya prov verifierar att `0` och saknat värde ger extern workerstatus utan inbyggd tråd. Befintligt livscykelprov verifierar start/stopp med `1`; övriga fall täcker workeråterhämtning, appseparerade databaser, workspace och chattåterhämtning.
+- 21 tillagda dokumentationslänkar/ankare och unika besluts-ID kontrollerade. `git diff --check` godkänd.
+- Isolerad SQLite och avstängd privat dotenv/traceexport. Ingen driftomstart, PostgreSQL-/full backendsvit, browser-E2E eller containerkörning utförd. `.env`, lokal startprofil och Compose ändrades inte.
+
 ## D-132 — Mappar för rotmoduler
 
 24 oktober 2026. [Kodkarta](backend.md#mappar-för-rotmoduler-d-132), [beslut](decisions.md#mappar-även-för-backendens-rotmoduler), [beroenden](dependencies.md#rotmodulernas-beroenden-d-132), [spårning](traceability.md#mappar-för-rotmoduler-d-132). Äldre körprotokoll nedan behåller sina dåvarande modulnamn; dagens manuella startvägar finns i [utveckling](development.md#mappar-för-rotmoduler-d-132).
