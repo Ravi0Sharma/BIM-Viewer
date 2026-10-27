@@ -38,6 +38,15 @@ export async function* meshObjects(response: Response, signal?: AbortSignal, wor
             if (char !== '{') throw new Error('Ogiltigt objekt i modellfilen.')
             start = i; depth = 1; continue
           }
+          // Long numeric arrays need no per-character JavaScript work. Bound each
+          // native scan so cancellation and cooperative priority remain responsive.
+          if (!quoted && char !== '{' && char !== '}' && char !== '"') {
+            const end = Math.min(i + 8192, buffer.length)
+            const next = buffer.slice(i, end).search(/[{}"]/)
+            i = next < 0 ? end - 1 : i + next - 1
+            const pause = work?.checkpoint(); if (pause) await pause
+            continue
+          }
           if (quoted) {
             if (escaped) escaped = false
             else if (char === '\\') escaped = true

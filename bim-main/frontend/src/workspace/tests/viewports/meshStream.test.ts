@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { meshObjects } from '../../viewports/meshStream'
+import { LoadWork } from '../../viewports/loadWork'
 
 function response(text: string, size: number) {
   const bytes = new TextEncoder().encode(text); let offset = 0
@@ -21,6 +22,31 @@ describe('streamed mesh objects', () => {
     for (const text of [json.slice(0, -1), json.slice(0, -20), json + 'unexpected', '{"format":"xkt","objects":[]}', '{"format":"mesh-json","objects":[{},]}', '{"format":"mesh-json","objects":[{}{}]}']) {
       await expect(collect(response(text, 3))).rejects.toThrow()
     }
+  })
+  it('preserves long numeric arrays and following nested strings across scan and stream boundaries', async () => {
+    const values = Array.from({ length: 6000 }, (_, i) => -(i + 1) / 10)
+    const objects = [{ id: 'large', positions: values, properties: { nested: { text: 'rör \\" } { ]' } } }, { id: 'after' }]
+    const text = JSON.stringify({ format: 'mesh-json', objects })
+    for (const size of [8191, 8192, 8193, text.length]) expect(await collect(response(text, size))).toEqual(objects)
+    for (const padding of [8191, 8192, 8193]) {
+      const text = '{"format":"mesh-json","objects":[{"positions":[0,' + ' '.repeat(padding) + '1],"properties":{"text":"} [ \\\""}}]}'
+      expect(await collect(response(text, 8192))).toEqual(JSON.parse(text).objects)
+      await expect(collect(response(text.replace('1],', '1e],'), 8192))).rejects.toThrow()
+    }
+  })
+  it('can cancel while scanning one buffered object before yielding any geometry', async () => {
+    const text = JSON.stringify({ format: 'mesh-json', objects: [{ id: 'large', positions: Array.from({ length: 12000 }, (_, i) => i / 10) }] })
+    const result = response(text, text.length)
+    const abort = new AbortController(); const work = new LoadWork(abort.signal)
+    let checkpoints = 0
+    vi.spyOn(work, 'checkpoint').mockImplementation(() => {
+      if (++checkpoints === 3) abort.abort()
+      abort.signal.throwIfAborted()
+      return Promise.resolve()
+    })
+    await expect(meshObjects(result, abort.signal, work).next()).rejects.toMatchObject({ name: 'AbortError' })
+    expect(checkpoints).toBe(3)
+    expect(result.body?.locked).toBe(false)
   })
   it('releases the network reader when the consumer stops early', async () => {
     let cancelled = false

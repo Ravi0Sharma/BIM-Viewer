@@ -1,6 +1,14 @@
 # Mjukare modellväxling, D-121–D-122
 
+## Revisionssäker retry och formatprov, D-148–D-149
+
+Sparade vyer fryser nu samtliga synliga modellgenerationer. Första laddfel skiljs från misslyckat byte; Försök igen bevarar aktiv scen. Separat experiment mäter formatstorlek, geometriåteranvändning och WebGL-bufferanrop, utan byte av appens mesh-JSON eller renderer. [Beteende, mätresultat och gränser](dalux-improvements.md).
+
 23–24 oktober 2026. D-121:s förundersökning följs av **implementerad D-122** efter användarens begäran om små arbetspass och omedelbar prioritering vid påslag. Omfattning: modellvisarens klientladdning för alla discipliner. Referensbildens exakta projekt är inte identifierat; verkliga DigitalHub/Sixty5 provas separat.
+
+## CPU-skanning, D-138
+
+26 oktober 2026. Objektströmmens numeriska partier skannas nu med inbyggd sökning efter klammer/citattecken, i block om högst 8 192 tecken. Detta minskar teckenvis JavaScript-kostnad; strängar/escapes och strikt `JSON.parse` behålls. `LoadWork` får checkpoints mellan block. Samma geometri, SDK-batcher, kanter, cache och publiceringskontrakt som D-122. Hela ett enskilt JSON-objekt buffras fortfarande och dess parsing/SDK-bygge kan blockera. [Mätningar, regression och gränser](verification.md#d-138--cpu-skanning), [återkörning](development.md#cpu-prov-d-138).
 
 ## Aktuellt beteende, D-122
 
