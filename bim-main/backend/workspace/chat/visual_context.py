@@ -24,6 +24,7 @@ from workspace.models.index import semantic_index
 from workspace.retrieval import scope as scope_store
 
 MAX_BYTES = 6 * 1024 * 1024
+MAX_METADATA_BYTES = 32 * 1024 * 1024
 MAX_PIXELS = 16_000_000
 
 
@@ -39,6 +40,17 @@ def public(row):
             **{key: value for key, value in row.data.items() if key != 'blobPath'}}
 
 
+def provider_metadata(context):
+    """Keep exact visibility in storage without filling the prompt with hidden IDs."""
+    filters = dict(context.get('filters', {}))
+    hidden = filters.get('hiddenObjectIds')
+    if isinstance(hidden, list):
+        filters.pop('hiddenObjectIds')
+        filters['hiddenObjectCount'] = len(hidden)
+        filters['hiddenObjectIdsOmitted'] = True
+    return {**context, 'filters': filters}
+
+
 def create(session, database, building_id, body):
     entity_store.required(session, Building, building_id)
     data = body.model_dump(exclude={'imageDataUrl'}, exclude_none=True)
@@ -48,8 +60,8 @@ def create(session, database, building_id, body):
             raise ValueError()
     except ValueError:
         raise HTTPException(422, 'capturedAt requires an ISO timestamp with timezone')
-    if len(json.dumps(data).encode()) > 64 * 1024:
-        raise HTTPException(422, 'Capture metadata exceeds 64 KiB')
+    if len(json.dumps(data).encode()) > MAX_METADATA_BYTES:
+        raise HTTPException(422, 'Bildens metadata överskrider 32 MiB')
     prefix = 'data:image/png;base64,'
     if not body.imageDataUrl.startswith(prefix):
         raise HTTPException(422, 'Capture requires a PNG data URL')
