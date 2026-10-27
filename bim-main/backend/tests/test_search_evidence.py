@@ -162,7 +162,7 @@ def test_note_citation_and_chat_replay_survive_edit_delete_and_new_model_generat
     stored_source = {key: citation[key] for key in ('kind', 'buildingId', 'entityId', 'entityRevision', 'entityKind', 'excerpt')}
     cited_issue = client.post('/api/v1/buildings/demo-building/issues', json={**issue_payload(key='cites-note'), 'sources': [stored_source]})
     assert cited_issue.status_code == 201, cited_issue.text
-    assert 'Anteckning' in answer['content'] and answer['searchScope']['entityRevisions']
+    assert 'anteckning' in answer['content'] and answer['searchScope']['entityRevisions']
     assert client.patch(f"/api/v1/issues/{note['id']}", json={'entityRevision': 1, 'title': 'Replaced', 'status': 'resolved'}).status_code == 200
     assert client.delete(f"/api/v1/issues/{note['id']}?entityRevision=2").status_code == 200
     assert not any(source.get('entityId') == note['id'] for source in search(client, versionIds=[version_id])['results'])
@@ -278,10 +278,11 @@ def test_previous_assistant_excerpts_do_not_bypass_new_empty_scope(client, monke
         return FakeStream()
 
     monkeypatch.setattr(openai, 'OpenAI', lambda **kwargs: SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=complete))))
-    monkeypatch.setenv('WORKSPACE_AI_MODE', 'openai')
     monkeypatch.setenv('OPENAI_API_KEY', 'fake-local-test')
     assert client.post(endpoint, json={'message': 'Vad vet du nu?', 'requestId': 'empty-scope', 'versionIds': [], 'includeNotes': False}).status_code == 200
-    assert calls == []  # Empty scope is answered locally; no old context reaches a provider.
+    assert len(calls) == 1
+    assert 'SCOPE_PRIVATE_FACT' not in json.dumps(calls, ensure_ascii=False)
+    assert all(message['role'] != 'assistant' for message in calls[0]['messages'])
     saved = client.get(f"/api/v1/conversations/{conversation['id']}/messages").json()[-1]
     assert saved['citations'] == [] and saved['searchScope']['versionIds'] == []
 

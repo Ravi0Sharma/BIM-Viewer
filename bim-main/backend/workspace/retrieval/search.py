@@ -53,7 +53,7 @@ def _structured_result(frozen, query, limit):
     return result
 
 
-def rank_frozen(frozen, question, limit=6, structured_query=None):
+def rank_frozen(frozen, question, limit=6, structured_query=None, *, calculation_fallback=False):
     if structured_query is not None:
         return _structured_result(frozen, structured_query, limit)
     if issue_request(question):
@@ -71,8 +71,17 @@ def rank_frozen(frozen, question, limit=6, structured_query=None):
                              'noteContent': 'Användaruppgifter, inte oberoende verifierad analys.',
                              'attachmentContent': 'Innehåll i filbilagor är ännu inte indexerat.'}}
     inferred = infer_query(question)
+    failed_calculation = None
     if inferred is not None:
-        return _structured_result(frozen, inferred, limit)
+        result = _structured_result(frozen, inferred, limit)
+        if not calculation_fallback or result['calculation']['value'] is not None:
+            return result
+        failed_calculation = result['calculation']
+    return rank_passages(frozen, question, limit, failed_calculation=failed_calculation)
+
+
+def rank_passages(frozen, question, limit=6, *, failed_calculation=None):
+    """Retrieve evidence without interpreting the question as a calculation again."""
     terms = _query_terms(question)
     results, coverage = [], []
     scope, object_ref = frozen['scope'], frozen['scope']['objectRef']
@@ -129,13 +138,15 @@ def rank_frozen(frozen, question, limit=6, structured_query=None):
                                   pair[1].get('page', 0), pair[1].get('chunkId', pair[1].get('objectId', ''))))
     return {'scope': scope, 'results': [{**source, 'index': index + 1} for index, (_, source) in enumerate(results[:limit])],
             'coverage': {'files': coverage, 'resultLimit': limit, 'returnedCount': min(len(results), limit),
+                         **({'queryKind': 'rag', 'calculationFallback': failed_calculation}
+                            if failed_calculation is not None else {}),
                          'truncated': len(results) > limit, 'noteCount': len(frozen['notes']) if scope['includeNotes'] else 0,
                          'noteContent': 'Användaruppgifter, inte oberoende verifierad analys.',
                          'attachmentContent': 'Innehåll i filbilagor är ännu inte indexerat.'}}
 
 
-def search(session, building_id, version_ids, question, limit=6, object_ref=None, include_notes=True, note_scope='linked', structured_query=None, generation_map=None):
+def search(session, building_id, version_ids, question, limit=6, object_ref=None, include_notes=True, note_scope='linked', structured_query=None, generation_map=None, *, calculation_fallback=False):
     if note_scope == 'auto':
         note_scope = contextual_note_scope(question, object_ref)
     frozen = scope_store.freeze_scope(session, building_id, version_ids, object_ref, include_notes, note_scope, generation_map)
-    return rank_frozen(frozen, question, limit, structured_query)
+    return rank_frozen(frozen, question, limit, structured_query, calculation_fallback=calculation_fallback)

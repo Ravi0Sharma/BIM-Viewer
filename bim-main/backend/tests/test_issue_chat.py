@@ -27,7 +27,6 @@ def test_reported_issues_are_listed_without_keyword_matches_and_scoped(client, m
     _, ventilation = stored_model(client)
     first = create_issue(client, architecture, 'a', 'test')
     second = create_issue(client, ventilation, 'v', 'spricka')
-    monkeypatch.setenv('WORKSPACE_AI_MODE', 'openai')
     import openai
     monkeypatch.setattr(openai, 'OpenAI', lambda **kwargs: pytest.fail('Record listing must not call AI'))
     for question in ('jag rapporterad ett problem ser du det', 'vilka raporterad problem ser du?', 'Vilka rapporterade problem finns?'):
@@ -73,7 +72,6 @@ def test_invalid_provider_citations_never_reach_tokens_or_saved_answer(client, m
         def close(self):
             closed.append(True)
 
-    monkeypatch.setenv('WORKSPACE_AI_MODE', 'openai')
     monkeypatch.setenv('OPENAI_API_KEY', 'synthetic-fake-key')
     monkeypatch.setattr(openai, 'OpenAI', lambda **kwargs: SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=lambda **kwargs: Stream()))))
     answer, stream = ask(client, 'Brandvägg', versionIds=[version])
@@ -83,13 +81,13 @@ def test_invalid_provider_citations_never_reach_tokens_or_saved_answer(client, m
 
 
 def test_empty_evidence_never_uses_dialogue_as_a_report_or_citation(client, monkeypatch):
-    import openai
-    monkeypatch.setenv('WORKSPACE_AI_MODE', 'openai')
-    monkeypatch.setattr(openai, 'OpenAI', lambda **kwargs: pytest.fail('Empty evidence must not call AI'))
+    from test_visual_chat import mock_provider
+    received, _ = mock_provider(monkeypatch, 'Jag saknar underlag för att verifiera det nämnda felet.')
     answer, stream = ask(client, 'Finns felet jag nämnde?', versionIds=[])
     assert answer['citations'] == [] and '[1]' not in stream
-    assert answer['citationValidation'] == 'no-support'
-    assert 'Det betyder inte att rapporterade problem saknas' in answer['content']
+    assert answer['mode'] == 'openai'
+    assert len(received) == 1
+    assert 'Dialogen är samtalskontext' in received[0]['messages'][0]['content']
 
 
 def test_cancel_during_provider_buffer_discards_all_text_and_closes_stream(client, monkeypatch):
@@ -109,7 +107,6 @@ def test_cancel_during_provider_buffer_discards_all_text_and_closes_stream(clien
         def close(self):
             closed.append(True)
 
-    monkeypatch.setenv('WORKSPACE_AI_MODE', 'openai')
     monkeypatch.setenv('OPENAI_API_KEY', 'synthetic-fake-key')
     monkeypatch.setattr(openai, 'OpenAI', lambda **kwargs: SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=lambda **kwargs: Stream()))))
     conversation = client.post('/api/v1/buildings/demo-building/conversations', json={}).json()
@@ -182,7 +179,6 @@ def test_issue_list_respects_requested_status_before_count_and_limit(client, mon
     resolved = create_issue(client, version, 'status-resolved', 'Avhjälpt')
     for issue, status in ((progressing, 'in_progress'), (resolved, 'resolved')):
         assert client.patch(f"/api/v1/issues/{issue['id']}", json={'entityRevision': 1, 'status': status}).status_code == 200
-    monkeypatch.setenv('WORKSPACE_AI_MODE', 'openai')
     import openai
     monkeypatch.setattr(openai, 'OpenAI', lambda **kwargs: pytest.fail('Status lists must not call AI'))
     cases = [('Vilka öppna ärenden finns?', {opened['id']}),
@@ -269,7 +265,6 @@ def test_provider_finish_is_distinct_from_completed_transport(client, monkeypatc
         prompts.append(kwargs['messages'][0]['content'])
         return Stream()
 
-    monkeypatch.setenv('WORKSPACE_AI_MODE', 'openai')
     monkeypatch.setenv('OPENAI_API_KEY', 'synthetic-fake-key')
     monkeypatch.setattr(openai, 'OpenAI', lambda **kwargs: SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create))))
     answer, stream = ask(client, 'Brandvägg', versionIds=[version])

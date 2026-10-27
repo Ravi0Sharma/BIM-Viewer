@@ -29,13 +29,22 @@ def expire(client, message_id, *, legacy=False):
 
 
 def test_hard_process_exit_preserves_partial_answer_and_restart_can_retry(tmp_path, monkeypatch):
+    from test_visual_chat import mock_provider
+    mock_provider(monkeypatch, 'Syntetiskt svar utan källor. ' * 10)
     monkeypatch.setenv('WORKSPACE_RUN_WORKER', '0')
-    monkeypatch.setenv('WORKSPACE_AI_MODE', 'sources')
     monkeypatch.setenv('SITE_PASSWORD', '')
     monkeypatch.setenv('WORKSPACE_S3_BUCKET', '')
     database_url = f'sqlite:///{tmp_path / "restart.sqlite"}'
     script = '''
 import asyncio, os, sys
+from types import SimpleNamespace
+import openai
+class Stream:
+    def __iter__(self):
+        yield SimpleNamespace(choices=[SimpleNamespace(delta=SimpleNamespace(content='Syntetiskt svar utan källor. ' * 10), finish_reason='stop')])
+    def close(self):
+        pass
+openai.OpenAI = lambda **kwargs: SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=lambda **kwargs: Stream())))
 from workspace.core.db import Database, Entity
 from workspace.app.main import create_app
 from workspace.core.schemas import MessageInput
@@ -131,7 +140,6 @@ def test_other_app_start_preserves_live_stream_and_expiry_fences_late_text(clien
         def close(self):
             closed.append(True)
 
-    monkeypatch.setenv('WORKSPACE_AI_MODE', 'openai')
     monkeypatch.setenv('OPENAI_API_KEY', 'synthetic-fake-key')
     monkeypatch.setattr(openai, 'OpenAI', lambda **kwargs: SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=lambda **kwargs: Stream()))))
     url = endpoint(client)

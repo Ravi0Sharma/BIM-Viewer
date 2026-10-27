@@ -2,7 +2,19 @@
 
 23 oktober 2026. Förundersökning med tre subagenter; användaren valde **förundersökning och konkret byggplan**. Ingen appkod, driftkonfiguration eller indexering ändras. Etapperna nedan är förslag, inte implementerad funktion.
 
+## Aktuell rättning, D-152
+
+26 oktober 2026: [RAG-fortsättningen](backend.md#rag-vid-obesvarad-modellfråga-d-152) tar bort stoppet före AI för okända antalfrågor. Befintlig lexikal PDF-/IFC-/anteckningssökning och fryst bild används; inget statiskt exempel på enklare frågor visas. Detta genomför inte P0–P4 eller en separat grafdatabas. Nedanstående reproduktion och D-139-bedömning beskriver läget före D-152.
+
 ## Bedömning
+
+### Separat bedömning efter U05, D-139
+
+26 oktober 2026: [U05-rättningen](backend.md#chattrouting-d-139) löser dubblering och tappade text-/bilddelar i befintlig routing. Den gör inte ”delar i elmodellen” till ett definierat komponentantal. Originalfrasen och ”Hur många objekt finns i elmodellen?” ger fortsatt `unsupported` med `value=None`.
+
+Rekommendation: inför inte P1 som del av denna buggfix. P0:s frysta facit, validerat disciplinurval och IFC-härledd skillnad mellan IfcProduct/IfcElement behövs före ny frågetolkning. Servern måste fortfarande avvisa okända filter och bevara explicit scope. GraphRAG behövs inte för dubbleringsrättningen. P0–P4 nedan förblir plan; D-137 har ersatt det historiska förslaget om valbart sources-läge med alltid aktiv AI och bevarat källskydd.
+
+### Ursprunglig inriktning
 
 Börja med en validerad frågeplan och tydligt beräkningsurval. Bygg sedan GraphRAG på befintliga IFC-relationer för frågor som går mellan system, komponenter, dokument och ärenden. En grafmotor ensam löser inte den stoppade antalfrågan.
 

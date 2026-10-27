@@ -35,7 +35,7 @@ def test_immutable_versions_failed_import_and_exact_source(client):
     conversation = client.post('/api/v1/buildings/demo-building/conversations', json={}).json()
     stream = client.post(f"/api/v1/conversations/{conversation['id']}/messages/stream", json={'message': 'Spricka', 'requestId': 'chat-1', 'versionIds': [a['versionId']]}).text
     assert 'event: citations' in stream and a['versionId'] in stream
-    assert 'Lokala' in stream and 'event: done' in stream
+    assert '"mode": "openai"' in stream and 'event: done' in stream
     messages = client.get(f"/api/v1/conversations/{conversation['id']}/messages").json()
     assert messages[1]['citations'][0]['versionId'] == a['versionId']
     assert messages[1]['status'] == 'completed'
@@ -345,7 +345,7 @@ def test_calibrated_drawing_proposal_edit_accept_preserves_sources_and_old_mesh(
     definition = proposal['modelDefinition']
     assert definition['metresPerPoint'] == pytest.approx(.1)
     assert definition['heightMetres'] == 3 and definition['versionId'] == a['versionId']
-    assert proposal['method'] == 'pdf-vector-trace'
+    assert proposal['method'] == 'openai-vision'
     assert not client.get('/api/v1/buildings/demo-building/workspace').json()['models']
     old_version = proposal['previewModelVersionId']
     old_mesh = client.get(f'/api/v1/model-versions/{old_version}/artifact').content
@@ -556,7 +556,6 @@ def test_issue_chat_context_and_scope_are_frozen_and_explicit_versions_win(clien
         return FakeStream()
     fake = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create)))
     monkeypatch.setattr(openai, 'OpenAI', lambda **kwargs: fake)
-    monkeypatch.setenv('WORKSPACE_AI_MODE', 'openai')
     monkeypatch.setenv('OPENAI_API_KEY', 'test-only-no-network')
     second = client.post(endpoint, json={'message': 'Spricka', 'requestId': 'issue-context-second', 'issueId': issue['id'], 'versionIds': [b['versionId']]})
     assert second.status_code == 200 and calls
@@ -600,7 +599,7 @@ def test_chat_all_content_and_explicit_mixed_scopes(client):
     assert set(all_content['versionIds']) == {report['versionId'], model_id}
     assert pending_id not in all_content['versionIds'] and archived_id not in all_content['versionIds']
     assert {source['versionId'] for source in all_content['citations']} == {report['versionId'], model_id}
-    assert 'sida 1' in all_content['content'] and 'Modellmetadata' in all_content['content']
+    assert 'sida 1' in all_content['content'] and 'modellmetadata' in all_content['content']
     assert all(all_content['generationIds'])
     model_sources = [source for source in all_content['citations'] if source.get('kind') == 'model']
     overview = next(source for source in model_sources if 'objectId' not in source)
@@ -621,7 +620,8 @@ def test_chat_all_content_and_explicit_mixed_scopes(client):
     assert {source['versionId'] for source in explicit_mixed['citations']} == {model_id, report['versionId']}
     empty = ask('none', versionIds=[])
     assert empty['versionIds'] == [] and empty['citations'] == []
-    assert 'Inga matchande källutdrag' in empty['content']
+    assert empty['mode'] == 'openai' and empty['status'] == 'completed'
+    assert 'Spricka i rapporten' not in empty['content'] and 'EI60' not in empty['content']
     assert client.post(endpoint, json={'message': 'våningar', 'requestId': 'archived', 'versionIds': [archived_id]}).status_code == 404
 
 
@@ -677,7 +677,6 @@ def test_chat_model_metadata_reaches_openai_without_pdf_pages(client, monkeypatc
         return FakeStream()
 
     monkeypatch.setattr(openai, 'OpenAI', lambda **kwargs: SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create))))
-    monkeypatch.setenv('WORKSPACE_AI_MODE', 'openai')
     monkeypatch.setenv('OPENAI_API_KEY', 'test-only-no-network')
     conversation = client.post('/api/v1/buildings/demo-building/conversations', json={}).json()
     endpoint = f"/api/v1/conversations/{conversation['id']}/messages/stream"

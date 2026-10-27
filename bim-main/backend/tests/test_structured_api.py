@@ -89,7 +89,6 @@ def test_partial_empty_and_document_scope_are_not_full_building_totals(client):
 def test_calculation_is_local_frozen_and_replay_does_not_reread_generation(client, monkeypatch):
     import openai
     _, version_id, generation_id = indexed_model(client)
-    monkeypatch.setenv('WORKSPACE_AI_MODE', 'openai')
     monkeypatch.setattr(openai, 'OpenAI', lambda **kwargs: pytest.fail('Calculation must not call AI'))
     endpoint = conversation(client)
     body = {'message': 'Hur många rör finns?', 'requestId': 'count-replay', 'versionIds': [version_id]}
@@ -113,16 +112,17 @@ def test_calculation_is_local_frozen_and_replay_does_not_reread_generation(clien
 
 
 def test_unsupported_qualified_count_cannot_silently_count_all_pipes(client, monkeypatch):
-    import openai
+    from test_visual_chat import mock_provider
     _, version_id, _ = indexed_model(client)
-    monkeypatch.setenv('WORKSPACE_AI_MODE', 'openai')
-    monkeypatch.setattr(openai, 'OpenAI', lambda **kwargs: pytest.fail('Unsafe arithmetic must ask locally'))
+    received, _ = mock_provider(monkeypatch, 'Utdraget visar rörlängder men inget verifierat antal över 2 m [1].')
     endpoint = conversation(client)
     client.post(endpoint + '/stream', json={'message': 'Hur många rör är längre än 2 m?',
                                           'requestId': 'qualified', 'versionIds': [version_id]})
     answer = client.get(endpoint).json()[-1]
-    assert answer['calculation']['status'] == 'unsupported'
-    assert answer['calculation']['value'] is None and answer['citations'] == []
+    assert answer['calculation'] is None and answer['citations']
+    assert answer['searchCoverage']['calculationFallback']['status'] == 'unsupported'
+    assert answer['searchCoverage']['calculationFallback']['value'] is None
+    assert received[0]['messages'][-1]['content'] == 'Hur många rör är längre än 2 m?'
 
 
 def test_semantic_only_source_can_be_saved_but_cannot_be_a_geometric_anchor(client):

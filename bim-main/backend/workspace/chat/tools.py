@@ -10,7 +10,7 @@ from sqlalchemy import select
 from workspace.core.db import Job
 from workspace.jobs import queue as job_queue
 from workspace.retrieval.answers import calculation_answer, plain
-from workspace.retrieval.notes import contextual_note_scope
+from workspace.retrieval.notes import contextual_note_scope, issue_request
 from workspace.retrieval.scope import freeze_scope
 from workspace.retrieval.search import rank_frozen, search
 from workspace.retrieval.structured import execute, infer_query
@@ -45,8 +45,11 @@ def plan_tools(question):
         elif re.fullmatch(r'(?:starta |kör |gör )?(?:en )?(?:geometrikontroll|kollisionskontroll)(?: av (?:alla )?(?:valda modeller|valt underlag))?', normalized):
             calls.append(ToolCall('model-analysis', part))
         else:
-            query = infer_query(part)
-            if query and not query.get('clarification'):
+            # Preserve retrieval's issue routing before generic count detection.
+            query = None if issue_request(part) else infer_query(part)
+            # Unsupported counts need their own result too; they must not
+            # swallow a separate text/visual question in the remainder.
+            if query:
                 calls.append(ToolCall('ifc-query', part, query))
             else:
                 remainder.append(part)
@@ -72,7 +75,7 @@ def _levels(frozen):
     return counts, sources
 
 
-def _geometry_job(session, building_id, frozen, request_key, trace_id):
+def _geometry_job(session, building_id, frozen, request_key, trace_id, trace_context=None):
     """Caller holds its conversation write lock, as stream_message does."""
     models = [item for item in frozen['files'] if item['document'].kind == 'model']
     if frozen['scope'].get('objectRef'):
@@ -93,7 +96,7 @@ def _geometry_job(session, building_id, frozen, request_key, trace_id):
         snapshots = [{'versionId': item['version'].id, 'generationId': item['generationId']} for item in models]
         payload = {'type': 'model-analysis', 'versionIds': [row['versionId'] for row in snapshots],
                    'sourceSnapshots': snapshots, 'parameters': AnalysisParameters().model_dump(),
-                   'chatRequestKey': key, 'traceId': trace_id}
+                   'chatRequestKey': key, 'traceId': trace_id, 'traceContext': trace_context}
         existing = job_queue.queue_job(session, building_id, 'model-analysis', payload)
     # The standard job/proposal UI owns progress, cancellation and review.
     return {'status': existing.status, 'jobId': existing.id,
@@ -103,34 +106,41 @@ def _geometry_job(session, building_id, frozen, request_key, trace_id):
 
 def search_with_tools(session, building_id, version_ids, question, limit=6, object_ref=None,
                       include_notes=True, note_scope='linked', structured_query=None,
-                      generation_map=None, request_key=None, trace_id=None):
+                      generation_map=None, request_key=None, trace_id=None, trace_context=None):
     plan = plan_tools(question) if structured_query is None else ToolPlan((), question)
     if not plan.calls:
         return search(session, building_id, version_ids, question, limit=limit, object_ref=object_ref,
                       include_notes=include_notes, note_scope=note_scope, structured_query=structured_query,
-                      generation_map=generation_map)
+                      generation_map=generation_map, calculation_fallback=True)
     # A supplied API objectRef is an explicit scope. The UI separates a clicked
     # visual-context object from a calculation scope before submitting the request.
     calculation_ref = object_ref
     if note_scope == 'auto':
-        note_scope = contextual_note_scope(plan.remainder, calculation_ref)
+        note_scope = contextual_note_scope(question, calculation_ref)
     frozen = freeze_scope(session, building_id, version_ids, calculation_ref, include_notes, note_scope,
                           generation_map=generation_map)
-    result = rank_frozen(frozen, plan.remainder, limit) if plan.remainder else {
+    calculations = [execute(frozen, call.query, limit) if call.kind == 'ifc-query' else None
+                    for call in plan.calls]
+    # Unanswered clauses join retrieval and the provider question. Keep failed
+    # tool diagnostics, but never emit their canned clarification as an answer.
+    remaining = [call.question for call, calculation in zip(plan.calls, calculations)
+                 if calculation is not None and calculation['calculation']['value'] is None]
+    if plan.remainder:
+        remaining.append(plan.remainder)
+    remaining_question = '? '.join(remaining)
+    result = rank_frozen(frozen, remaining_question, limit, calculation_fallback=True) if remaining_question else {
         'scope': frozen['scope'], 'results': [], 'coverage': {'files': [], 'truncated': False}}
-    # A leftover qualified count is independently unsupported, never a reason to
-    # discard a successful preceding count or claim every clause was answered.
-    remainder_calculation = result.pop('calculation', None)
     answers, tools = [], []
-    for call in plan.calls:
+    for call, calculation in zip(plan.calls, calculations):
         if call.kind == 'ifc-query':
-            calculation = execute(frozen, call.query, limit)
+            tools.append({'kind': call.kind, 'calculation': calculation['calculation'], 'coverage': calculation['coverage']})
+            if calculation['calculation']['value'] is None:
+                continue
             offset = len(result['results'])
             calculation['results'] = [{**source, 'index': offset + index + 1}
                                       for index, source in enumerate(calculation['results'])]
             result['results'].extend(calculation['results'])
             answers.append(call.question + ':\n' + calculation_answer(calculation))
-            tools.append({'kind': call.kind, 'calculation': calculation['calculation'], 'coverage': calculation['coverage']})
         elif call.kind == 'model-levels':
             if object_ref:
                 answers.append('Våningsantal kräver ett modellurval. Det uttryckliga objekturvalet har bevarats; välj modellurval för att räkna registrerade IFC-våningsplan.')
@@ -148,13 +158,11 @@ def search_with_tools(session, building_id, version_ids, question, limit=6, obje
         else:
             # Never broaden an explicit object scope through an earlier count.
             geometry_scope = {**frozen, 'scope': {**frozen['scope'], 'objectRef': object_ref}}
-            job = _geometry_job(session, building_id, geometry_scope, request_key, trace_id)
+            job = _geometry_job(session, building_id, geometry_scope, request_key, trace_id, trace_context)
             answers.append(('Geometrikontroll: jobb ' + job['jobId'] + ' (' + job['status'] + ').\n' if job.get('jobId') else '') + job['reason'])
             tools.append({'kind': call.kind, **job})
-    if remainder_calculation:
-        answers.append('Återstående delfråga: ' + remainder_calculation.get('reason', 'Kan inte beräknas säkert.'))
-    elif plan.remainder:
-        result['remainingQuestion'] = plan.remainder
+    if remaining_question:
+        result['remainingQuestion'] = remaining_question
     result['toolAnswer'] = '\n\n'.join(answers)
     result['toolResults'] = tools
     result['coverage'].update(queryKind='mixed', returnedCount=len(result['results']), resultLimit=limit * (len(plan.calls) + 1),

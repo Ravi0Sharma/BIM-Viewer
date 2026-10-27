@@ -1,5 +1,27 @@
 # Backend: versionsbunden arbetsyta
 
+## RAG vid obesvarad modellfråga, D-152
+
+Chatten anropar retrieval med calculation_fallback=True. En implicit beräkning utan värde går vidare till rank_passages: lexikal sökning i samma frysta PDF-text, IFC-egenskaper/relationer och tillåtna anteckningar. Ingen ny fryspunkt eller bredare urval tillkommer. En uttrycklig structuredQuery behåller sitt beräkningskontrakt.
+
+chat/tools.py samlar obesvarade delfrågor med återstående fråga före sökningen. Misslyckade verktyg sparas som diagnostik, men deras förtydligandetext fogas inte till svaret. Lyckade beräkningar visas en gång. chat/workflow.py skickar frågan, utdrag, söktäckning och eventuell fryst bild till AI även utan träffar. Prompten skiljer synligt antal, källbelagt antal och exakt beräkning samt begär konkret saknad uppgift i stället för exempel på enklare frågor.
+
+Källnummerkontroll är fortsatt identitetskontroll, inte automatisk faktagranskning. Ingen AI-genererad SQL, ny grafmotor, embedding eller generell relationsfrågeplan införs. Sökningen är fortfarande begränsad och kan missa relevant originalinnehåll. [API](data-and-api.md#rag-i-chatten-d-152), [prov](verification.md#d-152--rag-vid-obesvarad-modellfråga).
+
+## Återkontroll, D-146
+
+`models/finding_identity.py` äger revisionsoberoende fyndnycklar och jämförbara mått. `models/analysis.py` ger explicita kontrollbelägg för frysta objekt-/portpar. `issues/rechecks.py` äger ursprungsfynd, kontraktsjämförelse, fyra statusar och aktuell/historisk presentation. `jobs/queue.py` fryser mål för alla modelljobb; `analysis/model_jobs.py` validerar källor och publicerar jämförelser atomiskt. `chat/workflow.py` fryser återkontrollkontext och svarar deterministiskt på den avgränsade frågan om valt problem är löst. [Lagring och relationer](data-and-api.md#ärendets-återkontroller-d-146).
+
+## Objektgranskningar, D-145
+
+`api/reviews.py` validerar byggnad, fråga, filter och frysta generationer. `retrieval/reviews.py` väljer modellrevisioner från det uttryckliga urvalet, fryser dem genom `freeze_scope` och samlar hela matchningen från `structured.execute`. Kompakta rader sparas som `Entity(kind='object-review')`; inga klientskickade medlemslistor accepteras. Modellspecifika våningar binder version/generation/vånings-ID. Det nya egenskapsvillkoret `missing` omfattar saknad egenskap samt ett entydigt null-/blankvärde, aldrig dubbla motstridiga egenskaper.
+
+Förberedelse skapar en namnlös snapshot; namngivning använder `entities.mutate` och revisionskontroll. Sparat medlemskap/underlag förändras inte vid ny modellgeneration. Egenskapsdetaljer läses från originalgenerationen. Utvärderingen är deterministisk och gör inga AI-anrop; ordinarie chattflöde består. [API/lagring](data-and-api.md#objektgranskningar-d-145), [körbevis](verification.md#d-145--gemensamt-objekturval).
+
+## Utvärdering, D-140
+
+`workspace.cli.evaluate_chat` behåller sex nätfria syntetiska routing-/antalprov. `workspace.cli.evaluate_baseline` kompletterar med låsta verkliga IFC/PDF-källor i en ny isolerad installation, riktig import och valbar livechatt/bild. Resultat och granskningar binds med hash; korrekthet/källstöd/fullständighet sammanställs separat från tid/kostnad. CLI:t ändrar inget produktbeteende och använder befintliga API-/workerflöden. [Testkontrakt](cross-document-test-plan.md#u06--körbar-gemensam-baslinje-d-140), [kommandon](development.md#gemensam-utvärderingsbaslinje-d-140), [körbevis](verification.md#d-140--gemensam-utvärderingsbaslinje).
+
 ## Mappar för rotmoduler, D-132
 
 Även återstående rotfiler är nu sorterade. `workspace/` innehåller bara `__init__.py` och paketen nedan. D-132 kompletterar D-131:s funktionsuppdelning med tre mappar:
@@ -71,7 +93,7 @@ Handler-/algoritmkroppar, konstanter, felstatusar, källidentiteter och transakt
 
 Under D-130 importerade routers inte `main` och använde då befintliga service-/schema-/worker-moduler; D-131 ersätter deras interna importvägar enligt ansvarskartan ovan. Flera appinstanser delar statslösa routefunktioner, medan databaser, viewer-cache och dependency-overrides ägs per app. Under denna API-etapp ändrades inte start-/CLI-vägar, `.env`, datarot eller frontendens `dist`; D-132 ändrar senare modulnamnen. [Verifiering](verification.md#d-130--försiktig-api-flytt), [beroenden](dependencies.md#api-flytt-d-130), [beslut](decisions.md#försiktig-api-flytt-med-oberoende-review).
 
-[D-118:s förundersökning](bim-query-graphrag-plan.md) reproducerar ett språk-/routingstopp: en okänd antalfras ger beräkningsförtydligande före AI-anropet, även med bifogad bild. Bättre frågeplan och BIM-graf är föreslagna etapper, inte aktuella funktioner.
+[D-118:s förundersökning](bim-query-graphrag-plan.md) dokumenterar det tidigare språk-/routingstoppet. [D-152](#rag-vid-obesvarad-modellfråga-d-152) för frågor vidare till RAG/AI. Typad AI-frågeplan och generell BIM-graf är fortsatt föreslagna etapper.
 
 [Langfuse, D-115](langfuse.md): RequestTrace och geometriska workerjobb exporterar valfria metadata, modell, faktisk tokenförbrukning och tider. SDK/exportfel isoleras från svarsvägen. API-/workeravslut tömmer kön; operatörs-CLI hanterar anslutningskontroll och granskade kvalitetspoäng.
 
@@ -166,13 +188,23 @@ Modellkällor och nya modellplatser binder `indexGenerationId`; manifest/artefak
 
 [Den källbelagda BIM-RAG-analysen](bim-rag-analysis.md) är en tidigare analys. D-083 utökar D-059:s modellmetadata med separat IFC-extraktion och strukturerade beräkningar; hybridindex och fullständiga IFC-relationer återstår. Äldre generationer utan nytt index ser fortfarande endast konverterade manifestobjekt. Våningsantal gäller respektive modells registrerade IFC-våningar och summeras inte till ett deduplicerat byggnadstal över discipliner.
 
-`WORKSPACE_AI_MODE=sources` är standard. Chatten lämnar då tydligt märkta lokala källutdrag, eller anger att underlaget inte räcker. Ett sådant svar är inte AI-genererat. API-nyckel ensam aktiverar inte molnanrop.
+Efter [D-137](development.md#ai-alltid-aktiv-d-137) använder vanlig chatt alltid OpenAI. Saknad nyckel eller leverantörsfel ger ett misslyckat svar. Deterministiska beräkningar/ärendelistor och källskydd behålls; de är inte konfigurerbara AI-lägen.
 
 I uttryckligt `openai`-läge skickar chatten frågan, tidigare användarfrågor och denna frågas frysta källutdrag till OpenAI. Tidigare assistentsvar återanvänds inte i prompten: de kan innehålla text utanför nytt scope och deras källnummer gäller ett annat svar. Full historik finns kvar i databasen/UI. Rapportanalys skickar avgränsade textutdrag; ritningsanalys skickar en renderad bild av vald sida. Modellnamn kommer från serverkonfigurationen. Live-anrop, kontobehörighet, kostnad och kvalitet hos externa modeller har inte verifierats av den lokala testsuiten.
 
 Chattvägen skickar ingen modellvy, skärmbild eller geometri och utför ingen kollisionsanalys. D-069 tar bort det lokala startscriptets hårdkodade `sources`; [konfiguration och omstart](development.md#konfiguration) styr aktivering, med separat [körstatus](verification.md#d-069--ai-läge-från-konfiguration-22-oktober-2026).
 
 Servern lagrar meddelanden, status, request-ID, versionsscope, generationer och citationer. Historik och vald problemrevision fryses vid requeststart. Vald problemkontext innehåller användarens titel, beskrivning, status, plats och källreferenser, tydligt skilda från verifierad analys. Utelämnad versionslista väljer alla aktuella färdiga dokument-/modellrevisioner i byggnadens oarkiverade projektinnehåll, även med valt problem. Explicit lista vinner; `[]` ger inga källor. Bilagors text läses inte automatiskt in. Requestskapandet serialiseras per konversation för säkra samtidiga återförsök. Dokument- och modelltext behandlas som underlag, aldrig som applikationsinstruktioner. Stoppa svar sparar `interrupted`; sena skrivningar får inte återöppna ett terminalt meddelande. Ett redan färdigt svar förblir `completed`. Vid nätfrånkoppling kan upptäckt och stängning av ett pågående externt anrop dröja till nästa streamsteg; HTTP-abort bevisar inte omedelbart stopp hos leverantören.
+
+## Chattrouting, D-139
+
+Historiskt beteende nedan: D-152 ovan ersätter stoppet för okända antal och tomma sökträffar. Dubbleringsrättningen och lyckade beräkningsresultat består.
+
+`chat.tools.plan_tools` delar högst fyra explicita frågedelar vid frågetecken, semikolon och stödda former av ”och”. Även okända antal/avgränsningar får ett eget `ifc-query`-resultat med `unsupported` och `value=None` i blandade frågor. Återstående text kan därför sökas och besvaras separat. Ensam antalfråga följer fortsatt `search → infer_query → execute → calculation_answer`; okänd el-/antalfras blir ett förtydligande före lexikal sökning och AI.
+
+`chat.workflow` fogar verktygssvaret till exakt en gång, även vid tom källista utan valt ärende. Då visas även kvarvarande frågetext med uttryckligt saknat källstöd. När AI används får den endast kvarvarande fråga som aktuell användartext; fryst bildmetadata/bild och verktygsresultat behålls som underlag. Servern instruerar AI att inte upprepa verktygsresultat och bevarar källnummerkontrollen. Detta är ingen semantisk garanti för modellens fria formuleringar. Partiella beräkningar behåller sin begränsning och blir inte säkra totaler.
+
+Fler än fyra delar och annan fri språkstruktur får ingen ny planerare. Providerfel behåller befintlig felstatus; verktygstext publiceras fortfarande efter leverantörssteget i den grenen. [D-118:s separata bedömning](bim-query-graphrag-plan.md#separat-bedömning-efter-u05-d-139), [regressionsprov](verification.md#d-139--chattrouting).
 
 ## Modellvisning och koordinater
 
@@ -194,9 +226,9 @@ Problem/annotationer har även append-only `EntityRevision` vid skapa/ändra/rad
 
 Bilagor är antingen `documentVersionReference` eller `uploadedBlob`. Referenser binds till revision och valfri sida; en identisk aktiv referens får inte läggas till två gånger. Valfritt `requestId` på dokumentreferensen skiljer ny återkopplingsavsikt från en gammal retry efter unlink. Filuppladdning med stabilt multipart-`requestId` kan återförsökas utan dubbla bilagor eller ny publicerad blob. Samma request-ID med andra filbyte/namn eller annan dokumentreferens ger 409.
 
-Rapportanalys skapar beständiga problemförslag med källsida och initialt okänd plats. Standardläget söker efter brist-/riskord och märks `local-keyword-review`. Valfritt OpenAI-läge kräver att varje föreslaget citat kan beläggas i källutdraget. Användaren kan korrigera, placera, avvisa eller godkänna. Godkännande serialiseras och kan återförsökas utan dubbla problem.
+Rapportanalys skapar beständiga problemförslag med källsida och initialt okänd plats. Efter D-137 används alltid strukturerad OpenAI-granskning och varje föreslaget citat måste kunna beläggas i källutdraget. Ingen lokal ordmatchning ersätter ett misslyckat AI-anrop. Användaren kan korrigera, placera, avvisa eller godkänna. Godkännande serialiseras och kan återförsökas utan dubbla problem.
 
-Modell från ritning är ett **avgränsat genomförbarhetsprov**: en kalibrerad sida, synliga segment och angiven höjd. Standardläget spårar verkliga PDF-vektorlinjer och märks `pdf-vector-trace`, utan AI-anspråk. Valfritt bildbaserat AI-läge ger segmenthypoteser som måste granskas. Varken läge rekonstruerar dolda installationer eller garanterar att en ritningslinje är en vägg.
+Modell från ritning är ett **avgränsat genomförbarhetsprov**: en kalibrerad sida, synliga segment och angiven höjd. Efter D-137 ger bildbaserad AI segmenthypoteser som måste granskas. Ingen lokal vektorspårning används som ersättning. Det rekonstruerar inte dolda installationer eller garanterar att en ritningslinje är en vägg.
 
 Modellförslag har en dold, arkiverad förhandsvisningsmodell. Geometriredigering skapar en ny oföränderlig meshversion; källa, sidmått, skala och proveniens får inte skrivas om. Godkännande visar modellen i arbetsytan. Tidigare förhandsvisningar och original finns kvar. Ett förslag är inte en verifierad relationshandling eller fullständig BIM-rekonstruktion.
 

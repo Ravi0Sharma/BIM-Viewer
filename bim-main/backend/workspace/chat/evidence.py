@@ -20,6 +20,6 @@ def validate_citations(text, sources):
 
 def evidence_fallback(sources):
     if not sources:
-        return 'Jag hittade inget källstöd i det valda urvalet. Det betyder inte att rapporterade problem saknas. Förtydliga vilket underlag eller sparat problem frågan gäller.'
+        return 'AI-svarets källhänvisningar kunde inte verifieras. Inga källutdrag finns för denna fråga.'
     return 'AI-svarets källhänvisningar kunde inte verifieras. Här är källutdragen:\n\n' + '\n\n'.join(
         f"{answers.plain(s['title'])} [{s['index']}]\n\n{answers.plain(s['excerpt'])}" for s in sources)

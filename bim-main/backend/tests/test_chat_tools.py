@@ -66,9 +66,41 @@ def test_unversioned_floor_metadata_cannot_claim_zero(model_scope):
 
 def test_qualified_counts_never_become_unqualified_totals():
     plan = chat_tools.plan_tools('Hur många rör med diameter över 50 mm finns och ser du problem här?')
-    assert plan.calls == ()
-    assert 'diameter över 50 mm' in plan.remainder
+    assert len(plan.calls) == 1 and plan.calls[0].query.get('clarification')
+    assert 'diameter över 50 mm' in plan.calls[0].question
+    assert plan.remainder == 'ser du problem här'
     assert chat_tools.plan_tools('Hur många rör finns?').calls == ()
+    assert chat_tools.plan_tools('Hur många objekt finns i elmodellen?').calls == ()
+
+
+def test_unsupported_count_does_not_swallow_other_clauses(model_scope):
+    result = ask('Hur många rör finns? Hur många objekt finns i elmodellen? Vad betyder rörens IFC-typ?')
+    assert result['remainingQuestion'] == 'Hur många objekt finns i elmodellen? Vad betyder rörens IFC-typ'
+    calculations = [tool['calculation'] for tool in result['toolResults']]
+    assert calculations[0]['value'] == 12
+    assert calculations[1]['status'] == 'unsupported' and calculations[1]['value'] is None
+    assert 'Hur många objekt finns i elmodellen' not in result['toolAnswer']
+    assert result['results']
+
+
+def test_partial_count_remains_partial_in_mixed_answer(model_scope):
+    model_scope['files'][0]['manifest']['semanticIndex']['coverage'] = 'manifest-only'
+    result = ask('Hur många rör finns? Hur många objekt finns i elmodellen?')
+    assert result['toolResults'][0]['calculation']['status'] == 'partial'
+    assert 'Ofullständigt underlag' in result['toolAnswer']
+    assert 'inte en verifierad totalsumma' in result['toolAnswer']
+    assert result['toolResults'][1]['calculation']['value'] is None
+
+
+def test_two_unsupported_counts_each_get_a_result(model_scope):
+    result = ask('Hur många objekt finns i elmodellen? Hur många rör med diameter över 50 mm finns?')
+    assert len(result['toolResults']) == 2
+    assert all(tool['calculation']['status'] == 'unsupported' and tool['calculation']['value'] is None
+               for tool in result['toolResults'])
+    assert 'Hur många objekt finns i elmodellen' in result['remainingQuestion']
+    assert 'Hur många rör med diameter över 50 mm finns' in result['remainingQuestion']
+    assert not result['toolAnswer']
+    assert result['results']
 
 
 def test_two_count_clauses_both_execute_and_keep_independent_citations(model_scope):
