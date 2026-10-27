@@ -20,7 +20,6 @@ services:
       DATABASE_URL: postgresql+psycopg://bim:${POSTGRES_PASSWORD:-bim-local}@postgres:5432/bim
       PERSIST_DIR: /data
       SITE_PASSWORD: ${SITE_PASSWORD:-}
-      WORKSPACE_AI_MODE: ${WORKSPACE_AI_MODE:-sources}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       CHAT_MODEL: ${CHAT_MODEL:-}
       ANALYSIS_MODEL: ${ANALYSIS_MODEL:-}

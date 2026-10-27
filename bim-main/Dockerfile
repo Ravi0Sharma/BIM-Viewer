@@ -16,6 +16,6 @@ COPY backend/workspace/ ./workspace/
 COPY --from=frontend /app/frontend/dist /app/frontend/dist
 RUN useradd --uid 10001 --create-home bim && mkdir -p /data && chown bim:bim /data
 USER bim
-ENV PYTHONUNBUFFERED=1 PERSIST_DIR=/data WORKSPACE_RUN_WORKER=0 WORKSPACE_AI_MODE=sources
+ENV PYTHONUNBUFFERED=1 PERSIST_DIR=/data WORKSPACE_RUN_WORKER=0
 EXPOSE 8000
 CMD ["sh", "-c", "uvicorn workspace.app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]

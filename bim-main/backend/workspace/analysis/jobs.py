@@ -1,6 +1,5 @@
 """Workspace analysis jobs."""
 from copy import deepcopy
-import re
 
 from sqlalchemy import select
 
@@ -19,14 +18,18 @@ def process_analysis(database, job_id, token):
     if model_analysis:
         from workspace.analysis.model_jobs import process_model_analysis
         return process_model_analysis(database, job_id, token)
+    from workspace.analysis.tracing import analysis_trace
+    with analysis_trace(database, job_id, token) as trace:
+        return _process_analysis(database, job_id, token, trace)
+
+
+def _process_analysis(database, job_id, token, trace):
     from workspace.analysis.report import analyze_report
     from workspace.analysis.drawing import drawing_definition
     from workspace.analysis.publication import publish_draft
     from workspace.analysis.coverage import build_report_coverage
-    from workspace.analysis.coverage import MAX_LOCAL_FINDINGS
-    from workspace.analysis.coverage import MAX_LOCAL_FINDINGS_PER_BLOCK
     from workspace.core.blobstore import blobs
-    with database.transaction() as session:
+    with trace.span('retrieval'), database.transaction() as session:
         job = job_queue.owns(session, job_id, token)
         building_id, job_type, payload = job.building_id, job.type, dict(job.payload)
         sources, documents = [], []
@@ -57,7 +60,7 @@ def process_analysis(database, job_id, token):
     if job_type == 'drawing-to-model':
         parameters = payload['parameters']
         definition = drawing_definition(source_path, payload['versionIds'][0], parameters['page'], {},
-                                        payload['calibration']['metresPerPoint'], parameters['heightMetres'])
+                                        payload['calibration']['metresPerPoint'], parameters['heightMetres'], trace=trace)
         source = {'documentId': source_document_id, 'versionId': definition['versionId'], 'page': definition['page']}
         findings = [{'title': 'Schematisk modell från ritning',
                      'description': 'Granska segment, skala och höjd. Detta är ett preliminärt geometriförslag.',
@@ -74,31 +77,14 @@ def process_analysis(database, job_id, token):
                     current.result = {**(current.result or {}), 'reportProgress': progress}
                     current.step = f'report-analysis:{completed}/{total}'
 
-        analysis = analyze_report(sources, progress=report_progress)
+        analysis = analyze_report(sources, progress=report_progress, trace=trace)
         method = 'openai-structured-review'
-        if analysis is None:
-            method = 'local-keyword-review'
-            findings = []
-            findings_truncated = False
-            reviewed_characters = [len(source['excerpt']) for source in sources]
-            pattern = re.compile(r'\b(fel|brist|skada|läck|åtgärd|atgard|spricka|avvik|defekt|saknas|risk)', re.I)
-            for source in sources:
-                matches = [line.strip() for line in source['excerpt'].splitlines() if pattern.search(line)]
-                findings_truncated |= len(matches) > MAX_LOCAL_FINDINGS_PER_BLOCK
-                selected = matches[:MAX_LOCAL_FINDINGS_PER_BLOCK]
-                remaining = MAX_LOCAL_FINDINGS - len(findings)
-                findings_truncated |= len(selected) > remaining
-                for line in selected[:remaining]:
-                    findings.append({'title': line[:180], 'description': line, 'sources': [{**source, 'excerpt': line[:1200]}],
-                                     'location': None, 'method': method, 'proposalType': 'issue'})
-        else:
-            findings = analysis['findings']
-            reviewed_characters = analysis['reviewedCharacters']
-            findings_truncated = analysis['findingsTruncated']
+        findings = analysis['findings']
+        reviewed_characters = analysis['reviewedCharacters']
+        findings_truncated = analysis['findingsTruncated']
         report_analysis = build_report_coverage(sources, documents, reviewed_characters, method, findings_truncated)
-        if analysis is not None:
-            report_analysis['batches'] = analysis['batches']
-    with database.transaction() as session:
+        report_analysis['batches'] = analysis['batches']
+    with trace.span('persist'), database.transaction() as session:
         job = job_queue.owns(session, job_id, token)
         proposals = []
         for index, finding in enumerate(findings):
@@ -116,7 +102,7 @@ def process_analysis(database, job_id, token):
             session.flush()
             proposals.append(proposal.id)
         job.status, job.step = 'succeeded', 'review-ready'
-        job.result = {'proposalIds': proposals, 'method': method, 'note': 'Granska källor och förslag före godkännande.'}
+        job.result = {**(job.result or {}), 'proposalIds': proposals, 'method': method, 'note': 'Granska källor och förslag före godkännande.'}
         if report_analysis is not None:
             job.result = {**job.result, 'reportAnalysis': report_analysis}
         job.claim_token, job.lease_until = None, None

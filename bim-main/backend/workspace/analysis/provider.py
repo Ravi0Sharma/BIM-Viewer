@@ -4,11 +4,9 @@ from __future__ import annotations
 import os
 
 
-def cloud_enabled():
-    return os.getenv('WORKSPACE_AI_MODE', 'sources') == 'openai' and bool(os.getenv('OPENAI_API_KEY'))
-
-
 def _client():
+    if not os.getenv('OPENAI_API_KEY', '').strip():
+        raise RuntimeError('OPENAI_API_KEY saknas. Konfigurera nyckeln och starta om API/worker.')
     from openai import OpenAI
     return OpenAI(timeout=90, max_retries=0)
 

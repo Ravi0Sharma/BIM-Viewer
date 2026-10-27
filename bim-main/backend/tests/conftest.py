@@ -24,12 +24,14 @@ except ImportError:
 
 @pytest.fixture
 def client(tmp_path, monkeypatch):
-    monkeypatch.setenv('WORKSPACE_AI_MODE', 'sources')
+    import openai
+    from helpers import FakeOpenAI
+    monkeypatch.setattr(openai, 'OpenAI', FakeOpenAI)
     monkeypatch.setenv('WORKSPACE_S3_BUCKET', '')
     monkeypatch.setenv('WORKSPACE_ENABLE_DEV_ENDPOINTS', '1')
     monkeypatch.setenv('WORKSPACE_RUN_WORKER', '0')
     monkeypatch.setenv('SITE_PASSWORD', '')
-    monkeypatch.delenv('OPENAI_API_KEY', raising=False)
+    monkeypatch.setenv('OPENAI_API_KEY', 'synthetic-fake-key')
     from workspace.app.main import create_app
     test_url = os.getenv('WORKSPACE_TEST_DATABASE_URL')
     if test_url:

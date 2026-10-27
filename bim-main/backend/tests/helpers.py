@@ -1,9 +1,50 @@
 """Synthetic data builders shared by backend tests."""
+import json
+from types import SimpleNamespace
+
 import pymupdf as fitz
 
 from workspace.core.db import Document
 from workspace.core.db import Generation
 from workspace.core.db import Version
+
+
+class FakeOpenAI:
+    """Offline SDK double; individual tests override it for provider behavior."""
+    def __init__(self, **kwargs):
+        self.chat = SimpleNamespace(completions=SimpleNamespace(create=self.stream))
+        self.responses = SimpleNamespace(parse=self.parse)
+
+    def stream(self, **kwargs):
+        text = kwargs['messages'][0]['content'].split('KÄLLUNDERLAG:\n', 1)[1]
+        return FakeStream(text)
+
+    def parse(self, **kwargs):
+        from workspace.analysis.schemas import Findings, Finding, DrawingReadout
+        if kwargs['text_format'] is Findings:
+            blocks = json.loads(kwargs['input'][0]['content'][0]['text'])
+            parsed = Findings(findings=[Finding(sourceIndex=block['sourceIndex'], quote=block['text'],
+                title=block['text'][:100], description='Syntetiskt leverantörssvar') for block in blocks])
+        else:
+            parsed = DrawingReadout(segments=[{'start': a, 'end': b, 'widthMetres': .15}
+                for a, b in [([.125, 1/6], [.625, 1/6]), ([.625, 1/6], [.625, 2/3]),
+                             ([.625, 2/3], [.125, 2/3]), ([.125, 2/3], [.125, 1/6])]],
+                observations=['Syntetiskt leverantörssvar; inga PDF-linjer klassificeras i provet.'])
+        return SimpleNamespace(status='completed', output_parsed=parsed)
+
+    def close(self):
+        pass
+
+
+class FakeStream:
+    def __init__(self, text):
+        self.text = text
+
+    def __iter__(self):
+        yield SimpleNamespace(choices=[SimpleNamespace(delta=SimpleNamespace(content=self.text), finish_reason='stop')])
+
+    def close(self):
+        pass
 
 
 def pdf(text='Brist: Spricka i vagg. Atgard behovs.', blank=False):

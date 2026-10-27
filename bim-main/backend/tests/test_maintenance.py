@@ -44,7 +44,6 @@ def test_backup_restore_preserves_version_bytes_and_rejects_existing_target(tmp_
     monkeypatch.setenv('PERSIST_DIR', str(root))
     monkeypatch.setenv('DATABASE_URL', '')
     monkeypatch.setenv('WORKSPACE_RUN_WORKER', '0')
-    monkeypatch.setenv('WORKSPACE_AI_MODE', 'sources')
     monkeypatch.setenv('SITE_PASSWORD', '')
     from workspace.app.main import create_app
     with TestClient(create_app()) as client:

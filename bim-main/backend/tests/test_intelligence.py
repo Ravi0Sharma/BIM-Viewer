@@ -211,16 +211,16 @@ def test_report_rejects_unfinished_provider_response_even_with_parsed_findings(s
         analyze_report([{'excerpt': 'Rapporttext'}], SimpleNamespace(responses=responses))
 
 
-def test_drawing_proof_uses_actual_pdf_vectors_and_known_scale(tmp_path, monkeypatch):
+def test_ai_drawing_uses_page_coordinates_and_known_scale(tmp_path):
     import fitz
-    monkeypatch.setenv('WORKSPACE_AI_MODE', 'sources')
     path = tmp_path / 'plan.pdf'
     with fitz.open() as pdf:
         page = pdf.new_page(width=400, height=300)
         page.draw_rect(fitz.Rect(50, 50, 250, 200))
         pdf.save(path)
-    definition = drawing_definition(path, 'source-A', 1, {}, .05, 3)
-    assert definition['method'] == 'pdf-vector-trace'
+    from helpers import FakeOpenAI
+    definition = drawing_definition(path, 'source-A', 1, {}, .05, 3, client=FakeOpenAI())
+    assert definition['method'] == 'openai-vision'
     assert len(definition['segments']) == 4
     manifest = build_drawing_preview(definition, tmp_path / 'preview')
     assert manifest['provisional'] is True

@@ -40,7 +40,6 @@ def queue_report(client, version_ids):
 
 def fake_cloud(monkeypatch, parsed=None):
     responses = FakeResponses(parsed or analysis_schemas.Findings(findings=[]))
-    monkeypatch.setattr(analysis_provider, 'cloud_enabled', lambda: True)
     monkeypatch.setattr(analysis_provider, '_client', lambda: SimpleNamespace(responses=responses))
     return responses
 
@@ -147,22 +146,16 @@ def test_missing_generation_page_metadata_does_not_claim_complete_review(client,
     assert receipt['limitations']
 
 
-def test_local_keyword_receipt_exposes_finding_caps_without_claiming_ai_review(client, monkeypatch):
-    text = '\n'.join(f'Brist {line}' for line in range(6))
-    uploaded = indexed_document(client, monkeypatch, [(page, text) for page in range(1, 22)],
-                                 [extracted_page(page) for page in range(1, 22)])
+def test_missing_key_fails_without_keyword_fallback_or_proposals(client, monkeypatch):
+    uploaded = indexed_document(client, monkeypatch, [(1, 'Brist: spricka i vägg')], [extracted_page(1)])
+    monkeypatch.delenv('OPENAI_API_KEY')
     job = queue_report(client, [uploaded['versionId']])
     work(client)
-    result = client.get('/api/v1/jobs/' + job['id']).json()['result']
-    receipt = result['reportAnalysis']
-    assert len(result['proposalIds']) == 100
-    assert receipt['method'] == 'local-keyword-review'
-    assert receipt['findingsTruncated'] is True
-    assert receipt['limits']['maxFindings'] == 100
-    assert receipt['limits']['maxFindingsPerBlock'] == 5
-    assert receipt['coverage']['reviewedCharacters'] == len(text) * 21
-    assert receipt['coverage']['reviewedBlocks'] == 21
-    assert receipt['limitations']
+    saved = client.get('/api/v1/jobs/' + job['id']).json()
+    assert saved['status'] == 'failed'
+    assert 'OPENAI_API_KEY' in saved['error']
+    assert 'reportAnalysis' not in saved['result']
+    assert client.get('/api/v1/analysis-jobs/' + job['id'] + '/proposals').json() == []
 
 
 def test_all_indexed_text_receipt_retains_limits_with_zero_findings(client, monkeypatch):
