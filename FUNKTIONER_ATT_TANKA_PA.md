@@ -1,5 +1,7 @@
 # Funktioner att tänka över
 
+[Samlad granskningslista](docs/TODO_GRANSKNING.md): anteckningarna nedan är omsatta till U01–U20 med nuläge, nästa kontroll, möjliga åtgärder och klart-kriterier. Önskemål om AI, parser, tidsgränser och drift behöver fortfarande konkreta kontrakt; de är inte genomförda ändringar.
+
 Kort lista över öppna produktfrågor. Nuvarande beteende finns i [chattkartan](docs/chat-function-inventory.md); byggplanen för AI-frågor står i [D-118](docs/bim-query-graphrag-plan.md) och är ännu inte införd.
 
 - **AI för fler frågor:** Lokal `.env` är inställd på OpenAI, men vissa frågor besvaras av fasta regler och okända antalfrågor kan stoppas innan AI-anropet. Överväg en AI-planerare för sådana frågor. Ge den ett litet register över modeller, våningar och egenskaper; låt servern validera urvalet och räkna direkt från IFC. Skicka inte hela modellen som chattkontext.

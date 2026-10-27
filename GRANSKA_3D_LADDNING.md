@@ -1,5 +1,7 @@
 # Granska 3D-laddningen
 
+[Samlad granskningslista](docs/TODO_GRANSKNING.md): U01–U03 gäller laddning, cache/minne och koordinater; U04/U07 gäller AI-läge och rapportanalys. Listan skiljer nuläge från undersökning och möjliga ändringar. Råanteckningarna nedan bevaras.
+
 Kort startpunkt för granskning. Nuläget är beskrivet i [D-122](docs/model-switching.md#aktuellt-beteende-d-122); körda prov och begränsningar finns i [verifieringen](docs/verification.md#d-122--små-laddningspass-och-prioritet-vid-påslag). Ingen kod ändras av den här anteckningen.
 
 ## Filer i laddningen
@@ -33,4 +35,4 @@ Detta är granskningspunkter, inte bekräftade fel eller beslut om implementatio
 
 Local review i capabilities kanske något sin ska bort 
 
-Vi får går igenom nogrant t.ex aimode , report analys 
+Vi får går igenom nogrant t.ex aimode , report analys
