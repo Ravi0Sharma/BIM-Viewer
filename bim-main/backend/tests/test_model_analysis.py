@@ -155,3 +155,53 @@ def test_caps_report_incomplete_coverage_and_truncated_findings(tmp_path, monkey
 def test_rejects_invalid_parameters(parameters):
     with pytest.raises(ValueError):
         analyze_models([], parameters)
+
+
+def test_recheck_proves_exact_pair_even_when_general_findings_are_truncated(tmp_path):
+    from workspace.models.finding_identity import finding_key
+    model, body = model_fixture(tmp_path / 'revision.ifc')
+    a = element(model, body)
+    b = element(model, body, x=102, y=19, z=4, angle=np.pi / 2)
+    element(model, body, x=103, y=19, z=4, angle=np.pi / 2)
+    original = analyze_models([input_for(tmp_path / 'revision.ifc', model)])
+    finding = original['findings'][-1]
+    target = {'findingKey': finding_key(finding), 'finding': finding}
+    result = analyze_models([input_for(tmp_path / 'revision.ifc', model)], {'maxFindings': 1}, [target])
+    assert result['summary']['truncated']
+    assert result['rechecks'][0]['checked']
+    assert len(result['rechecks'][0]['findings']) == 1
+    # Move the exact involved crossing element, retaining its GUID.
+    involved = {source['objectId'] for source in finding['sources']}
+    moved = next(product for product in model.by_type('IfcElement') if product.GlobalId in involved and product != a)
+    placement = np.eye(4)
+    placement[:3, 3] = [200, 20, 3]
+    ifcopenshell.api.run('geometry.edit_object_placement', model, product=moved, matrix=placement, is_si=True)
+    identity = input_for(tmp_path / 'revision.ifc', model)
+    identity.update(versionId='revision-b', indexGenerationId='generation-b')
+    fixed = analyze_models([identity], recheck_targets=[target])
+    assert fixed['rechecks'] == [{'findingKey': target['findingKey'], 'checked': True, 'findings': [],
+                                  'reason': 'Exakt objektpar kontrollerat.'}]
+    missing = analyze_models([input_for(tmp_path / 'revision.ifc', model, ids=[a.GlobalId])], recheck_targets=[target])
+    assert not missing['rechecks'][0]['checked']
+    assert not missing['rechecks'][0]['findings']
+
+
+def test_removed_pipe_relation_is_not_a_successful_recheck(tmp_path):
+    from workspace.models.finding_identity import finding_key
+    model, body = model_fixture(tmp_path / 'pipes.ifc')
+    a = element(model, body, kind='IfcPipeSegment')
+    b = element(model, body, kind='IfcPipeSegment', x=110)
+    first, second = port(model, a, [100, 20, 3]), port(model, b, [110, 20, 3])
+    ifcopenshell.api.run('system.connect_port', model, port1=first, port2=second)
+    original = analyze_models([input_for(tmp_path / 'pipes.ifc', model)])
+    finding = next(f for f in original['findings'] if f['method'] == 'ifc-connected-port-origins')
+    target = {'findingKey': finding_key(finding), 'finding': finding}
+    placement = np.eye(4)
+    placement[:3, 3] = [100, 20, 3]
+    ifcopenshell.api.run('geometry.edit_object_placement', model, product=second, matrix=placement, is_si=True)
+    fixed = analyze_models([input_for(tmp_path / 'pipes.ifc', model)], recheck_targets=[target])
+    assert fixed['rechecks'][0]['checked'] and not fixed['rechecks'][0]['findings']
+    for relation in list(model.by_type('IfcRelConnectsPorts')):
+        model.remove(relation)
+    missing = analyze_models([input_for(tmp_path / 'pipes.ifc', model)], recheck_targets=[target])
+    assert not missing['rechecks'][0]['checked'] and not missing['rechecks'][0]['findings']

@@ -129,7 +129,7 @@ def test_measured_finding_places_and_accepts_exact_generation(client, monkeypatc
     location = proposal['location']
     assert location == {'kind': 'model', 'modelVersionId': 'v1', 'indexGenerationId': 'g1',
                         'objectId': 'a', 'point': [1000001.25, 4.5, -20.25],
-                        'visibleModelVersionIds': ['v1'], 'filters': {}}
+                        'visibleModelVersionIds': ['v1'], 'modelGenerations': {'v1': 'g1'}, 'filters': {}}
     accepted = client.post(f"/api/v1/proposals/{proposal['id']}/accept", json={'entityRevision': 1})
     assert accepted.status_code == 200, accepted.text
     issue = client.get(f"/api/v1/issues/{accepted.json()['issueId']}").json()

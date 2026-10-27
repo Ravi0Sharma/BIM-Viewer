@@ -1,5 +1,24 @@
 # Kollisions- och röranalys, D-092
 
+## Återkontroll mellan modellrevisioner, D-146
+
+Godkända IFC-fynd följs nu som bestående ärenden. I problemkortet visas **Återkontroll** separat från Öppet/Pågår/Åtgärdat, med kontrollhistorik och knappen **Kontrollera aktuella revisioner**. Granska underlag och chattens geometrikontroll följer också tidigare accepterade fynd för berörda modeller. Samma fynd blir nya belägg, inte ett nytt förslag.
+
+| Kontrollstatus | Beviskrav |
+| --- | --- |
+| Kvarstår | Samma fynd, oförändrade mått/mätpunkter/klassificering och samma kontrollkontrakt. |
+| Åtgärdat | Exakt samma objektpar eller portkoppling har kontrollerats utan fynd, med samma kontrakt. Avser denna kontroll, inte fysisk besiktning. |
+| Behöver ombedömas | Ändrade mått, klassificering, metod, motor, tolerans, koordinatkontrakt; okänd äldre identitet; eller ny aktuell modellgeneration som ännu inte kontrollerats. |
+| Kunde inte kontrolleras | Paret saknas/är tvetydigt, geometri eller portrelation saknas, kontrollbelägg saknas, jobb felar/avbryts eller aktuellt underlag är otillgängligt. Väntande/pågående jobb visar samma status med uttrycklig väntorsak. |
+
+Fyndidentitet bygger på dokument-ID + IFC-ID-par + metod; portkontroll även port-ID-par. Ny fil måste därför vara en revision av samma modell. Namn eller liknande geometri matchas inte automatiskt. Gamla portfynd utan port-ID går inte att entydigt matcha. Baslinjen förblir det ursprungligen godkända analysfyndet; ingen ny manuell ombasering ingår.
+
+Motorn ger separata parkontrollbelägg för de frysta ärendemålen, även om den allmänna fyndlistan avkortas. Geometriparet måste faktiskt ingå i triangulering/kontroll. Borttagen portrelation är utebliven kontroll, inte åtgärdad koppling. Kända begränsningar hos triangulering/öppna skal och gemensamma engineering-koordinater gäller fortsatt. Täckning av andra objekt kan vara ofullständig samtidigt som just detta par har kontrollerats.
+
+Frågan **Är problemet löst?**, med valt ärende, läser sparad återkontroll deterministiskt och jämför tidigare/senaste mått. Den startar ingen ny körning; knappen gör det. Svaret fryser kontrollhistoriken i meddelandet, så senare revisioner inte ändrar ett gammalt svar. Utan valt ärende efterfrågas ett val; manuella/PDF-ärenden får tydligt saknat kontrollunderlag.
+
+[API och lagring](data-and-api.md#ärendets-återkontroller-d-146), [verifiering](verification.md#d-146--återkontroll-mellan-modellrevisioner).
+
 Aktuell implementation: **Granska underlag → Kollisioner och rör i IFC**. Välj färdiga IFC-revisioner och tolerans i mm, starta och tryck Uppdatera när jobbet avslutats. Resultat visar antal, täckning, begränsningar och rörmätningar. Fynd blir granskningsförslag; de registreras som problem först vid Godkänn.
 
 ## Underlag och beräkning

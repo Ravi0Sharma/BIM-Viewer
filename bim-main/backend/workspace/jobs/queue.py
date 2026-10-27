@@ -11,6 +11,9 @@ from workspace.core.db import uid
 
 
 def queue_job(session, building_id, job_type, payload):
+    if job_type == 'model-analysis':
+        from workspace.issues.rechecks import freeze_targets
+        payload = {**payload, 'recheckTargets': freeze_targets(session, building_id, payload)}
     job = Job(building_id=building_id, type=job_type, payload=payload)
     session.add(job)
     session.flush()

@@ -13,7 +13,9 @@ from workspace.core.db import Entity
 
 def issue_json(session, row):
     from workspace.analysis.placement import legacy_issue_location
+    from workspace.issues.rechecks import issue_recheck
     return {**entity_store.serialize(row), 'analysisLocation': legacy_issue_location(session, row),
+            'recheck': issue_recheck(session, row),
             'attachments': [entity_store.serialize(a) for a in entity_store.entities(session, kind='attachment', parent_id=row.id)]}
 
 
@@ -26,6 +28,8 @@ def create_issue(session, building_id, data):
     key = data['createRequestId']
     from copy import deepcopy
     request_data = deepcopy(data)
+    if request_data.get('location') and not request_data['location'].get('modelGenerations'):
+        request_data['location'].pop('modelGenerations', None)
     if request_data.get('location') and request_data['location'].get('indexGenerationId') is None:
         request_data['location'].pop('indexGenerationId', None)
     canonical = json.dumps(request_data, ensure_ascii=False, sort_keys=True, separators=(',', ':'), allow_nan=False)

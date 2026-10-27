@@ -11,6 +11,8 @@ from pathlib import Path
 import json
 import math
 
+from workspace.models.finding_identity import finding_key
+
 MAX_PRODUCTS = 20_000
 MAX_TRIANGLES = 2_000_000
 MAX_MEASUREMENTS = 100
@@ -95,7 +97,7 @@ def _axis_points(product, scale):
     return points[[0, -1]]
 
 
-def _pipe_checks(contexts, parameters, add_finding):
+def _pipe_checks(contexts, parameters, add_finding, checked_ports):
     import ifcopenshell.util.system
     import numpy as np
 
@@ -104,6 +106,7 @@ def _pipe_checks(contexts, parameters, add_finding):
     checked = 0
     for context in contexts:
         identity, coverage = context["identity"], context["coverage"]
+        port_guids = Counter(port.GlobalId for port in context['model'].by_type('IfcDistributionPort'))
         eligible = {_key(p): p for p in context["products"]}
         seen_connections = set()
         for product in context["products"]:
@@ -163,6 +166,11 @@ def _pipe_checks(contexts, parameters, add_finding):
                         continue
                     checked += 1
                     distance = float(np.linalg.norm(p2 - p1))
+                    identity_finding = {'method': 'ifc-connected-port-origins',
+                                        'sources': [_source(identity, a, ''), _source(identity, b, '')],
+                                        'portIds': [first.GlobalId, second.GlobalId]}
+                    if first.GlobalId != second.GlobalId and port_guids[first.GlobalId] == port_guids[second.GlobalId] == 1:
+                        checked_ports.add(finding_key(identity_finding))
                     if distance <= parameters["toleranceMetres"]:
                         continue
                     gaps += 1
@@ -173,11 +181,12 @@ def _pipe_checks(contexts, parameters, add_finding):
                                  "sources": [_source(identity, a, description), _source(identity, b, description)],
                                  "location": None, "proposalType": "issue", "method": "ifc-connected-port-origins",
                                  "classification": "port-placement-gap", "distanceMetres": distance,
+                                 "portIds": [first.GlobalId, second.GlobalId],
                                  "points": [_viewer(p1), _viewer(p2)]})
     return measurements, gaps, checked
 
 
-def analyze_models(inputs: list[dict], parameters: dict | None = None) -> dict:
+def analyze_models(inputs: list[dict], parameters: dict | None = None, recheck_targets: list[dict] | None = None) -> dict:
     """Analyze exact originals; each input requires frozen model identities.
 
     ``manifest.objects`` restricts evidence to renderable generation GUIDs. The
@@ -204,9 +213,15 @@ def analyze_models(inputs: list[dict], parameters: dict | None = None) -> dict:
               "maxProducts": MAX_PRODUCTS, "maxTriangles": MAX_TRIANGLES}
     findings = []
     finding_count = 0
+    targets = {target['findingKey']: target for target in recheck_targets or [] if target.get('findingKey')}
+    target_findings = {key: [] for key in targets}
+    checked_ports = set()
 
     def add_finding(finding):
         nonlocal finding_count
+        key = finding_key(finding)
+        if key in target_findings:
+            target_findings[key].append(finding)
         finding_count += 1
         if len(findings) < limit:
             findings.append(finding)
@@ -244,7 +259,7 @@ def analyze_models(inputs: list[dict], parameters: dict | None = None) -> dict:
                          "mapConversionPresent": model.schema != "IFC2X3" and bool(model.by_type("IfcMapConversion"))})
         contexts.append({"identity": identity, "model": model, "scale": scale, "coverage": coverage, "products": products})
 
-    measurements, gaps, connections_checked = _pipe_checks(contexts, params, add_finding) if mode != "clash" else ([], 0, 0)
+    measurements, gaps, connections_checked = _pipe_checks(contexts, params, add_finding, checked_ports) if mode != "clash" else ([], 0, 0)
     tree = ifcopenshell.geom.tree(backend="opencascade.trianglebvh")
     settings = ifcopenshell.geom.settings()
     settings.set("use-world-coords", False)
@@ -333,6 +348,22 @@ def analyze_models(inputs: list[dict], parameters: dict | None = None) -> dict:
     if mode == "pipe":
         other_count = analyzed - left_count
         pair_count -= other_count * (other_count - 1) // 2
+    analyzed_objects = {(lookup[_key(p)]['documentId'], p.GlobalId): p for p in elements}
+    rechecks = []
+    for key, target in targets.items():
+        finding = target['finding']
+        objects = [(s['documentId'], s['objectId']) for s in finding['sources']]
+        unique_documents = len({item['documentId'] for item in inputs}) == len(inputs)
+        if finding['method'] == 'ifc-connected-port-origins':
+            checked_pair = key in checked_ports and unique_documents
+        else:
+            checked_pair = unique_documents and all(obj in analyzed_objects for obj in objects)
+            if checked_pair and mode == 'pipe':
+                checked_pair = any(_pipe_kind(analyzed_objects[obj]) for obj in objects)
+        rechecks.append({'findingKey': key, 'checked': checked_pair,
+                        'findings': target_findings[key],
+                        'reason': 'Exakt objektpar kontrollerat.' if checked_pair else
+                                  'Objektparet eller portkopplingen kunde inte kontrolleras entydigt.'})
     return {
         "schemaVersion": 1, "method": METHOD, "engineVersion": ifcopenshell.version,
         "units": "metres", "axes": "Y_UP", "coordinateFrame": "ifc-engineering-y-up", "parameters": params,
@@ -342,7 +373,7 @@ def analyze_models(inputs: list[dict], parameters: dict | None = None) -> dict:
         "summary": {"clashCount": clash_count, "surfaceContactCount": surface_count,
                     "pipeCount": sum(row["pipeCount"] for row in coverage_models), "portGapCount": gaps,
                     "findingCount": finding_count, "returnedFindings": len(findings), "truncated": finding_count > len(findings)},
-        "findings": findings, "pipeMeasurements": measurements,
+        "findings": findings, "pipeMeasurements": measurements, "rechecks": rechecks,
         "pipeMeasurementsTruncated": sum(row["pipeSegmentsMeasured"] for row in coverage_models) > len(measurements),
         "limitations": [
             "Analysen gäller importerade IFC-objekt och angiven generation, inte en besiktning av byggnaden. Inga träffar bevisar inte att modellen är felfri.",
@@ -364,7 +395,7 @@ def main():
     parser.add_argument("output", type=Path)
     args = parser.parse_args()
     payload = json.loads(args.input.read_text())
-    result = analyze_models(payload["inputs"], payload.get("parameters"))
+    result = analyze_models(payload["inputs"], payload.get("parameters"), payload.get('recheckTargets'))
     args.output.write_text(json.dumps(result, ensure_ascii=False, allow_nan=False, indent=2))
 
 

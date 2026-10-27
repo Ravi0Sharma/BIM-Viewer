@@ -54,7 +54,7 @@ def main():
     elif kind == 'model-analysis':
         from workspace.models.analysis import analyze_models
         request = json.loads(Path(source).read_text())
-        result = analyze_models(request['inputs'], request['parameters'])
+        result = analyze_models(request['inputs'], request['parameters'], request.get('recheckTargets'))
     else:
         raise ValueError('Unknown processing kind')
     with Path(result_file).open('w') as target:

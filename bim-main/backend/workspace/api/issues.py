@@ -3,7 +3,7 @@ from pathlib import Path
 import hashlib
 import json
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile, Response
 from fastapi.responses import FileResponse
 from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
@@ -44,6 +44,23 @@ def create_issue(building_id: str, body: S.IssueInput, db=Depends(get_database))
 def get_issue(issue_id: str, db=Depends(get_database)):
     with db.transaction() as session:
         return issue_service.issue_json(session, entity_store.entity(session, issue_id, 'issue'))
+
+
+@router.post('/issues/{issue_id}/rechecks', status_code=202)
+def recheck_issue(issue_id: str, response: Response, db=Depends(get_database)):
+    from workspace.issues.rechecks import baselines, issue_recheck
+    from .jobs import analysis_job
+    with db.transaction() as session:
+        issue = entity_store.entity(session, issue_id, 'issue')
+        summary = issue_recheck(session, issue)
+        if not summary or not summary['canRecheck']:
+            raise HTTPException(409, 'Spårbart modellfynd och färdiga aktuella modellrevisioner krävs för återkontroll.')
+        target = next(t for t in baselines(session, issue.building_id) if t['issueId'] == issue.id)
+        body = S.AnalysisInput(type='model-analysis',
+                               versionIds=[item['versionId'] for item in summary['currentVersions']],
+                               parameters=target['parameters'])
+        building_id = issue.building_id
+    return analysis_job(building_id, body, response, db)
 
 
 @router.get('/buildings/{building_id}/entities/{entity_id}/revisions')
