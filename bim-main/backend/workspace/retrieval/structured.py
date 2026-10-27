@@ -64,6 +64,9 @@ def _property_matches(obj, condition):
     operator = condition.get('operator', 'eq')
     if operator == 'exists':
         return bool(values)
+    if operator == 'missing':
+        return not values or len(values) == 1 and (values[0].get('value') is None
+            or isinstance(values[0].get('value'), str) and not values[0]['value'].strip())
     # A repeated path cannot be treated as one unambiguous object property.
     if len(values) != 1:
         return False
@@ -206,7 +209,7 @@ def semantic_model_results(item, terms, limit, object_id=None):
     return results
 
 
-def execute(frozen, query, limit=6):
+def execute(frozen, query, limit=6, *, matches_out=None):
     """All matches are evaluated before the independent citation limit is applied."""
     scope = deepcopy(frozen['scope'])
     scope['structuredQuery'] = deepcopy(query)
@@ -227,6 +230,7 @@ def execute(frozen, query, limit=6):
                           'limitation': 'Dokumenttext ingår inte i modellberäkningen.'})
             continue
         index = semantic_index(item.get('manifest') or {})
+        selected_levels = query.get('modelLevels')
         indexed_count, match_count, unknown_count = 0, 0, 0
         for obj in index['objects']:
             identity = (version.id, item['generationId'], obj['id'])
@@ -246,7 +250,10 @@ def execute(frozen, query, limit=6):
                 if ambiguous or numeric_unknown:
                     unknown_count += 1
                     break
-            if _matches(obj, query):
+            level_match = selected_levels is None or any(
+                level['versionId'] == version.id and level['indexGenerationId'] == item['generationId']
+                and level['levelId'] == obj.get('levelId') for level in selected_levels)
+            if level_match and _matches(obj, query):
                 matched.append((item, obj))
                 match_count += 1
         files.append({'versionId': version.id, 'indexGenerationId': item['generationId'], 'kind': 'model',
@@ -255,10 +262,12 @@ def execute(frozen, query, limit=6):
                       'propertyCoverage': index.get('propertyCoverage', 'unknown'),
                       'warnings': deepcopy(index.get('warnings', [])), 'filterUnknownCount': unknown_count})
     matched.sort(key=lambda pair: (pair[0]['version'].id, pair[0]['generationId'] or '', pair[1]['id']))
+    if matches_out is not None:
+        matches_out.extend(matched)
     models = [row for row in files if row['kind'] == 'model']
     # Extraction warnings concern properties/relations/levels, while the product
     # inventory remains usable for an unqualified type count.
-    detailed = bool(query.get('properties') or query.get('relations') or 'levelId' in query
+    detailed = bool(query.get('properties') or query.get('relations') or 'levelId' in query or 'modelLevels' in query
                     or (query.get('aggregate') or {}).get('operation') == 'sum')
     complete = bool(models) and all(row['status'] == 'ifc-products' and row.get('inventoryComplete') for row in files)
     if detailed and any(row.get('warnings') or row.get('filterUnknownCount')
@@ -338,5 +347,5 @@ def infer_query(question):
             return {'objectTypes': kinds if kinds is not None else [noun],
                     'aggregate': {'operation': 'sum', 'propertyPath': path}}
     if re.search(r'\bhur många\b|\bräkna\b|\bantal(?:et)?\b|\bsummera\b|\bsumman\b|\btotal(?:a|t)?\b|\bsammanlagd(?:a)?\b', text):
-        return {'clarification': 'Beräkningen eller avgränsningen kan inte tolkas säkert. En enkel antalfråga fungerar, till exempel ”Hur många dörrar finns?”. En summa behöver egenskapens exakta namn, till exempel ”Summera Qto_WallBaseQuantities.NetVolume för alla väggar”.'}
+        return {'clarification': 'Frågan saknar en entydig strukturerad beräkning.'}
     return None

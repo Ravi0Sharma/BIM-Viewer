@@ -77,15 +77,15 @@ class ObjectRef(Input):
 
 class PropertyFilter(Input):
     path: str = Field(min_length=1, max_length=500)
-    operator: Literal['eq', 'ne', 'gt', 'gte', 'lt', 'lte', 'exists'] = 'eq'
+    operator: Literal['eq', 'ne', 'gt', 'gte', 'lt', 'lte', 'exists', 'missing'] = 'eq'
     value: str | float | bool | None = None
     unit: str | None = Field(default=None, max_length=100)
 
     @model_validator(mode='after')
     def check_value(self):
-        if self.unit is not None and (self.operator == 'exists' or isinstance(self.value, bool) or not isinstance(self.value, (int, float))):
+        if self.unit is not None and (self.operator in ('exists', 'missing') or isinstance(self.value, bool) or not isinstance(self.value, (int, float))):
             raise ValueError('Unit comparison requires a numeric value')
-        if self.operator != 'exists' and self.value is None:
+        if self.operator not in ('exists', 'missing') and self.value is None:
             raise ValueError('Property comparison requires a value')
         if self.operator in ('gt', 'gte', 'lt', 'lte') and (isinstance(self.value, bool) or not isinstance(self.value, (int, float))):
             raise ValueError('Ordered comparison requires a numeric value')
@@ -146,6 +146,7 @@ class Location(Input):
     point: list[float]
     camera: Camera | None = None
     visibleModelVersionIds: list[str] = Field(default_factory=list)
+    modelGenerations: dict[str, str] = Field(default_factory=dict)
     filters: dict = Field(default_factory=dict)
 
     @model_validator(mode='after')
