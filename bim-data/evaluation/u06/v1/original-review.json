@@ -1,0 +1,79 @@
+{
+  "method": "Independent direct original IFC reads; no workspace index/retrieval imports. PDF pages 2 and 3 visually inspected by Codex against rendered full pages before first app run.",
+  "reviewer": "Codex, 2026-10-26",
+  "originals": {
+    "dental": "b90fe57b8aa9329d762a564770e697d4f7357677484e3a78ede4ab6d2163c0c0",
+    "ovk": "5fe58cc8737812350b3daa6b9b4fee0e442ef4df394bbe2f7a58a7a790e7a250"
+  },
+  "ifc": {
+    "doors": 254,
+    "spaces": 269,
+    "room_guid": "0uLn6BSvvEB8kgChiujNHL",
+    "height": 2.799999999999999,
+    "storey": "Second Floor",
+    "storey_guid": "3eM8WbY_59RR5TDWs3wwJN",
+    "relation_type": "IfcRelAggregates",
+    "room_psets": {
+      "GSA Space Areas": {
+        "GSA BIM Area": 11.21723417499029,
+        "id": 123011
+      },
+      "PSet_Revit_Dimensions": {
+        "Area": 11.21723417499029,
+        "Perimeter": 14.36218845788044,
+        "Unbounded Height": 2.799999999999999,
+        "Volume": 28.95987924685536,
+        "id": 176556
+      },
+      "PSet_Revit_Constraints": {
+        "Level": "Second Floor",
+        "Upper Limit": "Second Floor",
+        "Limit Offset": 2.8,
+        "Base Offset": 0.0,
+        "id": 176202
+      },
+      "PSet_Revit_Phasing": {
+        "Phase": "New Construction",
+        "id": 135506
+      },
+      "PSet_Revit_Other": {
+        "Category Description": "Scanning/Imaging Room",
+        "Category Code": "13-41 41 31",
+        "CirculationZoneName": "Circulation Zone 2A",
+        "FireAlarmZoneName": "Fire Alarm Zone 2A",
+        "HistoricPreservationZoneName": "Historic Preservation Zone 2A",
+        "LightingZoneName": "Lighting Zone 2A",
+        "OccupancyZoneName": "Occupancy Zone 2A",
+        "VentilationZoneName": "Ventilation Zone 2A",
+        "RoomTag": "RoomTag",
+        "id": 181164
+      },
+      "Pset_SpaceCommon": {
+        "Reference": "",
+        "id": 134974
+      },
+      "PSet_Revit_Identity Data": {
+        "Number": "2A12",
+        "Name": "X-RAY",
+        "OmniClass Table 13 Category": "13-41 41 31: Scanning/Imaging Room",
+        "id": 173599
+      }
+    }
+  },
+  "pdf": {
+    "page2": {
+      "system_type": "FTX",
+      "LB01-FF1_l_s": 2737,
+      "LB01-TF1_l_s": 3456,
+      "1.1_outcome": 0,
+      "3.5_outcome": 2,
+      "3.7_outcome": 2
+    },
+    "page3": {
+      "inspection_result": "Ej godkänd",
+      "inspection_date": "2020-09-04",
+      "signature_color": "blue"
+    }
+  },
+  "scope": "No disputed cross-document identity or contradictions used; independent second human review not performed."
+}

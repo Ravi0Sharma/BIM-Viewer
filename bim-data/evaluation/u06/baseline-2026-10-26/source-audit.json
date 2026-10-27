@@ -1,0 +1,66 @@
+{
+  "method": "Payload/IFC identity check; not semantic scoring or browser clicks",
+  "checks": [
+    {
+      "case_id": "U06-C01",
+      "exact_scope_and_generation": true,
+      "citations_checked": 6
+    },
+    {
+      "case_id": "U06-C02",
+      "exact_scope_and_generation": true,
+      "citations_checked": 6
+    },
+    {
+      "case_id": "U06-P01",
+      "exact_scope_and_generation": true,
+      "citations_checked": 6
+    },
+    {
+      "case_id": "U06-R01",
+      "exact_scope_and_generation": true,
+      "citations_checked": 6
+    },
+    {
+      "case_id": "U06-M01",
+      "exact_scope_and_generation": true,
+      "citations_checked": 0
+    },
+    {
+      "case_id": "U06-D01",
+      "exact_scope_and_generation": true,
+      "citations_checked": 3
+    },
+    {
+      "case_id": "U06-D02",
+      "exact_scope_and_generation": true,
+      "citations_checked": 4
+    },
+    {
+      "case_id": "U06-D03",
+      "exact_scope_and_generation": true,
+      "citations_checked": 2
+    },
+    {
+      "case_id": "U06-M02",
+      "exact_scope_and_generation": true,
+      "citations_checked": 2
+    },
+    {
+      "case_id": "U06-M03",
+      "exact_scope_and_generation": true,
+      "citations_checked": 0
+    },
+    {
+      "case_id": "U06-V01",
+      "exact_scope_and_generation": true,
+      "citations_checked": 1
+    },
+    {
+      "case_id": "U06-V02",
+      "exact_scope_and_generation": true,
+      "citations_checked": 1
+    }
+  ],
+  "code_archive_hashes_valid": true
+}

@@ -1,0 +1,148 @@
+{
+  "suite": "u06-real-ifc-pdf-v1",
+  "results_sha256": "15b0151bc3089ed3630d9011ab31f6d5538a476f65bb70e1df0d0014792a6696",
+  "review_sha256": "8e81d90e148e0f9ac91a3cf2d43e4707a495993299ba054b2b455beb19f152ad",
+  "overall": {
+    "n": 12,
+    "status": {
+      "completed": 12
+    },
+    "correctness": 0.7916666666666666,
+    "source_support": 0.9583333333333334,
+    "completeness": 0.7916666666666666,
+    "latency_ms": {
+      "n": 12,
+      "p50": 2174.3338125525042,
+      "p95": 10654.618124943227
+    },
+    "cost": {
+      "known_n": 0,
+      "unknown_n": 12,
+      "total_usd": null,
+      "known_subtotal_usd": null
+    }
+  },
+  "by_category": {
+    "count": {
+      "n": 2,
+      "status": {
+        "completed": 2
+      },
+      "correctness": 1,
+      "source_support": 1,
+      "completeness": 1,
+      "latency_ms": {
+        "n": 2,
+        "p50": 1743.5936875408515,
+        "p95": 1780.3305420093238
+      },
+      "cost": {
+        "known_n": 0,
+        "unknown_n": 2,
+        "total_usd": null,
+        "known_subtotal_usd": null
+      }
+    },
+    "image": {
+      "n": 2,
+      "status": {
+        "completed": 2
+      },
+      "correctness": 1,
+      "source_support": 1,
+      "completeness": 1,
+      "latency_ms": {
+        "n": 2,
+        "p50": 2119.313291506842,
+        "p95": 2719.04758294113
+      },
+      "cost": {
+        "known_n": 0,
+        "unknown_n": 2,
+        "total_usd": null,
+        "known_subtotal_usd": null
+      }
+    },
+    "missing": {
+      "n": 3,
+      "status": {
+        "completed": 3
+      },
+      "correctness": 0.8333333333333334,
+      "source_support": 0.8333333333333334,
+      "completeness": 0.8333333333333334,
+      "latency_ms": {
+        "n": 3,
+        "p50": 1674.0248329006135,
+        "p95": 3694.370249984786
+      },
+      "cost": {
+        "known_n": 0,
+        "unknown_n": 3,
+        "total_usd": null,
+        "known_subtotal_usd": null
+      }
+    },
+    "property": {
+      "n": 1,
+      "status": {
+        "completed": 1
+      },
+      "correctness": 0,
+      "source_support": 1,
+      "completeness": 0,
+      "latency_ms": {
+        "n": 1,
+        "p50": 8372.242874931544,
+        "p95": 8372.242874931544
+      },
+      "cost": {
+        "known_n": 0,
+        "unknown_n": 1,
+        "total_usd": null,
+        "known_subtotal_usd": null
+      }
+    },
+    "relation": {
+      "n": 1,
+      "status": {
+        "completed": 1
+      },
+      "correctness": 0,
+      "source_support": 1,
+      "completeness": 0,
+      "latency_ms": {
+        "n": 1,
+        "p50": 10654.618124943227,
+        "p95": 10654.618124943227
+      },
+      "cost": {
+        "known_n": 0,
+        "unknown_n": 1,
+        "total_usd": null,
+        "known_subtotal_usd": null
+      }
+    },
+    "report": {
+      "n": 3,
+      "status": {
+        "completed": 3
+      },
+      "correctness": 1,
+      "source_support": 1,
+      "completeness": 1,
+      "latency_ms": {
+        "n": 3,
+        "p50": 2568.3370830956846,
+        "p95": 4940.907792188227
+      },
+      "cost": {
+        "known_n": 0,
+        "unknown_n": 3,
+        "total_usd": null,
+        "known_subtotal_usd": null
+      }
+    }
+  },
+  "limitations": "Manual single-reviewer pilot; no combined quality score or general product approval."
+}

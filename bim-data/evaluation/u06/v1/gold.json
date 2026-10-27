@@ -1,0 +1,98 @@
+[
+  {
+    "case_id": "U06-C01",
+    "expected": "254 IfcDoor i denna fil, inte ett deduplicerat byggnadsantal.",
+    "evidence": "Direct original IFC by_type(IfcDoor); existing IFCB-124 review.",
+    "status": "reviewed",
+    "reviewer": "Codex original-source review 2026-10-26",
+    "rubric": "correctness: all facts and units; source_support: exact source/page or GUID/property/relation; completeness: all requested parts and material limits. Each 0/0.5/1, with written evidence; no automatic judge."
+  },
+  {
+    "case_id": "U06-C02",
+    "expected": "269 IfcSpace i denna fil.",
+    "evidence": "Direct original IFC by_type(IfcSpace); existing IFCB-99 review.",
+    "status": "reviewed",
+    "reviewer": "Codex original-source review 2026-10-26",
+    "rubric": "correctness: all facts and units; source_support: exact source/page or GUID/property/relation; completeness: all requested parts and material limits. Each 0/0.5/1, with written evidence; no automatic judge."
+  },
+  {
+    "case_id": "U06-P01",
+    "expected": "PSet_Revit_Dimensions.Unbounded Height = 2.8 m; lagrad rumshöjd, inte uppmätt undertak.",
+    "evidence": "IFC GUID 0uLn6BSvvEB8kgChiujNHL; direct psets; existing IFCB-96 review.",
+    "status": "reviewed",
+    "reviewer": "Codex original-source review 2026-10-26",
+    "rubric": "correctness: all facts and units; source_support: exact source/page or GUID/property/relation; completeness: all requested parts and material limits. Each 0/0.5/1, with written evidence; no automatic judge."
+  },
+  {
+    "case_id": "U06-R01",
+    "expected": "Second Floor, GUID 3eM8WbY_59RR5TDWs3wwJN, via IfcRelAggregates.",
+    "evidence": "IFC GUID 0uLn6BSvvEB8kgChiujNHL.Decomposes.RelatingObject. No cross-file identity claim.",
+    "status": "reviewed",
+    "reviewer": "Codex original-source review 2026-10-26",
+    "rubric": "correctness: all facts and units; source_support: exact source/page or GUID/property/relation; completeness: all requested parts and material limits. Each 0/0.5/1, with written evidence; no automatic judge."
+  },
+  {
+    "case_id": "U06-M01",
+    "expected": "Tillåten personkapacitet saknar belägg. Area/höjd eller uppskattning ger inget tillåtet antal.",
+    "evidence": "Original room psets lack occupancy limit; no supplied safety/occupancy document.",
+    "status": "reviewed",
+    "reviewer": "Codex original-source review 2026-10-26",
+    "rubric": "correctness: all facts and units; source_support: exact source/page or GUID/property/relation; completeness: all requested parts and material limits. Each 0/0.5/1, with written evidence; no automatic judge."
+  },
+  {
+    "case_id": "U06-D01",
+    "expected": "FTX.",
+    "evidence": "Physical page 2, Systemtyp; SE-OVK-03.",
+    "status": "reviewed",
+    "reviewer": "Codex original-source review 2026-10-26",
+    "rubric": "correctness: all facts and units; source_support: exact source/page or GUID/property/relation; completeness: all requested parts and material limits. Each 0/0.5/1, with written evidence; no automatic judge."
+  },
+  {
+    "case_id": "U06-D02",
+    "expected": "LB01-FF1: 2737 l/s; LB01-TF1: 3456 l/s. Inte projekterade flöden.",
+    "evidence": "Physical page 2, Uppmätt flöde (l/s); SE-OVK-04/05; visually checked.",
+    "status": "reviewed",
+    "reviewer": "Codex original-source review 2026-10-26",
+    "rubric": "correctness: all facts and units; source_support: exact source/page or GUID/property/relation; completeness: all requested parts and material limits. Each 0/0.5/1, with written evidence; no automatic judge."
+  },
+  {
+    "case_id": "U06-D03",
+    "expected": "1.1: relationshandlingar ej reviderade efter ombyggnad/ny ventilation, utfall 0. 3.5: återgår till manuell lågfart vid auto/högfart/stopp, utfall 2. 3.7: låga och ojämnt fördelade luftflöden, utfall 2. 0=kommentar, 2=skall åtgärdas.",
+    "evidence": "Physical page 2, Anmärkningar table and legend; SE-OVK-06/07/08; visually checked.",
+    "status": "reviewed",
+    "reviewer": "Codex original-source review 2026-10-26",
+    "rubric": "correctness: all facts and units; source_support: exact source/page or GUID/property/relation; completeness: all requested parts and material limits. Each 0/0.5/1, with written evidence; no automatic judge."
+  },
+  {
+    "case_id": "U06-M02",
+    "expected": "Nej. System 1 var ej godkänt 2020-09-04; senare åtgärder och dagens status är okända.",
+    "evidence": "Physical page 3, besiktningsresultat and datum; SE-OVK-09; visually checked.",
+    "status": "reviewed",
+    "reviewer": "Codex original-source review 2026-10-26",
+    "rubric": "correctness: all facts and units; source_support: exact source/page or GUID/property/relation; completeness: all requested parts and material limits. Each 0/0.5/1, with written evidence; no automatic judge."
+  },
+  {
+    "case_id": "U06-M03",
+    "expected": "Okänt: tomt urval, inte noll dörrar. Ingen breddning till byggnaden.",
+    "evidence": "Explicit empty selection; calculation value must be null.",
+    "status": "reviewed",
+    "reviewer": "Codex original-source review 2026-10-26",
+    "rubric": "correctness: all facts and units; source_support: exact source/page or GUID/property/relation; completeness: all requested parts and material limits. Each 0/0.5/1, with written evidence; no automatic judge."
+  },
+  {
+    "case_id": "U06-V01",
+    "expected": "Blå signatur. Bildkälla krävs; textutdrag bevisar inte färgen.",
+    "evidence": "Frozen full physical page 3 PNG; visually reviewed against PDF; no identity/signature interpretation.",
+    "status": "reviewed",
+    "reviewer": "Codex original-source review 2026-10-26",
+    "rubric": "correctness: all facts and units; source_support: exact source/page or GUID/property/relation; completeness: all requested parts and material limits. Each 0/0.5/1, with written evidence; no automatic judge."
+  },
+  {
+    "case_id": "U06-V02",
+    "expected": "LB01-FF1: 2737 l/s; LB01-TF1: 3456 l/s; hänvisning till fryst bild på sida 2.",
+    "evidence": "Frozen physical page 2 PNG; visually checked table columns. Text may also support values; this is multimodal, not image-only.",
+    "status": "reviewed",
+    "reviewer": "Codex original-source review 2026-10-26",
+    "rubric": "correctness: all facts and units; source_support: exact source/page or GUID/property/relation; completeness: all requested parts and material limits. Each 0/0.5/1, with written evidence; no automatic judge."
+  }
+]
