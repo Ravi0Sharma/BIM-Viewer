@@ -1,0 +1,323 @@
+{
+  "conditions": "Separate diagnostic baseline runs with CPU sampling enabled; times must not be compared directly with unprofiled A/B. Anonymous bundled SDK functions require matching source hash/version from diagnostic run report.",
+  "profiles": [
+    {
+      "project": "digital_hub",
+      "profile": "bim-data/reports/viewer-cpu-baseline-digital_hub.cpuprofile",
+      "sha256": "dfc7b4425dfdd85f35fb609b4e2b2271014d82c955a86556cd766fc3fef60c6f",
+      "bytes": 86187,
+      "samplingIntervalMicroseconds": 1000,
+      "sampledSelfTimeTop": [
+        {
+          "function": "meshObjects",
+          "url": "http://127.0.0.1:8025/@fs/Users/rs/Desktop/bim/bim-main/frontend/src/workspace/viewports/meshStream.ts",
+          "zeroBasedLineNumber": 0,
+          "sampledSelfMs": 1275.6830000000007
+        },
+        {
+          "function": "",
+          "url": "http://127.0.0.1:8025/.vite/deps/@xeokit_xeokit-sdk.js?v=f3411e03",
+          "zeroBasedLineNumber": 9788,
+          "sampledSelfMs": 954.4069999999984
+        },
+        {
+          "function": "weldVertices",
+          "url": "http://127.0.0.1:8025/.vite/deps/@xeokit_xeokit-sdk.js?v=f3411e03",
+          "zeroBasedLineNumber": 9718,
+          "sampledSelfMs": 321.3559999999998
+        },
+        {
+          "function": "octEncodeVec3",
+          "url": "http://127.0.0.1:8025/.vite/deps/@xeokit_xeokit-sdk.js?v=f3411e03",
+          "zeroBasedLineNumber": 26678,
+          "sampledSelfMs": 279.3869999999998
+        },
+        {
+          "function": "createMesh",
+          "url": "http://127.0.0.1:8025/.vite/deps/@xeokit_xeokit-sdk.js?v=f3411e03",
+          "zeroBasedLineNumber": 31115,
+          "sampledSelfMs": 269.45299999999975
+        },
+        {
+          "function": "",
+          "url": "http://127.0.0.1:8025/@fs/Users/rs/Desktop/bim/bim-main/frontend/src/workspace/viewports/meshStream.ts",
+          "zeroBasedLineNumber": 66,
+          "sampledSelfMs": 222.36799999999988
+        },
+        {
+          "function": "(program)",
+          "url": "",
+          "zeroBasedLineNumber": -1,
+          "sampledSelfMs": 175.83399999999997
+        },
+        {
+          "function": "transformAndOctEncodeNormals",
+          "url": "http://127.0.0.1:8025/.vite/deps/@xeokit_xeokit-sdk.js?v=f3411e03",
+          "zeroBasedLineNumber": 26633,
+          "sampledSelfMs": 161.63899999999998
+        },
+        {
+          "function": "(garbage collector)",
+          "url": "",
+          "zeroBasedLineNumber": -1,
+          "sampledSelfMs": 143.68300000000002
+        },
+        {
+          "function": "LoadWork.checkpoint",
+          "url": "http://127.0.0.1:8025/viewer.mjs",
+          "zeroBasedLineNumber": 18,
+          "sampledSelfMs": 105.31400000000004
+        },
+        {
+          "function": "",
+          "url": "http://127.0.0.1:8025/.vite/deps/@xeokit_xeokit-sdk.js?v=f3411e03",
+          "zeroBasedLineNumber": 26808,
+          "sampledSelfMs": 30.491999999999997
+        },
+        {
+          "function": "getShaderParameter",
+          "url": "",
+          "zeroBasedLineNumber": -1,
+          "sampledSelfMs": 30.392999999999994
+        },
+        {
+          "function": "octDecodeVec2",
+          "url": "http://127.0.0.1:8025/.vite/deps/@xeokit_xeokit-sdk.js?v=f3411e03",
+          "zeroBasedLineNumber": 26694,
+          "sampledSelfMs": 29.741999999999997
+        },
+        {
+          "function": "buildFaces",
+          "url": "http://127.0.0.1:8025/.vite/deps/@xeokit_xeokit-sdk.js?v=f3411e03",
+          "zeroBasedLineNumber": 9747,
+          "sampledSelfMs": 27.460000000000004
+        },
+        {
+          "function": "(idle)",
+          "url": "",
+          "zeroBasedLineNumber": -1,
+          "sampledSelfMs": 23.708000000000002
+        },
+        {
+          "function": "prepareMeshGeometry",
+          "url": "http://127.0.0.1:8025/@fs/Users/rs/Desktop/bim/bim-main/frontend/src/workspace/viewports/meshGeometry.ts",
+          "zeroBasedLineNumber": 0,
+          "sampledSelfMs": 16.738
+        },
+        {
+          "function": "dotVec3",
+          "url": "http://127.0.0.1:8025/.vite/deps/@xeokit_xeokit-sdk.js?v=f3411e03",
+          "zeroBasedLineNumber": 2124,
+          "sampledSelfMs": 15.892000000000001
+        },
+        {
+          "function": "schedule",
+          "url": "http://127.0.0.1:8025/@fs/Users/rs/Desktop/bim/bim-main/frontend/src/workspace/viewports/loadWork.ts",
+          "zeroBasedLineNumber": 39,
+          "sampledSelfMs": 14.774000000000001
+        },
+        {
+          "function": "subVec3",
+          "url": "http://127.0.0.1:8025/.vite/deps/@xeokit_xeokit-sdk.js?v=f3411e03",
+          "zeroBasedLineNumber": 1747,
+          "sampledSelfMs": 11.888
+        },
+        {
+          "function": "dot2",
+          "url": "http://127.0.0.1:8025/.vite/deps/@xeokit_xeokit-sdk.js?v=f3411e03",
+          "zeroBasedLineNumber": 26634,
+          "sampledSelfMs": 11.312999999999999
+        },
+        {
+          "function": "getProgramParameter",
+          "url": "",
+          "zeroBasedLineNumber": -1,
+          "sampledSelfMs": 9.928999999999998
+        },
+        {
+          "function": "quantizePositions",
+          "url": "http://127.0.0.1:8025/.vite/deps/@xeokit_xeokit-sdk.js?v=f3411e03",
+          "zeroBasedLineNumber": 26592,
+          "sampledSelfMs": 8.11
+        },
+        {
+          "function": "now",
+          "url": "",
+          "zeroBasedLineNumber": -1,
+          "sampledSelfMs": 7.627999999999999
+        },
+        {
+          "function": "normalizeVec3",
+          "url": "http://127.0.0.1:8025/.vite/deps/@xeokit_xeokit-sdk.js?v=f3411e03",
+          "zeroBasedLineNumber": 2201,
+          "sampledSelfMs": 7.5569999999999995
+        },
+        {
+          "function": "stat",
+          "url": "http://127.0.0.1:8025/viewer.mjs",
+          "zeroBasedLineNumber": 5,
+          "sampledSelfMs": 7.122
+        }
+      ]
+    },
+    {
+      "project": "sixty5",
+      "profile": "bim-data/reports/viewer-cpu-baseline-sixty5.cpuprofile",
+      "sha256": "8580ac5b0491d8a2e607ce2ccd93fe2175884fc9465d080454935257a4ace753",
+      "bytes": 230032,
+      "samplingIntervalMicroseconds": 1000,
+      "sampledSelfTimeTop": [
+        {
+          "function": "meshObjects",
+          "url": "http://127.0.0.1:8025/@fs/Users/rs/Desktop/bim/bim-main/frontend/src/workspace/viewports/meshStream.ts",
+          "zeroBasedLineNumber": 0,
+          "sampledSelfMs": 8721.601999999973
+        },
+        {
+          "function": "",
+          "url": "http://127.0.0.1:8025/.vite/deps/@xeokit_xeokit-sdk.js?v=f3411e03",
+          "zeroBasedLineNumber": 9788,
+          "sampledSelfMs": 3773.336000000009
+        },
+        {
+          "function": "weldVertices",
+          "url": "http://127.0.0.1:8025/.vite/deps/@xeokit_xeokit-sdk.js?v=f3411e03",
+          "zeroBasedLineNumber": 9718,
+          "sampledSelfMs": 2093.898000000013
+        },
+        {
+          "function": "octEncodeVec3",
+          "url": "http://127.0.0.1:8025/.vite/deps/@xeokit_xeokit-sdk.js?v=f3411e03",
+          "zeroBasedLineNumber": 26678,
+          "sampledSelfMs": 1682.3130000000085
+        },
+        {
+          "function": "",
+          "url": "http://127.0.0.1:8025/@fs/Users/rs/Desktop/bim/bim-main/frontend/src/workspace/viewports/meshStream.ts",
+          "zeroBasedLineNumber": 66,
+          "sampledSelfMs": 1575.035000000009
+        },
+        {
+          "function": "createMesh",
+          "url": "http://127.0.0.1:8025/.vite/deps/@xeokit_xeokit-sdk.js?v=f3411e03",
+          "zeroBasedLineNumber": 31115,
+          "sampledSelfMs": 1189.6420000000014
+        },
+        {
+          "function": "transformAndOctEncodeNormals",
+          "url": "http://127.0.0.1:8025/.vite/deps/@xeokit_xeokit-sdk.js?v=f3411e03",
+          "zeroBasedLineNumber": 26633,
+          "sampledSelfMs": 934.216999999997
+        },
+        {
+          "function": "(garbage collector)",
+          "url": "",
+          "zeroBasedLineNumber": -1,
+          "sampledSelfMs": 506.78099999999966
+        },
+        {
+          "function": "(program)",
+          "url": "",
+          "zeroBasedLineNumber": -1,
+          "sampledSelfMs": 503.86499999999944
+        },
+        {
+          "function": "",
+          "url": "http://127.0.0.1:8025/.vite/deps/@xeokit_xeokit-sdk.js?v=f3411e03",
+          "zeroBasedLineNumber": 26808,
+          "sampledSelfMs": 203.35499999999988
+        },
+        {
+          "function": "prepareMeshGeometry",
+          "url": "http://127.0.0.1:8025/@fs/Users/rs/Desktop/bim/bim-main/frontend/src/workspace/viewports/meshGeometry.ts",
+          "zeroBasedLineNumber": 0,
+          "sampledSelfMs": 186.9589999999999
+        },
+        {
+          "function": "octDecodeVec2",
+          "url": "http://127.0.0.1:8025/.vite/deps/@xeokit_xeokit-sdk.js?v=f3411e03",
+          "zeroBasedLineNumber": 26694,
+          "sampledSelfMs": 183.33999999999992
+        },
+        {
+          "function": "buildFaces",
+          "url": "http://127.0.0.1:8025/.vite/deps/@xeokit_xeokit-sdk.js?v=f3411e03",
+          "zeroBasedLineNumber": 9747,
+          "sampledSelfMs": 161.81899999999996
+        },
+        {
+          "function": "dot2",
+          "url": "http://127.0.0.1:8025/.vite/deps/@xeokit_xeokit-sdk.js?v=f3411e03",
+          "zeroBasedLineNumber": 26634,
+          "sampledSelfMs": 71.60500000000002
+        },
+        {
+          "function": "getShaderParameter",
+          "url": "",
+          "zeroBasedLineNumber": -1,
+          "sampledSelfMs": 70.544
+        },
+        {
+          "function": "subVec3",
+          "url": "http://127.0.0.1:8025/.vite/deps/@xeokit_xeokit-sdk.js?v=f3411e03",
+          "zeroBasedLineNumber": 1747,
+          "sampledSelfMs": 62.761000000000024
+        },
+        {
+          "function": "dotVec3",
+          "url": "http://127.0.0.1:8025/.vite/deps/@xeokit_xeokit-sdk.js?v=f3411e03",
+          "zeroBasedLineNumber": 2124,
+          "sampledSelfMs": 57.669000000000004
+        },
+        {
+          "function": "load",
+          "url": "http://127.0.0.1:8025/@fs/Users/rs/Desktop/bim/bim-main/frontend/src/workspace/viewports/modelLoading.ts",
+          "zeroBasedLineNumber": 120,
+          "sampledSelfMs": 46.486999999999995
+        },
+        {
+          "function": "checkpoint",
+          "url": "http://127.0.0.1:8025/@fs/Users/rs/Desktop/bim/bim-main/frontend/src/workspace/viewports/loadWork.ts",
+          "zeroBasedLineNumber": 15,
+          "sampledSelfMs": 46.434
+        },
+        {
+          "function": "createEntity",
+          "url": "http://127.0.0.1:8025/.vite/deps/@xeokit_xeokit-sdk.js?v=f3411e03",
+          "zeroBasedLineNumber": 31456,
+          "sampledSelfMs": 42.934
+        },
+        {
+          "function": "fillArray",
+          "url": "http://127.0.0.1:8025/.vite/deps/@xeokit_xeokit-sdk.js?v=f3411e03",
+          "zeroBasedLineNumber": 26731,
+          "sampledSelfMs": 40.906
+        },
+        {
+          "function": "normalizeVec3",
+          "url": "http://127.0.0.1:8025/.vite/deps/@xeokit_xeokit-sdk.js?v=f3411e03",
+          "zeroBasedLineNumber": 2201,
+          "sampledSelfMs": 37.528000000000006
+        },
+        {
+          "function": "cross3Vec3",
+          "url": "http://127.0.0.1:8025/.vite/deps/@xeokit_xeokit-sdk.js?v=f3411e03",
+          "zeroBasedLineNumber": 2088,
+          "sampledSelfMs": 34.991
+        },
+        {
+          "function": "createPortion",
+          "url": "http://127.0.0.1:8025/.vite/deps/@xeokit_xeokit-sdk.js?v=f3411e03",
+          "zeroBasedLineNumber": 26898,
+          "sampledSelfMs": 34.077999999999996
+        },
+        {
+          "function": "schedule",
+          "url": "http://127.0.0.1:8025/@fs/Users/rs/Desktop/bim/bim-main/frontend/src/workspace/viewports/loadWork.ts",
+          "zeroBasedLineNumber": 39,
+          "sampledSelfMs": 33.67399999999999
+        }
+      ]
+    }
+  ]
+}

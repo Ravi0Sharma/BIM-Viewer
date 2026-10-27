@@ -1,0 +1,310 @@
+{
+  "startedAt": "2026-10-26T13:27:41.160Z",
+  "conditions": [
+    "Preloaded Blob; fixture fetch, database and network excluded from measured load.",
+    "Current ModelLoading and xeokit; isolated bare viewer omits React publication/UI work. Three frames after commit approximate first usable view; not app end-to-end.",
+    "GeometryExcludingYield subtracts cooperative wait wall time; it is not exclusive sampled CPU. JSON.parse and SDK calls are synchronous elapsed time. preFinalize may nest inside finalize.",
+    "createMesh includes automatic SDK layer finalization and edge generation. edges-off injects empty edgeIndices and disables edges; diagnostic changes visible output.",
+    "Renderer RSS omits GPU process. Blob remains resident; heap/backing values include fixture storage where Chrome attributes it.",
+    "New page/context per trial; variant order rotates by cycle. Host apps may still cause variation. Finite trials are not a memory-leak proof."
+  ],
+  "host": {
+    "platform": "darwin",
+    "release": "25.5.0",
+    "cpu": "Apple M4",
+    "cores": 10,
+    "totalMemoryBytes": 17179869184
+  },
+  "cycles": 1,
+  "variants": [
+    {
+      "name": "baseline",
+      "batch": 250000,
+      "edges": true
+    }
+  ],
+  "projects": [
+    "digital_hub"
+  ],
+  "models": {
+    "digital_hub": {
+      "path": "/Users/rs/Desktop/bim/bim-main/.runtime/app/workspace/artifacts/0d09d08c-a2be-4c77-883b-9f2f076ffc7e/043204c0-555f-4c8a-bc02-2f6ccea1c160/model.mesh.json",
+      "bytes": 103503081,
+      "versionId": "0d09d08c-a2be-4c77-883b-9f2f076ffc7e",
+      "title": "Digital Hub — Vatten och avlopp"
+    },
+    "sixty5": {
+      "path": "/Users/rs/Desktop/bim/bim-main/.runtime/app/workspace/artifacts/ae04ad56-4a12-49e4-94ff-0ead0d163f19/85672dc2-eb1f-4c57-b4f0-9e027226e32f/model.mesh.json",
+      "bytes": 672852360,
+      "versionId": "ae04ad56-4a12-49e4-94ff-0ead0d163f19",
+      "title": "Sixty5 — Rör/VS"
+    }
+  },
+  "sourceHashes": {
+    "bim-main/frontend/src/workspace/viewports/modelLoading.ts": "fd45581d5a4ea5930d5c353c64c7c7e42f16d545cbc72de56cec3abb8137ae8a",
+    "bim-main/frontend/src/workspace/viewports/meshStream.ts": "c52fa33a2845b29eed4c00f4803c2337d933540b1a15fea90816093e8ba53170",
+    "bim-main/frontend/src/workspace/viewports/meshGeometry.ts": "a1088492e93ed9a10ae8973936eee32e74d33ffc0244f3411689b8dd7e8193a4",
+    "bim-main/frontend/src/workspace/viewports/loadWork.ts": "5414147b89ab534da319382ebcee52e815a489ab7eaa28886df2aec880502466",
+    "bim-main/frontend/package-lock.json": "a998c5b43da9e4fea35da458a6f39768b990ae82a99c3714881223d408ed3b0e",
+    "bim-data/experiments/viewer-cpu/server.mjs": "0b718bfdb1cdc0273b89b643239b74f6038ca6388509e44fbed5973c1819bfc7",
+    "bim-data/experiments/viewer-cpu/viewer.mjs": "8b93fbce49e4d983a697f93f017483e3e7a68afb61574dd316750687210e7c97",
+    "bim-data/experiments/viewer-cpu/benchmark.mjs": "1c0fe52be5b0ea140dcd32a0359afa6ba8163f907091c9090ec00f1d0e83f7cf",
+    "bim-data/experiments/viewer-cpu/index.html": "4bb9eb49770b48f33e02c9c20394d368ab0f3be877c7c1e9794f0311715287e5"
+  },
+  "trials": [
+    {
+      "project": "digital_hub",
+      "cycle": 1,
+      "variant": "baseline",
+      "startedAt": "2026-10-26T13:27:42.327Z",
+      "hostLoad": [
+        3.16748046875,
+        2.43896484375,
+        2.06298828125
+      ],
+      "preload": {
+        "blobBytes": 103503081,
+        "excludedFetchMs": 252.89999985694885
+      },
+      "preloadMemory": {
+        "usedSize": 3769656,
+        "totalSize": 4685824,
+        "embedderHeapUsedSize": 866536,
+        "backingStorageSize": 4584076,
+        "rendererRssBytes": 405667840
+      },
+      "result": {
+        "loadMs": 4120.100000143051,
+        "readyMs": 4167.400000095367,
+        "publishAndFramesMs": 47.299999952316284,
+        "phases": {
+          "parse": {
+            "calls": 1034,
+            "totalMs": 225.09999656677246,
+            "maxMs": 10.400000095367432
+          },
+          "geometryWall": {
+            "calls": 1034,
+            "totalMs": 20.999999046325684,
+            "maxMs": 0.7999999523162842
+          },
+          "geometryExcludingYield": {
+            "calls": 1034,
+            "totalMs": 20.999999046325684,
+            "maxMs": 0.7999999523162842
+          },
+          "createMesh": {
+            "calls": 1034,
+            "totalMs": 2234.4000029563904,
+            "maxMs": 106.40000009536743
+          },
+          "createEntity": {
+            "calls": 1034,
+            "totalMs": 4.799999713897705,
+            "maxMs": 0.9000000953674316
+          },
+          "preFinalize": {
+            "calls": 3,
+            "totalMs": 34.299999952316284,
+            "maxMs": 14.900000095367432
+          },
+          "finalize": {
+            "calls": 1,
+            "totalMs": 6.700000047683716,
+            "maxMs": 6.700000047683716
+          }
+        },
+        "waitMs": 70.39999985694885,
+        "yields": 555,
+        "heartbeat": {
+          "count": 68,
+          "maxMs": 146.90000009536743,
+          "p95Ms": 126.79999995231628,
+          "over50": 38,
+          "over100": 12
+        },
+        "frames": {
+          "count": 202,
+          "maxMs": 83.40000000000009,
+          "p95Ms": 66.69999999999982,
+          "over50": 11,
+          "over100": 0
+        },
+        "longTasks": [
+          {
+            "startMs": 1938.9000000953674,
+            "durationMs": 89
+          },
+          {
+            "startMs": 2084.5,
+            "durationMs": 82
+          },
+          {
+            "startMs": 2322.7000000476837,
+            "durationMs": 64
+          },
+          {
+            "startMs": 2444.4000000953674,
+            "durationMs": 77
+          },
+          {
+            "startMs": 2766.100000143051,
+            "durationMs": 90
+          },
+          {
+            "startMs": 2923.100000143051,
+            "durationMs": 107
+          },
+          {
+            "startMs": 3103.100000143051,
+            "durationMs": 79
+          },
+          {
+            "startMs": 3243.7999999523163,
+            "durationMs": 63
+          },
+          {
+            "startMs": 3390.4000000953674,
+            "durationMs": 79
+          },
+          {
+            "startMs": 3524.4000000953674,
+            "durationMs": 66
+          },
+          {
+            "startMs": 3663.2000000476837,
+            "durationMs": 88
+          },
+          {
+            "startMs": 3847,
+            "durationMs": 102
+          },
+          {
+            "startMs": 4059.9000000953674,
+            "durationMs": 97
+          },
+          {
+            "startMs": 4241.600000143051,
+            "durationMs": 86
+          },
+          {
+            "startMs": 4478.799999952316,
+            "durationMs": 74
+          },
+          {
+            "startMs": 4613.900000095367,
+            "durationMs": 74
+          }
+        ],
+        "objects": 1034,
+        "vertices": 719055,
+        "triangles": 1394244,
+        "maxObjectVertices": 25107,
+        "retainedGeometryBytes": 25622784,
+        "bounds": [
+          12.999954705067001,
+          -2.469999999999999,
+          -26.090307341495077,
+          56.7178498675152,
+          8.32874583341333,
+          -13.753916370021187
+        ]
+      },
+      "profilePath": "/private/tmp/viewer-cpu-smoke-digital_hub-1-baseline.cpuprofile",
+      "loadedMemory": {
+        "usedSize": 19159772,
+        "totalSize": 21364736,
+        "embedderHeapUsedSize": 695864,
+        "backingStorageSize": 35549840,
+        "rendererRssBytes": 478609408
+      },
+      "orbit": {
+        "count": 121,
+        "maxMs": 17.799999952316284,
+        "p95Ms": 17.40000009536743,
+        "over50": 0,
+        "over100": 0
+      },
+      "pick": null,
+      "screenshot": "/private/tmp/viewer-cpu-smoke-digital_hub-baseline.png",
+      "passed": false
+    }
+  ],
+  "errors": [],
+  "chrome": "155.0.8059.85",
+  "graphics": {
+    "gpu": {
+      "devices": [
+        {
+          "vendorId": 4203,
+          "deviceId": 0,
+          "vendorString": "Google Inc. (Apple)",
+          "deviceString": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Version 26.5.2 (Build 25F84))",
+          "driverVendor": "Apple",
+          "driverVersion": "26.5.2"
+        }
+      ],
+      "auxAttributes": {
+        "amdSwitchable": false,
+        "canSupportThreadedTextureMailbox": false,
+        "directRenderingVersion": "",
+        "displayType": "ANGLE_METAL",
+        "glExtensions": "GL_AMD_performance_monitor GL_ANGLE_base_vertex_base_instance_shader_builtin GL_ANGLE_blob_cache GL_ANGLE_client_arrays GL_ANGLE_clip_cull_distance GL_ANGLE_compressed_texture_etc GL_ANGLE_depth_texture GL_ANGLE_framebuffer_blit GL_ANGLE_framebuffer_multisample GL_ANGLE_get_serialized_context_string GL_ANGLE_get_tex_level_parameter GL_ANGLE_instanced_arrays GL_ANGLE_memory_size GL_ANGLE_pack_reverse_row_order GL_ANGLE_polygon_mode GL_ANGLE_program_binary_readiness_query GL_ANGLE_program_cache_control GL_ANGLE_provoking_vertex GL_ANGLE_renderability_validation GL_ANGLE_request_extension GL_ANGLE_rgbx_internal_format GL_ANGLE_robust_client_memory GL_ANGLE_shader_pixel_local_storage GL_ANGLE_shader_pixel_local_storage_coherent GL_ANGLE_stencil_texturing GL_ANGLE_texture_compression_dxt3 GL_ANGLE_texture_compression_dxt5 GL_ANGLE_texture_multisample GL_ANGLE_translated_shader_source GL_APPLE_clip_distance GL_ARM_rgba8 GL_CHROMIUM_bind_generates_resource GL_CHROMIUM_bind_uniform_location GL_CHROMIUM_copy_texture GL_CHROMIUM_lose_context GL_EXT_base_instance GL_EXT_blend_func_extended GL_EXT_blend_minmax GL_EXT_clip_control GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_compressed_ETC1_RGB8_sub_texture GL_EXT_conservative_depth GL_EXT_debug_label GL_EXT_debug_marker GL_EXT_depth_clamp GL_EXT_discard_framebuffer GL_EXT_disjoint_timer_query GL_EXT_draw_buffers GL_EXT_draw_buffers_indexed GL_EXT_draw_elements_base_vertex GL_EXT_float_blend GL_EXT_frag_depth GL_EXT_instanced_arrays GL_EXT_map_buffer_range GL_EXT_multisampled_render_to_texture GL_EXT_occlusion_query_boolean GL_EXT_polygon_offset_clamp GL_EXT_pvrtc_sRGB GL_EXT_read_format_bgra GL_EXT_render_snorm GL_EXT_robustness GL_EXT_sRGB GL_EXT_shader_texture_lod GL_EXT_texture_compression_bptc GL_EXT_texture_compression_dxt1 GL_EXT_texture_compression_rgtc GL_EXT_texture_compression_s3tc_srgb GL_EXT_texture_filter_anisotropic GL_EXT_texture_format_BGRA8888 GL_EXT_texture_mirror_clamp_to_edge GL_EXT_texture_norm16 GL_EXT_texture_rg GL_EXT_texture_sRGB_R8 GL_EXT_texture_sRGB_RG8 GL_EXT_texture_shadow_lod GL_EXT_texture_storage GL_IMG_texture_compression_pvrtc GL_KHR_debug GL_KHR_parallel_shader_compile GL_KHR_robustness GL_KHR_texture_compression_astc_hdr GL_KHR_texture_compression_astc_ldr GL_KHR_texture_compression_astc_sliced_3d GL_MESA_framebuffer_flip_y GL_NV_fence GL_NV_framebuffer_blit GL_NV_pixel_buffer_object GL_NV_shader_noperspective_interpolation GL_OES_EGL_image GL_OES_EGL_sync GL_OES_compressed_ETC1_RGB8_texture GL_OES_depth24 GL_OES_depth32 GL_OES_depth_texture GL_OES_draw_buffers_indexed GL_OES_draw_elements_base_vertex GL_OES_element_index_uint GL_OES_fbo_render_mipmap GL_OES_get_program_binary GL_OES_mapbuffer GL_OES_packed_depth_stencil GL_OES_required_internalformat GL_OES_rgb8_rgba8 GL_OES_sample_variables GL_OES_shader_multisample_interpolation GL_OES_standard_derivatives GL_OES_surfaceless_context GL_OES_texture_3D GL_OES_texture_float GL_OES_texture_float_linear GL_OES_texture_half_float GL_OES_texture_half_float_linear GL_OES_texture_npot GL_OES_texture_stencil8 GL_OES_vertex_array_object GL_QCOM_render_shared_exponent ",
+        "glImplementationParts": "(gl=egl-angle,angle=metal)",
+        "glRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Version 26.5.2 (Build 25F84))",
+        "glResetNotificationStrategy": 33362,
+        "glVendor": "Google Inc. (Apple)",
+        "glVersion": "OpenGL ES 3.0 (ANGLE 2.1.28854 git hash: cccf60cde32c)",
+        "glWsExtensions": "",
+        "glWsVendor": "",
+        "glWsVersion": "",
+        "inProcessGpu": false,
+        "initializationTime": 0.065784,
+        "isAsan": false,
+        "isClangCoverage": false,
+        "jpegDecodeAcceleratorSupported": false,
+        "maxMsaaSamples": "4",
+        "optimus": false,
+        "passthroughCmdDecoder": true,
+        "pixelShaderVersion": "3.00",
+        "processCrashCount": 0,
+        "sandboxed": false,
+        "skiaBackendType": "GraphiteDawnMetal",
+        "subpixelFontRendering": true,
+        "targetCpuBits": 64,
+        "vertexShaderVersion": "3.00",
+        "visibilityCallbackCallCount": 0
+      },
+      "featureStatus": {
+        "2d_canvas": "enabled",
+        "direct_rendering_display_compositor": "disabled_off_ok",
+        "gpu_compositing": "enabled",
+        "multiple_raster_threads": "enabled_on",
+        "opengl": "enabled_on",
+        "rasterization": "enabled",
+        "raw_draw": "disabled_off_ok",
+        "skia_graphite": "enabled_on",
+        "trees_in_viz": "disabled_off",
+        "video_decode": "enabled",
+        "video_encode": "enabled",
+        "webgl": "enabled",
+        "webgpu": "enabled",
+        "webnn": "disabled_off"
+      },
+      "driverBugWorkarounds": [
+        "disable_2d_canvas_auto_flush",
+        "enable_webgl_timer_query_extensions",
+        "disabled_extension_GL_KHR_blend_equation_advanced",
+        "disabled_extension_GL_KHR_blend_equation_advanced_coherent"
+      ],
+      "videoDecoding": [],
+      "videoEncoding": []
+    },
+    "modelName": "Mac",
+    "modelVersion": "16.13",
+    "commandLine": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,BlockOriginHeaderModificationOnRedirect,AvoidCorsURLLoaderRestartOnRedirect,Translate,AutoDeElevate,OptimizationHints,NetworkTimeServiceQuerying,AimEnabled,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --disable-infobars --disable-search-engine-choice-screen --disable-sync --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --user-data-dir=/var/folders/mt/bvl7qjzd4cn904npgrj1nxjr0000gn/T/playwright_chromiumdev_profile-AQb7Se --remote-debugging-pipe --no-startup-window --noerrdialogs --flag-switches-begin --flag-switches-end --enable-unsafe-swiftshader"
+  },
+  "sourcesUnchanged": true,
+  "passed": false,
+  "finishedAt": "2026-10-26T13:27:49.965Z"
+}

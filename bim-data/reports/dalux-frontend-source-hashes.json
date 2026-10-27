@@ -1,0 +1,46 @@
+{
+  "src/workspace/App.tsx": {
+    "repo": "650502e9258393994e861059136b048a12fb4005f86f1cc120d42076e63d1cf0",
+    "tested": "650502e9258393994e861059136b048a12fb4005f86f1cc120d42076e63d1cf0"
+  },
+  "src/workspace/api.ts": {
+    "repo": "458a9b829e06675370adbfb79a0f1efc8f9261d8d5c52dddec560ab6a98f0efb",
+    "tested": "458a9b829e06675370adbfb79a0f1efc8f9261d8d5c52dddec560ab6a98f0efb"
+  },
+  "src/workspace/types.ts": {
+    "repo": "0c9a23c758112d319bb1e005cd7ae7d1e465f2c5548684f99f77bff2fc155f1b",
+    "tested": "0c9a23c758112d319bb1e005cd7ae7d1e465f2c5548684f99f77bff2fc155f1b"
+  },
+  "src/workspace/components/IssuePanel.tsx": {
+    "repo": "1b16c5166ccf7a0d67f3dbb9fbd46723db959c387fbc0b6c53d01c2891befed1",
+    "tested": "1b16c5166ccf7a0d67f3dbb9fbd46723db959c387fbc0b6c53d01c2891befed1"
+  },
+  "src/workspace/components/IssueOutbox.tsx": {
+    "repo": "aa93cbea7b816291e250274d6be4d938d71528351f356d0353bd4936109aaf48",
+    "tested": "aa93cbea7b816291e250274d6be4d938d71528351f356d0353bd4936109aaf48"
+  },
+  "src/workspace/utils/issueOutbox.ts": {
+    "repo": "7da49c76f31cd64dab37d3571c7d658571c6567fa4672dd62e15543196cc241e",
+    "tested": "7da49c76f31cd64dab37d3571c7d658571c6567fa4672dd62e15543196cc241e"
+  },
+  "src/workspace/utils/modelViewSources.ts": {
+    "repo": "f4e750538b7b1af5156ea77db1ea8e44f6b71812d3ec817b6f9985d49b34f313",
+    "tested": "f4e750538b7b1af5156ea77db1ea8e44f6b71812d3ec817b6f9985d49b34f313"
+  },
+  "src/workspace/styles/IssueOutbox.css": {
+    "repo": "41f949cd09bebfd7072177aa66d06b18987942293873d0152c6511e21e087e29",
+    "tested": "41f949cd09bebfd7072177aa66d06b18987942293873d0152c6511e21e087e29"
+  },
+  "src/workspace/viewports/WorkspaceTabHost.tsx": {
+    "repo": "4eb530ed65290e6d39bfc39360e2f7f075b2a560efb7af80b0b502aa8963e78b",
+    "tested": "4eb530ed65290e6d39bfc39360e2f7f075b2a560efb7af80b0b502aa8963e78b"
+  },
+  "src/workspace/viewports/ModelViewport.tsx": {
+    "repo": "bd9917583d17c885e6e5ae0a76ec9b4388d8905b77992ca872a5322ed71223b6",
+    "tested": "bd9917583d17c885e6e5ae0a76ec9b4388d8905b77992ca872a5322ed71223b6"
+  },
+  "src/workspace/viewports/types.ts": {
+    "repo": "f9b7d577be31090214837b574dded649eb21036294a57c6e068836829e530170",
+    "tested": "f9b7d577be31090214837b574dded649eb21036294a57c6e068836829e530170"
+  }
+}
