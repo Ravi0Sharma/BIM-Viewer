@@ -37,8 +37,19 @@ def validate_location(session, building_id, location):
         from workspace.models.generations import model_generation
         generation, manifest = model_generation(session, version, location.get('indexGenerationId'))
         location['indexGenerationId'] = generation.id
-        for visible in location.get('visibleModelVersionIds', []):
-            scoped_version(session, visible, building_id, model=True)
+        required = set(location.get('visibleModelVersionIds', [])) | {version.id}
+        generations = location.get('modelGenerations', {})
+        if set(generations) - required:
+            raise HTTPException(422, 'Generation map contains a model outside the saved view')
+        if generations.get(version.id, generation.id) != generation.id:
+            raise HTTPException(422, 'Anchor generation differs from the saved view')
+        # Freeze every visible model, including legacy callers that omit the map.
+        frozen = {version.id: generation.id}
+        for visible in required - {version.id}:
+            visible_version = scoped_version(session, visible, building_id, model=True)
+            visible_generation, _ = model_generation(session, visible_version, generations.get(visible))
+            frozen[visible] = visible_generation.id
+        location['modelGenerations'] = frozen
         if location.get('objectId'):
             ids = {obj['id'] for obj in manifest.get('objects', [])}
             if location['objectId'] not in ids:
