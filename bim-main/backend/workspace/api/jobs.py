@@ -1,7 +1,7 @@
 """Workspace jobs HTTP routes."""
 import os
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Response
 from sqlalchemy import select, update
 
 from workspace.core import schemas as S
@@ -86,7 +86,15 @@ def run_pending(db=Depends(get_database)):
 
 
 @router.post('/buildings/{building_id}/analysis-jobs', status_code=202)
-def analysis_job(building_id: str, body: S.AnalysisInput, db=Depends(get_database)):
+def analysis_job(building_id: str, body: S.AnalysisInput, response: Response, db=Depends(get_database)):
+    from workspace.core.observability import RequestTrace
+    with RequestTrace(workflow='analysis-request', building_id=building_id) as trace:
+        response.headers['X-Trace-Id'] = trace.trace_id
+        with trace.span('persist'):
+            return _queue_analysis(building_id, body, db, trace)
+
+
+def _queue_analysis(building_id, body, db, trace):
     with db.transaction() as session:
         entity_store.required(session, Building, building_id)
         snapshots = []
@@ -102,7 +110,7 @@ def analysis_job(building_id: str, body: S.AnalysisInput, db=Depends(get_databas
                 if not version.filename.lower().endswith('.ifc') or manifest.get('provisional'):
                     raise HTTPException(422, 'Geometrisk analys kräver en importerad IFC-originalfil.')
             snapshots.append({'versionId': version.id, 'generationId': version.generation_id})
-        payload = body.model_dump() | {'sourceSnapshots': snapshots}
+        payload = body.model_dump() | {'sourceSnapshots': snapshots, 'traceId': trace.trace_id, 'traceContext': trace.context}
         if body.type == 'drawing-to-model':
             if len(body.versionIds) != 1:
                 raise HTTPException(422, 'Välj exakt en kalibrerad ritningsrevision för modellprovet.')
@@ -112,7 +120,8 @@ def analysis_job(building_id: str, body: S.AnalysisInput, db=Depends(get_databas
                 raise HTTPException(409, 'Kalibrera källsidans skala före modellprovet.')
             payload['calibration'] = {**calibration.data, 'entityRevision': calibration.entity_revision}
         job = job_queue.queue_job(session, building_id, 'report-analysis' if body.type == 'report' else body.type, payload)
-        return {**job_status.job_json(job), 'jobId': job.id}
+        trace.set_metadata(job_id=job.id)
+        return {**job_status.job_json(job), 'jobId': job.id, 'traceId': trace.trace_id}
 
 
 @router.get('/analysis-jobs/{job_id}/proposals')

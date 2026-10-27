@@ -1,6 +1,6 @@
 """Best-effort, content-free request measurements. Never serialize request bodies."""
 from contextlib import contextmanager
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import hashlib
 import json
 import logging
@@ -19,13 +19,13 @@ _tracer_provider = None
 _client_lock = threading.Lock()
 _SPANS = {'scope', 'capture', 'retrieval', 'tool', 'generation', 'citation-validation', 'persist'}
 _MARKS = {'provider_first_token', 'user_first_token'}
-_COUNTS = {'citation_count', 'image_bytes', 'image_pixels', 'provider_attempts', 'tool_count'}
+_COUNTS = {'citation_count', 'image_bytes', 'image_pixels', 'provider_attempts', 'provider_calls', 'tool_count', 'batch_index', 'attempt'}
 _FLAGS = {'cached', 'image_sent', 'citation_fallback'}
 _LABELS = {
     'route': {'sources', 'openai', 'calculation', 'records', 'mixed', 'geometry'},
     'status': {'completed', 'failed', 'incomplete', 'interrupted', 'rejected'},
     'visual_kind': {'model', 'drawing'},
-    'workflow': {'chat', 'model-analysis'},
+    'workflow': {'chat', 'model-analysis', 'analysis-request', 'report-analysis', 'report-batch', 'drawing-to-model'},
 }
 _IDENTITIES = {'request_id', 'conversation_id', 'message_id', 'building_id', 'visual_context_id', 'job_id', 'model_id'}
 
@@ -79,10 +79,12 @@ def shutdown_langfuse():
             _export_failed()
 
 
-def score_trace(trace_id, *, correctness=None, source_support=None):
+def score_trace(trace_id, *, correctness=None, source_support=None, observation_id=None):
     """Operator-reviewed scores, not a claim of automatic factual validation."""
     if not re.fullmatch('[0-9a-f]{32}', trace_id):
         raise ValueError('Expected a 32-character lowercase trace ID')
+    if observation_id is not None and not re.fullmatch('[0-9a-f]{16}', observation_id):
+        raise ValueError('Expected a 16-character lowercase observation ID')
     scores = {name: value for name, value in
               (('correctness', correctness), ('source_support', source_support)) if value is not None}
     if not scores or any(type(value) not in (int, float) or not 0 <= value <= 1 for value in scores.values()):
@@ -92,8 +94,43 @@ def score_trace(trace_id, *, correctness=None, source_support=None):
         raise ValueError('Set WORKSPACE_TRACE_LANGFUSE=1 to export scores')
     for name, value in scores.items():
         client.create_score(trace_id=trace_id, name=name, value=value, data_type='NUMERIC',
-                            score_id=hashlib.sha256(f'{trace_id}:{name}'.encode()).hexdigest(),
+                            **({'observation_id': observation_id} if observation_id else {}),
+                            score_id=hashlib.sha256(f'{trace_id}:{name}{":" + observation_id if observation_id else ""}'.encode()).hexdigest(),
                             metadata={'method': 'operator-reviewed'})
+
+
+def verify_trace(trace_id, *, since=None):
+    """Read back a delivered trace; never print its inputs, outputs or SDK errors."""
+    if not re.fullmatch('[0-9a-f]{32}', trace_id):
+        raise ValueError('Expected a 32-character lowercase trace ID')
+    client = langfuse_client()
+    if client is None:
+        raise ValueError('Tracing is disabled')
+    until = datetime.now(timezone.utc)
+    since = datetime.fromisoformat(since) if since else until - timedelta(days=1)
+    if since.tzinfo is None:
+        since = since.replace(tzinfo=timezone.utc)
+    observations, cursor = [], None
+    while True:
+        page = client.api.observations.get_many(trace_id=trace_id, fields='core,basic,usage',
+            from_start_time=since, to_start_time=until, limit=100, cursor=cursor,
+            request_options={'max_retries': 0, 'timeout_in_seconds': 10})
+        observations.extend(page.data)
+        cursor = page.meta.cursor
+        if not cursor:
+            break
+    if not observations:
+        raise ValueError('No observations received yet')
+    generations = []
+    for observation in observations:
+        if observation.type == 'GENERATION':
+            usage = observation.usage_details or None
+            costs = observation.cost_details or None
+            # A trace total of zero alone does not prove known zero cost.
+            generations.append({'observation_id': observation.id, 'usage': usage,
+                                'cost': costs, 'cost_known': bool(costs)})
+    return {'trace_id': trace_id, 'received_observations': len(observations),
+            'generations': generations, 'url': client.get_trace_url(trace_id=trace_id)}
 
 
 def _safe_metadata(values):
@@ -121,8 +158,15 @@ class RequestTrace:
     Export is optional. Missing usage and cost stay null, including local answers.
     """
 
-    def __init__(self, *, clock=None, **metadata):
-        self.trace_id = uuid.uuid4().hex
+    def __init__(self, *, clock=None, trace_context=None, **metadata):
+        context = trace_context if isinstance(trace_context, dict) else {}
+        context = {key: value for key, value in context.items()
+                   if key in ('trace_id', 'parent_span_id') and isinstance(value, str)
+                   and re.fullmatch('[0-9a-f]{32}' if key == 'trace_id' else '[0-9a-f]{16}', value)
+                   and int(value, 16) != 0}
+        if 'trace_id' not in context:
+            context = {}
+        self.trace_id = context.get('trace_id') or uuid.uuid4().hex
         self._clock = clock or time.perf_counter
         self._start = self._clock()
         self._finished = False
@@ -136,10 +180,26 @@ class RequestTrace:
         if os.getenv('WORKSPACE_TRACE_LANGFUSE') == '1':
             try:
                 self._remote = langfuse_client().start_observation(
-                    name='workspace-model-analysis' if metadata.get('workflow') == 'model-analysis' else 'workspace-chat',
-                    trace_context={'trace_id': self.trace_id}, metadata=self.record['metadata'])
+                    name='workspace-' + self.record['metadata'].get('workflow', 'chat'),
+                    trace_context={**context, 'trace_id': self.trace_id}, metadata=self.record['metadata'])
+                self.record['observation_id'] = getattr(self._remote, 'id', None)
+                self.record['parent_span_id'] = context.get('parent_span_id')
             except Exception:
                 self._export_failed()
+
+    @property
+    def context(self):
+        context = {'trace_id': self.trace_id}
+        span_id = getattr(self._remote, 'id', None)
+        if isinstance(span_id, str) and re.fullmatch('[0-9a-f]{16}', span_id):
+            context['parent_span_id'] = span_id
+        return context
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc_value, traceback):
+        self.finish('failed' if exc_type else 'completed')
 
     def _elapsed(self):
         return round(max(0.0, self._clock() - self._start) * 1000, 3)
@@ -167,6 +227,11 @@ class RequestTrace:
     def record_usage(self, usage):
         if usage is None:
             return
+        # Responses and Chat Completions expose different names for the same units.
+        read = usage.get if isinstance(usage, dict) else lambda key: getattr(usage, key, None)
+        if read('input_tokens') is not None:
+            usage = {'prompt_tokens': read('input_tokens'), 'completion_tokens': read('output_tokens'),
+                     'total_tokens': read('total_tokens'), 'prompt_tokens_details': read('input_tokens_details')}
         values = usage if isinstance(usage, dict) else {
             key: getattr(usage, key, None) for key in ('prompt_tokens', 'completion_tokens', 'total_tokens')}
         clean = {target: values[source] for source, target in
@@ -291,10 +356,14 @@ def main():
     parser = argparse.ArgumentParser(description='Check Langfuse or attach reviewed quality scores; no source text is sent.')
     commands = parser.add_subparsers(dest='command', required=True)
     commands.add_parser('check', help='Verify configured project credentials against the selected Langfuse server')
+    verify = commands.add_parser('verify', help='Read back a delivered trace and its generation usage/cost')
+    verify.add_argument('trace_id')
+    verify.add_argument('--since', help='ISO date/time; defaults to the last 24 hours (UTC)')
     score = commands.add_parser('score', help='Queue operator-reviewed scores for an existing trace')
     score.add_argument('trace_id')
     score.add_argument('--correctness', type=float)
     score.add_argument('--source-support', type=float)
+    score.add_argument('--observation-id', help='Attach scores to a particular job attempt or batch')
     args = parser.parse_args()
     try:
         if args.command == 'check':
@@ -302,8 +371,11 @@ def main():
             if client is None or not client.auth_check():
                 raise ValueError('Langfuse unavailable')
             print('Langfuse project authentication OK.')
+        elif args.command == 'verify':
+            print(json.dumps(verify_trace(args.trace_id, since=args.since), ensure_ascii=True))
         else:
-            score_trace(args.trace_id, correctness=args.correctness, source_support=args.source_support)
+            score_trace(args.trace_id, correctness=args.correctness, source_support=args.source_support,
+                        observation_id=args.observation_id)
             print('Reviewed scores queued. Verify delivery in Langfuse.')
     except Exception:
         # Do not echo SDK exceptions, which may include credentials or URLs.
