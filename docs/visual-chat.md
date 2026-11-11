@@ -1,5 +1,24 @@
 # Visuell chatt, D-114
 
+## Chatt utan screenshot, D-153
+
+27 oktober 2026. Nya chattfrågor tar ingen modell- eller PDF-bild. Förhandsbild, bildreglage och ”Modellvy · fryst vid frågan” är borttagna, även bildraden i äldre meddelanden. Valda filer och objekt skickas fortsatt till serverns sökning/beräkningar. Historiska bildcitationer och retry behåller sparade referenser; ingen historik raderas. Ärendets platsbild och modellplanens bild påverkas inte.
+
+Avsnitten om automatisk capture nedan beskriver **historiskt klientbeteende**. Serverns bild-API, lagring och manuella utvärderingsanrop finns kvar. [D-153](decisions.md#ta-bort-chattens-skärmbilder), [prov](verification.md#d-153--chatt-utan-screenshot).
+
+### Serververifierat antal och fullständig modellkontroll
+
+Nuvarande structured-sökning räknar stödda objekt över fryst modellurval före källimit och redovisar indexluckor. RAG läser utdrag och kan inte intyga hela modellen. Geometrisk modellanalys har separat jobb, metod och täckningsrapport.
+
+**Uppdatering D-161, 10 november 2026:** källbunden IFC-graf, vägg–öppning–fönster/dörr-räkning och generationsbundna kedjebevis är nu implementerade. Välj en vägg och fråga ”Hur många fönster har väggen?”. Befintliga modeller behöver ny indexgeneration; ingen screenshot behövs. [Kontrakt och avgränsning](data-and-api.md#ifc-relationsgraf-d-161), [körbevis](verification.md#d-161--ifc-relationsgraf).
+
+Följande lista bevarar **kraven från D-153 före genomförandet**; faktisk kontrollomfattning ägs av D-161:s verifiering:
+
+1. Indexera IFC:s vägg–öppning–fönster-kedja (IfcRelVoidsElement och IfcRelFillsElement) med exakt revision/generation. Före D-161 saknades denna kedja i models/index.py.
+2. Räkna unika relaterade IfcWindow på servern för vald vägg. Använd inte antalet sökträffar, synliga pixlar eller liknande namn som totalantal.
+3. Returnera antal, objekt-ID:n, revision/generation, metod och täckning. Saknade/ofullständiga relationer ska ge ”kan inte verifieras”, inte ett säkert nollvärde.
+4. Prova mot IFC-facit med dolda fönster, flera öppningar, luckor och olika revisioner. Ett korrekt fönsterantal är fortfarande ingen generell geometrisk eller projekteringsmässig helmodellkontroll.
+
 23 oktober 2026. Aktuell implementation av [D-111:s plan](visual-chat-plan.md). Separat granskning och prov redovisas i [verifieringen](verification.md). Bildtolkning är inte ett intyg om geometriska eller projekteringsmässiga fel.
 
 ## Användning
@@ -9,6 +28,12 @@ Chatten kan bifoga aktuell modellvy eller hela aktuella PDF-sidan. Förhandsbild
 Svaret kommer före underlagsdetaljerna. Källkort och rutinmetadata är hopfällda. Avbrutna svar och relevanta luckor visas fortfarande. Den skickade bilden kan öppnas från historiken och bildkällan. En bildtolkning använder `WORKSPACE_AI_MODE=openai` och konfigurerad bildkapabel `CHAT_MODEL`; sources-läget gör ingen AI-bildanalys.
 
 Starta om backend efter koduppdateringen och ladda om klienten. Denna leverans ändrar inga befintliga AI-nycklar eller Langfuse-konton och startar inte om en befintlig produktionsprocess.
+
+## Större bildmetadata, D-151
+
+Bildens metadata får vara högst **32 MiB**, tidigare 64 KiB. Gränsen mäter serverns JSON-serialisering utan `imageDataUrl`; PNG har fortsatt separat gräns på 6 MiB. Isolerade modeller kan innehålla stora `filters.hiddenObjectIds`-listor. Hela listan sparas och återläses; AI-promptens kopia innehåller i stället `hiddenObjectCount` och `hiddenObjectIdsOmitted:true`. Övrig metadata bevaras. Antalet beskriver klientens dolda ID:n, inte ett serververifierat antal byggnadsdelar.
+
+Starta om API-processen för den nya gränsen; ingen frontendändring, migration eller ändring av gamla captures krävs. [Beslut](decisions.md#större-metadata-för-frysta-modellvyer), [kontroller](verification.md#d-151--större-bildmetadata).
 
 ## Kontrakt och beständighet
 
@@ -44,6 +69,6 @@ Offlinekontroll från `bim-main/backend`: `.venv/bin/python -m workspace.cli.eva
 
 ## Kvarstående gränser
 
-Antalsfrågor som inte matchar den lokala grammatiken besvaras med ett statiskt förtydligande före AI-grenen. Bilden kan därför finnas som sparad källa utan att analyseras. [D-118](bim-query-graphrag-plan.md) belägger detta och föreslår ny frågeplanering; förändringen är inte implementerad.
+[D-152](backend.md#rag-vid-obesvarad-modellfråga-d-152) ersätter det statiska stoppet från D-118: okända antalfrågor går till sökning och AI med eventuell fryst bild. Exakta lokala beräkningar kan fortfarande besvaras utan bildanalys. Ny typad AI-frågeplanerare och generell graftraversering är inte implementerade.
 
 Full aktuell PDF-sida används, inte en godtycklig skärmbeskärning. Små symboler kan kräva bättre upplösning. Bilden visar synligt innehåll; exakt kollisions-/lutningsbedömning kräver geometriskt underlag och rätt förutsättningar. Verktygsplaneraren känner ett begränsat svenskt uttrycksurval. Ny representativ A/B-utvärdering och verifiering av externa AI-svar måste redovisas separat; tester med providerstubbar bevisar kontrakt, inte modellens svarskvalitet.

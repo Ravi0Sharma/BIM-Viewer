@@ -1,6 +1,22 @@
 # Chattens funktioner i dag
 
-Kartan beskriver nuvarande kod. Föreslagna AI-frågeplaner och bredare BIM-sökning är planer, inte färdiga funktioner. Se även [funktioner att tänka över](../FUNKTIONER_ATT_TANKA_PA.md), [D-118](bim-query-graphrag-plan.md) och [visuell chatt](visual-chat.md).
+## LlamaIndex för chatt, D-162
+
+Vanlig AI-RAG har nu en genomförd, avgränsad frågeplanerare och riktiga LlamaIndex-retrievers för text, IFC-objekt och explicita grafgrannar. Ett plananrop ger ursprungsfrågan plus högst tre expansioner och högst fyra katalogvaliderade strukturerade frågor. Normaliserade poäng summeras mellan kanaler/frågor; ingen RRF eller embeddingmodell används. Underlaget fryses först och planeringen kör efter DB-commit. Kända kompletta beräkningar och explicit `structuredQuery` behöver ingen planerare.
+
+Nya vanliga klientfrågor skickar `focusRef` och söker vidare inom hela valt underlag. Äldre `objectRef` och sökning utan AI är fortsatt strikta. Kontexten rymmer normalt högst 80 källor inom 16 000 token, med konfigurerbar evidensbudget och undantag från antalsgränsen för låsta verktygsbelägg. Arbetsgränser, budgetbortfall och OCR-/indexluckor redovisas; rankningen gör ingen fullständighetsgaranti. Replay och cancel behåller sparad identitet och terminalskydd. Planeringens token redovisas separat från slutgenereringens kostnad.
+
+Ingen LlamaParse, separat grafdatabas eller ny sök-/granskningsväg utan AI införs. D-118:s bredare mål är inte helt genomförda. [Kanoniskt kontrakt och gränser](../graphdatabase.md#llamaindex-för-chatt-d-162), [verifiering](verification.md#d-162--llamaindex-för-chatt).
+
+## IFC-relationsgraf, D-161
+
+Vald vägg → ”Hur många fönster har väggen?”/”Hur många dörrar har väggen?” → serverns explicita IFC-kedja → distinkt antal och versionsbundna bevis. `retrieval.graph` kör även typade API-planer med 1–4 steg i stödda relationsfamiljer. Saknad/ofullständig graf ger okänt totalantal och fortsatt RAG. Blandat grafantal och annan inventering avstår från den senare beräkningen tills ett separat modellurval ges. Grafresultat stöds inte som sparad objektgranskning. [Kontrakt](data-and-api.md#ifc-relationsgraf-d-161), [körbevis](verification.md#d-161--ifc-relationsgraf).
+
+## Chatt utan screenshot, D-153
+
+Automatisk modell-/PDF-capture, förhandsbild och bildrad är borttagna ur klienten. Tidigare beskrivningar av den kedjan nedan är historik. Ny fråga använder text och objekt-/filurval; gammal bildcitation/retry stöds fortsatt. [Detaljer och gränser](visual-chat.md#chatt-utan-screenshot-d-153).
+
+Kartan beskriver nuvarande kod med historiska delbeslut nedan. D-162 genomför avgränsad AI-frågeplanering och bredare sökning inom valt underlag; fullständig BIM-förståelse återstår. Se även [funktioner att tänka över](../FUNKTIONER_ATT_TANKA_PA.md), [D-118 och fortsättningen](../graphdatabase.md) och [visuell chatt](visual-chat.md).
 
 ## Vanlig chatt
 
@@ -21,6 +37,8 @@ Hjälpfunktionerna delar upp urvalslogiken: [`chatContext.ts`](../bim-main/front
 
 ## Valt modellobjekt i chatten, D-128
 
+Historiskt objektkontrakt: D-162 byter nya vanliga klientmeddelanden till `focusRef`; sökning utan AI och äldre requests behåller `objectRef` enligt nedan.
+
 Klick i 3D-modellen eller på ett objekt i [`ModelObjectBrowser`](../bim-main/frontend/src/workspace/viewports/ModelObjectBrowser.tsx) skickar vald modellversion, objekt-ID och `indexGenerationId` via `App` till `ChatPanel`. När modellversionen ingår i chattens filurval läggs referensen till som `objectRef`; användaren kan ta bort den i kontext-raden. `objectRefForQuestion` behåller den för frågor om det valda objektet och släpper den för vissa kompletta antal-/summefrågor. Detta är en exakt referens till indexerat objekt, inte hela 3D-geometrin. [3D-granskningsanteckning](../GRANSKA_3D_LADDNING.md#valt-modellobjekt-som-chattkontext-d-128), [D-075-kontrakt](frontend.md#chatt-och-exakta-källor).
 
 ## Vad servern gör med frågan
@@ -30,6 +48,9 @@ Klick i 3D-modellen eller på ett objekt i [`ModelObjectBrowser`](../bim-main/fr
 | Kod | Nuvarande uppgift |
 |---|---|
 | [`search.py`](../bim-main/backend/workspace/retrieval/search.py) | Söker i fryst PDF-text, IFC-/modellmetadata och sparade anteckningar/problem. Urvalet binds till revision/generation. |
+| [`retrieval/planner.py`](../bim-main/backend/workspace/retrieval/planner.py) | Planerar avgränsade sökutökningar/strukturerade frågor och validerar dem mot fryst katalog. |
+| [`retrieval/context.py`](../bim-main/backend/workspace/retrieval/context.py) | LlamaIndex-retrievers för text/objekt/graf, normaliserad poängfusion och synliga arbetsgränser. |
+| [`chat/context.py`](../bim-main/backend/workspace/chat/context.py) | Kör planen, förenar bevis och budgeterar faktiskt skickad evidens utan att bryta låsta källnummer. |
 | [`retrieval/structured.py`](../bim-main/backend/workspace/retrieval/structured.py) | Tolkar en begränsad uppsättning svenska antal- och egenskapsfrågor och räknar på IFC-indexet. |
 | [`chat/tools.py`](../bim-main/backend/workspace/chat/tools.py) | Kombinerar stödda IFC-frågor, våningsuppslag och uttrycklig geometrikontroll med en eventuell återstående textfråga. |
 | [`retrieval/answers.py`](../bim-main/backend/workspace/retrieval/answers.py), [`notes.py`](../bim-main/backend/workspace/retrieval/notes.py) | Formar modell-/ärendesvar och äger anteckningsurval/källor. |
@@ -37,7 +58,9 @@ Klick i 3D-modellen eller på ett objekt i [`ModelObjectBrowser`](../bim-main/fr
 | [`chat/recovery.py`](../bim-main/backend/workspace/chat/recovery.py) | Hanterar övergivna strömmar och hindrar sena svar från att återöppna avslutade meddelanden. |
 | [`observability.py`](../bim-main/backend/workspace/core/observability.py) | Mäter sökning, verktyg, AI-anrop, källkontroll, tid och token. Langfuse-export är valfri. |
 
-OpenAI-läge betyder inte att varje fråga når språkmodellen. Kända beräkningar, kompletta verktygssvar och problemfrågor kan besvaras direkt. En okänd antalfråga kan stoppas före AI-steget. D-118 föreslår en typad AI-planerare för frågor som dagens regler inte känner igen; det är inte implementerat. Tidigare assistentsvar skickas inte in som fakta eftersom deras källor kan komma från ett annat urval.
+Efter D-137 är AI alltid aktiv, men varje fråga behöver inte nå språkmodellen. Kända beräkningar, kompletta verktygssvar och problemfrågor kan besvaras direkt. Efter [D-152](backend.md#rag-vid-obesvarad-modellfråga-d-152) går okända antalfrågor och andra implicita beräkningar utan värde vidare till sökning och AI, även med tomma träffar. D-162 lägger till den avgränsade planeraren i denna RAG-del efter första DB-commit. Tidigare assistentsvar skickas inte in som fakta eftersom deras källor kan komma från ett annat urval.
+
+[D-139](backend.md#chattrouting-d-139) bevarar kvarvarande text-/bildfrågor när en annan explicit delfråga är ett okänt antal. Verktygssvar fogas till en gång även vid tomma källor. Dagens gräns på fyra explicita frågedelar består.
 
 ## Möjlig chattkoppling till modellvåning, D-127
 
@@ -47,7 +70,7 @@ Chatten kan räkna registrerade IFC-våningar per fryst modellgeneration och `st
 
 Chatten kan bifoga en fryst bild av aktiv 3D-vy eller aktuell PDF-sida. Bilden tas när frågan skickas och sparas med modellrevision/kamera/filter eller PDF-sida. Användaren kan ta bort den. Byggnadsöversikten bifogar inte någon dold modellvy. [`VisualEvidenceDialog.tsx`](../bim-main/frontend/src/workspace/components/VisualEvidenceDialog.tsx) visar sparad bild och ursprung.
 
-Bildtolkning kräver OpenAI-läge och en bildkapabel modell. Att en bildkälla finns bevisar inte att AI:n analyserade den. Bilden i sig bevisar inte kollision, exakt lutning eller korrekt problemposition.
+Bildtolkning kräver nyckel och en bildkapabel modell; något AI-lägesval finns inte efter D-137. Att en bildkälla finns bevisar inte att AI:n analyserade den. Bilden i sig bevisar inte kollision, exakt lutning eller korrekt problemposition.
 
 ## Separata analysfunktioner
 
@@ -55,9 +78,9 @@ De här funktionerna startar som egna granskningsjobb; de körs inte för varje 
 
 | Funktion | Vad den gör |
 |---|---|
-| **Rapportanalys** | `ReviewDialog` startar granskning av indexerad PDF-text. `ReportAnalysisResults.tsx` visar jobb, täckning, utelämnade delar och fynd. Backend använder bland annat `analysis.jobs.process_analysis`, `analysis.report.analyze_report` och `analysis.coverage.py`. AI-läge kan ge strukturerade fynd; lokalt läge använder nyckelord. |
+| **Rapportanalys** | `ReviewDialog` startar granskning av indexerad PDF-text. `ReportAnalysisResults.tsx` visar jobb, täckning, utelämnade delar och fynd. Backend använder bland annat `analysis.jobs.process_analysis`, `analysis.report.analyze_report` och `analysis.coverage.py`. Strukturerad AI ger källvaliderade fynd. D-137 tar bort lokal ordmatchning som ersättning. |
 | **IFC-modellanalys** | `ModelAnalysisResults.tsx` visar resultat från `models.analysis.analyze_models` och `analysis.model_jobs.py`: bland annat geometriska överlappningar/osäkra ytträffar, rörmått och anslutningsavvikelser när underlag finns. Ett fynd är inte i sig bevis för ett projekteringsfel. |
-| **Ritning → modell** | Finns som begränsat genomförbarhetsprov. Det tar en kalibrerad PDF-sida och våningshöjd. `analysis.drawing.drawing_definition` använder bildtolkning eller lokal vektorspårning, med högst 150 segment. `build_drawing_preview` gör segmenten till schematiska 3D-väggar. Dolda installationer återskapas inte. |
+| **Ritning → modell** | Finns som begränsat genomförbarhetsprov. Det tar en kalibrerad PDF-sida och våningshöjd. `analysis.drawing.drawing_definition` använder efter D-137 alltid bildtolkning, med högst 150 segment. `build_drawing_preview` gör segmenten till schematiska 3D-väggar. Dolda installationer återskapas inte. |
 | **Granska modellförslag** | `ModelProposal.tsx` visar och låter användaren korrigera titel, beskrivning, plats och väggsegment/höjd/bredd, se plan/3D-förhandsvisning och godkänna eller avvisa. Det är förslagets granskningsvy, inte chattens svarsfunktion. |
 
 ## Lazy loading
@@ -76,4 +99,4 @@ Det är separat från **modellens data och geometri**: `viewports/modelLoading.t
 - `CompareViewport.tsx` visar två PDF-revisioner ovanpå varandra. Den kan justera transparens, förskjutning, rotation och skala, räkna inpassning från två referenspunkter och spara den mellan revisionerna.
 - `Dialogs.tsx` innehåller modala dialoger ovanpå arbetsytan; chattrutan är `ChatPanel`.
 
-Kvar som plan är mer flexibel AI-frågeplanering enligt D-118, bredare relationssökning och fullständig ritning-till-BIM. De ska inte blandas ihop med dagens begränsade funktioner.
+Kvar som plan är stöd bortom D-162:s validerade frågeschema, fler relationsfamiljer och fullständig ritning-till-BIM. Dagens planerare och grafretrieval har uttryckliga arbets- och evidensgränser.

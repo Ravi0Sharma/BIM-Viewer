@@ -1,5 +1,29 @@
 # Backend: versionsbunden arbetsyta
 
+## LlamaIndex för chatt, D-162
+
+Implementerat i AI-chattens RAG-del: `retrieval/context.py` använder riktiga LlamaIndex `BaseRetriever`, `TextNode` och `NodeWithScore` för text, IFC-objekt och explicita grafgrannar. Poäng normaliseras per fråga/kanal och summeras (`normalized-score`), inte RRF. Lexikal matchning ligger fortsatt under rankningen; inga embeddings, LlamaParse eller separat grafdatabas införs.
+
+`retrieval/planner.py` gör högst ett strukturerat AI-anrop med ursprungsfrågan, de senaste fyra användarfrågorna och en budgeterad katalog från fryst underlag. Resultatet blir ursprungsfrågan plus högst tre expansioner och högst fyra servervaliderade strukturerade frågor. Klasser, egenskaper, våningar, relationer och grafstarter måste stämma med katalogen och frysta generationer. Okända villkor lämnas obesvarade. Provider-/schemafel ger redovisad reservsökning med ursprungsfrågan. Tidigare assistenttext blir inte faktaunderlag.
+
+`chat/workflow.py` fryser underlaget i den första transaktionen. Planering och `chat/context.py` kör efter commit mot samma snapshot. Deterministiska kompletta svar och explicit `structuredQuery` går före utan planerare. `focusRef` för nya klientfrågor anger ett ankare inom hela valt fil-/anteckningsscope; äldre `objectRef` behåller strikt filtrering. `/search` utan AI och objektgranskningar använder sina tidigare vägar.
+
+`WORKSPACE_CHAT_CONTEXT_TOKENS` är 16 000 som standard, tillåtet 1 024–64 000, mätt med paketerad `cl100k_base`. Budgeten omfattar skickade källbelägg, kompakt täckning, verktygssvar och valt problem; inte hela systemprompten, historiken eller utdata. Normalt högst 80 källor. Redan numrerade verktygsbelägg är låsta och kan överskrida antalsgränsen, men aldrig tokenbudgeten; för stor låst kontext ger ett tydligt fel. Ingen fast slutgräns på sex källor kvarstår i denna väg.
+
+Sökningen har arbetsgränser: 500 000 poster, 16 miljoner skannade tecken, 100 000 grafkanter, grafdjup två, åtta grafstarter och 240 kandidater per kanal. Utdrag begränsas till 2 400 token. Täckning redovisar stopp, bortfall och extraktionsluckor; rankad kontext är aldrig en fullständig inventering. PDF/OCR behåller sid- och extraktionsproveniens. Avbrott kontrolleras runt stegen och före publicering; replay använder sparade källor/plan utan nya anrop. `planning_usage` sparas separat och ingår inte i slutgenereringens kostnadsfält.
+
+[Kanoniskt kontrakt och gränser](../graphdatabase.md#llamaindex-för-chatt-d-162), [verifiering](verification.md#d-162--llamaindex-för-chatt). Äldre D-152/D-161-avsnitt nedan beskriver de tidigare stegen; D-162 utökar efterföljande AI-kontext och nya klientfrågors fokus.
+
+## IFC-relationsgraf, D-161
+
+Blandad väggrelationsfråga och annan antalfråga behåller objektankaret. Grafantalet räknas; den andra beräkningen avstår och kräver en separat fråga med modellurval. Ingen automatisk scopebreddning eller falsk nolla.
+
+Implementerat: `models.graph.build_ifc_graph` läser explicita IFC-relationer och kopplas från `models.index.build_ifc_index`. Grafen ligger i `semanticIndex.graph` och följer samma oföränderliga manifest/generation som produktindexet. Viewerprojektionen skickar fortsatt inte semanticIndex till 3D-laddningen.
+
+`retrieval.structured.execute` skickar grafplaner till `retrieval.graph.execute`. Fryst startversion/generation kontrolleras; startnod och slutnoder hålls isär. Slutklass filtreras efter vägen och distinkta noder räknas före källgränsen. En bevisväg per returnerad nod sparas. Omvända steg följer samma IFC-kant bakåt; de påstår ingen fysisk flödesriktning.
+
+`search` binder explicit startgeneration före frysning. `chat.tools`/språkigenkänningen stöder vald väggs fönster/dörrar och blandade frågor. Noll är verifierat endast relativt en komplett extraherad relationsfamilj. Saknad kapabilitet, felaktiga ändpunkter och arbetsgränser ger `value:null`. `coverage.unansweredCalculations` når AI-prompten även i blandade frågor. [Fullt kontrakt](data-and-api.md#ifc-relationsgraf-d-161), [begränsningar och plan](../graphdatabase.md#ifc-relationsgraf-d-161).
+
 ## RAG vid obesvarad modellfråga, D-152
 
 Chatten anropar retrieval med calculation_fallback=True. En implicit beräkning utan värde går vidare till rank_passages: lexikal sökning i samma frysta PDF-text, IFC-egenskaper/relationer och tillåtna anteckningar. Ingen ny fryspunkt eller bredare urval tillkommer. En uttrycklig structuredQuery behåller sitt beräkningskontrakt.
@@ -93,7 +117,7 @@ Handler-/algoritmkroppar, konstanter, felstatusar, källidentiteter och transakt
 
 Under D-130 importerade routers inte `main` och använde då befintliga service-/schema-/worker-moduler; D-131 ersätter deras interna importvägar enligt ansvarskartan ovan. Flera appinstanser delar statslösa routefunktioner, medan databaser, viewer-cache och dependency-overrides ägs per app. Under denna API-etapp ändrades inte start-/CLI-vägar, `.env`, datarot eller frontendens `dist`; D-132 ändrar senare modulnamnen. [Verifiering](verification.md#d-130--försiktig-api-flytt), [beroenden](dependencies.md#api-flytt-d-130), [beslut](decisions.md#försiktig-api-flytt-med-oberoende-review).
 
-[D-118:s förundersökning](bim-query-graphrag-plan.md) dokumenterar det tidigare språk-/routingstoppet. [D-152](#rag-vid-obesvarad-modellfråga-d-152) för frågor vidare till RAG/AI. Typad AI-frågeplan och generell BIM-graf är fortsatt föreslagna etapper.
+[D-118:s förundersökning](../graphdatabase.md) dokumenterar det tidigare språk-/routingstoppet. [D-152](#rag-vid-obesvarad-modellfråga-d-152) för frågor vidare till RAG/AI. Typad AI-frågeplan och generell BIM-graf är fortsatt föreslagna etapper.
 
 [Langfuse, D-115](langfuse.md): RequestTrace och geometriska workerjobb exporterar valfria metadata, modell, faktisk tokenförbrukning och tider. SDK/exportfel isoleras från svarsvägen. API-/workeravslut tömmer kön; operatörs-CLI hanterar anslutningskontroll och granskade kvalitetspoäng.
 
@@ -170,7 +194,7 @@ D-072 tillför en strukturerad ärendelista för igenkända frågor om rapporter
 
 AI-text samlas före första token och numrerade hänvisningar kontrolleras mot just denna frågas citationer. Fel ger lokala källutdrag; helt tom evidens utan valt problem besvaras lokalt utan provider. Cancel förblir aktivt under buffring. Innehållsstöd för varje enskilt påstående är inte automatiskt bevisat.
 
-Workspace använder lokal lexikal ranking och D-083:s strukturerade modellfrågor. Embeddings, BM25/FTS och hybridrankning ingår inte. Vanlig modellsökning matchar typade objektfält, egenskaper och relationsmål från det generationsbundna indexet; PDF och anteckningar använder fortsatt ordmatchning. Högst sex källutdrag väljs som standard. Modellöversikt begränsas till 2 400 tecken och objektutdrag till 1 800; PDF-utdrag har sin befintliga gräns. Generell svensk språkförståelse ingår inte.
+Den tidigare sökvägen använder lokal lexikal ranking och D-083:s strukturerade modellfrågor. Vanlig modellsökning matchar typade objektfält, egenskaper och relationsmål från det generationsbundna indexet; PDF och anteckningar använder ordmatchning. Dess standardgräns på sex källutdrag, modellöversikt på 2 400 tecken och objektutdrag på 1 800 tecken är inte längre AI-RAG:s slutgränser: D-162 ovan tillför frågeplanering, flerkanalsfusion och tokenbudget. Embeddings och BM25/FTS ingår fortfarande inte.
 
 **Strukturerat IFC-index, D-083:** `manifest.semanticIndex` schema 1 innehåller alla `IfcProduct`, även produkter utan representation eller lyckad triangulering. Renderingslistan `manifest.objects` och mesh-artefakten innehåller fortsatt enbart renderbara objekt; semantiken dupliceras inte i geometriartefakten. `coverage:ifc-products` anger produktinventering, medan `propertyCoverage:supported-ifc-properties` anger avgränsat egenskapsstöd. `inventoryComplete` och varningar redovisar identitets-/extraktionsproblem. Detta är inte ett fullständigt IFC-schema eller ett bevis på korrekt modellinnehåll.
 
@@ -182,7 +206,7 @@ Indexet bevarar skalärtyper, Pset-/Qto-sökvägar, ärvda typegenskaper med fö
 
 `retrieval.scope.freeze_scope` kopierar exakt filgeneration, modellmanifest, chunkinnehåll och anteckningsrevisioner före `rank_frozen`. Nuvarande problem-/anteckningstext och PDF-kommentarer söks med egna `entityRevision`-källor; bilageinnehåll indexeras inte. `includeNotes` väljer anteckningar. `noteScope:linked` kräver uttrycklig koppling till valt underlag; `project` inkluderar även Ej placerade i byggnaden. Explicit `versionIds:[]` ger inga källor. `objectRef` validerar modellversion/generation/objekt inom filurvalet och begränsar anteckningarna till verkliga objektlänkar. Dokumenttext vid objektsökning kräver underlagslänk och ska fortfarande ingå i valt filscope. D-083:s beräkningar använder samma frysta urval och breddar det inte.
 
-D-070 filtrerar vanliga svenska frågeord före ordmatchning. Gemener `du` ska inte träffa den tekniska egenskapen `DU`; uttryckligt versalt `DU` kan fortfarande sökas. Sju uttryckliga rörformer lägger till `IfcPipeSegment`/`IfcPipeFitting` som söktermer utan att ta bort de svenska orden. Scope, frysta källor, ordpoäng och högst sex träffar består. Detta är en avgränsad lexikal rättning, inte generell språk-/IFC-förståelse; [körbevis](verification.md#d-070--svenska-rörfrågor-22-oktober-2026).
+D-070 filtrerar vanliga svenska frågeord före ordmatchning. Gemener `du` ska inte träffa den tekniska egenskapen `DU`; uttryckligt versalt `DU` kan fortfarande sökas. Sju uttryckliga rörformer lägger till `IfcPipeSegment`/`IfcPipeFitting` som söktermer utan att ta bort de svenska orden. D-070 behöll då scope, frysta källor, ordpoäng och högst sex träffar; D-162 ersätter AI-kontextens slutgräns. Detta var en avgränsad lexikal rättning, inte generell språk-/IFC-förståelse; [körbevis](verification.md#d-070--svenska-rörfrågor-22-oktober-2026).
 
 Modellkällor och nya modellplatser binder `indexGenerationId`; manifest/artefakt kan öppnas med `generationId`. Oföränderliga manifest sparas i `Generation.config.manifest`, medan `Version.manifest` är aktuell projektion. Reindexfel eller pågående reindex tar inte bort en tidigare färdig generation från standardurvalet. Objektutdrag kan sakna navigeringspunkt; modelldata utan punkt är ingen verifierad problemplats. Legacy-modellkälla utan generation visas som sparat utdrag/original med okänd konverteringsgeneration.
 
@@ -204,7 +228,7 @@ Historiskt beteende nedan: D-152 ovan ersätter stoppet för okända antal och t
 
 `chat.workflow` fogar verktygssvaret till exakt en gång, även vid tom källista utan valt ärende. Då visas även kvarvarande frågetext med uttryckligt saknat källstöd. När AI används får den endast kvarvarande fråga som aktuell användartext; fryst bildmetadata/bild och verktygsresultat behålls som underlag. Servern instruerar AI att inte upprepa verktygsresultat och bevarar källnummerkontrollen. Detta är ingen semantisk garanti för modellens fria formuleringar. Partiella beräkningar behåller sin begränsning och blir inte säkra totaler.
 
-Fler än fyra delar och annan fri språkstruktur får ingen ny planerare. Providerfel behåller befintlig felstatus; verktygstext publiceras fortfarande efter leverantörssteget i den grenen. [D-118:s separata bedömning](bim-query-graphrag-plan.md#separat-bedömning-efter-u05-d-139), [regressionsprov](verification.md#d-139--chattrouting).
+Fler än fyra delar och annan fri språkstruktur får ingen ny planerare. Providerfel behåller befintlig felstatus; verktygstext publiceras fortfarande efter leverantörssteget i den grenen. [D-118:s separata bedömning](../graphdatabase.md#separat-bedömning-efter-u05-d-139), [regressionsprov](verification.md#d-139--chattrouting).
 
 ## Modellvisning och koordinater
 

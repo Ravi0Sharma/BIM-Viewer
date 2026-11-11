@@ -1,5 +1,78 @@
 # Data och API: workspace
 
+## LlamaIndex för chatt, D-162
+
+`MessageInput.focusRef` har samma versions-/generations-/objektidentitet som `ObjectRef`, men behåller hela uttryckligt valt fil- och anteckningsscope. Referensen måste finnas i en vald modellgeneration; utelämnad generation binds vid frysningen. `focusRef` får inte kombineras med `objectRef` eller `visualContextId`. Äldre `objectRef` fortsätter vara ett strikt filter, även vid retry. `SearchInput` och objektgransknings-API får inget nytt fokusfält. Explicit tomt filurval breddas aldrig.
+
+För vanlig AI-RAG fryses filer, generationer och anteckningsrevisioner före commit; planeringen startar därefter utan att frysa om. Planen har ursprungsfrågan plus högst tre textutökningar och högst fyra validerade `StructuredQuery`. Grafstarter och filter kontrolleras mot just snapshotens katalog. Ingen fri SQL/Cypher eller egen scopeändring tillåts. Explicit `structuredQuery`, kompletta deterministiska svar och återspelade requests anropar inte planeraren.
+
+`searchScope.retrievalPlan` sparar utförbara text- och strukturerade frågor. Kontextens `searchCoverage` anger `queryKind:context`, `retrievalEngine:llamaindex`, `fusion:normalized-score`, planerardiagnostik, planerade beräkningsresultat, arbetsgränser och faktiskt källbortfall. `complete:false` betyder att rankade belägg inte intygar fullständighet. Tidigare beräkningsdiagnostik behålls; D-152:s äldre `rag`-beskrivning nedan är inte slutkontextens nya queryKind. Grafbevis binder fortfarande version/generation/kantväg och OCR-källor behåller sidproveniens.
+
+Källkontexten har standardbudget 16 000 `cl100k_base`-token (`WORKSPACE_CHAT_CONTEXT_TOKENS`, 1 024–64 000) och normalt högst 80 källor. Låsta verktygsbelägg kan överskrida antalsgränsen. Tokenbudgeten omfattar belägg, kompakt täckning, verktygssvar och valt problem, men inte full systemprompt, historik eller genererat svar. Sammansatt chattcoverage anger `tokenBasis:rendered-evidence-and-coverage`; retrieverns interna källbudget anger `serialized-sources`. Om låsta belägg inte ryms avbryts svaret med fel; bevis klipps inte bort bakom redan numrerade hänvisningar.
+
+Citations-event, sparat meddelande och replay använder samma slutliga källista och scope. Cancel-/terminalskydd hindrar sen publicering. Telemetrin skiljer `planning_usage` från slutgenereringens `usage` och kostnad; slutkostnaden är inte total kostnad för båda anropen. Ingen ny tabell/migrering, embeddingtjänst, LlamaParse eller grafdatabas tillkommer. [Kanoniskt kontrakt](../graphdatabase.md#llamaindex-för-chatt-d-162), [verifiering](verification.md#d-162--llamaindex-för-chatt).
+
+## IFC-relationsgraf, D-161
+
+Sök- och meddelande-API accepterar `structuredQuery.graph` tillsammans med `objectTypes` och valfri `aggregate:{operation:"count"}`. Utelämnad aggregate listar slutnoder. Exempel:
+
+```json
+{"structuredQuery":{"graph":{"startRef":{"versionId":"VERSION","indexGenerationId":"GENERATION","objectId":"WALL_GUID"},"steps":[{"kind":"voids","direction":"out"},{"kind":"fills","direction":"out"}]},"objectTypes":["IfcWindow","IfcWindowStandardCase"],"aggregate":{"operation":"count"}}}
+```
+
+Startgeneration krävs. Steg: 1–4, direction `out` eller `in`. Tillåtna kind: containedIn, aggregatedIn, nestedIn, referencedIn, type, group, material, voids, fills, portOf, connectedTo, boundsSpace. Egenskaps-/vånings-/äldre relationsfilter och summa kombineras inte med grafplanen (422). Explicit tomt filurval breddas inte. Främmande/konflikterande urval avvisas; okänd seed ger 404, tvetydig seed 422. Ett samtidigt objectRef måste ange samma start.
+
+Grafnoder har id, ifcId, globalId, name, type och för entydiga produkter objectId. Kanter har id, kind, sourceId, targetId, origin=ifc samt sourceRelation med ifcId/globalId/type; IFC4-nesting bevarar ordinal. Grafens coverage redovisar varje familjs status/relationCount/edgeCount. Typ-, grupp- och materialmål är egna noder; associerat materialset/usage bevaras som mål, ingen full lagerextraktion utlovas.
+
+Resultatkällor har `graphNodeId` och `graphPath` med exakt version/generation och kanter. Icke-produktmål får modellkälla utan falskt objectId och renderable=false. Coverage har paths, complete, workLimitReached, traversedEdges och matchedCount. `truncated` avser källistan; count beräknas före den. Ofullständigt underlag ger calculation.value=null även om några slutnoder hittats. Sparade chattkällor, sökscope och täckning bevarar kedjan för replay.
+
+Grafplaner avvisas av objektgransknings-API tills det kan representera även kontextnoder; grafresultatens granskningsknapp visas inte. Ingen ny tabell eller migrering. [Drift/uppgradering](development.md#ifc-relationsgraf-d-161), [verifiering](verification.md#d-161--ifc-relationsgraf).
+
+## Chatt utan screenshot, D-153
+
+Nya frågor från klienten skapar inte visual-context och skickar inget visualContextId. Fil-/objekturval, serverns frysta generationer och täckningsuppgifter består. API-fälten, äldre meddelanden, bildkällornas GET och retry av äldre bildsvar behåller sitt kontrakt; inga blobs raderas. [Aktuellt beteende](visual-chat.md#chatt-utan-screenshot-d-153).
+
+## RAG i chatten, D-152
+
+En implicit beräkning med value=null ersätts i chattens svarsväg av källsökning. Message.calculation blir null, mode blir openai och searchCoverage får queryKind=rag samt calculationFallback med den misslyckade beräkningens frysta diagnostik. I blandade frågor är queryKind fortsatt mixed; toolResults bevarar varje beräkningsutfall medan endast lyckade beräkningssvar visas direkt.
+
+Vanlig chatt utan träffar gör nu AI-anrop med tom källista och faktisk söktäckning. Inga källnummer får uppfinnas. Provider-/konfigurationsfel ger failed; ogiltiga hänvisningar ger fortsatt sources/fallback. API-/SSE-format, validerat fil-/objekturval, generationsbindning, cancel och request-replay består. Explicit structuredQuery samt /search utan AI behåller sina deterministiska kontrakt. Äldre sparade svar skrivs inte om. Ingen migration krävs. [Beteende](backend.md#rag-vid-obesvarad-modellfråga-d-152).
+
+## Lokal sändkö och modellgenerationer, D-147–D-148
+
+`issueOutbox.ts` lagrar fryst `IssueDraft`, `File`-bilagor, stabila request-ID:n, kvitterad serverpost och tillstånd i IndexedDB. Befintliga create/upload/get-endpoints och deras deduplicering återanvänds. Redigering ligger fortsatt utanför kön. `Location.modelGenerations` binder version → generation för hela sparade modellvyn; backend validerar byggnad, ägande och ankargeneration. Ingen tabellmigration. [Detaljer, felvägar och äldre data](dalux-improvements.md).
+
+## Ärendets återkontroller, D-146
+
+`POST /api/v1/issues/{issue_id}/rechecks` köar en modellanalys med aktuella, färdiga revisioner av ursprungsfyndets modeller och ursprungliga parametrar. 202 ger vanligt jobb och trace-ID; 409 betyder saknad spårbar analys eller aktuellt underlag. Anropet är en ny kontroll varje gång; retry av ett felande jobb använder befintlig jobbroute och samma frysta urval.
+
+`jobs.queue_job` fryser `payload.recheckTargets` även för ordinarie modellanalys och chattens geometrikontroll. Målen innehåller issue-ID, baseline-jobb, fyndnyckel, ursprungsfynd och kontrollkontrakt. `analysis/model_jobs` publicerar `result.issueRechecks` under samma lease och transaktion som resultat/förslag. Varje jämförelse har status, label, reason, aktuella exakta modellkällor och fynd/mått. Parkontroller finns även i `result.analysis.rechecks`. Identiska följdfynd kopplas till befintliga ärenden och skapar inga nya förslag.
+
+Ärende-GET, listning och workspace ger ett läsberäknat `recheck` eller null: status/label/reason, `canRecheck`, `currentVersions` och tidsordnad `history`. Historiken inkluderar baslinje, jobb-ID, skapandetid, jobbstatus, frysta sourceSnapshots, källor och mått. Fel/avbrott och väntan har uttrycklig orsak. Sammanfattningen jämför senast beställda körnings underlag mot aktuella modellpekare; historiska belägg behålls oförändrade. Arbetsstatus, ursprunglig plats och EntityRevision ändras inte av kontrollen.
+
+Ingen tabell/migration: Job/Entity/Generation och deras befintliga backup används. Historisk analys används bara när originalförslagets jobb/index går att identifiera. Ingen retroaktiv slutsats från äldre tomma fyndlistor. Historik läses från byggnadens jobb vid ärendeläsning; stora ärende-/jobbmängders latens är inte uppmätt. [Statusregler](model-analysis.md#återkontroll-mellan-modellrevisioner-d-146).
+
+## Objektgranskningar, D-145
+
+Alla routes nedan ligger under `/api/v1/buildings/{building_id}/object-reviews` och kontrollerar byggnadstillhörighet.
+
+| Metod/suffix | Kontrakt |
+| --- | --- |
+| `POST /` | Fråga, `versionIds`, valfri fullständig `generations`-karta, `objectRef` och explicit `query`. Skapar namnlös snapshot; returnerar metadata och första 100 raderna. Ingen källimit på medlemskapet. |
+| `GET /` | ID, namn och datum för namngivna granskningar; hämtar inte stora resultatrader. |
+| `GET /{id}?offset=0` | Metadata och högst 100 rader från den sparade träffmängden. |
+| `GET /{id}/members` | Alla identiteter: version + generation + objekt. Samma ordning och medlemskap som tabellen. |
+| `GET /{id}/objects/{index}` | Egenskaper/relationer för den sparade resultatradens objekt i originalgenerationen. |
+| `PATCH /{id}` | `title` och `entityRevision`; namnger granskningen. 409 vid inaktuell revision. Oklara frågor kan inte namnges före tillämpade filter. |
+
+`query` återanvänder strukturerade egenskaps-/relationsfilter och tillför `modelLevels` med exakta version-/generation-/våningsreferenser. Flera val kombineras med ELLER inom typ/våning och OCH mellan egenskapsvillkor. Utelämnat våningsfilter betyder alla; explicit tom `modelLevels` betyder inga. UI tar bort fältet när våningsvalet töms. En gammal fryst generation får inte falla tillbaka till dagens. PDF ingår inte i modellgranskningen; explicit tomt filurval förblir tomt.
+
+`Entity.data` sparar fråga, tillämpad query, scope, filteralternativ, täckning och kompakta rader. Tabell/markeringsmängd räknas inte om vid läsning eller namnändring; filterändring skapar nytt ID. Själva egenskaperna läses från bevarad generation. Ingen ny tabell/migration; namnlösa snapshots bevaras också. `missing` betyder saknat eller entydigt null/blankt indexvärde. Ofullständiga index/extraktionsvarningar märks **Ej avgörbart**; ingen fysisk byggnadsdeduplicering eller automatisk återkontroll införs. [Frontend](frontend.md#gemensamt-objekturval-d-145), [verifiering](verification.md#d-145--gemensamt-objekturval).
+
+## Sparade spår-ID:n, D-142
+
+Nya assistentmeddelanden sparar `traceId` för körningen som skapade svaret. Cacheåterspelning får fortsatt eget `X-Trace-Id`, medan meddelandets ID pekar på originalkörningen. `POST /buildings/{id}/analysis-jobs` ger `traceId` och `X-Trace-Id`; payloadens interna `traceContext` följer med till workern. Jobbets `result.traceId` och `result.traceAttempts` bevaras genom fel/retry/publicering. Varje försök har `attempt`, `trace_id` och, vid fungerande export, `parent_span_id` som identifierar försökets observation. Dessa tillägg kräver ingen databas- eller frontendmigration. [Mätkontrakt](langfuse.md).
+
 ## Langfuse, D-115
 
 Chattens SSE-svar har X-Trace-Id, samma slumpade ID som serverns requesttrace och Langfuse-spår. Cacheåterspelning får eget trace utan ny generation. API-payload och databas ändras inte av D-115. [Mått, datagräns och kvalitetspoäng](langfuse.md). Nycklar och poängsättning ligger i backend; ingen ny HTTP-endpoint.
@@ -213,7 +286,7 @@ SSE skickas med Fetch POST, `Content-Type:text/event-stream`, `Cache-Control:no-
 
 Meddelandestatus är `streaming`, `completed`, `incomplete`, `interrupted` eller `failed`. Stoppa sparar terminal status; ett tidigare färdigt svar blir inte avbrutet i efterhand. Sena token får inte återöppna terminalt tillstånd. Transport-/HTTP-fel före SSE behöver hanteras separat. Nätfrånkoppling kan innebära att inget sista `done` når klienten; återöppnad historik är serverns lagrade tillstånd. `completed` är ett normalt svarsslut, ingen garanti om komplett underlag.
 
-`WORKSPACE_AI_MODE=sources` ger märkta lokala utdrag, utan AI-genererat svar. Molnläge kräver uttrycklig `openai`-konfiguration och nyckel; live-leverantören har inte verifierats av lokala tester.
+D-137 tar bort konfigurerbara AI-lägen. Vanlig chatt använder OpenAI; nyckel krävs vid anrop. Capabilities saknar `aiMode` och anger `reportAnalysis:openai-structured-review`. Fel ger misslyckat svar/jobb utan lokal analysersättning. Sparat `mode` beskriver fortfarande beräkning, ärendelista, AI eller källskydd; historiska svar bevaras. Live-leverantören verifieras separat från isolerade SDK-prov.
 
 ### Jobb och granskning
 
@@ -280,7 +353,7 @@ Igenkända listfrågor (t.ex. ”vilka raporterad problem ser du?” eller ”ja
 
 Vanliga frågor med explicit valt problem får dess revisionskälla numrerad, även utan ordträff eller vid tomt filscope. Problemets egna dokumentlänkar breddar inte automatiskt dokumenttexturvalet. Äldre chattsvar behåller tidigare källor/revisioner vid återspelning.
 
-För AI-svar skickas `citations` direkt; providertext buffras före `token` så ogiltiga numeriska hänvisningar aldrig publiceras som AI-text. Fallback använder lokala utdrag med `mode:sources,citationValidation:fallback`. Utan evidens och utan valt problem sker inget AI-anrop (`citationValidation:no-support`). Frontend renderar okända nummer/icke-kanoniska källänkar som text även i äldre svar. Cancel/terminalstatus kontrolleras under buffringen. Kontrollen verifierar nummer/länkidentitet; semantiskt stöd för varje påstående kräver fortsatt granskning.
+För AI-svar skickas `citations` direkt; providertext buffras före `token` så ogiltiga numeriska hänvisningar aldrig publiceras som AI-text. Fallback använder lokala utdrag med `mode:sources,citationValidation:fallback`. Efter D-152 görs AI-anrop även utan evidens eller valt problem; `citationValidation:no-support` förekommer bara i äldre sparade svar. Frontend renderar okända nummer/icke-kanoniska källänkar som text även i äldre svar. Cancel/terminalstatus kontrolleras under buffringen. Kontrollen verifierar nummer/länkidentitet; semantiskt stöd för varje påstående kräver fortsatt granskning.
 
 
 ## Automatisk chattkontext, D-075
@@ -314,7 +387,7 @@ Aktuella problem-GET kan ha `analysisLocation: ModelLocation | null`, beräknad 
 
 ## Rapportanalysens täckning, D-103
 
-Lyckade `report-analysis`-jobb sparar `result.reportAnalysis` jämte befintliga `proposalIds/method/note`, även vid noll förslag. `method` skiljer `openai-structured-review` från `local-keyword-review`. `limits` anger block-, tecken- och fyndgränser; `findingsTruncated` varnar efter D-106 när någon AI-del når 50 fynd eller lokal sökning faktiskt utelämnar matchande rader efter fem per block/100 totalt. Nya AI-kvitton har ingen total block-/tecken-/fyndgräns: `limits.maxBlocks/maxCharactersPerBlock/maxFindings` är null. `maxBlocksPerBatch:40,maxCharactersPerSegment:1800,maxFindingsPerBatch:50,maxConcurrentBatches:3` beskriver gränser per del. Äldre kvittons gamla gränser bevaras.
+Lyckade `report-analysis`-jobb sparar `result.reportAnalysis` jämte befintliga `proposalIds/method/note`, även vid noll förslag. Nya jobb använder efter D-137 `openai-structured-review`; historiska `local-keyword-review`-kvitton bevaras. `limits` anger block-, tecken- och fyndgränser; `findingsTruncated` varnar efter D-106 när någon AI-del når 50 fynd (äldre lokala kvitton kan ange fem per block/100 totalt). Nya AI-kvitton har ingen total block-/tecken-/fyndgräns: `limits.maxBlocks/maxCharactersPerBlock/maxFindings` är null. `maxBlocksPerBatch:40,maxCharactersPerSegment:1800,maxFindingsPerBatch:50,maxConcurrentBatches:3` beskriver gränser per del. Äldre kvittons gamla gränser bevaras.
 
 `coverage` innehåller `totalBlocks,reviewedBlocks,omittedBlocks,truncatedBlocks,totalCharacters,reviewedCharacters,omittedCharacters,complete,documents`. Ett granskat block har minst ett granskat tecken; avkortade block ingår i `reviewedBlocks`. Tecken räknas i överlappande utdrag, inte unikt i originalfilen. Efter D-106 granskar AI alla block i valt revisionsurval, sorterat sida och sparat block-ID inom revision. Långa block delas i segment med högst 1 800 tecken och 200 teckens överlapp. Täckningen räknar varje ursprungsblocks tecken en gång; det extra segmentöverlappet ökar inte räknaren. Block-ID är ingen läsordning inom sidan.
 

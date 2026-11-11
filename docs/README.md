@@ -1,5 +1,43 @@
 # Projektdokumentation
 
+[LlamaIndex för chatt, D-162](../graphdatabase.md#llamaindex-för-chatt-d-162): AI-planering, fryst text-/objekt-/grafretrieval och objektfokus inom valda underlag. Sexkällstaket ersatt av synlig källbudget; ingen generell fullständighetsgaranti. [Körbevis](verification.md#d-162--llamaindex-för-chatt).
+
+[Implementerad IFC-relationsgraf, D-161](../graphdatabase.md#ifc-relationsgraf-d-161): källbundna kanter, generationslåsta flerstegsfrågor och väggens fönster/dörrar i chatten. Befintliga modeller behöver ny indexgeneration. [Kontroller](verification.md#d-161--ifc-relationsgraf).
+
+[BIM-grafresearch, D-160](../graphdatabase.md#kombinerad-bim-graf-research-d-160): Sol 6.1/Terra 6.1, 33 primärkällor, egen avvägning och ny inventering av Dental ARC/HVAC. Kombinerad inriktning vald; mappnings- och teknikval återstår med användaren. PDF-spåret är parkerat.
+
+[Samlad grafplan](../graphdatabase.md): nuläge, luckor, byggnadsgraf, grafdatabas, LlamaParse för dokument, byggordning, beslut och verifiering. En fil äger planen.
+
+[Gemensam utforskning, D-157](../graphdatabase.md#gemensam-utforskning-d-157): originalidéer och öppna produktval styr nästa diskussion. Implementation i grafplanen är förslag; användaren deltar i valen.
+
+[Chatt utan screenshot, D-153](visual-chat.md#chatt-utan-screenshot-d-153): automatisk modell-/PDF-bild, förhandsbild och bildrad är borttagna. Objekt-/filurval och serverberäkningar består. Guiden skiljer befintligt stöd från fortsatt arbete för verifierat fönsterantal per vägg. [Körstatus](verification.md#d-153--chatt-utan-screenshot). Äldre D-114-beskrivningar av automatisk bild nedan är historik.
+
+[RAG vid obesvarad modellfråga, D-152](backend.md#rag-vid-obesvarad-modellfråga-d-152): okända antalfrågor går vidare till PDF/IFC-sökning och AI med eventuell bild. Standardsvaret med enklare frågeexempel är borttaget. [Körstatus och gränser](verification.md#d-152--rag-vid-obesvarad-modellfråga).
+
+[Sändkö, sparade modellgenerationer och formatprov, D-147–D-149](dalux-improvements.md): fyra sändstatusar för nya problem, exakt generationskarta och retry med bevarad vy. DigitalHub/Sixty5 har mätts separat; ingen produktionsvinst påstås. [Körstatus](verification.md#d-147-d-149--dalux-inspiration).
+
+[Följ ärenden mellan modellrevisioner, D-146](model-analysis.md#återkontroll-mellan-modellrevisioner-d-146): fyra kontrollstatusar, bestående ärende, frysta belägg per körning och frågan ”Är problemet löst?”. Åtgärdat kräver uttryckligt parkontrollbevis. [API/lagring](data-and-api.md#ärendets-återkontroller-d-146), [körda prov](verification.md#d-146--återkontroll-mellan-modellrevisioner).
+
+[Granskningsanteckningar för D-143–D-145](../anteckingar.md#granskningsanteckningar-gemensamt-objekturval): användarbeslut, exakt levererat beteende, filkarta, lagring, testomfattning, fel/rättningar, begränsningar och manuell checklista. Befintlig notering om svenska ordlistan är bevarad.
+
+[Gemensamt objekturval, D-145](frontend.md#gemensamt-objekturval-d-145): från chatt till synliga filter, tabell, generationssäker 3D-markering och sparad granskning. [API/lagring](data-and-api.md#objektgranskningar-d-145), [körbevis](verification.md#d-145--gemensamt-objekturval). Registrering på bygget kvarstår; [U21](TODO_GRANSKNING.md#u21--ta-bort-offlinekö-senare) är senare ersatt av användarens köbeslut D-147.
+
+[Langfuse inkopplat, U17/D-142](langfuse.md): API → worker → rapportdel/provider i samma spår, sparade spår-ID:n och kontroll av faktisk mottagning. [Körbevis](verification.md#d-142--langfuse-u17) för riktig AI-chatt och rapportanalys på syntetiskt underlag.
+
+[Gemensamt facit och körd baslinje, U06/D-140](cross-document-test-plan.md#u06--körbar-gemensam-baslinje-d-140): tolv låsta IFC/PDF-fall, separat facit, åtta riktiga AI-anrop och två bildfall. Nio fullt uppfyllda fall; tre synliga luckor. Återkörning och A/B-stöd finns; ingen B-vinst eller generell kvalitetsgaranti. [Kontroller](verification.md#d-140--gemensam-utvärderingsbaslinje).
+
+[Snabbare CPU-laddning, D-138](model-switching.md#cpu-skanning-d-138): begränsad native-skanning i mesh-JSON-parsern. Nätfri VS-laddning gav 37 % lägre mediantid för Sixty5 och 43 % för DigitalHub i tre A/B-varv; samma objektdata/geometri. [Exakt metod, regression och gränser](verification.md#d-138--cpu-skanning), [återkörning](development.md#cpu-prov-d-138). Det är inte hela appens kallstart eller en generell FPS-garanti.
+
+[Chattrouting, U05/D-139](backend.md#chattrouting-d-139): körreproducerad dubblering rättad; okända antalfrågor slukar inte längre efterföljande text-/bildfråga. [Körbevis](verification.md#d-139--chattrouting) och [separat bedömning av D-118](../graphdatabase.md#separat-bedömning-efter-u05-d-139).
+
+[AI alltid aktiv, D-137](development.md#ai-alltid-aktiv-d-137): lägesflaggan och lokala analysersättningar är borttagna. U04 borttagen ur todo-listan; nya chatt-/analysfall använder OpenAI med tydliga konfigurations-/leverantörsfel. [Verifiering](verification.md#d-137--ai-alltid-aktiv).
+
+[Första 3D-laddningen, U01/D-136](TODO_GRANSKNING.md#u01--första-3d-laddningen-och-respons): bedömning av Google-råden mot koden, små försökskandidater och separat manifest-/transport-/CPU-/inputmätning. Förundersökning; ingen ny uppmätt laddvinst. [Kontroller](verification.md#d-136--förundersökning-av-u01).
+
+[Samlad todo för granskning, D-135](TODO_GRANSKNING.md): 20 prioriterade undersökningar från plansammanfattningen, 3D-laddningen och funktionsanteckningarna. Skiljer kodbelagt nuläge, historiska mätningar, möjliga åtgärder och klart-kriterier. [Riktade kontroller och gränser](verification.md#d-135--samlad-granskningslista).
+
+[Sammanfattning av implementationsplanen](IMPLEMENTATION_PLAN_SUMMARY.md): separat läsöversikt, skriven av en subagent. Sammanfattar hela planens innehåll och skiljer planering från dess statusnoteringar; aktuell krav- och verifieringsstatus ägs fortsatt av guiderna här. [D-134](decisions.md#separat-sammanfattning-av-implementationsplanen).
+
 [Tydligt workerval, D-133](development.md#workerval-d-133): `1` startar inbyggd worker, `0` stänger av den och andra värden stoppar API-start före databasåtkomst. Saknat värde ger fortsatt `0`. [Verifiering](verification.md#d-133--tydligt-workerval).
 
 [Även rotmoduler i mappar, D-132](backend.md#mappar-för-rotmoduler-d-132): `core/` för gemensam kod, `app/` för appstart och `cli/` för drift/processkommandon. Bara `__init__.py` kvar i roten. Manuella Pythonmodulvägar ändras; repoets startskript, Docker och Compose är uppdaterade. [Verifiering](verification.md#d-132--mappar-för-rotmoduler).
@@ -20,7 +58,7 @@
 
 [Aktuell repokarta och raderingsjournal, D-119](repo-audit.md): en appstart via `workspace`, bevarad legacyimport, fristående datakit och status för äldre appkod. [Backendens filinventering](backend-audit.md) och [frontendens filinventering](frontend-audit.md) visar detaljer. Läs dessa före äldre arkitektur- och planbeskrivningar.
 
-[BIM-frågor och GraphRAG, D-118](bim-query-graphrag-plan.md): reproducerat stopp för elmodellens antalfråga, verifierat IFC-facit och konkret byggplan för frågeplanering, relationssökning och dokumentkopplingar. Förundersökning; ingen ny appfunktion.
+[BIM-frågor och GraphRAG, D-118](../graphdatabase.md): reproducerat stopp för elmodellens antalfråga, verifierat IFC-facit och konkret byggplan för frågeplanering, relationssökning och dokumentkopplingar. Förundersökning; ingen ny appfunktion.
 
 [Langfuse, D-115](langfuse.md): installerad backendintegration, aktivering, token/kostnad och granskade kvalitetspoäng. Export kräver projektnycklar; [körbevis](verification.md#d-115--langfuse).
 

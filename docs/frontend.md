@@ -1,5 +1,45 @@
 # Frontend: BIM-arbetsytan
 
+## LlamaIndex för chatt, D-162
+
+Nya vanliga meddelanden skickar valt modellobjekt som `focusRef`: objektet är ett ankare medan övriga valda modeller, dokument och tillåtna anteckningar finns kvar i sökurvalet. Servern fryser generationerna. UI:t visar fokus och att övrigt valt underlag också söks. Äldre `objectRef` och sökning utan AI behåller strikt objektfilter; retry bevarar det sparade kontraktet. Urvalet breddas aldrig utanför användarens val.
+
+AI-kontexten byggs efter den första servertransaktionen med LlamaIndex, frågeplan och normaliserad poängfusion. Exakta/explicita beräkningar går före. Sex källor är inte längre slutgräns för vanlig AI-RAG: normalt högst 80 inom en evidensbudget på 16 000 token; låsta verktygsbelägg kan vara fler. UI:t visar källbortfall och planerarfel med reservsökning samt befintliga OCR-/indexluckor. Rankade källor är aldrig bevis på komplett inventering.
+
+Källöppning använder sparad version, generation, objekt eller PDF-sida. Cancel/replay behåller serverns terminalskydd och slutliga källista. Knappen för sparad objektgranskning döljs också för `retrievalEngine:llamaindex`: en sammanslagen plan är inget understött medlemskapsurval. Ingen grafvisualisering, screenshot eller ny granskningstyp tillkommer. D-161:s objektavgränsning nedan gäller det äldre strikta kontraktet; nya vanliga klientfrågor använder fokus. [Kanoniskt kontrakt](../graphdatabase.md#llamaindex-för-chatt-d-162), [verifiering](verification.md#d-162--llamaindex-för-chatt).
+
+## IFC-relationsgraf, D-161
+
+Blandad väggrelationsfråga och annan antalfråga behåller objektankaret. Grafantalet räknas; den andra beräkningen avstår och kräver en separat fråga med modellurval. Ingen automatisk scopebreddning eller falsk nolla.
+
+Befintligt objektval och chatt används: välj en vägg, fråga ”Hur många fönster har väggen?” eller ”Hur många dörrar har väggen?”. Resultatet visar befintliga versionsbundna modellkällor; utdragen beskriver IFC-relationskedjan. Okända formuleringar går fortsatt till RAG; äldre generationer behöver uppgraderas innan säkert grafantal kan ges.
+
+Grafresultatens knapp för sparad objektgranskning döljs eftersom det flödet ännu inte stöder grafens kontextnoder. Blandade väggrelationsfrågor behåller valt objekt. Ingen ny grafvisualisering eller screenshot införs. [API och gränser](data-and-api.md#ifc-relationsgraf-d-161).
+
+## Chatt utan screenshot, D-153
+
+App, WorkspaceTabHost och modell-/PDF-visarna registrerar inte längre chattens bildtagning. ChatPanel skickar nya frågor direkt med text och urval; preview, bilagereglage och meddelandets bildrad är borttagna. Gamla bildkällor öppnas fortsatt med VisualEvidenceDialog, och gammal retry bevarar sitt underlag. Ärendets platsbild och modellplan är separata. [Kontrakt och gränser](visual-chat.md#chatt-utan-screenshot-d-153), [prov](verification.md#d-153--chatt-utan-screenshot).
+
+## Sändkö och sparad modellvy, D-147–D-148
+
+Nya problem går via IndexedDB och `IssueOutbox` med fyra synliga tillstånd, automatisk återhämtning och manuell åtgärd. Befintliga problem redigeras direkt. Sparade modellvyer binder även bakgrundsmodellernas generationer; första laddfel och misslyckad uppdatering skiljs åt, och retry bevarar aktiv scen. [Beteende, filansvar och begränsningar](dalux-improvements.md).
+
+## Objektisolering, D-150
+
+Objektkortets **Isolera objekt** döljer övriga objekt och byter till **Visa hela byggnaden**. Nästa klick använder `reset(false)`: visar alla objekt i aktiva modeller och rensar våningsfilter/snitt/objektval. Kamerans position, riktning och zoom bevaras. Bortvalda modellfiler laddas inte. Knappstatus binds till isolerat objekt och aktuell dold mängd; **Visa dolda objekt** återställer även knappstatus. [Beslut](decisions.md#växla-objektisolering), [körstatus](verification.md#d-150--objektisolering).
+
+## Ärendets återkontroll, D-146
+
+`IssuePanel` → `IssueRechecks` visar fyra kontrollstatusar separat från arbetsstatus, orsaken, aktuella modellrevisioner och expanderbar historik med mått och exakta källklick. Knappen köar återkontroll och App:s befintliga jobbpollning uppdaterar arbetsytan. Väntande kontroll spärrar ny start i kortet; serverfel visas där. Kortets state återställs vid ärendebyte. LibraryPanel visar kontrollstatus och ModelAnalysisResults redovisar återkontroller även utan nya förslag. [Regler och gränser](model-analysis.md#återkontroll-mellan-modellrevisioner-d-146), [API](data-and-api.md#ärendets-återkontroller-d-146).
+
+## Gemensamt objekturval, D-145
+
+Skriv exempelvis ”Visa dörrar på plan 2 som saknar brandklass” och välj **Granska urval** i chatten. **Granska svarets objekturval** använder ett befintligt svars frysta modellgenerationer när dessa är kända. `ObjectReviewPanel` visar sammanfattade filter, redigerbara IFC-typer/modellvåningar/egenskapsvillkor, antal och en tabell med 100 rader per sida. Oklar fråga kräver filterval. Ändrade filter är markerade som ej tillämpade tills användaren tillämpar dem; tabell och 3D behåller senast tillämpat resultat.
+
+Radklick öppnar objektets indexegenskaper och fokuserar dess geometri när sådan finns. `WorkspaceTabHost` öppnar granskningens exakta modellgenerationer; `ModelViewport` markerar samma fullständiga medlemsmängd även utanför aktuell tabellsida. Övrig modellgeometri behålls som sammanhang. Sidfoten redovisar markerbara och synliga objekt; snitt/laddning märks. Fokus är inte en verifierad problemplats. Byte av käll-/ärendevy eller bibliotekets modellurval stänger granskningen; stängning tar bort markeringarna.
+
+**Spara granskning** namnger serverns frysta resultat. **Sparade granskningar** i arbetsytans toppfält öppnar det efter omladdning. Filterändring skapar ett nytt resultat; tidigare sparad granskning består. Avbrutna/sena svar får inte ersätta nyare panelinnehåll. Detaljer: [data/API](data-and-api.md#objektgranskningar-d-145), [kontroller](verification.md#d-145--gemensamt-objekturval).
+
 ## Mittflikens vyvärd, D-125
 
 `WorkspaceTabHost` är arbetsytans mittfliks växel: den skickar modellfliken till `ModelViewport`, dokumentfliken till `PdfViewport` och jämförelsefliken till `CompareViewport`. Den visar inte hela startsidan och hanterar inte chattpanelen. `getPages` och PDF-annotationer/kalibrering/mått hör endast till dokumentgrenen; jämförelsegrenen hämtar sidmetadata för båda PDF-revisionerna. Modellfliken går inte genom PDF-kod. [Kod](../bim-main/frontend/src/workspace/viewports/WorkspaceTabHost.tsx), [kravspårning](traceability.md#mittflikens-vyvärdsnamn-d-125).
@@ -120,7 +160,7 @@ D-075 ersätter D-072:s separata anteckningskryssruta, ärendeurval och listknap
 
 `records` märks Rapporterade problem. Ogiltiga eller äldre påhittade källnummer visas som text, utan vanlig ankarlänk. AI-textens första token väntar på serverns referenskontroll; källor/stopp finns direkt.
 
-Serverns standardläge `sources` visas som **Källutdrag**. Det är sökta textutdrag, inget AI-genererat svar. `openai` är separat konfiguration. Svar och källor sparas av backend; en sidomladdning återläser dem. Sökningen i nya backend är lexikal, inte den gamla appens embeddings/FTS-hybrid.
+Efter D-137 finns inget AI-lägesprop eller konfigurationsval. Vanlig chatt använder AI; **Källutdrag** beskriver historiska svar eller källskydd när stöd saknas/hänvisningar underkänns. ReviewDialog beskriver alltid AI-granskning, medan historiska rapportkvitton behåller sin sparade metod. Svar och källor sparas av backend; en sidomladdning återläser dem. Sökningen i nya backend är lexikal, inte den gamla appens embeddings/FTS-hybrid.
 
 D-067 tillför **Sök** utan AI via samma backendfunktion som chatten, anteckningssökning och objektkontext. D-075 inkluderar dessa automatiskt efter verkligt objektval i stället för separata reglage. Objektref går via separat callback från modellvyn; den ersätter ingen geometriskt verifierad problemplats. Objekt-/fil-/anteckningsurval fryses med frågeutkastet och rensas enligt vald automatik vid nytt val, utan att en redan skriven fråga tyst ändras. Projektsökning kan inkludera Ej placerade; övriga urval söker uttryckligt länkade anteckningar.
 

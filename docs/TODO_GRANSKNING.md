@@ -69,7 +69,7 @@ D-136 ovan var förundersökningen. D-138 har därefter genomfört CPU-delen med
 - [påbörjat ] **Nuläge, kodbelagt:** stödda beräkningar/verktyg svarar före vanlig AI-gren. Okända antalfrågor kan stoppas som unsupported. I `workflow.generate` lägger grenen för openai + inga källor + inget valt ärende till `toolAnswer` två gånger genom två identiska `if`-block.
   **Undersök:** reproducera blandad verktygsfråga med kvarvarande delfråga och tom källista, exempelvis geometrikontroll utan valda modeller följd av en fråga. Följ även missade el-/antalfrågor genom infer_query → verktyg → retrieval → svar.
   **Möjlig åtgärd:** liten dubbleringsrättning med regression; därefter separat bedömning av D-118:s validerade AI-frågeplanerare. Dubbleringen är statiskt belagd men inte körreproducerad här.
-  **Klart när:** varje frågedel får ett tydligt resultat, verktygssvar visas exakt en gång och ofullständigt stöd inte blir säkra antal. [Workflow](../bim-main/backend/workspace/chat/workflow.py), [verktyg](../bim-main/backend/workspace/chat/tools.py), [befintlig byggplan](bim-query-graphrag-plan.md).
+  **Klart när:** varje frågedel får ett tydligt resultat, verktygssvar visas exakt en gång och ofullständigt stöd inte blir säkra antal. [Workflow](../bim-main/backend/workspace/chat/workflow.py), [verktyg](../bim-main/backend/workspace/chat/tools.py), [befintlig byggplan](../graphdatabase.md).
 
 ### U06 — Gemensamt facit för vidare utvärdering
 
@@ -95,10 +95,14 @@ D-136 ovan var förundersökningen. D-138 har därefter genomfört CPU-delen med
 
 ### U09 — Retrieval, embeddings och graf
 
+- [x] **D-162, LlamaIndex i chatten:** AI-planering, fryst text-/objekt-/grafretrieval och fokus inom valda filer; sexkällstaket ersatt av budget med synligt bortfall. Tre riktiga syntetiska plannerprov och Dental 11/11 fönster godkända. [Kontrakt/gränser](../graphdatabase.md#llamaindex-för-chatt-d-162), [körbevis](verification.md#d-162--llamaindex-för-chatt). Embeddings och representativ U06-jämförelse återstår; hela U09 är inte avslutad.
+
+- [x] **D-161, första relationsleverans:** explicit generationsbunden IFC-graf, typade flerstegsvägar, antal före källgräns och väggens fönster/dörrar i chatten. [Avgränsning och kvarvarande grafplan](../graphdatabase.md#ifc-relationsgraf-d-161), [körbevis](verification.md#d-161--ifc-relationsgraf). Hybrid, PDF-/ärendekopplingar och extern motorjämförelse återstår; hela U09 är inte avslutad.
+
 - [ ] **Nuläge, kodbelagt:** vanlig sökning ordmatchar; strukturerade frågor räknar över fryst IFC-index. Indexet innehåller stödda egenskaper/enheter/relationer, men det är ingen generell GraphRAG-motor. Den aktuella sökvägen använder inte embeddings eller en separat grafdatabas.
   **Undersök:** vilka frågor missas på grund av ordval, saknade relationer, extraktion eller routing? Prova befintliga IFC-relationer före beslut om separat grafmotor. Inventera även bilageinnehåll och revisionsdiff som ännu saknar full sökväg.
   **Möjlig åtgärd:** hybridrankning, relationsverktyg eller generationsbundet vektor-/grafindex utifrån facit. CLI-organisationen i sig löser inte retrieval.
-  **Klart när:** förbättring mot U06 är uppmätt och scope, gamla källor, omindexering samt borttagning är specificerade. [Sökning](../bim-main/backend/workspace/retrieval/search.py), [scope](../bim-main/backend/workspace/retrieval/scope.py), [IFC-index](../bim-main/backend/workspace/models/index.py), [D-118](bim-query-graphrag-plan.md).
+  **Klart när:** förbättring mot U06 är uppmätt och scope, gamla källor, omindexering samt borttagning är specificerade. [Sökning](../bim-main/backend/workspace/retrieval/search.py), [scope](../bim-main/backend/workspace/retrieval/scope.py), [IFC-index](../bim-main/backend/workspace/models/index.py), [D-118](../graphdatabase.md).
 
 ### U10 — Fler chattverktyg och deras datakontrakt
 

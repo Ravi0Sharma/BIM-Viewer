@@ -1,5 +1,95 @@
 # Stack, beroenden och ändringspåverkan
 
+## LlamaIndex för chatt, D-162
+
+`requirements-workspace.txt` låser `llama-index-core==0.14.25`. `retrieval/context.py` använder bibliotekets `BaseRetriever`, `TextNode` och `NodeWithScore`, med lokal lexikal poäng och normaliserad poängfusion mellan text, objekt, graf och frågeexpansioner. Detta är inte RRF. Paketerad `cl100k_base` används för kontextbudget utan tokenizerhämtning vid körning. Ingen embeddingmodell, LlamaParse, separat grafdatabas eller ändrad PDF-import införs.
+
+Kedjan är `ChatPanel.focusRef` → fryst scope och befintliga deterministiska verktyg → DB-commit → `retrieval/planner.py` → `chat/context.py` → LlamaIndex-retrievers/validerade strukturerade frågor → budgeterad evidens → slutmodell, citations och sparat svar. Planeraren använder befintlig OpenAI-SDK och `CHAT_MODEL`, högst ett extra anrop med högst tre expansioner och fyra strukturerade frågor. Explicit fråga/komplett verktygssvar går direkt; sökning utan AI och objektgranskning behåller tidigare kedjor.
+
+Ändra scope, katalogvalidering, grafproveniens, tokenbudget, källnummer och replay tillsammans. Budgeten gäller evidenskontext, inte hela modellfönstret. `planning_usage` är separat från slutgenereringens kostnad. Historiska analysavsnitt nedan som säger att LlamaIndex eller AI-planering inte infördes avser respektive dåvarande beslut. [Kanoniskt kontrakt](../graphdatabase.md#llamaindex-för-chatt-d-162), [verifiering](verification.md#d-162--llamaindex-för-chatt).
+
+## IFC-relationsgraf, D-161
+
+IFC-original → `models.graph` → `models.index` → befintlig generationspublicering → `retrieval.scope`/`retrieval.graph` → search/chat → källor och sparad beviskedja. CLI `index_models` använder samma grafkapabilitetskontroll och publicerar nya generationer för äldre index. `core.schemas` validerar vägar; `chat.tools` bevarar obesvarade beräkningar till provider; ChatPanel undantar grafresultat från produktgranskning.
+
+Befintliga IfcOpenShell, Python, Pydantic, SQLAlchemy och manifest används. Ingen ny databas, dependency eller grafdata i viewer-manifestet. PDF/parser, vektorindex och extern grafmotor är inga krav för denna leverans. [Kontrakt](data-and-api.md#ifc-relationsgraf-d-161).
+
+**D-160:** [grafresearch](../graphdatabase.md#kombinerad-bim-graf-research-d-160) pekar på IFC-original → schemabunden mappning → byggnadsgraf/detaljer → frågekontext med källkedjor. Produktindexet tappar viss betydelse och räcker inte som enda råkälla. IFCtoLBD/BOT/Brick/REC är utvärderingsalternativ; inget nytt beroende valt eller installerat.
+
+**D-159:** [aktuell utforskning](../graphdatabase.md#bim-grafen-först-d-159) gäller BIM-modell → objekt/relationer → graf → frågekontext. PDF/parser är inget villkor för diskussionen. Inga runtimeberoenden ändras.
+
+## Objektfrågans sökområde, D-158
+
+[D-158](../graphdatabase.md#objektfrågan-och-sökområdet-d-158) väljer produktbeteende för objektfrågor över byggnadens underlag. Framtida ändringar berör fokus/filurval → retrieval → källpresentation och möjlig kopplingslagring. Motor, schema, agentorganisation och lagring av kandidater är fortfarande öppna; inga runtimeberoenden ändras.
+
+## Gemensam grafutforskning, D-157
+
+[D-157](../graphdatabase.md#gemensam-utforskning-d-157) gör originalidéer och gemensamma implementationsval till fortsatt arbetsform. D-154/D-155:s tekniska beroenden är förslag att pröva; inga paket, tjänster eller runtimekontrakt ändras.
+
+## Dokumentparsning och grafdatabas, D-155
+
+D-155: se [samlad grafplan](../graphdatabase.md#beroenden-d-155).
+
+## Byggnadsgraf, D-154
+
+D-154: se [samlad grafplan](../graphdatabase.md#beroenden-d-154).
+
+## Chatt utan screenshot, D-153
+
+Capturekedjan visare → WorkspaceTabHost → App → ChatPanel → createVisualContext är borttagen ur klienten. Text/urval → streamMessage → serverns sökning/beräkning består. Historiska bildkällor använder fortsatt getVisualContext/visualContextImageUrl och serverns Entity/BlobStore; backendens bild-API och utvärderingsverktyg består. Inga nya beroenden eller migreringar. [Detaljer](visual-chat.md#chatt-utan-screenshot-d-153).
+
+## RAG-fortsättning, D-152
+
+chat/tools → retrieval/search.rank_frozen → rank_passages återanvänder frysta generationer, PDF-chunks, IFC-egenskaper/relationer och anteckningar. chat/workflow → befintlig AI-klient får också obesvarade frågor och eventuell bild. Inga nya paket, tabeller eller tjänster. Fler frågor når leverantören; svarstid och kostnad kan därför öka. Ingen generell graftraversering tillkommer. [Kontrakt](data-and-api.md#rag-i-chatten-d-152).
+
+## Bildmetadata, D-151
+
+`ModelViewport` fryser synlighet → `VisualContextInput` → `chat.visual_context.create` validerar högst 32 MiB metadata → Entity lagrar hela listan. `chat.workflow` använder `provider_metadata` för en separat promptkopia med antal dolda objekt; originalets filter muteras inte. Samma JSON-, databas- och bildberoenden. [Kontrakt](visual-chat.md#större-bildmetadata-d-151).
+
+## Dalux-inspiration, D-147–D-149
+
+`IssueEditor` → native IndexedDB/`IssueOutbox` → befintliga issue-/bilage-API:er. Web Locks samordnar flikar. Inga nya paket eller backendtabeller. `ModelViewport` → `Location.modelGenerations` → servervalidering/journal → `modelViewSources`/`WorkspaceTabHost` öppnar frysta generationer. Mätningen använder redan installerade Vite/Playwright/xeokit och lokala publika artefakter. [Full filkedja och gränser](dalux-improvements.md#ägare-och-beroenden).
+
+## Objektisolering, D-150
+
+Objektkort → `ModelViewport`:s lokala isolerings-/synlighetsstate → `reset(false)` med bevarad xeokit-kamera. Verktygsfältets **Visa hela modellen** använder fortsatt `reset()` med kamerainpassning; inga nya paket, backendanrop eller lagrade fält. [Beteende](frontend.md#objektisolering-d-150).
+
+## Återkontroll, D-146
+
+Ärende/förslag → ursprunglig Job.analysis → frysta recheckTargets → befintlig tidsbegränsad IFC-barnprocess → validerade issueRechecks → ärende-API/kontrollkort/chatt. Historiska Version/Generation och IFC-ID måste bevaras. Samma SQLAlchemy-, IfcOpenShell-, React- och jobbberoenden; inga nya paket eller tabeller. [Statusregler](model-analysis.md#återkontroll-mellan-modellrevisioner-d-146), [API](data-and-api.md#ärendets-återkontroller-d-146).
+
+## Gemensamt objekturval, D-145
+
+`ChatPanel` → `ObjectReviewPanel` → `api/reviews.py` → `retrieval/reviews.py` → `freeze_scope`/`structured.execute` → befintlig `Entity`. Samma snapshot ger paginerade rader och fullständigt medlemskap. `App` → `WorkspaceTabHost` väljer exakta modellgenerationer → `ModelViewport` markerar version/generation/objekt. Detaljklick → bevarat semantiskt index. Inga nya paket, externa tjänster eller schemamigreringar. Historiska generationer och befintligt backupinnehåll måste bevaras. [API](data-and-api.md#objektgranskningar-d-145), [prov](verification.md#d-145--gemensamt-objekturval).
+
+## Langfuse U17, D-142
+
+`api/jobs.py` eller `chat/workflow.py` → sparad `traceContext` i jobbpayload → `analysis/tracing.py` → workerförsök → rapportdelens egen `RequestTrace`/ritningens generation → Langfuse/OpenTelemetry. Frysta underlag och befintlig lease/publicering består. Samma trace-ID, olika observationer; ingen global trådkontext krävs. SDK 4.18.0 återanvänds. `core/observability verify` → Observations v2 med tidsfönster/paginering; `score --observation-id` → granskat betyg för exakt försök. [Kontrakt](langfuse.md), [verifiering](verification.md#d-142--langfuse-u17).
+
+## Gemensam utvärderingsbaslinje, D-140
+
+Låst `study.json` + frågor → `workspace.cli.evaluate_baseline` → ny isolerad SQLite/app → ordinarie upload/worker/parser/index → search eller chat/SSE → sparade svar/trace → separat originalfacit + granskningsfil → sammanställning/A–B. Bara original-IFC/PDF importeras; frysta PNG-bilder går genom visual-context. Facit och bedömningar har ingen väg till retrieval. Befintliga FastAPI TestClient/httpx, IfcOpenShell, PyMuPDF och standardbibliotek används; inget nytt paket, schema eller produkt-API. [Kontrakt och gränser](cross-document-test-plan.md#u06--körbar-gemensam-baslinje-d-140), [kommandon](development.md#gemensam-utvärderingsbaslinje-d-140).
+
+## Chattrouting, D-139
+
+`infer_query` → `plan_tools` → fryst scope/`execute` per antalfråga + `rank_frozen` för kvarvarande text → `workflow` → källskydd eller AI → SSE/sparat svar. Okända antal hålls nu isär från övriga delfrågor. Samma `calculation_answer` bevarar partiella resultat; samma bildmetadata, källnummer, request-ID och generationer används. Inga nya paket, tabeller, API-fält eller externa planeringsanrop. [Beteende](backend.md#chattrouting-d-139), [beslut](decisions.md#bevarade-delfrågor-och-enkla-verktygssvar).
+
+## CPU-skanning, D-138
+
+`meshStream` använder nu begränsad inbyggd regex-sökning mellan JSON:s strukturella tecken → samma `JSON.parse`/objekt → samma `meshGeometry`/SDK → samma atomiska publicering. `LoadWork` kontrolleras även mellan sökblock. Ingen worker, ny dependency, artefakt, datamigrering eller API-ändring. [CPU-experimentet](../bim-data/experiments/viewer-cpu/benchmark.mjs) använder separat Vite/Chrome och förladdad Blob; ingen DB eller import. [Beslut](decisions.md#cpu-skanning-vid-modellladdning), [verifiering](verification.md#d-138--cpu-skanning).
+
+## AI alltid aktiv, D-137
+
+Chattens workflow → OpenAI chat completions; worker → report/drawing → analysis.provider → befintliga OpenAI SDK. `cloud_enabled` och konfigurationsgrenen för `WORKSPACE_AI_MODE` är borttagna. Capabilities har inget `aiMode`; App skickar inget lägesprop till ChatPanel och ReviewDialog beskriver alltid AI-granskning. Gamla svar och kvitton läses med sparad metod. Inga nya paket, endpoints eller tabeller. [Beslut](decisions.md#ai-alltid-aktiv), [konfiguration](development.md#ai-alltid-aktiv-d-137).
+
+## Första laddningen, D-136
+
+[U01:s förundersökning](TODO_GRANSKNING.md#u01--första-3d-laddningen-och-respons): `models.conversion` → fryst generationsmanifest/artefakt → `api.documents`/`models.generations` → `meshStream` → `meshGeometry`/`ModelLoading` → `ModelViewport` → aktivt urval/bildkontext. Manifestoptimering berör lagring och äldre generationer; komprimering berör HTTP/artefakttransport; SDK-batcher berör renderlager och minne. Worker flyttar inte automatiskt SDK-/GPU-arbete. Stegvis publicering kräver ändrat urvalskontrakt. Inga nya beroenden eller runtimeändringar i denna förundersökning. [D-136](decisions.md#avgränsad-förundersökning-för-u01).
+
+## Samlad granskningslista, D-135
+
+[U01–U20](TODO_GRANSKNING.md) följer befintliga kedjor: viewer → laddning/cache → konverterad geometri; chatt → fryst scope → retrieval/verktyg → svar; worker → extraktion/analys → publicering; API/worker → gemensam databas/bloblagring. Undersökning av parser eller index måste därför omfatta källidentitet och koordinater, och ändrad 3D-publicering måste omfatta aktivt urval/bildkontext. U03/U06 ger koordinatkrav och facit före senare teknikval; AI-kontraktet är genomfört i D-137. Ingen ny dependency, grafmotor, parser, driftkonfiguration eller produktfunktion införs genom listan. [Beslut](decisions.md#samlad-granskningslista), [spårning](traceability.md#samlad-granskningslista-d-135).
+
 ## Workerval, D-133
 
 `app.main` läser och validerar `WORKSPACE_RUN_WORKER` vid lifespan-start före `core.db.Database`. Därefter styr booleska `run_worker` om `jobs.runner.run_loop` startas i en tråd. Ingen ny modul eller extern dependency. Lokal startprofil exporterar fortsatt `1`; Compose behåller `0` i API och separat `cli.worker`. [Konfiguration](development.md#workerval-d-133), [beslut](decisions.md#tydligt-workerval), [verifiering](verification.md#d-133--tydligt-workerval).
@@ -58,7 +148,7 @@ App/WorkspaceTabHost → ModelViewport → ModelLoading → LoadWork/meshStream/
 
 ## Föreslagen frågeplan och BIM-graf, D-118
 
-[Förundersökningen och P0–P4](bim-query-graphrag-plan.md) skiljer nuvarande regexrouting/IFC-beräkningar från föreslagen schema-validerad frågeplan och relationssökning. Planerad kedja: frysta filer/bild → frågeplan → servervaliderat urval → beräkningsverktyg, IFC-graf eller dokument/bild → källbundet svar. Frontendens objektkontext och backendens explicita objectRef behöver ett gemensamt kontrakt innan parallell implementation.
+[Förundersökningen och P0–P4](../graphdatabase.md) skiljer nuvarande regexrouting/IFC-beräkningar från föreslagen schema-validerad frågeplan och relationssökning. Planerad kedja: frysta filer/bild → frågeplan → servervaliderat urval → beräkningsverktyg, IFC-graf eller dokument/bild → källbundet svar. Frontendens objektkontext och backendens explicita objectRef behöver ett gemensamt kontrakt innan parallell implementation.
 
 Grafen föreslås återanvända IFC-indexets belagda relationer och revisionsbundna ärendekällor. LlamaParse användes i den äldre appen; en framtida workspace-adapter påverkar parser, generationer, sidkoordinater och källöppning tillsammans. Langfuse mäter stegen. Inga paket, grafdatabaser, scheman eller runtimeberoenden införs genom förundersökningen. [Beslut](decisions.md#förundersökning-av-bim-frågor-och-graphrag), [kontroller](verification.md#d-118--bim-frågor-och-graphrag).
 
@@ -144,7 +234,7 @@ flowchart LR
   WORKER --> IFC[IfcOpenShell: IFC till mesh-json]
   WORKER --> PARSE[PyMuPDF: fysisk sida till text/geometri]
   API --> SEARCH[Lexikal revisionsbunden retrieval]
-  API --> AI[Valfritt OpenAI-läge]
+  API --> AI[OpenAI för chatt och analys]
   WORKER --> REVIEW[Rapportförslag / schematiskt modellprov]
 ```
 
@@ -208,21 +298,21 @@ D-054 kopplar dessutom ledlinjernas synlighet till modellens lagerordning: React
 
 D-055 kopplar bubbellistans CSS-position till den öppna objektlistan och skickar dess `objectsOpen` från `ModelViewport` till `ModelNotes`. När panelen öppnas eller stängs räknas SVG-ändpunkterna om; enbart `ResizeObserver` fångar inte en positionsändring utan ändrad storlek. Verifiera därför panelplacering, klick och ledlinjer tillsammans på desktop och smal vy, även med stillastående kamera. Ankare, urval, lagerordning och paketberoenden är oförändrade.
 
-## Sökning och AI-lägen
+## Sökning och AI
 
 D-081 kopplar frysta `scope.files` och täckningsfält i search → sparat assistentmeddelande → citations/done/GET/retry → ChatPanels underlagsbeskrivning. UI:t använder sparad metadata, inte senare flikar eller registertitlar. Leverantörens slutorsak styr `incomplete/incompleteReason`; resultatgräns och sökluckor är en separat beskrivning. Samma källunion och cancel-skydd består. Inga nya paket, endpoints, bildanrop eller databasmigreringar. [Kontrakt](data-and-api.md#chattens-underlag-och-svarsslut-d-081), [verifiering](verification.md#d-081--chattens-underlag-och-ofullständiga-svar).
 
 D-072 genomför D-071:s kedja Entity/EntityRevision → uttryckligt ärendescope → fryst strukturerad lista → numrerade revisionskällor → EvidenceDialog. `chat_evidence.py` delar avsiktsigenkänning, formattering och källnummerkontroll med search/main. AI/SSE buffrar providertext före publicering; cancel kontrolleras i buffertloopen. D-075 ersätter ChatPanels separata ärendeurval med automatisk kontext. `search` → `contextual_note_scope` → `freeze_scope` löser frågeavgränsningen gemensamt för chatt och sök; objektreferensen kommer direkt från visaren och fryses i utkastet. Okända källnummer renderas som text. Inga nya paket/schemaändringar; se [kontrakt](data-and-api.md#ärendelista-och-källkontroll-d-072) och [verifiering](verification.md#d-072--ärendechatt-och-källkontroll-22-oktober-2026).
 
-Retrieval är revisionsbunden med lexikal ranking och D-083:s strukturerade modellfilter/beräkningar. Det gamla embedding-/FTS-indexet läses inte direkt av arbetsytans chatt. Parsern använder PyMuPDF per fysisk sida; LlamaParse är inte ett nytt standardberoende.
+Retrieval är revisionsbunden med lexikal ranking och D-083:s strukturerade modellfilter/beräkningar; D-162 tillför LlamaIndex, frågeplanering och normaliserad poängfusion i AI-kontexten. Det gamla embedding-/FTS-indexet läses inte direkt av arbetsytans chatt. Parsern använder PyMuPDF per fysisk sida; LlamaParse är inte ett nytt standardberoende.
 
 D-070 normaliserar svenska frågetermer i gemensamma `search.py` före befintlig PDF-/modell-/anteckningsrankning. Frågeord filtreras och uttryckliga rörformer utökas med två IFC-typer; versalt `DU` kan fortfarande sökas som teknisk egenskap. Scope, källgenerationer och SSE använder samma kontrakt. Inga nya paket, embeddings eller fullständigt IFC-index; [verifiering](verification.md#d-070--svenska-rörfrågor-22-oktober-2026).
 
-Standard `WORKSPACE_AI_MODE=sources` ger lokala källutdrag utan AI-anrop. `openai` kräver konfigurerad nyckel och rätt modelltillgång. Chatt/analys måste skilja faktiskt genererad text från källutdrag. Befintligt `CHAT_MODEL` används för modellval; inga liveanrop eller modellpriser verifieras av ett frontendbygge.
+Efter D-137 använder AI-funktioner alltid OpenAI med konfigurerad nyckel och rätt modelltillgång. Chatt/analys måste skilja faktiskt genererad text från källutdrag. Befintligt `CHAT_MODEL` används för modellval; inga liveanrop eller modellpriser verifieras av ett frontendbygge.
 
-D-069 kopplar lokalt startscript → processmiljö/`bim-main/.env` → backendens AI-gren → OpenAI → SSE/sparat svar. Startscriptet tvingar inget AI-läge; processmiljön vinner över `.env`, därefter gäller standard `sources`. Både läge och nyckel krävs, och konfigurationsändringar kräver omstart; se [utveckling](development.md#konfiguration) och [körstatus](verification.md#d-069--ai-läge-från-konfiguration-22-oktober-2026). Inga nya paket, scheman eller retrievalfunktioner. Chatten skickar textutdrag, ingen viewportbild eller geometri för kollisionsanalys.
+D-069 kopplar lokalt startscript → processmiljö/`bim-main/.env` → backendens AI-gren → OpenAI → SSE/sparat svar. D-137 ersätter lägesvalet: endast nyckel och modellkonfiguration används. Processmiljön vinner över `.env`, och konfigurationsändringar kräver omstart; se [utveckling](development.md#konfiguration) och [körstatus](verification.md#d-069--ai-läge-från-konfiguration-22-oktober-2026). Inga nya paket, scheman eller retrievalfunktioner. Chatten skickar textutdrag, ingen viewportbild eller geometri för kollisionsanalys.
 
-Rapportanalys har en lokal regelväg och en valfri AI-väg. Ritning-till-modell är ett begränsat prov som spårar vektorgeometri eller använder konfigurerad analys för en kalibrerad sida. Resultatet granskas som ett separat förslag; det ersätter inte representativ BIM-kvalitetsverifiering.
+Rapportanalys använder strukturerad AI. Ritning-till-modell använder bildanalys för en kalibrerad sida; D-137 tar bort lokala ersättningar. Resultatet granskas som ett separat förslag; det ersätter inte representativ BIM-kvalitetsverifiering.
 
 ## Drift, kopplingar och ändringsrisk
 
