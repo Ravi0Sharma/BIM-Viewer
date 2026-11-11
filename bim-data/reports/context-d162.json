@@ -1,0 +1,330 @@
+{
+  "decision": "D-162",
+  "model": "gpt-5.5",
+  "packages": {
+    "openai": "3.36.1",
+    "llama-index-core": "0.14.25"
+  },
+  "syntheticOnly": true,
+  "databaseAccess": false,
+  "answerGenerationCalls": 0,
+  "traceExports": false,
+  "costUsd": null,
+  "costLimitation": "No price configuration read; tokens are measured, monetary cost is unknown.",
+  "cases": [
+    {
+      "case": "fire-rating",
+      "question": "Vilken brandklass har dörrarna?",
+      "status": "passed",
+      "checks": {
+        "planned": true,
+        "fireRatingQueryExpansion": true,
+        "allDoorFactsRecalled": true
+      },
+      "plan": {
+        "queries": [
+          "Vilken brandklass har dörrarna?",
+          "IfcDoor Pset_DoorCommon.FireRating brandklass dörrar",
+          "dörrar brandklass FireRating",
+          "IfcDoor fire rating"
+        ],
+        "structuredQueries": [
+          {
+            "objectTypes": [
+              "IfcDoor"
+            ],
+            "properties": [],
+            "relations": []
+          }
+        ],
+        "unresolved": [],
+        "status": "planned",
+        "providerCalls": 1,
+        "rejected": [],
+        "catalogTruncated": false,
+        "usage": {
+          "prompt_tokens": 1106,
+          "completion_tokens": 316,
+          "total_tokens": 1422
+        }
+      },
+      "evidence": {
+        "expectedObjectIds": [
+          "door-0",
+          "door-1",
+          "door-10",
+          "door-11",
+          "door-2",
+          "door-3",
+          "door-4",
+          "door-5",
+          "door-6",
+          "door-7",
+          "door-8",
+          "door-9"
+        ],
+        "recalledObjectIds": [
+          "door-0",
+          "door-1",
+          "door-10",
+          "door-11",
+          "door-2",
+          "door-3",
+          "door-4",
+          "door-5",
+          "door-6",
+          "door-7",
+          "door-8",
+          "door-9"
+        ],
+        "expectedRecalledCount": 12,
+        "returnedSources": 13,
+        "contextTokens": 1540,
+        "truncated": true,
+        "calculations": [
+          {
+            "queryKind": "structured",
+            "calculation": null
+          }
+        ]
+      },
+      "seconds": {
+        "planning": 6.6941,
+        "retrievalAndExecution": 0.1464
+      }
+    },
+    {
+      "case": "wall-window-paraphrase",
+      "question": "Kan du ta fram antalet fönster som hör ihop med den markerade väggen, via modellens öppningar?",
+      "status": "passed",
+      "checks": {
+        "planned": true,
+        "graphPlanExecuted": true,
+        "allWindowFactsRecalled": true
+      },
+      "plan": {
+        "queries": [
+          "Kan du ta fram antalet fönster som hör ihop med den markerade väggen, via modellens öppningar?",
+          "antal fönster som hör ihop med markerad vägg via öppningar",
+          "IfcWindow fills IfcOpeningElement voids IfcWall wall-1",
+          "fönster fyller öppningar i vägg wall-1"
+        ],
+        "structuredQueries": [
+          {
+            "objectTypes": [
+              "IfcWindow"
+            ],
+            "properties": [],
+            "relations": [],
+            "aggregate": {
+              "operation": "count"
+            },
+            "graph": {
+              "startRef": {
+                "versionId": "synthetic-version",
+                "objectId": "wall-1",
+                "indexGenerationId": "synthetic-generation"
+              },
+              "steps": [
+                {
+                  "kind": "voids",
+                  "direction": "out"
+                },
+                {
+                  "kind": "fills",
+                  "direction": "out"
+                }
+              ]
+            }
+          }
+        ],
+        "unresolved": [],
+        "status": "planned",
+        "providerCalls": 1,
+        "rejected": [],
+        "catalogTruncated": false,
+        "usage": {
+          "prompt_tokens": 1165,
+          "completion_tokens": 299,
+          "total_tokens": 1464
+        }
+      },
+      "evidence": {
+        "expectedObjectIds": [
+          "window-1",
+          "window-2"
+        ],
+        "recalledObjectIds": [
+          "opening-1",
+          "opening-2",
+          "wall-1",
+          "window-1",
+          "window-2"
+        ],
+        "expectedRecalledCount": 2,
+        "returnedSources": 6,
+        "contextTokens": 1353,
+        "truncated": false,
+        "calculations": [
+          {
+            "queryKind": "graph",
+            "calculation": {
+              "operation": "count",
+              "value": 2,
+              "matchedCount": 2,
+              "includedCount": 2,
+              "unit": "st",
+              "status": "complete",
+              "reason": "Explicit exporterade IFC-relationer; ingen garanti om fysisk fullständighet eller försörjning.",
+              "scope": {
+                "buildingId": "synthetic-building",
+                "versionIds": [
+                  "synthetic-version"
+                ],
+                "generations": [
+                  {
+                    "versionId": "synthetic-version",
+                    "indexGenerationId": "synthetic-generation"
+                  }
+                ],
+                "objectRef": null,
+                "includeNotes": false,
+                "noteScope": "linked",
+                "focusRef": {
+                  "versionId": "synthetic-version",
+                  "indexGenerationId": "synthetic-generation",
+                  "objectId": "wall-1"
+                },
+                "structuredQuery": {
+                  "objectTypes": [
+                    "IfcWindow"
+                  ],
+                  "properties": [],
+                  "relations": [],
+                  "aggregate": {
+                    "operation": "count"
+                  },
+                  "graph": {
+                    "startRef": {
+                      "versionId": "synthetic-version",
+                      "objectId": "wall-1",
+                      "indexGenerationId": "synthetic-generation"
+                    },
+                    "steps": [
+                      {
+                        "kind": "voids",
+                        "direction": "out"
+                      },
+                      {
+                        "kind": "fills",
+                        "direction": "out"
+                      }
+                    ]
+                  }
+                }
+              },
+              "coverage": [
+                {
+                  "versionId": "synthetic-version",
+                  "indexGenerationId": "synthetic-generation",
+                  "kind": "model",
+                  "status": "graph",
+                  "families": {
+                    "voids": {
+                      "status": "complete",
+                      "relationCount": 2,
+                      "edgeCount": 2
+                    },
+                    "fills": {
+                      "status": "complete",
+                      "relationCount": 2,
+                      "edgeCount": 2
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "seconds": {
+        "planning": 5.0917,
+        "retrievalAndExecution": 0.0078
+      }
+    },
+    {
+      "case": "unknown-qualification",
+      "question": "Hur många av dörrarna är godkända för brandcellsgräns enligt intyg X-99?",
+      "status": "passed",
+      "checks": {
+        "planned": true,
+        "qualificationUnresolved": true,
+        "noFabricatedTotal": true
+      },
+      "plan": {
+        "queries": [
+          "Hur många av dörrarna är godkända för brandcellsgräns enligt intyg X-99?",
+          "IfcDoor dörrar godkända för brandcellsgräns enligt intyg X-99",
+          "dörr brandcellsgräns intyg X-99 godkänd FireRating",
+          "IfcDoor Pset_DoorCommon.FireRating brandklass brandcellsgräns certifikat X-99"
+        ],
+        "structuredQueries": [],
+        "unresolved": [
+          "Katalogen saknar egenskap/relation för godkännande eller intyg/certifikat X-99; urvalet kan därför inte uttryckas exakt som strukturerad fråga."
+        ],
+        "status": "planned",
+        "providerCalls": 1,
+        "rejected": [],
+        "catalogTruncated": false,
+        "usage": {
+          "prompt_tokens": 1120,
+          "completion_tokens": 280,
+          "total_tokens": 1400
+        }
+      },
+      "evidence": {
+        "expectedObjectIds": [],
+        "recalledObjectIds": [
+          "door-0",
+          "door-1",
+          "door-10",
+          "door-11",
+          "door-2",
+          "door-3",
+          "door-4",
+          "door-5",
+          "door-6",
+          "door-7",
+          "door-8",
+          "door-9"
+        ],
+        "expectedRecalledCount": 0,
+        "returnedSources": 13,
+        "contextTokens": 1540,
+        "truncated": true,
+        "calculations": []
+      },
+      "seconds": {
+        "planning": 6.2094,
+        "retrievalAndExecution": 0.0081
+      }
+    }
+  ],
+  "providerCalls": 3,
+  "providerAttempts": [
+    {
+      "model": "gpt-5.5",
+      "returnedModel": "gpt-5.5-2026-04-23"
+    },
+    {
+      "model": "gpt-5.5",
+      "returnedModel": "gpt-5.5-2026-04-23"
+    },
+    {
+      "model": "gpt-5.5",
+      "returnedModel": "gpt-5.5-2026-04-23"
+    }
+  ],
+  "providerErrors": [],
+  "status": "passed"
+}

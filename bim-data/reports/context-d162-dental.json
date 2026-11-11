@@ -1,0 +1,1464 @@
+{
+  "decision": "D-162",
+  "status": "passed",
+  "original": {
+    "path": "bim-data/raw/ifc-bench/9ba471a3e38b353a81a1dc9ecb4aa56d2ce0a7fa/projects/dental_clinic/arc.ifc",
+    "sha256": "b90fe57b8aa9329d762a564770e697d4f7357677484e3a78ede4ab6d2163c0c0",
+    "schema": "IFC2X3"
+  },
+  "wallId": "3LbNSBzHHBSuzhUUvuwAbw",
+  "question": "Beskriv väggens fönster och material",
+  "queries": [
+    "IfcWindow",
+    "material"
+  ],
+  "packages": {
+    "ifcopenshell": "0.9.0.post1",
+    "llama-index-core": "0.14.25",
+    "tiktoken": "0.14.0"
+  },
+  "codeSha256": {
+    "bim-main/backend/workspace/retrieval/context.py": "19303747416df4e032726ef32467a7f52ca45a3118fb150949d9d08dcf503859",
+    "bim-main/backend/workspace/models/index.py": "a38d717815caa831e4294b4ce9b45038233ecba138695a1643f076e7c478588a",
+    "bim-main/backend/workspace/models/graph.py": "dcdd4e1821429c8bc0abb03ae8670fa63a315aceca5d924f9e14fe47f3fbb646"
+  },
+  "networkBlocked": true,
+  "databaseAccess": false,
+  "providerCalls": 0,
+  "scopeNote": "v1/g1/b are isolated in-memory labels, not production identifiers.",
+  "checks": {
+    "lockedOriginal": true,
+    "expectedElevenWindows": true,
+    "allExpectedWindowsRecalled": true,
+    "allRecalledWindowPathsMatchOriginal": true,
+    "sourceTokenBudgetRespected": true
+  },
+  "expectedWindowIds": [
+    "0otfaO0qPDAhynjJ6Dmg0_",
+    "0otfaO0qPDAhynjJ6Dmg1N",
+    "0otfaO0qPDAhynjJ6Dmg2W",
+    "0otfaO0qPDAhynjJ6Dmg4K",
+    "0otfaO0qPDAhynjJ6Dmg5J",
+    "0otfaO0qPDAhynjJ6Dmg6e",
+    "0otfaO0qPDAhynjJ6Dmg7t",
+    "0otfaO0qPDAhynjJ6Dmg87",
+    "0otfaO0qPDAhynjJ6Dmg8s",
+    "0otfaO0qPDAhynjJ6Dmg94",
+    "0otfaO0qPDAhynjJ6DmgB1"
+  ],
+  "recalledExpectedWindowIds": [
+    "0otfaO0qPDAhynjJ6Dmg0_",
+    "0otfaO0qPDAhynjJ6Dmg1N",
+    "0otfaO0qPDAhynjJ6Dmg2W",
+    "0otfaO0qPDAhynjJ6Dmg4K",
+    "0otfaO0qPDAhynjJ6Dmg5J",
+    "0otfaO0qPDAhynjJ6Dmg6e",
+    "0otfaO0qPDAhynjJ6Dmg7t",
+    "0otfaO0qPDAhynjJ6Dmg87",
+    "0otfaO0qPDAhynjJ6Dmg8s",
+    "0otfaO0qPDAhynjJ6Dmg94",
+    "0otfaO0qPDAhynjJ6DmgB1"
+  ],
+  "correctWindowPathCount": 11,
+  "returnedSources": 31,
+  "contextTokens": 16000,
+  "limitation": "Read-only retriever evidence, not an AI answer or the complete chat composition budget.",
+  "retrieval": {
+    "scope": {
+      "buildingId": "b",
+      "versionIds": [
+        "v1"
+      ],
+      "generations": [
+        {
+          "versionId": "v1",
+          "indexGenerationId": "g1"
+        }
+      ],
+      "focusRef": {
+        "versionId": "v1",
+        "indexGenerationId": "g1",
+        "objectId": "3LbNSBzHHBSuzhUUvuwAbw"
+      },
+      "includeNotes": false
+    },
+    "results": [
+      {
+        "kind": "model",
+        "documentId": "arc",
+        "versionId": "v1",
+        "indexGenerationId": "g1",
+        "filename": "arc.ifc",
+        "title": "ARC",
+        "revision": "1",
+        "objectId": "3LbNSBzHHBSuzhUUvuwAbw",
+        "renderable": false,
+        "excerpt": "Objekt: Basic Wall:Exterior - Insul Panel on Mtl. Stud:145344\nIFC-typ: IfcWallStandardCase\nObjekt-ID: 3LbNSBzHHBSuzhUUvuwAbw\nVånings-ID: 3eM8WbY_59RR5TDWs3wwJN\nPSet_Revit_Type_Other.Material: Material\nRelation material: Insulation - Insulated Panel (IfcMaterial; ifc:30227)\nRelation material: Metal - Firring (IfcMaterial; ifc:30228)\nRelation material: Wood - Sheathing - plywood (IfcMaterial; ifc:30230)\nRelation material: Metal - Stud Layer (IfcMaterial; ifc:11424)\nRelation material: Plasterboard (IfcMaterial; ifc:27912)\nPSet_Revit_Constraints.Location Line: 2\nPSet_Revit_Constraints.Base Constraint: Second Floor\nPSet_Revit_Constraints.Base Offset: 0.0 m\nPSet_Revit_Constraints.Base is Attached: False\nPSet_Revit_Constraints.Base Extension Distance: 0.0 m\nPSet_Revit_Constraints.Top Constraint: Up to level: Roof - Main\nPSet_Revit_Constraints.Unconnected Height: 5.136999999999984 m\nPSet_Revit_Constraints.Top Offset: 0.457 m\nPSet_Revit_Constraints.Top is Attached: False\nPSet_Revit_Constraints.Top Extension Distance: 0.0 m\nPSet_Revit_Constraints.Room Bounding: True\nPSet_Revit_Constraints.Related to Mass: False\nPSet_Revit_Dimensions.Length: 47.49299999999999 m\nPSet_Revit_Dimensions.Area: 224.8865409999995 m2\nPSet_Revit_Dimensions.Volume: 60.04470644699978 m3\nPset_WallCommon.Reference: Basic Wall:Exterior - Insul Panel on Mtl. Stud\nPset_WallCommon.LoadBearing: False\nPset_WallCommon.ExtendToStructure: False\nPset_WallCommon.IsExternal: True\nPSet_Revit_Phasing.Phase Created: New Construction\nPSet_Revit_Structural.Structural Usage: 0\nPSet_Revit_Other.InstallationDate: InstallationDate\nPSet_Revit_Other.SerialNumber: SerialNumber\nPSet_Revit_Other.WarrantyStartDate: WarrantyStartDate\nPSet_Revit_Other.BarCode: BarCode\nPSet_Revit_Other.AssetIdentifier: AssetIdentifier\nPSet_Revit_Other.TagNumber: TagNumber\nPSet_Revit_Type_Other.AccessibilityPerformance: AccessibilityPerformance\nPSet_Revit_Type_Other.CodePerformance: CodePerformance\nPSet_Revit_Type_Other.Color: Color\nPSet_Revit_Type_Other.Constituents: Constituents\nPSet_Revit_Type_Other.Features: Features\nPSet_Revit_Type_Other.Finish: Finish\nPSet_Revit_Type_Other.Grade: Grade\nPSet_Revit_Type_Other.ModelReference: ModelReference\nPSet_Revit_Type_Other.NominalHeight: NominalHeight\nPSet_Revit_Type_Other.NominalLength: NominalLength\nPSet_Revit_Type_Other.NominalWidth: NominalWidth\nPSet_Revit_Type_Other.ProductionYear: ProductionYear\nPSet_Revit_Type_Other.Reference: Reference\nPSet_Revit_Type_Other.Shape: Shape\nPSet_Revit_Type_Other.Size: Size\nPSet_Revit_Type_Other.SustainabilityPerformance: SustainabilityPerformance\nPSet_Revit_Type_Other.WarrantyDescription: WarrantyDescription\nPSet_Revit_Type_Other.WarrantyDurationLabor: WarrantyDurationLabor\nPSet_Revit_Type_Other.WarrantyDurationParts: WarrantyDurationParts\nPSet_Revit_Type_Other.WarrantyGuarantorLabor: WarrantyGuarantorLabor\nPSet_Revit_Type_Other.WarrantyGuarantorParts: WarrantyGuarantorParts\nPSet_Revit_Type_Other.ExpectedLife: ExpectedLife\nPSet_Revit_Type_Other.ReplacementCost: ReplacementCost\nPSet_Revit_Type_Other.AssetAccountingType: FIXED\nPSet_Revit_Type_Other.Classification Code: 23-25 30 24 21\nPSet_Revit_Type_Other.Classification Description: Metal Framed Structural Walls\nPSet_Revit_Type_Other.ModelLabel: ModelLabel\nPSet_Revit_Type_Construction.Wrapping at Inserts: 0\nPSet_Revit_Type_Construction.Wrapping at Ends: 1\nPSet_Revit_Type_Construction.Width: 0.267 m\nPSet_Revit_Type_Construction.Function: 1\nPSet_Revit_Type_Graphics.Coarse Scale Fill Color: 0\nPSet_Revit_Type_Identity Data.Manufacturer: Manufacturer\nPSet_Revit_Type_Identity Data.Assembly Description:\nPSet_Revit_Type_Identity Data.Assembly Code:\nIFC.ObjectType: Basic Wall:Exterior - Insul Panel on Mtl. Stud:130954\nIFC.Tag: 145344\nRelation containedIn: Second Floor (IfcBuildingStorey; 3eM8WbY_59RR5TDWs3wwJN)",
+        "buildingId": "b",
+        "index": 1
+      },
+      {
+        "kind": "model",
+        "documentId": "arc",
+        "versionId": "v1",
+        "indexGenerationId": "g1",
+        "filename": "arc.ifc",
+        "title": "ARC",
+        "revision": "1",
+        "objectId": "0otfaO0qPDAhynjJ6Dmg0_",
+        "renderable": false,
+        "excerpt": "Explicit IFC-väg från Basic Wall:Exterior - Insul Panel on Mtl. Stud:145344 (3LbNSBzHHBSuzhUUvuwAbw): voids out (#205200) → fills out (#204540)\nObjekt: M_Fixed:1735 x 1000mm:1735 x 1000mm:261370\nIFC-typ: IfcWindow\nObjekt-ID: 0otfaO0qPDAhynjJ6Dmg0_\nVånings-ID: 3eM8WbY_59RR5TDWs3wwJN\nPSet_Revit_Type_Other.Material: Material\nPSet_Revit_Type_Materials and Finishes.Frame Exterior Material: Sash\nPSet_Revit_Type_Materials and Finishes.Frame Interior Material: Sash\nPSet_Revit_Type_Materials and Finishes.Glass Pane Material: Glass",
+        "graphPath": {
+          "versionId": "v1",
+          "indexGenerationId": "g1",
+          "startNodeId": "3LbNSBzHHBSuzhUUvuwAbw",
+          "endNodeId": "0otfaO0qPDAhynjJ6Dmg0_",
+          "focusAnchor": true,
+          "edges": [
+            {
+              "id": "ifc:205200:voids:94:40133:0",
+              "kind": "voids",
+              "sourceId": "3LbNSBzHHBSuzhUUvuwAbw",
+              "targetId": "3eM8WbY_59RR5TDWs3waNL",
+              "origin": "ifc",
+              "sourceRelation": {
+                "ifcId": 205200,
+                "globalId": "3L$Zbt38L8OBPeDkm$wjOq",
+                "type": "IfcRelVoidsElement"
+              },
+              "direction": "out"
+            },
+            {
+              "id": "ifc:204540:fills:40133:2120:0",
+              "kind": "fills",
+              "sourceId": "3eM8WbY_59RR5TDWs3waNL",
+              "targetId": "0otfaO0qPDAhynjJ6Dmg0_",
+              "origin": "ifc",
+              "sourceRelation": {
+                "ifcId": 204540,
+                "globalId": "3XFL3EZuj8ZPypsCn4PAjg",
+                "type": "IfcRelFillsElement"
+              },
+              "direction": "out"
+            }
+          ]
+        },
+        "graphNodeId": "0otfaO0qPDAhynjJ6Dmg0_",
+        "buildingId": "b",
+        "index": 2
+      },
+      {
+        "kind": "model",
+        "documentId": "arc",
+        "versionId": "v1",
+        "indexGenerationId": "g1",
+        "filename": "arc.ifc",
+        "title": "ARC",
+        "revision": "1",
+        "objectId": "0otfaO0qPDAhynjJ6Dmg1N",
+        "renderable": false,
+        "excerpt": "Explicit IFC-väg från Basic Wall:Exterior - Insul Panel on Mtl. Stud:145344 (3LbNSBzHHBSuzhUUvuwAbw): voids out (#205224) → fills out (#204539)\nObjekt: M_Fixed:1735 x 1000mm:1735 x 1000mm:261267\nIFC-typ: IfcWindow\nObjekt-ID: 0otfaO0qPDAhynjJ6Dmg1N\nVånings-ID: 3eM8WbY_59RR5TDWs3wwJN\nPSet_Revit_Type_Other.Material: Material\nPSet_Revit_Type_Materials and Finishes.Frame Exterior Material: Sash\nPSet_Revit_Type_Materials and Finishes.Frame Interior Material: Sash\nPSet_Revit_Type_Materials and Finishes.Glass Pane Material: Glass",
+        "graphPath": {
+          "versionId": "v1",
+          "indexGenerationId": "g1",
+          "startNodeId": "3LbNSBzHHBSuzhUUvuwAbw",
+          "endNodeId": "0otfaO0qPDAhynjJ6Dmg1N",
+          "focusAnchor": true,
+          "edges": [
+            {
+              "id": "ifc:205224:voids:94:40115:0",
+              "kind": "voids",
+              "sourceId": "3LbNSBzHHBSuzhUUvuwAbw",
+              "targetId": "3eM8WbY_59RR5TDWs3waMy",
+              "origin": "ifc",
+              "sourceRelation": {
+                "ifcId": 205224,
+                "globalId": "0wgIn6cQr6NRL77iCOj1QC",
+                "type": "IfcRelVoidsElement"
+              },
+              "direction": "out"
+            },
+            {
+              "id": "ifc:204539:fills:40115:2123:0",
+              "kind": "fills",
+              "sourceId": "3eM8WbY_59RR5TDWs3waMy",
+              "targetId": "0otfaO0qPDAhynjJ6Dmg1N",
+              "origin": "ifc",
+              "sourceRelation": {
+                "ifcId": 204539,
+                "globalId": "1kTqvvTNH1Ah1QmwFLcq95",
+                "type": "IfcRelFillsElement"
+              },
+              "direction": "out"
+            }
+          ]
+        },
+        "graphNodeId": "0otfaO0qPDAhynjJ6Dmg1N",
+        "buildingId": "b",
+        "index": 3
+      },
+      {
+        "kind": "model",
+        "documentId": "arc",
+        "versionId": "v1",
+        "indexGenerationId": "g1",
+        "filename": "arc.ifc",
+        "title": "ARC",
+        "revision": "1",
+        "objectId": "0otfaO0qPDAhynjJ6Dmg2W",
+        "renderable": false,
+        "excerpt": "Explicit IFC-väg från Basic Wall:Exterior - Insul Panel on Mtl. Stud:145344 (3LbNSBzHHBSuzhUUvuwAbw): voids out (#205206) → fills out (#204552)\nObjekt: M_Fixed:1735 x 1000mm:1735 x 1000mm:261220\nIFC-typ: IfcWindow\nObjekt-ID: 0otfaO0qPDAhynjJ6Dmg2W\nVånings-ID: 3eM8WbY_59RR5TDWs3wwJN\nPSet_Revit_Type_Other.Material: Material\nPSet_Revit_Type_Materials and Finishes.Frame Exterior Material: Sash\nPSet_Revit_Type_Materials and Finishes.Frame Interior Material: Sash\nPSet_Revit_Type_Materials and Finishes.Glass Pane Material: Glass",
+        "graphPath": {
+          "versionId": "v1",
+          "indexGenerationId": "g1",
+          "startNodeId": "3LbNSBzHHBSuzhUUvuwAbw",
+          "endNodeId": "0otfaO0qPDAhynjJ6Dmg2W",
+          "focusAnchor": true,
+          "edges": [
+            {
+              "id": "ifc:205206:voids:94:40184:0",
+              "kind": "voids",
+              "sourceId": "3LbNSBzHHBSuzhUUvuwAbw",
+              "targetId": "3eM8WbY_59RR5TDWs3waLB",
+              "origin": "ifc",
+              "sourceRelation": {
+                "ifcId": 205206,
+                "globalId": "2TmfRXBCH04PYR9sxqniwJ",
+                "type": "IfcRelVoidsElement"
+              },
+              "direction": "out"
+            },
+            {
+              "id": "ifc:204552:fills:40184:2110:0",
+              "kind": "fills",
+              "sourceId": "3eM8WbY_59RR5TDWs3waLB",
+              "targetId": "0otfaO0qPDAhynjJ6Dmg2W",
+              "origin": "ifc",
+              "sourceRelation": {
+                "ifcId": 204552,
+                "globalId": "0cP9w$LhTBe8NBJZmwouln",
+                "type": "IfcRelFillsElement"
+              },
+              "direction": "out"
+            }
+          ]
+        },
+        "graphNodeId": "0otfaO0qPDAhynjJ6Dmg2W",
+        "buildingId": "b",
+        "index": 4
+      },
+      {
+        "kind": "model",
+        "documentId": "arc",
+        "versionId": "v1",
+        "indexGenerationId": "g1",
+        "filename": "arc.ifc",
+        "title": "ARC",
+        "revision": "1",
+        "objectId": "0otfaO0qPDAhynjJ6Dmg4K",
+        "renderable": false,
+        "excerpt": "Explicit IFC-väg från Basic Wall:Exterior - Insul Panel on Mtl. Stud:145344 (3LbNSBzHHBSuzhUUvuwAbw): voids out (#204956) → fills out (#204574)\nObjekt: M_Fixed:1735 x 1000mm:1735 x 1000mm:261584\nIFC-typ: IfcWindow\nObjekt-ID: 0otfaO0qPDAhynjJ6Dmg4K\nVånings-ID: 3eM8WbY_59RR5TDWs3wwJN\nPSet_Revit_Type_Other.Material: Material\nPSet_Revit_Type_Materials and Finishes.Frame Exterior Material: Sash\nPSet_Revit_Type_Materials and Finishes.Frame Interior Material: Sash\nPSet_Revit_Type_Materials and Finishes.Glass Pane Material: Glass",
+        "graphPath": {
+          "versionId": "v1",
+          "indexGenerationId": "g1",
+          "startNodeId": "3LbNSBzHHBSuzhUUvuwAbw",
+          "endNodeId": "0otfaO0qPDAhynjJ6Dmg4K",
+          "focusAnchor": true,
+          "edges": [
+            {
+              "id": "ifc:204956:voids:94:40217:0",
+              "kind": "voids",
+              "sourceId": "3LbNSBzHHBSuzhUUvuwAbw",
+              "targetId": "3eM8WbY_59RR5TDWs3waJ$",
+              "origin": "ifc",
+              "sourceRelation": {
+                "ifcId": 204956,
+                "globalId": "0c8qAuPcvCGeITnxuOCvHk",
+                "type": "IfcRelVoidsElement"
+              },
+              "direction": "out"
+            },
+            {
+              "id": "ifc:204574:fills:40217:1960:0",
+              "kind": "fills",
+              "sourceId": "3eM8WbY_59RR5TDWs3waJ$",
+              "targetId": "0otfaO0qPDAhynjJ6Dmg4K",
+              "origin": "ifc",
+              "sourceRelation": {
+                "ifcId": 204574,
+                "globalId": "2Xe772uajAAvkNMTIh0tqc",
+                "type": "IfcRelFillsElement"
+              },
+              "direction": "out"
+            }
+          ]
+        },
+        "graphNodeId": "0otfaO0qPDAhynjJ6Dmg4K",
+        "buildingId": "b",
+        "index": 5
+      },
+      {
+        "kind": "model",
+        "documentId": "arc",
+        "versionId": "v1",
+        "indexGenerationId": "g1",
+        "filename": "arc.ifc",
+        "title": "ARC",
+        "revision": "1",
+        "objectId": "0otfaO0qPDAhynjJ6Dmg5J",
+        "renderable": false,
+        "excerpt": "Explicit IFC-väg från Basic Wall:Exterior - Insul Panel on Mtl. Stud:145344 (3LbNSBzHHBSuzhUUvuwAbw): voids out (#205035) → fills out (#204584)\nObjekt: M_Fixed:1735 x 1000mm:1735 x 1000mm:261527\nIFC-typ: IfcWindow\nObjekt-ID: 0otfaO0qPDAhynjJ6Dmg5J\nVånings-ID: 3eM8WbY_59RR5TDWs3wwJN\nPSet_Revit_Type_Other.Material: Material\nPSet_Revit_Type_Materials and Finishes.Frame Exterior Material: Sash\nPSet_Revit_Type_Materials and Finishes.Frame Interior Material: Sash\nPSet_Revit_Type_Materials and Finishes.Glass Pane Material: Glass",
+        "graphPath": {
+          "versionId": "v1",
+          "indexGenerationId": "g1",
+          "startNodeId": "3LbNSBzHHBSuzhUUvuwAbw",
+          "endNodeId": "0otfaO0qPDAhynjJ6Dmg5J",
+          "focusAnchor": true,
+          "edges": [
+            {
+              "id": "ifc:205035:voids:94:40182:0",
+              "kind": "voids",
+              "sourceId": "3LbNSBzHHBSuzhUUvuwAbw",
+              "targetId": "3eM8WbY_59RR5TDWs3waIu",
+              "origin": "ifc",
+              "sourceRelation": {
+                "ifcId": 205035,
+                "globalId": "0wBS59dQn8GvgfF8opyb0i",
+                "type": "IfcRelVoidsElement"
+              },
+              "direction": "out"
+            },
+            {
+              "id": "ifc:204584:fills:40182:1962:0",
+              "kind": "fills",
+              "sourceId": "3eM8WbY_59RR5TDWs3waIu",
+              "targetId": "0otfaO0qPDAhynjJ6Dmg5J",
+              "origin": "ifc",
+              "sourceRelation": {
+                "ifcId": 204584,
+                "globalId": "0bPG7C0UD58BPbdPs7_Nv0",
+                "type": "IfcRelFillsElement"
+              },
+              "direction": "out"
+            }
+          ]
+        },
+        "graphNodeId": "0otfaO0qPDAhynjJ6Dmg5J",
+        "buildingId": "b",
+        "index": 6
+      },
+      {
+        "kind": "model",
+        "documentId": "arc",
+        "versionId": "v1",
+        "indexGenerationId": "g1",
+        "filename": "arc.ifc",
+        "title": "ARC",
+        "revision": "1",
+        "objectId": "0otfaO0qPDAhynjJ6Dmg6e",
+        "renderable": false,
+        "excerpt": "Explicit IFC-väg från Basic Wall:Exterior - Insul Panel on Mtl. Stud:145344 (3LbNSBzHHBSuzhUUvuwAbw): voids out (#205102) → fills out (#204537)\nObjekt: M_Fixed:1735 x 1000mm:1735 x 1000mm:261484\nIFC-typ: IfcWindow\nObjekt-ID: 0otfaO0qPDAhynjJ6Dmg6e\nVånings-ID: 3eM8WbY_59RR5TDWs3wwJN\nPSet_Revit_Type_Other.Material: Material\nPSet_Revit_Type_Materials and Finishes.Frame Exterior Material: Sash\nPSet_Revit_Type_Materials and Finishes.Frame Interior Material: Sash\nPSet_Revit_Type_Materials and Finishes.Glass Pane Material: Glass",
+        "graphPath": {
+          "versionId": "v1",
+          "indexGenerationId": "g1",
+          "startNodeId": "3LbNSBzHHBSuzhUUvuwAbw",
+          "endNodeId": "0otfaO0qPDAhynjJ6Dmg6e",
+          "focusAnchor": true,
+          "edges": [
+            {
+              "id": "ifc:205102:voids:94:40142:0",
+              "kind": "voids",
+              "sourceId": "3LbNSBzHHBSuzhUUvuwAbw",
+              "targetId": "3eM8WbY_59RR5TDWs3waH3",
+              "origin": "ifc",
+              "sourceRelation": {
+                "ifcId": 205102,
+                "globalId": "2CDBuuSDz0k8e1COMzc0bd",
+                "type": "IfcRelVoidsElement"
+              },
+              "direction": "out"
+            },
+            {
+              "id": "ifc:204537:fills:40142:1963:0",
+              "kind": "fills",
+              "sourceId": "3eM8WbY_59RR5TDWs3waH3",
+              "targetId": "0otfaO0qPDAhynjJ6Dmg6e",
+              "origin": "ifc",
+              "sourceRelation": {
+                "ifcId": 204537,
+                "globalId": "2w7WPKd79ADe4tQG9iZYbi",
+                "type": "IfcRelFillsElement"
+              },
+              "direction": "out"
+            }
+          ]
+        },
+        "graphNodeId": "0otfaO0qPDAhynjJ6Dmg6e",
+        "buildingId": "b",
+        "index": 7
+      },
+      {
+        "kind": "model",
+        "documentId": "arc",
+        "versionId": "v1",
+        "indexGenerationId": "g1",
+        "filename": "arc.ifc",
+        "title": "ARC",
+        "revision": "1",
+        "objectId": "0otfaO0qPDAhynjJ6Dmg7t",
+        "renderable": false,
+        "excerpt": "Explicit IFC-väg från Basic Wall:Exterior - Insul Panel on Mtl. Stud:145344 (3LbNSBzHHBSuzhUUvuwAbw): voids out (#205154) → fills out (#204592)\nObjekt: M_Fixed:1735 x 1000mm:1735 x 1000mm:261427\nIFC-typ: IfcWindow\nObjekt-ID: 0otfaO0qPDAhynjJ6Dmg7t\nVånings-ID: 3eM8WbY_59RR5TDWs3wwJN\nPSet_Revit_Type_Other.Material: Material\nPSet_Revit_Type_Materials and Finishes.Frame Exterior Material: Sash\nPSet_Revit_Type_Materials and Finishes.Frame Interior Material: Sash\nPSet_Revit_Type_Materials and Finishes.Glass Pane Material: Glass",
+        "graphPath": {
+          "versionId": "v1",
+          "indexGenerationId": "g1",
+          "startNodeId": "3LbNSBzHHBSuzhUUvuwAbw",
+          "endNodeId": "0otfaO0qPDAhynjJ6Dmg7t",
+          "focusAnchor": true,
+          "edges": [
+            {
+              "id": "ifc:205154:voids:94:40155:0",
+              "kind": "voids",
+              "sourceId": "3LbNSBzHHBSuzhUUvuwAbw",
+              "targetId": "3eM8WbY_59RR5TDWs3waGS",
+              "origin": "ifc",
+              "sourceRelation": {
+                "ifcId": 205154,
+                "globalId": "0RfjrONdn2Wf09JaDjRn0L",
+                "type": "IfcRelVoidsElement"
+              },
+              "direction": "out"
+            },
+            {
+              "id": "ifc:204592:fills:40155:1964:0",
+              "kind": "fills",
+              "sourceId": "3eM8WbY_59RR5TDWs3waGS",
+              "targetId": "0otfaO0qPDAhynjJ6Dmg7t",
+              "origin": "ifc",
+              "sourceRelation": {
+                "ifcId": 204592,
+                "globalId": "1gaU3zE998Dhz3IHvTJYpY",
+                "type": "IfcRelFillsElement"
+              },
+              "direction": "out"
+            }
+          ]
+        },
+        "graphNodeId": "0otfaO0qPDAhynjJ6Dmg7t",
+        "buildingId": "b",
+        "index": 8
+      },
+      {
+        "kind": "model",
+        "documentId": "arc",
+        "versionId": "v1",
+        "indexGenerationId": "g1",
+        "filename": "arc.ifc",
+        "title": "ARC",
+        "revision": "1",
+        "objectId": "0otfaO0qPDAhynjJ6Dmg87",
+        "renderable": false,
+        "excerpt": "Explicit IFC-väg från Basic Wall:Exterior - Insul Panel on Mtl. Stud:145344 (3LbNSBzHHBSuzhUUvuwAbw): voids out (#205013) → fills out (#204571)\nObjekt: M_Fixed:1735 x 1000mm:1735 x 1000mm:261827\nIFC-typ: IfcWindow\nObjekt-ID: 0otfaO0qPDAhynjJ6Dmg87\nVånings-ID: 3eM8WbY_59RR5TDWs3wwJN\nPSet_Revit_Type_Other.Material: Material\nPSet_Revit_Type_Materials and Finishes.Frame Exterior Material: Sash\nPSet_Revit_Type_Materials and Finishes.Frame Interior Material: Sash\nPSet_Revit_Type_Materials and Finishes.Glass Pane Material: Glass",
+        "graphPath": {
+          "versionId": "v1",
+          "indexGenerationId": "g1",
+          "startNodeId": "3LbNSBzHHBSuzhUUvuwAbw",
+          "endNodeId": "0otfaO0qPDAhynjJ6Dmg87",
+          "focusAnchor": true,
+          "edges": [
+            {
+              "id": "ifc:205013:voids:94:40107:0",
+              "kind": "voids",
+              "sourceId": "3LbNSBzHHBSuzhUUvuwAbw",
+              "targetId": "3eM8WbY_59RR5TDWs3waVi",
+              "origin": "ifc",
+              "sourceRelation": {
+                "ifcId": 205013,
+                "globalId": "3BlcUHdV1Beg6wAQE_1eZP",
+                "type": "IfcRelVoidsElement"
+              },
+              "direction": "out"
+            },
+            {
+              "id": "ifc:204571:fills:40107:1971:0",
+              "kind": "fills",
+              "sourceId": "3eM8WbY_59RR5TDWs3waVi",
+              "targetId": "0otfaO0qPDAhynjJ6Dmg87",
+              "origin": "ifc",
+              "sourceRelation": {
+                "ifcId": 204571,
+                "globalId": "050NiFxiTA0RcfqOmSpVwk",
+                "type": "IfcRelFillsElement"
+              },
+              "direction": "out"
+            }
+          ]
+        },
+        "graphNodeId": "0otfaO0qPDAhynjJ6Dmg87",
+        "buildingId": "b",
+        "index": 9
+      },
+      {
+        "kind": "model",
+        "documentId": "arc",
+        "versionId": "v1",
+        "indexGenerationId": "g1",
+        "filename": "arc.ifc",
+        "title": "ARC",
+        "revision": "1",
+        "objectId": "0otfaO0qPDAhynjJ6Dmg8s",
+        "renderable": false,
+        "excerpt": "Explicit IFC-väg från Basic Wall:Exterior - Insul Panel on Mtl. Stud:145344 (3LbNSBzHHBSuzhUUvuwAbw): voids out (#205125) → fills out (#204441)\nObjekt: M_Fixed:1735 x 1000mm:1735 x 1000mm:261874\nIFC-typ: IfcWindow\nObjekt-ID: 0otfaO0qPDAhynjJ6Dmg8s\nVånings-ID: 3eM8WbY_59RR5TDWs3wwJN\nPSet_Revit_Type_Other.Material: Material\nPSet_Revit_Type_Materials and Finishes.Frame Exterior Material: Sash\nPSet_Revit_Type_Materials and Finishes.Frame Interior Material: Sash\nPSet_Revit_Type_Materials and Finishes.Glass Pane Material: Glass",
+        "graphPath": {
+          "versionId": "v1",
+          "indexGenerationId": "g1",
+          "startNodeId": "3LbNSBzHHBSuzhUUvuwAbw",
+          "endNodeId": "0otfaO0qPDAhynjJ6Dmg8s",
+          "focusAnchor": true,
+          "edges": [
+            {
+              "id": "ifc:205125:voids:94:40069:0",
+              "kind": "voids",
+              "sourceId": "3LbNSBzHHBSuzhUUvuwAbw",
+              "targetId": "3eM8WbY_59RR5TDWs3waVT",
+              "origin": "ifc",
+              "sourceRelation": {
+                "ifcId": 205125,
+                "globalId": "2Qzi0fBLHDoxLtIcxisxIc",
+                "type": "IfcRelVoidsElement"
+              },
+              "direction": "out"
+            },
+            {
+              "id": "ifc:204441:fills:40069:1976:0",
+              "kind": "fills",
+              "sourceId": "3eM8WbY_59RR5TDWs3waVT",
+              "targetId": "0otfaO0qPDAhynjJ6Dmg8s",
+              "origin": "ifc",
+              "sourceRelation": {
+                "ifcId": 204441,
+                "globalId": "0uSIQhFx1DSwaYczo$Dq6T",
+                "type": "IfcRelFillsElement"
+              },
+              "direction": "out"
+            }
+          ]
+        },
+        "graphNodeId": "0otfaO0qPDAhynjJ6Dmg8s",
+        "buildingId": "b",
+        "index": 10
+      },
+      {
+        "kind": "model",
+        "documentId": "arc",
+        "versionId": "v1",
+        "indexGenerationId": "g1",
+        "filename": "arc.ifc",
+        "title": "ARC",
+        "revision": "1",
+        "objectId": "0otfaO0qPDAhynjJ6Dmg94",
+        "renderable": false,
+        "excerpt": "Explicit IFC-väg från Basic Wall:Exterior - Insul Panel on Mtl. Stud:145344 (3LbNSBzHHBSuzhUUvuwAbw): voids out (#205056) → fills out (#204554)\nObjekt: M_Fixed:1735 x 1000mm:1735 x 1000mm:261760\nIFC-typ: IfcWindow\nObjekt-ID: 0otfaO0qPDAhynjJ6Dmg94\nVånings-ID: 3eM8WbY_59RR5TDWs3wwJN\nPSet_Revit_Type_Other.Material: Material\nPSet_Revit_Type_Materials and Finishes.Frame Exterior Material: Sash\nPSet_Revit_Type_Materials and Finishes.Frame Interior Material: Sash\nPSet_Revit_Type_Materials and Finishes.Glass Pane Material: Glass",
+        "graphPath": {
+          "versionId": "v1",
+          "indexGenerationId": "g1",
+          "startNodeId": "3LbNSBzHHBSuzhUUvuwAbw",
+          "endNodeId": "0otfaO0qPDAhynjJ6Dmg94",
+          "focusAnchor": true,
+          "edges": [
+            {
+              "id": "ifc:205056:voids:94:40194:0",
+              "kind": "voids",
+              "sourceId": "3LbNSBzHHBSuzhUUvuwAbw",
+              "targetId": "3eM8WbY_59RR5TDWs3waUl",
+              "origin": "ifc",
+              "sourceRelation": {
+                "ifcId": 205056,
+                "globalId": "3LFevL38P4ggPoWuMvDA0G",
+                "type": "IfcRelVoidsElement"
+              },
+              "direction": "out"
+            },
+            {
+              "id": "ifc:204554:fills:40194:1967:0",
+              "kind": "fills",
+              "sourceId": "3eM8WbY_59RR5TDWs3waUl",
+              "targetId": "0otfaO0qPDAhynjJ6Dmg94",
+              "origin": "ifc",
+              "sourceRelation": {
+                "ifcId": 204554,
+                "globalId": "0WxSxIFjH1w8Yy7yppm6l$",
+                "type": "IfcRelFillsElement"
+              },
+              "direction": "out"
+            }
+          ]
+        },
+        "graphNodeId": "0otfaO0qPDAhynjJ6Dmg94",
+        "buildingId": "b",
+        "index": 11
+      },
+      {
+        "kind": "model",
+        "documentId": "arc",
+        "versionId": "v1",
+        "indexGenerationId": "g1",
+        "filename": "arc.ifc",
+        "title": "ARC",
+        "revision": "1",
+        "objectId": "0otfaO0qPDAhynjJ6DmgB1",
+        "renderable": false,
+        "excerpt": "Explicit IFC-väg från Basic Wall:Exterior - Insul Panel on Mtl. Stud:145344 (3LbNSBzHHBSuzhUUvuwAbw): voids out (#204916) → fills out (#204597)\nObjekt: M_Fixed:1735 x 1000mm:1735 x 1000mm:261637\nIFC-typ: IfcWindow\nObjekt-ID: 0otfaO0qPDAhynjJ6DmgB1\nVånings-ID: 3eM8WbY_59RR5TDWs3wwJN\nPSet_Revit_Type_Other.Material: Material\nPSet_Revit_Type_Materials and Finishes.Frame Exterior Material: Sash\nPSet_Revit_Type_Materials and Finishes.Frame Interior Material: Sash\nPSet_Revit_Type_Materials and Finishes.Glass Pane Material: Glass",
+        "graphPath": {
+          "versionId": "v1",
+          "indexGenerationId": "g1",
+          "startNodeId": "3LbNSBzHHBSuzhUUvuwAbw",
+          "endNodeId": "0otfaO0qPDAhynjJ6DmgB1",
+          "focusAnchor": true,
+          "edges": [
+            {
+              "id": "ifc:204916:voids:94:40092:0",
+              "kind": "voids",
+              "sourceId": "3LbNSBzHHBSuzhUUvuwAbw",
+              "targetId": "3eM8WbY_59RR5TDWs3waSg",
+              "origin": "ifc",
+              "sourceRelation": {
+                "ifcId": 204916,
+                "globalId": "2RCSDt1f11fB0d9vuhMJOW",
+                "type": "IfcRelVoidsElement"
+              },
+              "direction": "out"
+            },
+            {
+              "id": "ifc:204597:fills:40092:1970:0",
+              "kind": "fills",
+              "sourceId": "3eM8WbY_59RR5TDWs3waSg",
+              "targetId": "0otfaO0qPDAhynjJ6DmgB1",
+              "origin": "ifc",
+              "sourceRelation": {
+                "ifcId": 204597,
+                "globalId": "038Ikg$ej19hi7miAkjpRq",
+                "type": "IfcRelFillsElement"
+              },
+              "direction": "out"
+            }
+          ]
+        },
+        "graphNodeId": "0otfaO0qPDAhynjJ6DmgB1",
+        "buildingId": "b",
+        "index": 12
+      },
+      {
+        "kind": "model",
+        "documentId": "arc",
+        "versionId": "v1",
+        "indexGenerationId": "g1",
+        "filename": "arc.ifc",
+        "title": "ARC",
+        "revision": "1",
+        "objectId": "2d8HbdSu9Fr9Na0iagzLCc",
+        "renderable": false,
+        "excerpt": "Explicit IFC-väg från Basic Wall:Exterior - Insul Panel on Mtl. Stud:145344 (3LbNSBzHHBSuzhUUvuwAbw): connectedTo out (#188018)\nObjekt: Basic Wall:Interior - Furring (38 mm Stud):384996\nIFC-typ: IfcWallStandardCase\nObjekt-ID: 2d8HbdSu9Fr9Na0iagzLCc\nVånings-ID: 3eM8WbY_59RR5TDWs3wwJN\nPSet_Revit_Type_Other.Material: Material\nRelation material: Metal - Stud Layer (IfcMaterial; ifc:11424)\nRelation material: Plasterboard (IfcMaterial; ifc:27912)",
+        "graphPath": {
+          "versionId": "v1",
+          "indexGenerationId": "g1",
+          "startNodeId": "3LbNSBzHHBSuzhUUvuwAbw",
+          "endNodeId": "2d8HbdSu9Fr9Na0iagzLCc",
+          "focusAnchor": true,
+          "edges": [
+            {
+              "id": "ifc:188018:connectedTo:94:944:0",
+              "kind": "connectedTo",
+              "sourceId": "3LbNSBzHHBSuzhUUvuwAbw",
+              "targetId": "2d8HbdSu9Fr9Na0iagzLCc",
+              "origin": "ifc",
+              "sourceRelation": {
+                "ifcId": 188018,
+                "globalId": "1RaA_EwkbF2OjfkEUsaAZc",
+                "type": "IfcRelConnectsPathElements"
+              },
+              "direction": "out"
+            }
+          ]
+        },
+        "graphNodeId": "2d8HbdSu9Fr9Na0iagzLCc",
+        "buildingId": "b",
+        "index": 13
+      },
+      {
+        "kind": "model",
+        "documentId": "arc",
+        "versionId": "v1",
+        "indexGenerationId": "g1",
+        "filename": "arc.ifc",
+        "title": "ARC",
+        "revision": "1",
+        "objectId": "2d8HbdSu9Fr9Na0iagzLEY",
+        "renderable": false,
+        "excerpt": "Explicit IFC-väg från Basic Wall:Exterior - Insul Panel on Mtl. Stud:145344 (3LbNSBzHHBSuzhUUvuwAbw): connectedTo out (#187928)\nObjekt: Basic Wall:Interior - Furring (38 mm Stud):384864\nIFC-typ: IfcWallStandardCase\nObjekt-ID: 2d8HbdSu9Fr9Na0iagzLEY\nVånings-ID: 3eM8WbY_59RR5TDWs3wwJN\nPSet_Revit_Type_Other.Material: Material\nRelation material: Metal - Stud Layer (IfcMaterial; ifc:11424)\nRelation material: Plasterboard (IfcMaterial; ifc:27912)",
+        "graphPath": {
+          "versionId": "v1",
+          "indexGenerationId": "g1",
+          "startNodeId": "3LbNSBzHHBSuzhUUvuwAbw",
+          "endNodeId": "2d8HbdSu9Fr9Na0iagzLEY",
+          "focusAnchor": true,
+          "edges": [
+            {
+              "id": "ifc:187928:connectedTo:94:1795:0",
+              "kind": "connectedTo",
+              "sourceId": "3LbNSBzHHBSuzhUUvuwAbw",
+              "targetId": "2d8HbdSu9Fr9Na0iagzLEY",
+              "origin": "ifc",
+              "sourceRelation": {
+                "ifcId": 187928,
+                "globalId": "1l70F04s59dwC1q0oYEk0i",
+                "type": "IfcRelConnectsPathElements"
+              },
+              "direction": "out"
+            }
+          ]
+        },
+        "graphNodeId": "2d8HbdSu9Fr9Na0iagzLEY",
+        "buildingId": "b",
+        "index": 14
+      },
+      {
+        "kind": "model",
+        "documentId": "arc",
+        "versionId": "v1",
+        "indexGenerationId": "g1",
+        "filename": "arc.ifc",
+        "title": "ARC",
+        "revision": "1",
+        "objectId": "2d8HbdSu9Fr9Na0iagzMn1",
+        "renderable": false,
+        "excerpt": "Explicit IFC-väg från Basic Wall:Exterior - Insul Panel on Mtl. Stud:145344 (3LbNSBzHHBSuzhUUvuwAbw): connectedTo out (#188074)\nObjekt: Basic Wall:Interior - Furring (38 mm Stud):385155\nIFC-typ: IfcWallStandardCase\nObjekt-ID: 2d8HbdSu9Fr9Na0iagzMn1\nVånings-ID: 3eM8WbY_59RR5TDWs3wwJN\nPSet_Revit_Type_Other.Material: Material\nRelation material: Metal - Stud Layer (IfcMaterial; ifc:11424)\nRelation material: Plasterboard (IfcMaterial; ifc:27912)",
+        "graphPath": {
+          "versionId": "v1",
+          "indexGenerationId": "g1",
+          "startNodeId": "3LbNSBzHHBSuzhUUvuwAbw",
+          "endNodeId": "2d8HbdSu9Fr9Na0iagzMn1",
+          "focusAnchor": true,
+          "edges": [
+            {
+              "id": "ifc:188074:connectedTo:94:1792:0",
+              "kind": "connectedTo",
+              "sourceId": "3LbNSBzHHBSuzhUUvuwAbw",
+              "targetId": "2d8HbdSu9Fr9Na0iagzMn1",
+              "origin": "ifc",
+              "sourceRelation": {
+                "ifcId": 188074,
+                "globalId": "2HS489BpD2nfhje0F9WkOb",
+                "type": "IfcRelConnectsPathElements"
+              },
+              "direction": "out"
+            }
+          ]
+        },
+        "graphNodeId": "2d8HbdSu9Fr9Na0iagzMn1",
+        "buildingId": "b",
+        "index": 15
+      },
+      {
+        "kind": "model",
+        "documentId": "arc",
+        "versionId": "v1",
+        "indexGenerationId": "g1",
+        "filename": "arc.ifc",
+        "title": "ARC",
+        "revision": "1",
+        "objectId": "2d8HbdSu9Fr9Na0iagzMnt",
+        "renderable": false,
+        "excerpt": "Explicit IFC-väg från Basic Wall:Exterior - Insul Panel on Mtl. Stud:145344 (3LbNSBzHHBSuzhUUvuwAbw): connectedTo out (#187916)\nObjekt: Basic Wall:Interior - Furring (38 mm Stud):385205\nIFC-typ: IfcWallStandardCase\nObjekt-ID: 2d8HbdSu9Fr9Na0iagzMnt\nVånings-ID: 3eM8WbY_59RR5TDWs3wwJN\nPSet_Revit_Type_Other.Material: Material\nRelation material: Metal - Stud Layer (IfcMaterial; ifc:11424)\nRelation material: Plasterboard (IfcMaterial; ifc:27912)",
+        "graphPath": {
+          "versionId": "v1",
+          "indexGenerationId": "g1",
+          "startNodeId": "3LbNSBzHHBSuzhUUvuwAbw",
+          "endNodeId": "2d8HbdSu9Fr9Na0iagzMnt",
+          "focusAnchor": true,
+          "edges": [
+            {
+              "id": "ifc:187916:connectedTo:94:935:0",
+              "kind": "connectedTo",
+              "sourceId": "3LbNSBzHHBSuzhUUvuwAbw",
+              "targetId": "2d8HbdSu9Fr9Na0iagzMnt",
+              "origin": "ifc",
+              "sourceRelation": {
+                "ifcId": 187916,
+                "globalId": "2PHNfT9K19BxVGJ6Dkm9kb",
+                "type": "IfcRelConnectsPathElements"
+              },
+              "direction": "out"
+            }
+          ]
+        },
+        "graphNodeId": "2d8HbdSu9Fr9Na0iagzMnt",
+        "buildingId": "b",
+        "index": 16
+      },
+      {
+        "kind": "model",
+        "documentId": "arc",
+        "versionId": "v1",
+        "indexGenerationId": "g1",
+        "filename": "arc.ifc",
+        "title": "ARC",
+        "revision": "1",
+        "objectId": "2d8HbdSu9Fr9Na0iagzMp8",
+        "renderable": false,
+        "excerpt": "Explicit IFC-väg från Basic Wall:Exterior - Insul Panel on Mtl. Stud:145344 (3LbNSBzHHBSuzhUUvuwAbw): connectedTo out (#187984)\nObjekt: Basic Wall:Interior - Furring (38 mm Stud):385034\nIFC-typ: IfcWallStandardCase\nObjekt-ID: 2d8HbdSu9Fr9Na0iagzMp8\nVånings-ID: 3eM8WbY_59RR5TDWs3wwJN\nPSet_Revit_Type_Other.Material: Material\nRelation material: Metal - Stud Layer (IfcMaterial; ifc:11424)\nRelation material: Plasterboard (IfcMaterial; ifc:27912)",
+        "graphPath": {
+          "versionId": "v1",
+          "indexGenerationId": "g1",
+          "startNodeId": "3LbNSBzHHBSuzhUUvuwAbw",
+          "endNodeId": "2d8HbdSu9Fr9Na0iagzMp8",
+          "focusAnchor": true,
+          "edges": [
+            {
+              "id": "ifc:187984:connectedTo:94:1748:0",
+              "kind": "connectedTo",
+              "sourceId": "3LbNSBzHHBSuzhUUvuwAbw",
+              "targetId": "2d8HbdSu9Fr9Na0iagzMp8",
+              "origin": "ifc",
+              "sourceRelation": {
+                "ifcId": 187984,
+                "globalId": "3HVrju2db95w$Fzd_qDCXg",
+                "type": "IfcRelConnectsPathElements"
+              },
+              "direction": "out"
+            }
+          ]
+        },
+        "graphNodeId": "2d8HbdSu9Fr9Na0iagzMp8",
+        "buildingId": "b",
+        "index": 17
+      },
+      {
+        "kind": "model",
+        "documentId": "arc",
+        "versionId": "v1",
+        "indexGenerationId": "g1",
+        "filename": "arc.ifc",
+        "title": "ARC",
+        "revision": "1",
+        "objectId": "2d8HbdSu9Fr9Na0iagzMtx",
+        "renderable": false,
+        "excerpt": "Explicit IFC-väg från Basic Wall:Exterior - Insul Panel on Mtl. Stud:145344 (3LbNSBzHHBSuzhUUvuwAbw): connectedTo out (#187996)\nObjekt: Basic Wall:Interior - Furring (38 mm Stud):385337\nIFC-typ: IfcWallStandardCase\nObjekt-ID: 2d8HbdSu9Fr9Na0iagzMtx\nVånings-ID: 3eM8WbY_59RR5TDWs3wwJN\nPSet_Revit_Type_Other.Material: Material\nRelation material: Metal - Stud Layer (IfcMaterial; ifc:11424)\nRelation material: Plasterboard (IfcMaterial; ifc:27912)",
+        "graphPath": {
+          "versionId": "v1",
+          "indexGenerationId": "g1",
+          "startNodeId": "3LbNSBzHHBSuzhUUvuwAbw",
+          "endNodeId": "2d8HbdSu9Fr9Na0iagzMtx",
+          "focusAnchor": true,
+          "edges": [
+            {
+              "id": "ifc:187996:connectedTo:94:1733:0",
+              "kind": "connectedTo",
+              "sourceId": "3LbNSBzHHBSuzhUUvuwAbw",
+              "targetId": "2d8HbdSu9Fr9Na0iagzMtx",
+              "origin": "ifc",
+              "sourceRelation": {
+                "ifcId": 187996,
+                "globalId": "1p49Oh0$v50e_48Zaj6L84",
+                "type": "IfcRelConnectsPathElements"
+              },
+              "direction": "out"
+            }
+          ]
+        },
+        "graphNodeId": "2d8HbdSu9Fr9Na0iagzMtx",
+        "buildingId": "b",
+        "index": 18
+      },
+      {
+        "kind": "model",
+        "documentId": "arc",
+        "versionId": "v1",
+        "indexGenerationId": "g1",
+        "filename": "arc.ifc",
+        "title": "ARC",
+        "revision": "1",
+        "objectId": "2d8HbdSu9Fr9Na0iagzMv4",
+        "renderable": false,
+        "excerpt": "Explicit IFC-väg från Basic Wall:Exterior - Insul Panel on Mtl. Stud:145344 (3LbNSBzHHBSuzhUUvuwAbw): connectedTo out (#188021)\nObjekt: Basic Wall:Interior - Furring (38 mm Stud):385670\nIFC-typ: IfcWallStandardCase\nObjekt-ID: 2d8HbdSu9Fr9Na0iagzMv4\nVånings-ID: 3eM8WbY_59RR5TDWs3wwJN\nPSet_Revit_Type_Other.Material: Material\nRelation material: Metal - Stud Layer (IfcMaterial; ifc:11424)\nRelation material: Plasterboard (IfcMaterial; ifc:27912)",
+        "graphPath": {
+          "versionId": "v1",
+          "indexGenerationId": "g1",
+          "startNodeId": "3LbNSBzHHBSuzhUUvuwAbw",
+          "endNodeId": "2d8HbdSu9Fr9Na0iagzMv4",
+          "focusAnchor": true,
+          "edges": [
+            {
+              "id": "ifc:188021:connectedTo:94:1806:0",
+              "kind": "connectedTo",
+              "sourceId": "3LbNSBzHHBSuzhUUvuwAbw",
+              "targetId": "2d8HbdSu9Fr9Na0iagzMv4",
+              "origin": "ifc",
+              "sourceRelation": {
+                "ifcId": 188021,
+                "globalId": "12Lwn4ETv7h9JgmqNmt9GK",
+                "type": "IfcRelConnectsPathElements"
+              },
+              "direction": "out"
+            }
+          ]
+        },
+        "graphNodeId": "2d8HbdSu9Fr9Na0iagzMv4",
+        "buildingId": "b",
+        "index": 19
+      },
+      {
+        "kind": "model",
+        "documentId": "arc",
+        "versionId": "v1",
+        "indexGenerationId": "g1",
+        "filename": "arc.ifc",
+        "title": "ARC",
+        "revision": "1",
+        "objectId": "2d8HbdSu9Fr9Na0iagzMvy",
+        "renderable": false,
+        "excerpt": "Explicit IFC-väg från Basic Wall:Exterior - Insul Panel on Mtl. Stud:145344 (3LbNSBzHHBSuzhUUvuwAbw): connectedTo out (#187919)\nObjekt: Basic Wall:Interior - Furring (38 mm Stud):385726\nIFC-typ: IfcWallStandardCase\nObjekt-ID: 2d8HbdSu9Fr9Na0iagzMvy\nVånings-ID: 3eM8WbY_59RR5TDWs3wwJN\nPSet_Revit_Type_Other.Material: Material\nRelation material: Metal - Stud Layer (IfcMaterial; ifc:11424)\nRelation material: Plasterboard (IfcMaterial; ifc:27912)",
+        "graphPath": {
+          "versionId": "v1",
+          "indexGenerationId": "g1",
+          "startNodeId": "3LbNSBzHHBSuzhUUvuwAbw",
+          "endNodeId": "2d8HbdSu9Fr9Na0iagzMvy",
+          "focusAnchor": true,
+          "edges": [
+            {
+              "id": "ifc:187919:connectedTo:94:1218:0",
+              "kind": "connectedTo",
+              "sourceId": "3LbNSBzHHBSuzhUUvuwAbw",
+              "targetId": "2d8HbdSu9Fr9Na0iagzMvy",
+              "origin": "ifc",
+              "sourceRelation": {
+                "ifcId": 187919,
+                "globalId": "1NZEQBbknCHQW9jHZkjwi_",
+                "type": "IfcRelConnectsPathElements"
+              },
+              "direction": "out"
+            }
+          ]
+        },
+        "graphNodeId": "2d8HbdSu9Fr9Na0iagzMvy",
+        "buildingId": "b",
+        "index": 20
+      },
+      {
+        "kind": "model",
+        "documentId": "arc",
+        "versionId": "v1",
+        "indexGenerationId": "g1",
+        "filename": "arc.ifc",
+        "title": "ARC",
+        "revision": "1",
+        "objectId": "2d8HbdSu9Fr9Na0iagzMwD",
+        "renderable": false,
+        "excerpt": "Explicit IFC-väg från Basic Wall:Exterior - Insul Panel on Mtl. Stud:145344 (3LbNSBzHHBSuzhUUvuwAbw): connectedTo out (#187991)\nObjekt: Basic Wall:Interior - Furring (38 mm Stud):385615\nIFC-typ: IfcWallStandardCase\nObjekt-ID: 2d8HbdSu9Fr9Na0iagzMwD\nVånings-ID: 3eM8WbY_59RR5TDWs3wwJN\nPSet_Revit_Type_Other.Material: Material\nRelation material: Metal - Stud Layer (IfcMaterial; ifc:11424)\nRelation material: Plasterboard (IfcMaterial; ifc:27912)",
+        "graphPath": {
+          "versionId": "v1",
+          "indexGenerationId": "g1",
+          "startNodeId": "3LbNSBzHHBSuzhUUvuwAbw",
+          "endNodeId": "2d8HbdSu9Fr9Na0iagzMwD",
+          "focusAnchor": true,
+          "edges": [
+            {
+              "id": "ifc:187991:connectedTo:94:1808:0",
+              "kind": "connectedTo",
+              "sourceId": "3LbNSBzHHBSuzhUUvuwAbw",
+              "targetId": "2d8HbdSu9Fr9Na0iagzMwD",
+              "origin": "ifc",
+              "sourceRelation": {
+                "ifcId": 187991,
+                "globalId": "39jor2K8T6O8kArBYVeXem",
+                "type": "IfcRelConnectsPathElements"
+              },
+              "direction": "out"
+            }
+          ]
+        },
+        "graphNodeId": "2d8HbdSu9Fr9Na0iagzMwD",
+        "buildingId": "b",
+        "index": 21
+      },
+      {
+        "kind": "model",
+        "documentId": "arc",
+        "versionId": "v1",
+        "indexGenerationId": "g1",
+        "filename": "arc.ifc",
+        "title": "ARC",
+        "revision": "1",
+        "objectId": "2d8HbdSu9Fr9Na0iagzMzv",
+        "renderable": false,
+        "excerpt": "Explicit IFC-väg från Basic Wall:Exterior - Insul Panel on Mtl. Stud:145344 (3LbNSBzHHBSuzhUUvuwAbw): connectedTo out (#187937)\nObjekt: Basic Wall:Interior - Furring (38 mm Stud):385979\nIFC-typ: IfcWallStandardCase\nObjekt-ID: 2d8HbdSu9Fr9Na0iagzMzv\nVånings-ID: 3eM8WbY_59RR5TDWs3wwJN\nPSet_Revit_Type_Other.Material: Material\nRelation material: Metal - Stud Layer (IfcMaterial; ifc:11424)\nRelation material: Plasterboard (IfcMaterial; ifc:27912)",
+        "graphPath": {
+          "versionId": "v1",
+          "indexGenerationId": "g1",
+          "startNodeId": "3LbNSBzHHBSuzhUUvuwAbw",
+          "endNodeId": "2d8HbdSu9Fr9Na0iagzMzv",
+          "focusAnchor": true,
+          "edges": [
+            {
+              "id": "ifc:187937:connectedTo:94:1771:0",
+              "kind": "connectedTo",
+              "sourceId": "3LbNSBzHHBSuzhUUvuwAbw",
+              "targetId": "2d8HbdSu9Fr9Na0iagzMzv",
+              "origin": "ifc",
+              "sourceRelation": {
+                "ifcId": 187937,
+                "globalId": "0hcP3ZBmbD$ArAF3IpJ5Sm",
+                "type": "IfcRelConnectsPathElements"
+              },
+              "direction": "out"
+            }
+          ]
+        },
+        "graphNodeId": "2d8HbdSu9Fr9Na0iagzMzv",
+        "buildingId": "b",
+        "index": 22
+      },
+      {
+        "kind": "model",
+        "documentId": "arc",
+        "versionId": "v1",
+        "indexGenerationId": "g1",
+        "filename": "arc.ifc",
+        "title": "ARC",
+        "revision": "1",
+        "objectId": "3Egy$LBd99weR14rW4bg4m",
+        "renderable": false,
+        "excerpt": "Explicit IFC-väg från Basic Wall:Exterior - Insul Panel on Mtl. Stud:145344 (3LbNSBzHHBSuzhUUvuwAbw): connectedTo out (#187909)\nObjekt: Basic Wall:Interior - Rated 1-HR (92mm Stud):207426\nIFC-typ: IfcWallStandardCase\nObjekt-ID: 3Egy$LBd99weR14rW4bg4m\nVånings-ID: 3eM8WbY_59RR5TDWs3wwJN\nPSet_Revit_Type_Other.Material: Material\nRelation material: Type-X Plasterboard (IfcMaterial; ifc:30225)\nRelation material: Metal - Stud Layer (IfcMaterial; ifc:11424)",
+        "graphPath": {
+          "versionId": "v1",
+          "indexGenerationId": "g1",
+          "startNodeId": "3LbNSBzHHBSuzhUUvuwAbw",
+          "endNodeId": "3Egy$LBd99weR14rW4bg4m",
+          "focusAnchor": true,
+          "edges": [
+            {
+              "id": "ifc:187909:connectedTo:94:509:0",
+              "kind": "connectedTo",
+              "sourceId": "3LbNSBzHHBSuzhUUvuwAbw",
+              "targetId": "3Egy$LBd99weR14rW4bg4m",
+              "origin": "ifc",
+              "sourceRelation": {
+                "ifcId": 187909,
+                "globalId": "0wsBKgSg53ZQYsNfkHnLcm",
+                "type": "IfcRelConnectsPathElements"
+              },
+              "direction": "out"
+            }
+          ]
+        },
+        "graphNodeId": "3Egy$LBd99weR14rW4bg4m",
+        "buildingId": "b",
+        "index": 23
+      },
+      {
+        "kind": "model",
+        "documentId": "arc",
+        "versionId": "v1",
+        "indexGenerationId": "g1",
+        "filename": "arc.ifc",
+        "title": "ARC",
+        "revision": "1",
+        "objectId": "3Egy$LBd99weR14rW4bg80",
+        "renderable": false,
+        "excerpt": "Explicit IFC-väg från Basic Wall:Exterior - Insul Panel on Mtl. Stud:145344 (3LbNSBzHHBSuzhUUvuwAbw): connectedTo out (#188177)\nObjekt: Basic Wall:Interior - Partition (92mm Stud):207218\nIFC-typ: IfcWallStandardCase\nObjekt-ID: 3Egy$LBd99weR14rW4bg80\nVånings-ID: 3eM8WbY_59RR5TDWs3wwJN\nPSet_Revit_Type_Other.Material: Material\nRelation material: Plasterboard (IfcMaterial; ifc:27912)\nRelation material: Metal - Stud Layer (IfcMaterial; ifc:11424)",
+        "graphPath": {
+          "versionId": "v1",
+          "indexGenerationId": "g1",
+          "startNodeId": "3LbNSBzHHBSuzhUUvuwAbw",
+          "endNodeId": "3Egy$LBd99weR14rW4bg80",
+          "focusAnchor": true,
+          "edges": [
+            {
+              "id": "ifc:188177:connectedTo:94:1265:0",
+              "kind": "connectedTo",
+              "sourceId": "3LbNSBzHHBSuzhUUvuwAbw",
+              "targetId": "3Egy$LBd99weR14rW4bg80",
+              "origin": "ifc",
+              "sourceRelation": {
+                "ifcId": 188177,
+                "globalId": "1Vedm9DvT1JgIBuIcfB3Jk",
+                "type": "IfcRelConnectsPathElements"
+              },
+              "direction": "out"
+            }
+          ]
+        },
+        "graphNodeId": "3Egy$LBd99weR14rW4bg80",
+        "buildingId": "b",
+        "index": 24
+      },
+      {
+        "kind": "model",
+        "documentId": "arc",
+        "versionId": "v1",
+        "indexGenerationId": "g1",
+        "filename": "arc.ifc",
+        "title": "ARC",
+        "revision": "1",
+        "objectId": "3Egy$LBd99weR14rW4bg9L",
+        "renderable": false,
+        "excerpt": "Explicit IFC-väg från Basic Wall:Exterior - Insul Panel on Mtl. Stud:145344 (3LbNSBzHHBSuzhUUvuwAbw): connectedTo out (#187910)\nObjekt: Basic Wall:Interior - Furring (38 mm Stud):207143\nIFC-typ: IfcWallStandardCase\nObjekt-ID: 3Egy$LBd99weR14rW4bg9L\nVånings-ID: 3eM8WbY_59RR5TDWs3wwJN\nPSet_Revit_Type_Other.Material: Material\nRelation material: Metal - Stud Layer (IfcMaterial; ifc:11424)\nRelation material: Plasterboard (IfcMaterial; ifc:27912)",
+        "graphPath": {
+          "versionId": "v1",
+          "indexGenerationId": "g1",
+          "startNodeId": "3LbNSBzHHBSuzhUUvuwAbw",
+          "endNodeId": "3Egy$LBd99weR14rW4bg9L",
+          "focusAnchor": true,
+          "edges": [
+            {
+              "id": "ifc:187910:connectedTo:94:1778:0",
+              "kind": "connectedTo",
+              "sourceId": "3LbNSBzHHBSuzhUUvuwAbw",
+              "targetId": "3Egy$LBd99weR14rW4bg9L",
+              "origin": "ifc",
+              "sourceRelation": {
+                "ifcId": 187910,
+                "globalId": "2HEcjsunX0uRLHP$lZMClC",
+                "type": "IfcRelConnectsPathElements"
+              },
+              "direction": "out"
+            }
+          ]
+        },
+        "graphNodeId": "3Egy$LBd99weR14rW4bg9L",
+        "buildingId": "b",
+        "index": 25
+      },
+      {
+        "kind": "model",
+        "documentId": "arc",
+        "versionId": "v1",
+        "indexGenerationId": "g1",
+        "filename": "arc.ifc",
+        "title": "ARC",
+        "revision": "1",
+        "objectId": "3Egy$LBd99weR14rW4bgAa",
+        "renderable": false,
+        "excerpt": "Explicit IFC-väg från Basic Wall:Exterior - Insul Panel on Mtl. Stud:145344 (3LbNSBzHHBSuzhUUvuwAbw): connectedTo out (#187929)\nObjekt: Basic Wall:Interior - Rated 1-HR (92mm Stud):207318\nIFC-typ: IfcWallStandardCase\nObjekt-ID: 3Egy$LBd99weR14rW4bgAa\nVånings-ID: 3eM8WbY_59RR5TDWs3wwJN\nPSet_Revit_Type_Other.Material: Material\nRelation material: Type-X Plasterboard (IfcMaterial; ifc:30225)\nRelation material: Metal - Stud Layer (IfcMaterial; ifc:11424)",
+        "graphPath": {
+          "versionId": "v1",
+          "indexGenerationId": "g1",
+          "startNodeId": "3LbNSBzHHBSuzhUUvuwAbw",
+          "endNodeId": "3Egy$LBd99weR14rW4bgAa",
+          "focusAnchor": true,
+          "edges": [
+            {
+              "id": "ifc:187929:connectedTo:94:589:0",
+              "kind": "connectedTo",
+              "sourceId": "3LbNSBzHHBSuzhUUvuwAbw",
+              "targetId": "3Egy$LBd99weR14rW4bgAa",
+              "origin": "ifc",
+              "sourceRelation": {
+                "ifcId": 187929,
+                "globalId": "27xpizPNHDIANN0XUNOfML",
+                "type": "IfcRelConnectsPathElements"
+              },
+              "direction": "out"
+            }
+          ]
+        },
+        "graphNodeId": "3Egy$LBd99weR14rW4bgAa",
+        "buildingId": "b",
+        "index": 26
+      },
+      {
+        "kind": "model",
+        "documentId": "arc",
+        "versionId": "v1",
+        "indexGenerationId": "g1",
+        "filename": "arc.ifc",
+        "title": "ARC",
+        "revision": "1",
+        "objectId": "3Egy$LBd99weR14rW4bgDx",
+        "renderable": false,
+        "excerpt": "Explicit IFC-väg från Basic Wall:Exterior - Insul Panel on Mtl. Stud:145344 (3LbNSBzHHBSuzhUUvuwAbw): connectedTo out (#187977)\nObjekt: Basic Wall:Interior - Furring (38 mm Stud):206857\nIFC-typ: IfcWallStandardCase\nObjekt-ID: 3Egy$LBd99weR14rW4bgDx\nVånings-ID: 3eM8WbY_59RR5TDWs3wwJN\nPSet_Revit_Type_Other.Material: Material\nRelation material: Metal - Stud Layer (IfcMaterial; ifc:11424)\nRelation material: Plasterboard (IfcMaterial; ifc:27912)",
+        "graphPath": {
+          "versionId": "v1",
+          "indexGenerationId": "g1",
+          "startNodeId": "3LbNSBzHHBSuzhUUvuwAbw",
+          "endNodeId": "3Egy$LBd99weR14rW4bgDx",
+          "focusAnchor": true,
+          "edges": [
+            {
+              "id": "ifc:187977:connectedTo:94:1753:0",
+              "kind": "connectedTo",
+              "sourceId": "3LbNSBzHHBSuzhUUvuwAbw",
+              "targetId": "3Egy$LBd99weR14rW4bgDx",
+              "origin": "ifc",
+              "sourceRelation": {
+                "ifcId": 187977,
+                "globalId": "09aCQFl797gBWEUXtbeFnj",
+                "type": "IfcRelConnectsPathElements"
+              },
+              "direction": "out"
+            }
+          ]
+        },
+        "graphNodeId": "3Egy$LBd99weR14rW4bgDx",
+        "buildingId": "b",
+        "index": 27
+      },
+      {
+        "kind": "model",
+        "documentId": "arc",
+        "versionId": "v1",
+        "indexGenerationId": "g1",
+        "filename": "arc.ifc",
+        "title": "ARC",
+        "revision": "1",
+        "objectId": "3Egy$LBd99weR14rW4bgEV",
+        "renderable": false,
+        "excerpt": "Explicit IFC-väg från Basic Wall:Exterior - Insul Panel on Mtl. Stud:145344 (3LbNSBzHHBSuzhUUvuwAbw): connectedTo out (#188080)\nObjekt: Basic Wall:Interior - Furring (38 mm Stud):207085\nIFC-typ: IfcWallStandardCase\nObjekt-ID: 3Egy$LBd99weR14rW4bgEV\nVånings-ID: 3eM8WbY_59RR5TDWs3wwJN\nPSet_Revit_Type_Other.Material: Material\nRelation material: Metal - Stud Layer (IfcMaterial; ifc:11424)\nRelation material: Plasterboard (IfcMaterial; ifc:27912)",
+        "graphPath": {
+          "versionId": "v1",
+          "indexGenerationId": "g1",
+          "startNodeId": "3LbNSBzHHBSuzhUUvuwAbw",
+          "endNodeId": "3Egy$LBd99weR14rW4bgEV",
+          "focusAnchor": true,
+          "edges": [
+            {
+              "id": "ifc:188080:connectedTo:94:1687:0",
+              "kind": "connectedTo",
+              "sourceId": "3LbNSBzHHBSuzhUUvuwAbw",
+              "targetId": "3Egy$LBd99weR14rW4bgEV",
+              "origin": "ifc",
+              "sourceRelation": {
+                "ifcId": 188080,
+                "globalId": "1S_unEz2DBZOo9Yrn0lj0S",
+                "type": "IfcRelConnectsPathElements"
+              },
+              "direction": "out"
+            }
+          ]
+        },
+        "graphNodeId": "3Egy$LBd99weR14rW4bgEV",
+        "buildingId": "b",
+        "index": 28
+      },
+      {
+        "kind": "model",
+        "documentId": "arc",
+        "versionId": "v1",
+        "indexGenerationId": "g1",
+        "filename": "arc.ifc",
+        "title": "ARC",
+        "revision": "1",
+        "objectId": "3LbNSBzHHBSuzhUUvuwARp",
+        "renderable": false,
+        "excerpt": "Explicit IFC-väg från Basic Wall:Exterior - Insul Panel on Mtl. Stud:145344 (3LbNSBzHHBSuzhUUvuwAbw): connectedTo out (#187939)\nObjekt: Basic Wall:Exterior - Insul Panel on Mtl. Stud:145481\nIFC-typ: IfcWallStandardCase\nObjekt-ID: 3LbNSBzHHBSuzhUUvuwARp\nVånings-ID: 3eM8WbY_59RR5TDWs3wwJN\nPSet_Revit_Type_Other.Material: Material\nRelation material: Insulation - Insulated Panel (IfcMaterial; ifc:30227)\nRelation material: Metal - Firring (IfcMaterial; ifc:30228)\nRelation material: Wood - Sheathing - plywood (IfcMaterial; ifc:30230)\nRelation material: Metal - Stud Layer (IfcMaterial; ifc:11424)\nRelation material: Plasterboard (IfcMaterial; ifc:27912)",
+        "graphPath": {
+          "versionId": "v1",
+          "indexGenerationId": "g1",
+          "startNodeId": "3LbNSBzHHBSuzhUUvuwAbw",
+          "endNodeId": "3LbNSBzHHBSuzhUUvuwARp",
+          "focusAnchor": true,
+          "edges": [
+            {
+              "id": "ifc:187939:connectedTo:94:100:0",
+              "kind": "connectedTo",
+              "sourceId": "3LbNSBzHHBSuzhUUvuwAbw",
+              "targetId": "3LbNSBzHHBSuzhUUvuwARp",
+              "origin": "ifc",
+              "sourceRelation": {
+                "ifcId": 187939,
+                "globalId": "3e32T8Mrj6dfi029Od8jRL",
+                "type": "IfcRelConnectsPathElements"
+              },
+              "direction": "out"
+            }
+          ]
+        },
+        "graphNodeId": "3LbNSBzHHBSuzhUUvuwARp",
+        "buildingId": "b",
+        "index": 29
+      },
+      {
+        "kind": "model",
+        "documentId": "arc",
+        "versionId": "v1",
+        "indexGenerationId": "g1",
+        "filename": "arc.ifc",
+        "title": "ARC",
+        "revision": "1",
+        "objectId": "3LbNSBzHHBSuzhUUvuwAYU",
+        "renderable": false,
+        "excerpt": "Explicit IFC-väg från Basic Wall:Exterior - Insul Panel on Mtl. Stud:145344 (3LbNSBzHHBSuzhUUvuwAbw): connectedTo in (#188025)\nObjekt: Basic Wall:Exterior - Insul Panel on Mtl. Stud:144932\nIFC-typ: IfcWallStandardCase\nObjekt-ID: 3LbNSBzHHBSuzhUUvuwAYU\nVånings-ID: 3eM8WbY_59RR5TDWs3wwJN\nPSet_Revit_Type_Other.Material: Material\nRelation material: Insulation - Insulated Panel (IfcMaterial; ifc:30227)\nRelation material: Metal - Firring (IfcMaterial; ifc:30228)\nRelation material: Wood - Sheathing - plywood (IfcMaterial; ifc:30230)\nRelation material: Metal - Stud Layer (IfcMaterial; ifc:11424)\nRelation material: Plasterboard (IfcMaterial; ifc:27912)",
+        "graphPath": {
+          "versionId": "v1",
+          "indexGenerationId": "g1",
+          "startNodeId": "3LbNSBzHHBSuzhUUvuwAbw",
+          "endNodeId": "3LbNSBzHHBSuzhUUvuwAYU",
+          "focusAnchor": true,
+          "edges": [
+            {
+              "id": "ifc:188025:connectedTo:166:94:0",
+              "kind": "connectedTo",
+              "sourceId": "3LbNSBzHHBSuzhUUvuwAYU",
+              "targetId": "3LbNSBzHHBSuzhUUvuwAbw",
+              "origin": "ifc",
+              "sourceRelation": {
+                "ifcId": 188025,
+                "globalId": "0cy_eTic5BcBX3I4gisxNk",
+                "type": "IfcRelConnectsPathElements"
+              },
+              "direction": "in"
+            }
+          ]
+        },
+        "graphNodeId": "3LbNSBzHHBSuzhUUvuwAYU",
+        "buildingId": "b",
+        "index": 30
+      },
+      {
+        "kind": "model",
+        "documentId": "arc",
+        "versionId": "v1",
+        "indexGenerationId": "g1",
+        "filename": "arc.ifc",
+        "title": "ARC",
+        "revision": "1",
+        "objectId": "3NhaIUfh12PAdrGa$S3xHV",
+        "renderable": false,
+        "excerpt": "Explicit IFC-väg från Basic Wall:Exterior - Insul Panel on Mtl. Stud:145344 (3LbNSBzHHBSuzhUUvuwAbw): connectedTo out (#187908)\n\n[Utdraget är avkortat.]",
+        "graphPath": {
+          "versionId": "v1",
+          "indexGenerationId": "g1",
+          "startNodeId": "3LbNSBzHHBSuzhUUvuwAbw",
+          "endNodeId": "3NhaIUfh12PAdrGa$S3xHV",
+          "focusAnchor": true,
+          "edges": [
+            {
+              "id": "ifc:187908:connectedTo:94:1633:0",
+              "kind": "connectedTo",
+              "sourceId": "3LbNSBzHHBSuzhUUvuwAbw",
+              "targetId": "3NhaIUfh12PAdrGa$S3xHV",
+              "origin": "ifc",
+              "sourceRelation": {
+                "ifcId": 187908,
+                "globalId": "2JlmP6$F12AvrJOGgxP0mQ",
+                "type": "IfcRelConnectsPathElements"
+              },
+              "direction": "out"
+            }
+          ]
+        },
+        "graphNodeId": "3NhaIUfh12PAdrGa$S3xHV",
+        "buildingId": "b",
+        "index": 31,
+        "contextTruncated": true
+      }
+    ],
+    "coverage": {
+      "queryKind": "context",
+      "retrievalEngine": "llamaindex",
+      "retrievalVersion": "0.14.25",
+      "files": [
+        {
+          "versionId": "v1",
+          "indexGenerationId": "g1",
+          "kind": "model",
+          "status": "ifc-products",
+          "graphAvailable": true,
+          "graphFamilies": {
+            "aggregatedIn": {
+              "status": "complete",
+              "relationCount": 40,
+              "edgeCount": 1001
+            },
+            "boundsSpace": {
+              "status": "partial",
+              "relationCount": 3124,
+              "edgeCount": 2915
+            },
+            "connectedTo": {
+              "status": "complete",
+              "relationCount": 2103,
+              "edgeCount": 2103
+            },
+            "containedIn": {
+              "status": "complete",
+              "relationCount": 80,
+              "edgeCount": 1894
+            },
+            "fills": {
+              "status": "complete",
+              "relationCount": 302,
+              "edgeCount": 302
+            },
+            "group": {
+              "status": "complete",
+              "relationCount": 0,
+              "edgeCount": 0
+            },
+            "material": {
+              "status": "complete",
+              "relationCount": 1333,
+              "edgeCount": 2024
+            },
+            "nestedIn": {
+              "status": "complete",
+              "relationCount": 0,
+              "edgeCount": 0
+            },
+            "portOf": {
+              "status": "complete",
+              "relationCount": 0,
+              "edgeCount": 0
+            },
+            "referencedIn": {
+              "status": "complete",
+              "relationCount": 0,
+              "edgeCount": 0
+            },
+            "type": {
+              "status": "complete",
+              "relationCount": 481,
+              "edgeCount": 1226
+            },
+            "voids": {
+              "status": "complete",
+              "relationCount": 403,
+              "edgeCount": 403
+            }
+          },
+          "limitation": "Indexerade objekt och deklarerade relationer; ingen verifierad fysisk fullständighet."
+        }
+      ],
+      "complete": false,
+      "fusion": "normalized-score",
+      "returnedCount": 31,
+      "resultLimit": 80,
+      "candidateCount": 505,
+      "truncated": true,
+      "tokenBudget": 16000,
+      "contextTokens": 16000,
+      "tokenizer": "cl100k_base",
+      "tokenBasis": "serialized-sources",
+      "tokenBudgetReached": true,
+      "droppedByBudget": 474,
+      "droppedBySourceLimit": 0,
+      "sourceLimitReached": false,
+      "queryCount": 3,
+      "graphDepth": 2,
+      "graphSeedLimit": 8,
+      "candidateLimitPerChannel": 240,
+      "maxSourceTokens": 2400,
+      "diagnostics": {
+        "scannedRecords": 244259,
+        "scannedChars": 11403811,
+        "traversedEdges": 1272,
+        "workLimitReached": false,
+        "invalidGraphEdges": 0,
+        "candidateLimitReached": true,
+        "graphSeedLimitReached": false,
+        "graphDepthReached": true
+      },
+      "noteCount": 0,
+      "limitation": "Rankat källurval med budgeterade grafvägar; träffantal är inte totalantal och relationer bevisar inte fysisk påverkan."
+    }
+  }
+}

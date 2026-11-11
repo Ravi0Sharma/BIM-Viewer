@@ -1,0 +1,543 @@
+{
+  "decision": "D-161",
+  "environment": {
+    "python": "3.11.15",
+    "ifcopenshell": "0.9.0.post1"
+  },
+  "method": "Direct original IfcRel join compared with structured.execute over a fresh in-memory index.",
+  "databaseAccess": false,
+  "originalsModified": false,
+  "aiCalls": 0,
+  "cases": [
+    {
+      "case": "wall-openings-windows",
+      "status": "passed",
+      "original": {
+        "path": "bim-data/raw/ifc-bench/9ba471a3e38b353a81a1dc9ecb4aa56d2ce0a7fa/projects/dental_clinic/arc.ifc",
+        "sha256": "b90fe57b8aa9329d762a564770e697d4f7357677484e3a78ede4ab6d2163c0c0",
+        "bytes": 13208096,
+        "schema": "IFC2X3"
+      },
+      "seed": {
+        "ifcId": 94,
+        "globalId": "3LbNSBzHHBSuzhUUvuwAbw",
+        "type": "IfcWallStandardCase"
+      },
+      "expectedCount": 11,
+      "expectedEndpoints": [
+        {
+          "endpoint": {
+            "ifcId": 1960,
+            "globalId": "0otfaO0qPDAhynjJ6Dmg4K",
+            "type": "IfcWindow"
+          },
+          "chains": [
+            [
+              {
+                "ifcId": 204956,
+                "globalId": "0c8qAuPcvCGeITnxuOCvHk",
+                "type": "IfcRelVoidsElement"
+              },
+              {
+                "ifcId": 204574,
+                "globalId": "2Xe772uajAAvkNMTIh0tqc",
+                "type": "IfcRelFillsElement"
+              }
+            ]
+          ]
+        },
+        {
+          "endpoint": {
+            "ifcId": 1962,
+            "globalId": "0otfaO0qPDAhynjJ6Dmg5J",
+            "type": "IfcWindow"
+          },
+          "chains": [
+            [
+              {
+                "ifcId": 205035,
+                "globalId": "0wBS59dQn8GvgfF8opyb0i",
+                "type": "IfcRelVoidsElement"
+              },
+              {
+                "ifcId": 204584,
+                "globalId": "0bPG7C0UD58BPbdPs7_Nv0",
+                "type": "IfcRelFillsElement"
+              }
+            ]
+          ]
+        },
+        {
+          "endpoint": {
+            "ifcId": 1963,
+            "globalId": "0otfaO0qPDAhynjJ6Dmg6e",
+            "type": "IfcWindow"
+          },
+          "chains": [
+            [
+              {
+                "ifcId": 205102,
+                "globalId": "2CDBuuSDz0k8e1COMzc0bd",
+                "type": "IfcRelVoidsElement"
+              },
+              {
+                "ifcId": 204537,
+                "globalId": "2w7WPKd79ADe4tQG9iZYbi",
+                "type": "IfcRelFillsElement"
+              }
+            ]
+          ]
+        },
+        {
+          "endpoint": {
+            "ifcId": 1964,
+            "globalId": "0otfaO0qPDAhynjJ6Dmg7t",
+            "type": "IfcWindow"
+          },
+          "chains": [
+            [
+              {
+                "ifcId": 205154,
+                "globalId": "0RfjrONdn2Wf09JaDjRn0L",
+                "type": "IfcRelVoidsElement"
+              },
+              {
+                "ifcId": 204592,
+                "globalId": "1gaU3zE998Dhz3IHvTJYpY",
+                "type": "IfcRelFillsElement"
+              }
+            ]
+          ]
+        },
+        {
+          "endpoint": {
+            "ifcId": 1967,
+            "globalId": "0otfaO0qPDAhynjJ6Dmg94",
+            "type": "IfcWindow"
+          },
+          "chains": [
+            [
+              {
+                "ifcId": 205056,
+                "globalId": "3LFevL38P4ggPoWuMvDA0G",
+                "type": "IfcRelVoidsElement"
+              },
+              {
+                "ifcId": 204554,
+                "globalId": "0WxSxIFjH1w8Yy7yppm6l$",
+                "type": "IfcRelFillsElement"
+              }
+            ]
+          ]
+        },
+        {
+          "endpoint": {
+            "ifcId": 1970,
+            "globalId": "0otfaO0qPDAhynjJ6DmgB1",
+            "type": "IfcWindow"
+          },
+          "chains": [
+            [
+              {
+                "ifcId": 204916,
+                "globalId": "2RCSDt1f11fB0d9vuhMJOW",
+                "type": "IfcRelVoidsElement"
+              },
+              {
+                "ifcId": 204597,
+                "globalId": "038Ikg$ej19hi7miAkjpRq",
+                "type": "IfcRelFillsElement"
+              }
+            ]
+          ]
+        },
+        {
+          "endpoint": {
+            "ifcId": 1971,
+            "globalId": "0otfaO0qPDAhynjJ6Dmg87",
+            "type": "IfcWindow"
+          },
+          "chains": [
+            [
+              {
+                "ifcId": 205013,
+                "globalId": "3BlcUHdV1Beg6wAQE_1eZP",
+                "type": "IfcRelVoidsElement"
+              },
+              {
+                "ifcId": 204571,
+                "globalId": "050NiFxiTA0RcfqOmSpVwk",
+                "type": "IfcRelFillsElement"
+              }
+            ]
+          ]
+        },
+        {
+          "endpoint": {
+            "ifcId": 1976,
+            "globalId": "0otfaO0qPDAhynjJ6Dmg8s",
+            "type": "IfcWindow"
+          },
+          "chains": [
+            [
+              {
+                "ifcId": 205125,
+                "globalId": "2Qzi0fBLHDoxLtIcxisxIc",
+                "type": "IfcRelVoidsElement"
+              },
+              {
+                "ifcId": 204441,
+                "globalId": "0uSIQhFx1DSwaYczo$Dq6T",
+                "type": "IfcRelFillsElement"
+              }
+            ]
+          ]
+        },
+        {
+          "endpoint": {
+            "ifcId": 2110,
+            "globalId": "0otfaO0qPDAhynjJ6Dmg2W",
+            "type": "IfcWindow"
+          },
+          "chains": [
+            [
+              {
+                "ifcId": 205206,
+                "globalId": "2TmfRXBCH04PYR9sxqniwJ",
+                "type": "IfcRelVoidsElement"
+              },
+              {
+                "ifcId": 204552,
+                "globalId": "0cP9w$LhTBe8NBJZmwouln",
+                "type": "IfcRelFillsElement"
+              }
+            ]
+          ]
+        },
+        {
+          "endpoint": {
+            "ifcId": 2120,
+            "globalId": "0otfaO0qPDAhynjJ6Dmg0_",
+            "type": "IfcWindow"
+          },
+          "chains": [
+            [
+              {
+                "ifcId": 205200,
+                "globalId": "3L$Zbt38L8OBPeDkm$wjOq",
+                "type": "IfcRelVoidsElement"
+              },
+              {
+                "ifcId": 204540,
+                "globalId": "3XFL3EZuj8ZPypsCn4PAjg",
+                "type": "IfcRelFillsElement"
+              }
+            ]
+          ]
+        },
+        {
+          "endpoint": {
+            "ifcId": 2123,
+            "globalId": "0otfaO0qPDAhynjJ6Dmg1N",
+            "type": "IfcWindow"
+          },
+          "chains": [
+            [
+              {
+                "ifcId": 205224,
+                "globalId": "0wgIn6cQr6NRL77iCOj1QC",
+                "type": "IfcRelVoidsElement"
+              },
+              {
+                "ifcId": 204539,
+                "globalId": "1kTqvvTNH1Ah1QmwFLcq95",
+                "type": "IfcRelFillsElement"
+              }
+            ]
+          ]
+        }
+      ],
+      "query": {
+        "graph": {
+          "startRef": {
+            "versionId": "fixture:b90fe57b8aa9329d762a564770e697d4f7357677484e3a78ede4ab6d2163c0c0:version",
+            "indexGenerationId": "fixture:b90fe57b8aa9329d762a564770e697d4f7357677484e3a78ede4ab6d2163c0c0:graph-v1",
+            "objectId": "3LbNSBzHHBSuzhUUvuwAbw"
+          },
+          "steps": [
+            {
+              "kind": "voids",
+              "direction": "out"
+            },
+            {
+              "kind": "fills",
+              "direction": "out"
+            }
+          ]
+        },
+        "objectTypes": [
+          "IfcWindow",
+          "IfcWindowStandardCase"
+        ],
+        "aggregate": {
+          "operation": "count"
+        }
+      },
+      "actualCount": 11,
+      "matchedCount": 11,
+      "returnedCount": 1,
+      "citationProofs": [
+        {
+          "endpoint": {
+            "ifcId": 2120,
+            "globalId": "0otfaO0qPDAhynjJ6Dmg0_",
+            "type": "IfcWindow"
+          },
+          "relationStepIds": [
+            205200,
+            204540
+          ],
+          "matchesOriginal": true,
+          "generationMatches": true
+        }
+      ],
+      "checks": {
+        "countMatches": true,
+        "complete": true,
+        "allEndpointIdentitiesMatch": true,
+        "citationLimitRespected": true,
+        "citationChainsMatchOriginal": true
+      },
+      "index": {
+        "products": 3298,
+        "graphNodes": 3796,
+        "graphEdges": 11868,
+        "inventoryComplete": true,
+        "familyCoverage": {
+          "aggregatedIn": {
+            "status": "complete",
+            "relationCount": 40,
+            "edgeCount": 1001
+          },
+          "boundsSpace": {
+            "status": "partial",
+            "relationCount": 3124,
+            "edgeCount": 2915
+          },
+          "connectedTo": {
+            "status": "complete",
+            "relationCount": 2103,
+            "edgeCount": 2103
+          },
+          "containedIn": {
+            "status": "complete",
+            "relationCount": 80,
+            "edgeCount": 1894
+          },
+          "fills": {
+            "status": "complete",
+            "relationCount": 302,
+            "edgeCount": 302
+          },
+          "group": {
+            "status": "complete",
+            "relationCount": 0,
+            "edgeCount": 0
+          },
+          "material": {
+            "status": "complete",
+            "relationCount": 1333,
+            "edgeCount": 2024
+          },
+          "nestedIn": {
+            "status": "complete",
+            "relationCount": 0,
+            "edgeCount": 0
+          },
+          "portOf": {
+            "status": "complete",
+            "relationCount": 0,
+            "edgeCount": 0
+          },
+          "referencedIn": {
+            "status": "complete",
+            "relationCount": 0,
+            "edgeCount": 0
+          },
+          "type": {
+            "status": "complete",
+            "relationCount": 481,
+            "edgeCount": 1226
+          },
+          "voids": {
+            "status": "complete",
+            "relationCount": 403,
+            "edgeCount": 403
+          }
+        },
+        "graphWarningCount": 209,
+        "semanticWarningCount": 94
+      },
+      "seconds": {
+        "readAndHash": 0.261676,
+        "facitAndIndex": 4.960583,
+        "query": 0.003471
+      },
+      "limitation": "One local diagnostic run, not a performance benchmark or physical-completeness claim."
+    },
+    {
+      "case": "port-owner",
+      "status": "passed",
+      "original": {
+        "path": "bim-data/raw/buildingsmart-dental/7ddf57a201f88a0c213d5322b02ed15e94a60a40/Clinic_HVAC.ifc",
+        "sha256": "39c88a79f48fbe56da86afb0fb3ebd188f8930df3df7dbfbd9ecaa535aaeab9b",
+        "bytes": 26914597,
+        "schema": "IFC2X3"
+      },
+      "seed": {
+        "ifcId": 78494,
+        "globalId": "2Eyk71PdX8xfCxuZrDs$rH",
+        "type": "IfcDistributionPort"
+      },
+      "expectedCount": 1,
+      "expectedEndpoints": [
+        {
+          "endpoint": {
+            "ifcId": 2753,
+            "globalId": "3P_IgBZvj44wQ797S6G0tn",
+            "type": "IfcFlowSegment"
+          },
+          "chains": [
+            [
+              {
+                "ifcId": 417913,
+                "globalId": "125hNsBIXE_goDaw5hqLj2",
+                "type": "IfcRelConnectsPortToElement"
+              }
+            ]
+          ]
+        }
+      ],
+      "query": {
+        "graph": {
+          "startRef": {
+            "versionId": "fixture:39c88a79f48fbe56da86afb0fb3ebd188f8930df3df7dbfbd9ecaa535aaeab9b:version",
+            "indexGenerationId": "fixture:39c88a79f48fbe56da86afb0fb3ebd188f8930df3df7dbfbd9ecaa535aaeab9b:graph-v1",
+            "objectId": "2Eyk71PdX8xfCxuZrDs$rH"
+          },
+          "steps": [
+            {
+              "kind": "portOf",
+              "direction": "out"
+            }
+          ]
+        },
+        "objectTypes": [],
+        "aggregate": {
+          "operation": "count"
+        }
+      },
+      "actualCount": 1,
+      "matchedCount": 1,
+      "returnedCount": 1,
+      "citationProofs": [
+        {
+          "endpoint": {
+            "ifcId": 2753,
+            "globalId": "3P_IgBZvj44wQ797S6G0tn",
+            "type": "IfcFlowSegment"
+          },
+          "relationStepIds": [
+            417913
+          ],
+          "matchesOriginal": true,
+          "generationMatches": true
+        }
+      ],
+      "checks": {
+        "countMatches": true,
+        "complete": true,
+        "allEndpointIdentitiesMatch": true,
+        "citationLimitRespected": true,
+        "citationChainsMatchOriginal": true
+      },
+      "index": {
+        "products": 11363,
+        "graphNodes": 12189,
+        "graphEdges": 18762,
+        "inventoryComplete": true,
+        "familyCoverage": {
+          "aggregatedIn": {
+            "status": "complete",
+            "relationCount": 6,
+            "edgeCount": 269
+          },
+          "boundsSpace": {
+            "status": "complete",
+            "relationCount": 0,
+            "edgeCount": 0
+          },
+          "connectedTo": {
+            "status": "complete",
+            "relationCount": 3695,
+            "edgeCount": 3695
+          },
+          "containedIn": {
+            "status": "complete",
+            "relationCount": 241,
+            "edgeCount": 3704
+          },
+          "fills": {
+            "status": "complete",
+            "relationCount": 0,
+            "edgeCount": 0
+          },
+          "group": {
+            "status": "complete",
+            "relationCount": 0,
+            "edgeCount": 0
+          },
+          "material": {
+            "status": "complete",
+            "relationCount": 0,
+            "edgeCount": 0
+          },
+          "nestedIn": {
+            "status": "complete",
+            "relationCount": 0,
+            "edgeCount": 0
+          },
+          "portOf": {
+            "status": "complete",
+            "relationCount": 7390,
+            "edgeCount": 7390
+          },
+          "referencedIn": {
+            "status": "complete",
+            "relationCount": 0,
+            "edgeCount": 0
+          },
+          "type": {
+            "status": "complete",
+            "relationCount": 825,
+            "edgeCount": 3704
+          },
+          "voids": {
+            "status": "complete",
+            "relationCount": 0,
+            "edgeCount": 0
+          }
+        },
+        "graphWarningCount": 0,
+        "semanticWarningCount": 38
+      },
+      "seconds": {
+        "readAndHash": 0.575438,
+        "facitAndIndex": 9.243263,
+        "query": 0.020093
+      },
+      "limitation": "One local diagnostic run, not a performance benchmark or physical-completeness claim."
+    }
+  ],
+  "status": "passed"
+}
