@@ -112,12 +112,35 @@ class Aggregation(Input):
         return self
 
 
+class GraphStart(ObjectRef):
+    indexGenerationId: str = Field(min_length=1, max_length=300)
+
+
+class GraphStep(Input):
+    kind: Literal['containedIn', 'aggregatedIn', 'nestedIn', 'referencedIn', 'type',
+                  'group', 'material', 'voids', 'fills', 'portOf', 'connectedTo', 'boundsSpace']
+    direction: Literal['out', 'in'] = 'out'
+
+
+class GraphQuery(Input):
+    startRef: GraphStart
+    steps: list[GraphStep] = Field(min_length=1, max_length=4)
+
+
 class StructuredQuery(Input):
     objectTypes: list[str] = Field(default_factory=list, max_length=50)
     levelId: str | None = Field(default=None, min_length=1, max_length=300)
     properties: list[PropertyFilter] = Field(default_factory=list, max_length=30)
     relations: list[RelationFilter] = Field(default_factory=list, max_length=30)
     aggregate: Aggregation | None = None
+    graph: GraphQuery | None = None
+
+    @model_validator(mode='after')
+    def check_graph(self):
+        if self.graph and (self.properties or self.relations or self.levelId is not None
+                           or self.aggregate and self.aggregate.operation != 'count'):
+            raise ValueError('Graph queries support endpoint types and count only')
+        return self
 
 
 class SearchInput(Input):
@@ -247,10 +270,17 @@ class MessageInput(Input):
     versionIds: list[str] | None = None
     issueId: str | None = None
     objectRef: ObjectRef | None = None
+    focusRef: ObjectRef | None = None
     includeNotes: bool = True
     noteScope: Literal['auto', 'linked', 'project'] = 'linked'
     structuredQuery: StructuredQuery | None = None
     visualContextId: str | None = Field(default=None, min_length=1, max_length=100)
+
+    @model_validator(mode='after')
+    def check_focus(self):
+        if self.focusRef and (self.objectRef or self.visualContextId):
+            raise ValueError('Choose object focus or legacy object/image scope, not both')
+        return self
 
 
 class VisualModel(Input):

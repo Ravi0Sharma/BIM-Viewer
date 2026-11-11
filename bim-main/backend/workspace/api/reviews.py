@@ -19,6 +19,8 @@ class ModelLevel(Input):
 
 
 class ReviewQuery(StructuredQuery):
+    # Review membership currently supports product filters, not context nodes.
+    graph: None = None
     modelLevels: list[ModelLevel] | None = Field(default=None, max_length=200)
 
 
