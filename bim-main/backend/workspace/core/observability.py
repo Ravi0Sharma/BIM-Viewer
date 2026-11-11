@@ -17,7 +17,7 @@ logger = logging.getLogger('workspace.chat.trace')
 _client = None
 _tracer_provider = None
 _client_lock = threading.Lock()
-_SPANS = {'scope', 'capture', 'retrieval', 'tool', 'generation', 'citation-validation', 'persist'}
+_SPANS = {'scope', 'capture', 'planning', 'retrieval', 'tool', 'generation', 'citation-validation', 'persist'}
 _MARKS = {'provider_first_token', 'user_first_token'}
 _COUNTS = {'citation_count', 'image_bytes', 'image_pixels', 'provider_attempts', 'provider_calls', 'tool_count', 'batch_index', 'attempt'}
 _FLAGS = {'cached', 'image_sent', 'citation_fallback'}
@@ -224,7 +224,7 @@ class RequestTrace:
             except Exception:
                 self._export_failed()
 
-    def record_usage(self, usage):
+    def record_usage(self, usage, *, phase='generation'):
         if usage is None:
             return
         # Responses and Chat Completions expose different names for the same units.
@@ -244,6 +244,9 @@ class RequestTrace:
             clean['input'] -= cached
             clean['input_cached_tokens'] = cached
         if clean:
+            if phase == 'planning':
+                self.record['planning_usage'] = clean
+                return
             self.record['usage'] = clean
             self._record_cost(clean)
             if self._generation is not None:

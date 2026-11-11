@@ -12,7 +12,7 @@ from workspace.jobs import queue as job_queue
 from workspace.retrieval.answers import calculation_answer, plain
 from workspace.retrieval.notes import contextual_note_scope, issue_request
 from workspace.retrieval.scope import freeze_scope
-from workspace.retrieval.search import rank_frozen, search
+from workspace.retrieval.search import rank_frozen, rank_passages, search
 from workspace.retrieval.structured import execute, infer_query
 from workspace.core.schemas import AnalysisParameters
 
@@ -30,7 +30,7 @@ class ToolPlan:
     remainder: str
 
 
-def plan_tools(question):
+def plan_tools(question, object_ref=None):
     """Only split explicit clauses. Qualifiers remain attached to their count."""
     parts = re.split(r'[?;]+\s*|\s+och\s+(?=(?:hur många|räkna|antal|vad|ser|kolliderar|kontrollera|starta)\b)',
                      question.strip(), flags=re.I)
@@ -46,7 +46,7 @@ def plan_tools(question):
             calls.append(ToolCall('model-analysis', part))
         else:
             # Preserve retrieval's issue routing before generic count detection.
-            query = None if issue_request(part) else infer_query(part)
+            query = None if issue_request(part) else infer_query(part, object_ref)
             # Unsupported counts need their own result too; they must not
             # swallow a separate text/visual question in the remainder.
             if query:
@@ -106,21 +106,32 @@ def _geometry_job(session, building_id, frozen, request_key, trace_id, trace_con
 
 def search_with_tools(session, building_id, version_ids, question, limit=6, object_ref=None,
                       include_notes=True, note_scope='linked', structured_query=None,
-                      generation_map=None, request_key=None, trace_id=None, trace_context=None):
-    plan = plan_tools(question) if structured_query is None else ToolPlan((), question)
+                      generation_map=None, request_key=None, trace_id=None, trace_context=None,
+                      focus_ref=None, frozen_out=None):
+    plan = plan_tools(question, object_ref or focus_ref) if structured_query is None else ToolPlan((), question)
     if not plan.calls:
         return search(session, building_id, version_ids, question, limit=limit, object_ref=object_ref,
                       include_notes=include_notes, note_scope=note_scope, structured_query=structured_query,
-                      generation_map=generation_map, calculation_fallback=True)
+                      generation_map=generation_map, calculation_fallback=True, focus_ref=focus_ref, frozen_out=frozen_out)
     # A supplied API objectRef is an explicit scope. The UI separates a clicked
     # visual-context object from a calculation scope before submitting the request.
     calculation_ref = object_ref
     if note_scope == 'auto':
         note_scope = contextual_note_scope(question, calculation_ref)
     frozen = freeze_scope(session, building_id, version_ids, calculation_ref, include_notes, note_scope,
-                          generation_map=generation_map)
-    calculations = [execute(frozen, call.query, limit) if call.kind == 'ifc-query' else None
-                    for call in plan.calls]
+                          generation_map=generation_map, **({'focus_ref': focus_ref} if focus_ref else {}))
+    if frozen_out is not None:
+        frozen_out.append(frozen)
+    has_graph = any(call.query and call.query.get('graph') for call in plan.calls)
+    calculations, blocked_inventory = [], False
+    for call in plan.calls:
+        query = call.query
+        if has_graph and object_ref and query and not query.get('graph'):
+            blocked_inventory = True
+            query = {'clarification':
+                     'Frågan kombinerar väggrelationer med en annan antalfråga. Objekturvalet har bevarats; '
+                     'ställ den andra antalfrågan separat med ett modellurval för ett helmodellantal.'}
+        calculations.append(execute(frozen, query, limit) if call.kind == 'ifc-query' else None)
     # Unanswered clauses join retrieval and the provider question. Keep failed
     # tool diagnostics, but never emit their canned clarification as an answer.
     remaining = [call.question for call, calculation in zip(plan.calls, calculations)
@@ -128,7 +139,8 @@ def search_with_tools(session, building_id, version_ids, question, limit=6, obje
     if plan.remainder:
         remaining.append(plan.remainder)
     remaining_question = '? '.join(remaining)
-    result = rank_frozen(frozen, remaining_question, limit, calculation_fallback=True) if remaining_question else {
+    result = (rank_passages(frozen, remaining_question, limit) if blocked_inventory else
+              rank_frozen(frozen, remaining_question, limit, calculation_fallback=True)) if remaining_question else {
         'scope': frozen['scope'], 'results': [], 'coverage': {'files': [], 'truncated': False}}
     answers, tools = [], []
     for call, calculation in zip(plan.calls, calculations):
@@ -167,4 +179,10 @@ def search_with_tools(session, building_id, version_ids, question, limit=6, obje
     result['toolResults'] = tools
     result['coverage'].update(queryKind='mixed', returnedCount=len(result['results']), resultLimit=limit * (len(plan.calls) + 1),
                               toolCount=len(tools), calculationObjectRef=calculation_ref)
+    failures = [{'question': call.question, 'calculation': calculation['calculation'],
+                 'coverage': calculation['coverage']}
+                for call, calculation in zip(plan.calls, calculations)
+                if calculation is not None and calculation['calculation']['value'] is None]
+    if failures:
+        result['coverage']['unansweredCalculations'] = failures
     return result
