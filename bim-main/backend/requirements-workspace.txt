@@ -8,6 +8,7 @@ python-multipart==0.0.32
 python-dotenv==1.2.4
 pymupdf==2.0
 openai==3.36.1
+llama-index-core==0.14.25
 ifcopenshell==0.9.0.post1
 boto3==1.43.117
 # Verification

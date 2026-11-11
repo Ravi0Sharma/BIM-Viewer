@@ -57,11 +57,20 @@ def _about_object(snapshot, reference):
                and source.get('objectId') == reference['objectId'] for source in snapshot.get('sources', []))
 
 
-def freeze_scope(session, building_id, version_ids, object_ref=None, include_notes=True, note_scope='linked', generation_map=None):
+def freeze_scope(session, building_id, version_ids, object_ref=None, include_notes=True, note_scope='linked', generation_map=None, *, focus_ref=None):
     """Read current heads once; subsequent ranking uses only these immutable copies."""
     entity_store.required(session, Building, building_id)
     explicit_empty = version_ids == []
     selected = chat_scope(session, building_id, version_ids)
+    if focus_ref and object_ref:
+        raise HTTPException(422, 'Choose object focus or strict object scope')
+    if focus_ref:
+        if focus_ref['versionId'] not in selected:
+            raise HTTPException(422, 'Focused object must belong to the explicit version scope')
+        source_refs.scoped_version(session, focus_ref['versionId'], building_id, model=True)
+        pinned = focus_ref.get('indexGenerationId')
+        if pinned and (generation_map or {}).get(focus_ref['versionId'], pinned) != pinned:
+            raise HTTPException(422, 'Object focus conflicts with frozen generation')
     if object_ref and object_ref['versionId'] not in selected:
         raise HTTPException(422, 'Selected object must belong to the explicit version scope')
     if object_ref:
@@ -76,10 +85,19 @@ def freeze_scope(session, building_id, version_ids, object_ref=None, include_not
         manifest, generation_id = None, (generation_map or {}).get(version_id, version.generation_id)
         if document.kind == 'model':
             requested_generation = (generation_map or {}).get(version_id) or (object_ref.get('indexGenerationId') if object_ref else None)
+            if focus_ref and version_id == focus_ref['versionId']:
+                requested_generation = focus_ref.get('indexGenerationId') or requested_generation
             generation, manifest = model_generation(session, version, requested_generation)
             generation_id = generation.id
             if object_ref and not any(obj['id'] == object_ref['objectId'] for obj in semantic_index(manifest)['objects']):
                 raise HTTPException(404, 'Object not found in model generation')
+            if focus_ref and version_id == focus_ref['versionId']:
+                matches = [obj for obj in semantic_index(manifest)['objects'] if obj['id'] == focus_ref['objectId']]
+                if not matches:
+                    raise HTTPException(404, 'Focused object not found in model generation')
+                if len(matches) != 1:
+                    raise HTTPException(422, 'Focused object identity is ambiguous')
+                focus_ref = {**focus_ref, 'indexGenerationId': generation_id}
         elif generation_id:
             generation = entity_store.required(session, Generation, generation_id)
             if generation.version_id != version_id or generation.status != 'ready':
@@ -129,6 +147,7 @@ def freeze_scope(session, building_id, version_ids, object_ref=None, include_not
                                  'revision': item['version'].revision, 'kind': item['document'].kind}
                                 for item in files],
                       'objectRef': deepcopy(object_ref), 'includeNotes': include_notes, 'noteScope': note_scope,
+                      **({'focusRef': deepcopy(focus_ref)} if focus_ref else {}),
                       'entityRevisions': [{k: note[k] for k in ('entityId', 'entityRevision', 'entityKind')}
                                           for note in notes] if include_notes else [], 'frozenAt': now()},
             'files': files, 'notes': notes}

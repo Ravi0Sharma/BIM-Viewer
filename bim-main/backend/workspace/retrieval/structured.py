@@ -211,6 +211,9 @@ def semantic_model_results(item, terms, limit, object_id=None):
 
 def execute(frozen, query, limit=6, *, matches_out=None):
     """All matches are evaluated before the independent citation limit is applied."""
+    if query.get('graph'):
+        from workspace.retrieval.graph import execute as execute_graph
+        return execute_graph(frozen, query, limit, matches_out=matches_out)
     scope = deepcopy(frozen['scope'])
     scope['structuredQuery'] = deepcopy(query)
     for condition in query.get('properties', []):
@@ -329,8 +332,12 @@ def execute(frozen, query, limit=6, *, matches_out=None):
     return result
 
 
-def infer_query(question):
+def infer_query(question, reference=None):
     """Only consume a complete, unqualified grammar; never drop remaining words."""
+    from workspace.retrieval.graph import infer_query as infer_graph
+    graph_query = infer_graph(question, reference)
+    if graph_query:
+        return graph_query
     text = re.sub(r'\s+', ' ', question.casefold().strip().rstrip('?.!')).strip()
     suffix = r'(?: finns(?: det)?| finns det i valt underlag| i valt underlag| i valda modeller)?'
     count = re.fullmatch(r'(?:hur många |räkna (?:alla )?|antal (?:av )?)([\wåäö]+)' + suffix, text)

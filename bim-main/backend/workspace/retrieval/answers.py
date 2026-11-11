@@ -11,7 +11,7 @@ def issue_answer(result):
     scope, coverage = result['scope'], result['coverage']
     if not scope['includeNotes']:
         return 'Ärenden och anteckningar är avstängda för denna fråga. Inkludera anteckningar i sökningen för att lista rapporterade problem.'
-    label = 'valt objekt' if scope['objectRef'] else 'byggnaden' if scope['noteScope'] == 'project' else 'valda underlag'
+    label = 'valt objekt' if scope['objectRef'] or coverage.get('issueFocusRef') else 'byggnaden' if scope['noteScope'] == 'project' else 'valda underlag'
     statuses = coverage.get('issueStatuses')
     status_label = ' med status ' + ', '.join({'open': 'Öppet', 'in_progress': 'Pågår', 'resolved': 'Åtgärdat'}[s] for s in statuses) if statuses else ''
     count = coverage['issueCount']

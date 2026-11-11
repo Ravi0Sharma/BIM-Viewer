@@ -19,6 +19,14 @@ def contextual_note_scope(question, object_ref=None):
     return 'project' if issue_request(question) and not object_ref and not local else 'linked'
 
 
+def local_object_request(question):
+    """Explicit object references narrow an issue list, unlike visual focus alone."""
+    return bool(re.search(
+        r'\b(?:(?:detta|denna|det här|den här|det valda|den valda|det markerade|den markerade|valt|valda)\s+'
+        r'(?:objekt\w*|vägg\w*|rör\w*|fönster\w*|dörr\w*)|(?:för|på|i)\s+(?:objektet|väggen|röret|fönstret|dörren))\b',
+        question.casefold()))
+
+
 def issue_statuses(question):
     """Explicit status words filter saved issues; an unqualified list keeps all."""
     patterns = {'open': r'öpp(?:na|et|en)', 'in_progress': r'pågår|pågående',

@@ -3,7 +3,7 @@ import re
 
 from workspace.models.index import semantic_index
 from workspace.retrieval import lexical, scope as scope_store
-from workspace.retrieval.notes import contextual_note_scope, issue_request, issue_statuses, note_source
+from workspace.retrieval.notes import contextual_note_scope, issue_request, issue_statuses, local_object_request, note_source
 from workspace.retrieval.structured import execute, infer_query, semantic_model_results
 
 
@@ -58,6 +58,9 @@ def rank_frozen(frozen, question, limit=6, structured_query=None, *, calculation
         return _structured_result(frozen, structured_query, limit)
     if issue_request(question):
         issues = [note for note in frozen['notes'] if note['entityKind'] == 'issue'] if frozen['scope']['includeNotes'] else []
+        issue_focus = frozen['scope'].get('focusRef') if local_object_request(question) else None
+        if issue_focus:
+            issues = [note for note in issues if scope_store._about_object(note['snapshot'], issue_focus)]
         statuses = issue_statuses(question)
         if statuses is not None:
             issues = [note for note in issues if note['snapshot'].get('status') in statuses]
@@ -66,11 +69,12 @@ def rank_frozen(frozen, question, limit=6, structured_query=None, *, calculation
                    for index, note in enumerate(issues[:limit])]
         return {'scope': frozen['scope'], 'results': sources,
                 'coverage': {'queryKind': 'issues', 'issueCount': len(issues), 'issueStatuses': statuses, 'files': [],
+                             **({'issueFocusRef': issue_focus} if issue_focus else {}),
                              'resultLimit': limit, 'returnedCount': len(sources), 'truncated': len(issues) > limit,
                              'noteCount': len(frozen['notes']) if frozen['scope']['includeNotes'] else 0,
                              'noteContent': 'Användaruppgifter, inte oberoende verifierad analys.',
                              'attachmentContent': 'Innehåll i filbilagor är ännu inte indexerat.'}}
-    inferred = infer_query(question)
+    inferred = infer_query(question, frozen['scope'].get('objectRef') or frozen['scope'].get('focusRef'))
     failed_calculation = None
     if inferred is not None:
         result = _structured_result(frozen, inferred, limit)
@@ -145,8 +149,20 @@ def rank_passages(frozen, question, limit=6, *, failed_calculation=None):
                          'attachmentContent': 'Innehåll i filbilagor är ännu inte indexerat.'}}
 
 
-def search(session, building_id, version_ids, question, limit=6, object_ref=None, include_notes=True, note_scope='linked', structured_query=None, generation_map=None, *, calculation_fallback=False):
+def search(session, building_id, version_ids, question, limit=6, object_ref=None, include_notes=True, note_scope='linked', structured_query=None, generation_map=None, *, calculation_fallback=False, focus_ref=None, frozen_out=None):
+    if structured_query and structured_query.get('graph'):
+        from fastapi import HTTPException
+        seed = structured_query['graph']['startRef']
+        if (generation_map or {}).get(seed['versionId'], seed['indexGenerationId']) != seed['indexGenerationId']:
+            raise HTTPException(422, 'Graph start conflicts with frozen generation')
+        if object_ref and any(object_ref.get(key) is not None and object_ref[key] != seed.get(key)
+                              for key in ('versionId', 'indexGenerationId', 'objectId')):
+            raise HTTPException(422, 'Graph start conflicts with selected object')
+        generation_map = {**(generation_map or {}), seed['versionId']: seed['indexGenerationId']}
     if note_scope == 'auto':
         note_scope = contextual_note_scope(question, object_ref)
-    frozen = scope_store.freeze_scope(session, building_id, version_ids, object_ref, include_notes, note_scope, generation_map)
+    frozen = scope_store.freeze_scope(session, building_id, version_ids, object_ref, include_notes, note_scope, generation_map,
+                                      **({'focus_ref': focus_ref} if focus_ref else {}))
+    if frozen_out is not None:
+        frozen_out.append(frozen)
     return rank_frozen(frozen, question, limit, structured_query, calculation_fallback=calculation_fallback)
