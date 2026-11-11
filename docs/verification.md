@@ -1,5 +1,250 @@
 # Verifiering av workspace-piloten
 
+## D-162 — LlamaIndex för chatt
+
+10 november 2026. Planerare, byggare och oberoende granskare; [avbockade kontrollpunkter och avgränsning](../graphdatabase.md#llamaindex-för-chatt-d-162).
+
+- **Backend, slutlig fullsvit:** `.venv/bin/python -m pytest -q`: **449 godkända**, 89,62 s. Åtta befintliga SWIG/PyMuPDF-varningar. Inga levande provideranrop i sviten; planner testas med SDK-dubblar och verklig retrieval.
+- **Efter sista diagnostikrättning:** 26/26 context-chat/retrieval-prov godkända på 5,39 s. Slutkontextens tokenBasis anger renderad evidens/täckning, dess budget-/källgränsflaggor följer avkortningen och planerarkatalogens avkortning/avvisningar sparas. Fullsviten ovan kördes före denna avgränsade metadatarättning.
+- **Kontrakt:** fler än sex relevanta källor och verkliga FireRating-värden i slutprompt, alla objektfält som rankningsunderlag, fokus över flera filer/PDF/anteckningar, strikt legacy objectRef, explicit tomt/ogiltigt scope, byte av aktiv indexgeneration under planering, ändrad/raderad anteckning efter snapshot, replay utan nytt planneranrop, avbrott utan sen provider/publicering, bevarade bild-/ärendekällor och lokala kontra generella ärendefrågor. Separata tester täcker budget, källidentitet, grafhubb och tokenizer utan nät.
+- **Granskningsfynd rättade:** gamla utdrag blev felaktigt fasta genom jämförelse mellan två saknade entityId; valda ärende-/bildkällor följde inte enrichment; lokala ärendefrågor tappade fokus; explicit structuredQuery-lista fick oönskad enrichment. Regressioner godkända. Oberoende granskare har inga kvarvarande blockerande fynd.
+- **Browser:** `tests/e2e/chat-context.spec.ts` mot isolerad Vite på port 5188: **17/17 godkända**, 3,2 min. Verklig browser med mockat API, inte livechatt. Nya fokusrequest innehåller focusRef utan strikt objectRef, äldre retries och filurval bevaras.
+- **Frontend:** slutlig typkontroll godkänd, **85 tester i 17 filer** godkända, produktionsbygge godkänt på 3,79 s. Befintliga varningar om use client-direktiv och chunks över 500 kB kvarstår. Efter browserkörningen tillkom skydd som döljer objektgranskningsknappen för sammanslagna LlamaIndex-svar; typkontroll/test/bygge återkörda, browser ej återkörd för just knappskyddet.
+- **Riktig AI-planering:** [script](../bim-data/experiments/graph/verify_context.py), [rårapport](../bim-data/reports/context-d162.json). **3/3 godkända**, exakt tre anrop, svarande modell `gpt-5.5-2026-04-23`. Svensk brandklassfråga expanderar till FireRating och återhämtar **12/12 EI60-dörrar**; grafomskrivning ger `voids→fills` och två fönster; okänt X-99-intyg ger unresolved utan fabricerat antal. 4 286 tokens (3 391 input, 895 output), kostnad okänd. Bara syntetiska data; ingen appdatabas, traceexport eller svarsmodell. Ingen generell språk-/svarskvalitetsgaranti.
+- **Dental-original:** läsande retrieverprov över ARC-vägg `3LbNSBzHHBSuzhUUvuwAbw`: **11/11 fönster**, samtliga med exakt voids→fills-kedja. 31 källor inom retrieverns 16 000 cl100k-tokens. Ursprungligt prov tappade direktanknutna fönster bakom lexikalt lika våningsgrannar; normaliserad kanalscore, mindre vikt på höggradiga nav och frågerelevanta fältutdrag rättade detta. Syntetisk hubbregression ingår i fullsviten. Detta prov avser retrieverns serialiserade källbudget, inte hela chattsammansättningens budget eller ett AI-svar.
+- **Installation:** `llama-index-core==0.14.25` installerat i befintlig backendmiljö; pip check godkänt. Inga embeddings, ny grafdatabas eller LlamaParse införda.
+- **Dental-reproducerbarhet:** [separat script](../bim-data/experiments/graph/verify_dental_context.py), [faktisk rårapport](../bim-data/reports/context-d162-dental.json). Omkörning gav samma 11/11, 31 källor och 16 000 retrievertokens; rapporten innehåller original-/kodhashar, paketversioner, källor och varje kedjas kontroll mot IFC-originalet.
+- **Dokumentation:** 31 nya lokala D-162-länkar/ankare kontrollerade utan fel; git diff --check godkänd. Befintliga orelaterade arbetsändringar bevarade.
+- **Ej kört:** full representativ A/B-utvärdering, live slutsvar över riktiga projektfiler, Langfuse-mottagning av det nya planeringssteget, lastprov, driftomindexering eller omstart av ordinarie API/worker. Befintliga original och historik bevarade.
+
+## D-161 — IFC-relationsgraf
+
+10 november 2026. Implementerat med separat planerare, byggare och oberoende granskare. [Avbockade kontrollpunkter](../graphdatabase.md#ifc-relationsgraf-d-161), [kontrakt](data-and-api.md#ifc-relationsgraf-d-161).
+
+- **Backend, slutlig fullsvit:** `PYTHON_DOTENV_DISABLED=1 .venv/bin/python -m pytest -q tests`: **400 godkända, 1 hoppat**, 78,16 s. Åtta befintliga SWIG/PyMuPDF-deprecationsvarningar. Första fullsviten hade 399 godkända/1 hoppat före det sista regressionsfallet.
+- **Riktade prov:** först 143 godkända för graf/index/API/sök/chatt. Efter slutlig scope-rättning: 47 godkända i graph_search/chat_tools/chat_routing/object_reviews. Oberoende granskare körde dessutom 42 graf-/chattprov efter rättningen; inga kvarvarande kodfynd.
+- **Frontend:** typkontroll godkänd; hela Vitest **84 tester i 17 filer** godkända. Efter sista fallback-grinden: riktade 4/4 och typkontroll godkända. Slutligt produktionsbygge godkänt, 7,09 s; befintliga varningar om use client-direktiv och chunks över 500 kB kvarstår.
+- **Kontrakt:** syntetiska IFC2X3/IFC4, 12 relationsfamiljer, direkta käll-ID:n, omvända vägar, dubbletter/cykler, saknade ändpunkter, arbetsgränser, kontextnoder utan mesh, strikt schema, count före källgräns, historisk generation, modellseparering, legacy utan falsk nolla samt sparad chatt/replay. Blandade frågor bevarar lyckat grafantal, avstår från oklart helmodellantal och förmedlar felet till provider. Providerprov använder testdubbel, inte verklig AI-kvalitetsmätning.
+- **Rättade granskningsfynd:** vald icke-vägg gav först säkert nollantal; misslyckad graf tappade diagnos i blandad prompt; granskningsknapp kunde skicka ogiltig grafplan. Efter ny mixed-scope-grind hittade regressionstestet en andra beräkning via rank_frozen som åter gav noll; remainder går nu direkt till passage-sökning för just detta fall. Omprov och slutlig fullsvit passerar.
+- **Riktiga original:** [rårapport](../bim-data/reports/graph-d161.json), [återkörbart script](../bim-data/experiments/graph/verify_original.py). Dental ARC-vägg #94 (`3LbNSBzHHBSuzhUUvuwAbw`): **11 fönster** från direkt originaljoin och executor, alla slut-ID:n och visad kedja matchar; limit=1 ändrar inte antal. HVAC-port #78494: **1 ägarobjekt**, samma facit och exekverat resultat. SHA-256 matchar D-160 för båda originalen. Bara filläsning och nytt minnesindex, ingen appdatabas eller AI.
+- **Extraktionskontroll på original:** ARC 3 796 noder/11 868 kanter; HVAC 12 189/18 762. Ändpunkter och originalrelationernas STEP/GlobalId kontrollerade. ARC:s boundsSpace är partiell: 209 av 3 124 relationer saknar målelement. voids/fills är kompletta relativt de exporterade relationerna. Ingen garanti om verklig fysisk fullständighet, fler exporter eller generell prestanda.
+- **Ej kört:** browser/E2E, live-AI, Langfuse-leveransprov, driftomindexering och ordinarie API-/workeromstart. UI-skydden är enhetstestade och typkontrollerade; faktisk browserinteraktion är inte verifierad här. Inga nya paket, databasändringar eller dokumentimporter.
+- **Dokumentation:** 31 nya grafhänvisningar och lokala ankare kontrollerade utan fel; git diff --check godkänd. Befintliga orelaterade arbetsändringar bevarade.
+
+## D-160 — Research och direkt IFC-inventering
+
+[Metod, resultat och gränser](../graphdatabase.md#egen-kontroll-av-två-ifc-original): två IFC2X3-original lästa med IfcOpenShell 0.9.0.post1, 17 klass-/relationsinventeringar per fil, portägare/riktningsvärden och ny SHA-256-kontroll. Ingen appdatabas, ny geometri, adapterinstallation eller AI-körning. Kod-/primärkällereview genomförd; app-/browsertester och prestandaprov ej körda för dokumentationsändringen.
+
+Dokumentkontroll: 19 lokala länkar/ankare i det nya avsnittet och dess hänvisningar godkända; 33 unika källposter. Inga avslutande blanksteg i D-160-avsnittet. `git diff --check` för de sex berörda docs-filerna godkänd.
+
+## D-155 — Plan för dokumentparsning och grafdatabas
+
+D-155: se [samlad grafplan](../graphdatabase.md#verifiering-d-155).
+
+## D-154 — Byggnadsgraf, förundersökning
+
+D-154: se [samlad grafplan](../graphdatabase.md#verifiering-d-154).
+
+## D-153 — Chatt utan screenshot
+
+27 oktober 2026. Frontendens automatiska modell-/PDF-capture, förhandsbild och bildrad borttagna. Verifiering mot isolerade fixturer; ingen ändring av projektdata.
+
+- Typkontroll: godkänd.
+- Vitest: 17 filer, 82 tester godkända. Objekturval och retry av historisk bildreferens ingår.
+- Produktionsbygge: godkänt. Vite varnar om ignorerade use client-direktiv i beroenden och chunkstorlek över 500 kB.
+- Browser: 19/19 godkända i chat-context.spec.ts och model-priority.spec.ts mot separat Vite på port 5186 (186,8 sekunder). Modell-/PDF-fråga, retry efter kamerarörelse, översikt, omladdning och mobilbredd skickar inga screenshots. Objekt-/filurval och modellernas bakgrundsladdning/cache fungerar fortsatt. Befintliga text-, käll- och avbrottsprov passerar.
+- Dokumentation: nya lokala länkar/ankare kontrollerade utan fel; git diff --check godkänd. Testets desktopvy visuellt granskad.
+- Testmiljö: första Vite-starten nekades av sandboxens portbindning (EPERM); godkänd eskalering gav fungerande server och browserkörning.
+- Gränser: backend/AI ändras inte och har inte körts om. Ingen verifiering av verkliga AI-svar, vägg–fönster-räkning eller fullständig modellkontroll genom denna ändring. [Fortsatt arbete](visual-chat.md#serververifierat-antal-och-fullständig-modellkontroll).
+
+## D-152 — RAG vid obesvarad modellfråga
+
+26 oktober 2026. Hela backendsviten: **357 godkända, 1 hoppat**, befintliga SWIG/PyMuPDF-varningar. Körning: PYTHON_DOTENV_DISABLED=1 .venv/bin/python -m pytest -q tests. Riktad första körning gav 113 godkända och ett äldre test som krävde stopp före AI; full första körning hittade ytterligare två gamla antaganden om samma stopp. Testkontrakten uppdaterades med SDK-dubbel i kraschprocessen och kontroll att tidigare källtext inte skickas i nytt tomt scope; slutlig fullsvit godkänd. RTK:s pytest-wrapper kunde inte starta lokal pytest; exakt venv-kommando kördes därefter via rtk proxy.
+
+Nya/regressionsprov täcker skärmbildens exakta stavade fråga med fryst bild, explicit objekturval, generationer, replay utan nytt AI-anrop, PDF-antal med och utan känd frågegrammatik, bortvalda filer, blandade frågor, ogiltiga källnummer, tomma träffar, saknad nyckel och bevarade exakta beräkningar. Testdubblar verifierar anropsdata och kontrakt, inte AI-kvalitet.
+
+Två riktiga AI-anrop med gpt-5.5 mot tillfällig SQLite-installation och **syntetiskt** underlag, [rårapport](../bim-data/reports/rag-chat-d152.json):
+
+- ”hur många fönster ha vägen” + väggbild med tre fönster → ”Väggen har 3 synliga fönster i bildutsnittet [2].” Svaret skiljer synligt antal från verifierad modelltotal. 4,92 s.
+- ”Hur många fönster har norra väggen?” + PDF med angivet antal → tre fönster med korrekt sida/källnummer. 1,47 s.
+
+Första liveförsöket gav Connection error för båda fallen genom sandboxens nätbegränsning. Omkörningen med godkänd nätåtkomst lyckades; ingen leverantörsnyckel loggades, inga användarprojekt ändrades och Langfuse-export var avstängd i proven. Tiderna är två enskilda API-prov, ingen prestandagaranti eller bred kvalitetsutvärdering.
+
+Lokal API-process startades om med befintligt startskript efter kontroll av noll körande jobb och noll strömmande chattar; /status verifierar API, databas och worker. Frontendkod är oförändrad: inget frontendbygge eller browserprov kördes. Ingen generell graf, omindexering, full IFC/PDF-täckning eller test mot användarens faktiska modell påstås.
+
+## D-151 — Större bildmetadata
+
+26 oktober 2026: **23 godkända** i `tests/test_visual_chat.py tests/test_chat_routing.py`, körda med `PYTHON_DOTENV_DISABLED=1 .venv/bin/python -m pytest -q` från backend. Isolerad SQLite, syntetiska bilder/modeller och mockad AI; inga externa AI-anrop eller ändringar i driftdata.
+
+Nytt prov sparar och återläser 100 000 dolda ID:n (över 4 MiB metadata), skickar bildfrågan genom chattflödet, kontrollerar prompt under 10 000 byte med korrekt antal och bekräftar att originalets ID-lista består. Metadata över 32 MiB avvisas med svensk feltext. Befintliga prov täcker bildvalidering, generationer, scope, retry, historik och backup/restore. PyMuPDF/SWIG gav deprecationsvarningar.
+
+Full backend-/frontend-/browsersvit, verklig storprojektslatens och liveAI kördes inte. Befintlig API-process startades inte om; den behöver omstart för nya gränsen. [Kontrakt](visual-chat.md#större-bildmetadata-d-151), [beslut](decisions.md#större-metadata-för-frysta-modellvyer).
+
+## D-147-D-149 — Dalux-inspiration
+
+26 oktober 2026. [Omfattning och kontrakt](dalux-improvements.md), [beslut](decisions.md#dalux-inspiration-punkt-3-5).
+
+- **Frontend:** typkontroll och Vitebygge passerar; 85 enhetstester i 17 filer passerar. Befintliga varningar om `use client` i beroenden och chunkstorlek kvarstår. Slutlig kod kontrollerad i en fryst temporär kopia; [SHA-256 för berörda runtimefiler](../bim-data/reports/dalux-frontend-source-hashes.json) var identisk med arbetsmappen vid kontrollen. Samtidig objektisoleringsändring D-150 är bevarad.
+- **Backend:** full körning gav 351 godkända och ett fel i en exakt testförväntan: analysplatsen har nu även `modelGenerations`. Förväntan uppdaterades till det nya kontraktet. Omprov av `test_model_analysis_jobs.py` + `test_saved_view_generations.py`: 22 godkända. Tidigare riktat `test_saved_view_generations.py` + `test_workspace.py`: 25 godkända. Inget känt kvarvarande backendfel; hela sviten återkördes inte efter den rena testjusteringen. MuPDF/SWIG-deprecationsvarningar kvarstår.
+- **Browser:** native IndexedDB och riktig WebGL med isolerade HTTP-fixturer. Provar omladdning efter tappad create-/upload-kvittens, samma requestnycklar och bildbytes, exakt PDF-plats, postfel före frisk post, manuell rättning, fullt lagringsutrymme, kvarvarande skickat-kvitto vid appstart, historiska modellgenerationer och retry som bevarar aktiv scen. 14 unika fall passerar: 13 i den frysta huvudkörningen och det återstående arkiverade PDF-fallet efter rättad/omstartad testserver. Ingen produktionskod ändrades för PDF-omprovet.
+- **Fel under verifieringen:** första backendprovet innehöll också ett test som ändrade sin egen förväntansdict; fixturen rättades med deepcopy. En äldre browserförväntan krävde manifest-URL utan `view=viewer`; den jämför nu exakt version/generation oberoende av frågeparametrarnas ordning. Ny köåterläsning fick egen GET-fixtur. Körningar i den aktiva frontendmappen stördes av HMR och delad Playwright-resultatkatalog (`ENOENT` i tracefiler). Därför användes fryst källa, separat port och egen outputkatalog. I den frysta kopian blockerades först PDF-workern av Vites filåtkomst till länkad node_modules; endast kopians testserverkonfiguration rättades.
+- **Modellprov:** ett varv vardera DigitalHub VS och Sixty5 VS, riktiga lokala publika artefakter. 1 034 respektive 22 703 objekt, exakt packningsparitet, surface-pick och oförändrade källhashar passerar. [Rå rapport](../bim-data/reports/dalux-format-gpu.json) och [tolkning](dalux-improvements.md#format-och-gpu-anrop-d-149). Ingen ny produktionsloader, komprimeringsjämförelse, SDK-instansrendering, faktisk GPU-exekveringstid eller generell hastighetsgaranti.
+- **Dokumentkontroll:** 1 186 lokala länkmål i berörda guider/inspo/experimentguide finns; nya D-147–D-149 och samtidig D-150 förekommer vardera en gång som beslutsdefinition. `git diff --check` passerar.
+
+Ej kört: full live-API-browserkedja med verkliga offlineväxlingar, Safari/Firefox/mobil, service-worker/offlineinloggning, stor mängd köbilder, samtidiga riktiga användare/flikar, PostgreSQL-fullsvit, produktionsdriftsättning. Köns HTTP-prov kompletterar befintliga backendtester av serverdeduplicering; ingen Dalux-server eller originalapp användes.
+
+## D-150 — Objektisolering
+
+Kameraförtydligande, samma datum: `reset(false)` bevarar hela kameraposen och avbryter eventuell pågående kameraförflyttning. Typkontroll, bygge och båda riktade browserproven godkända; browserproven kompletterade med exakt jämförelse av position, riktning och projektion/zoom före och efter återvisning. Enhetstester och full E2E-svit kördes inte om för denna följdändring.
+
+26 oktober 2026. Godkänt: `npm run typecheck`, 84 enhetstester i 17 filer, `npm run build` och två riktade Playwright-fall i `viewer-usability.spec.ts` (`-g 'isolation toggles'`). Browserproven använder riktig WebGL med syntetiska modeller via befintlig `walkHarness`, separat Vite på 5175 och ingen backenddata. Täcker en/två objekt, knapptext, faktisk objektsynlighet, omval av samma objekt, rensat våningsfilter/snitt, ny isolering efter återställning och **Visa dolda objekt**.
+
+Första lokala serverstarten blockerades av sandboxens `listen EPERM`; tillåten omkörning lyckades. Bygget gav varningar om ignorerade `use client`-direktiv och stora paketdelar. Full E2E-svit, backendtester och verkliga stora byggnader kördes inte för denna avgränsade frontendändring. [Beteende](frontend.md#objektisolering-d-150), [beslut](decisions.md#växla-objektisolering).
+
+## D-146 — Återkontroll mellan modellrevisioner
+
+26 oktober 2026. Implementerat och verifierat med isolerad SQLite, syntetiska IFC-modeller i verklig IfcOpenShell-motor och browserprov. Ingen driftdata ändrad, inga externa AI-anrop för återkontroll.
+
+- **Backend:** full `pytest -q tests`: **349 godkända** före sista avgränsade härdningen. Därefter **83 godkända** i `test_issue_rechecks.py`, `test_model_analysis.py`, `test_model_analysis_jobs.py`, `test_chat_routing.py`, `test_visual_chat.py` och `test_issue_chat.py`, inklusive ett nytt äldre-port-fall. Fullsviten kördes inte om efter dessa sista ändringar.
+- **Innehåll:** samma ärende-ID, oförändrad arbetsstatus/plats/journal, nya källor i revision B, fyra kontrollstatusar, ändrat mått/tolerans, saknat explicit parkvitto, fel/avbrott, ny generation medan gammalt jobb kör, inga dubbla förslag, chattens sparade svar och replay samt äldre portfynd utan entydig identitet. Verklig IFC-motor provar korrigerad kollision, objekt som saknas i visningsindex, målträff trots avkortad allmän fyndlista, rättad portposition och borttagen portrelation. Borttagen relation ger ingen godkänd kontroll.
+- **Frontend:** `npm run typecheck`, **79 enhetstester** i 15 filer och `npm run build` godkända. Bygget ger befintliga tredjepartsvarningar om `use client` och stora chunks. Python ger SWIG-/PyMuPDF-deprecationsvarningar.
+- **Browser:** **4/4 godkända** i `issue-rechecks.spec.ts` och `model-analysis.spec.ts` mot isolerad Vite på 5198. Återkontrollprovet mockar API och vyvärd; provar start, tidigare/nya belägg, oförändrad arbetsstatus, gammal exakt generation och mobilkort utan horisontellt överflöde. Två äldre placeringsprov använder riktig WebGL med mockade modellunderlag. Desktop-/mobilskärmbilder granskade visuellt.
+- **Fel under arbetet:** sandboxen blockerade först lokal server/Chrome-start; omkörning med tillåten lokal processåtkomst lyckades. Nytt browserprov försökte läsa problemkortet efter källklick, som avsiktligt stänger kortet; testordningen rättades. Två äldre prov krävde en URL utan befintligt `view=viewer`; kontrollen jämför nu sökväg och exakt generation. Samtidiga första omkörningar kolliderade även om Playwrights artefaktkatalog; slutkörningen var sekventiell och godkänd.
+- **Dokument:** 155 lokala länkar kontrollerade i berörda inledande avsnitt; D-146:s målrubriker och unikt besluts-ID verifierade. `git diff --check` passerade för berörda spårade kod-/dokumentfiler.
+
+**Inte kört/inte utlovat:** ny PostgreSQL-körning, full E2E-svit, driftsättning/omstart av användarens app, verkliga kundrevisioner, stora ärende-/jobbhistorikers prestanda, automatisk GUID-mappning eller återkontroll av manuella/PDF-ärenden. Testet med IFC är verklig geometri på syntetiskt underlag, inte ett bevis på fysisk åtgärd eller allmän projekteringsriktighet. [Beteende och gränser](model-analysis.md#återkontroll-mellan-modellrevisioner-d-146), [beslut](decisions.md#återkontroll-mellan-modellrevisioner).
+
+## D-145 — Gemensamt objekturval
+
+26 oktober 2026. [Beslut](decisions.md#gemensamt-objekturval-för-granskning), [återkörning](development.md#objektgranskningar-d-145).
+
+- Backend: 73 godkända tester i `test_object_reviews.py`, `test_structured_search.py`, `test_structured_api.py`, `test_chat_tools.py`, `test_chat_routing.py` och `test_api_routing.py`. Isolerad SQLite och syntetiska index; inga riktiga AI-anrop. Fem nya granskningsprov täcker 207 träffar över tre sidor, identiskt medlemskap, saknat/null/blankt kontra dubbla egenskaper, namngivning/409, generation/historik, tvetydiga våningar, byggnadsgränser, tomt scope och oförändrat gammalt resultat efter filterändring.
+- Frontend: `npm run typecheck`, samtliga 79 enhetstester och `npm run build` godkända. Bygget har varningar om tredjepakets `use client` och stora chunks; backend rapporterar befintliga SWIG-deprecationsvarningar.
+- Browser: 29/29 godkända i `object-review.spec.ts`, `viewer-usability.spec.ts` och `chat-context.spec.ts`, mot separat Vite på loopback 5184. Chatt → 107 objekt/två sidor → fokus/egenskaper → sparning → omladdning → ändrat filter → återöppnat sparat urval provat. Separat WebGL-prov kontrollerar faktisk `highlighted`-status och avvisar samma objektreferens med fel generation. Första försöket hade fel förväntat internt ID i testet; implementationens ID inkluderade korrekt generation. Förväntningen rättades före godkänd återkörning.
+- Slutkontroll: de två granskningsfallen åter godkända efter rensning av gammalt objektval vid filterbyte. Ett tillagt tredje fall avslöjade att knappen under färdigt chattsvar använde retry-hjälpen, som avsiktligt avvisar färdiga svar. Knappen läser nu originalfrågan från sparad input eller matchande användarmeddelande; dess frysta generationer följer med. Riktat omprov godkänt. Totalt 30 unika browserfall godkända. Slutlig typkontroll/bygge och `git diff --check` godkända; 28 nya dokumentlänkar/ankare och unika D-144/D-145 kontrollerade.
+- Visuell kontroll: skrivbordsskärmbild granskad; filterredigeraren gjordes infällbar med synlig filtersammanfattning för att ge tabellen mer plats bredvid 3D-arbetet.
+- Ej kört: riktiga stora kundmodeller, PostgreSQL-prov, live-AI, full backend-/E2E-svit och omstart av ordinarie API. Browserprov använder kompletta API-fixturer och riktig xeokit/WebGL; de ersätter inte ett end-to-end-prov mot verkligt IFC-original. Ingen prestandagaranti för stora snapshots.
+- U21/D-144: endast checklistan och inriktningen ändrade. Ingen offlinekö borttagen; registrering på bygget och backendens bearbetningskö består.
+
+## D-142 — Langfuse U17
+
+26 oktober 2026. [Beslut](decisions.md#sammanhängande-langfuse-spårning), [drift](langfuse.md), [maskinläsbart körkvitto](../bim-data/reports/langfuse-u17.json).
+
+- Befintlig privat `.env`: aktivering, EU-adress och projektnycklar finns. Inga nyckelvärden visades eller ändrades. Autentisering godkänd. Första nätförsöket stoppades av automatisk säkerhetsgranskning; efter verifiering av EU-adressen mot officiell dokumentation godkändes samma destination.
+- Riktigt OpenAI-prov via appens API och worker i separat temporär SQLite-installation: nyskapad ensidig rapport om spricka i vägg i rum 101. Chatt `completed`; rapportjobb `succeeded` med ett källbelagt förslag. Ordinarie projektdata användes inte.
+- **Faktisk Langfuse-mottagning via Observations v2:** chatt `766cb6eec636417da32edbb090d45694`, 6 observationer, 343 input/64 output token, katalogkostnad **0,003635 USD**. Analys `148d65e2414848b7ac4e1e3f03ab16de`, 8 observationer, 265 input/98 output token, katalogkostnad **0,004265 USD**. Cachetoken 0 i båda. Lokal kostnad förblir `null` utan lokala prisöverstyrningar; katalogkostnaden är inte leverantörsfaktura.
+- Svar och förslag jämfördes med det syntetiska facit under Codexkörningen. `correctness=1` och `source_support=1` skickades och lästes tillbaka via Scores v3 för båda. Analysens poäng sitter på försökets observation `46155fddf98c90f4`, chattens på dess trace. Detta är ett avgränsat kopplingsprov, inte generell AI-kvalitet eller U06:s representativa utvärdering. Den parallellt tillkomna U06-köraren binder redan lokala trace-ID:n till fall/resultathash men stänger av extern export; dess baslinje har inte publicerats retroaktivt här.
+- Första återläsningen använde ett legacy-API som gav **410** för projektets organisation; upprepade diagnostiska läsningar nådde **429**. Slutkodens `verify` använder Observations v2, explicit tidsfönster/paginering och inga automatiska retries. Inga nya AI-anrop behövdes för rättad återläsning.
+- Full backend: `PYTHON_DOTENV_DISABLED=1 WORKSPACE_TRACE_LANGFUSE=0 .venv/bin/python -m pytest -q tests` → **329 godkända, 1 överhoppat**, 55,47 s. Efter sista mindre ändringarna: `test_analysis_observability`, `test_observability`, `test_observability_api`, `test_intelligence`, `test_report_coverage` → **49 godkända**. Befintliga SWIG-/fitz-varningar kvarstår. Ett tidigare testkommando hade fel relativ sökväg och körde inga tester; korrigerat kommando ingår i resultaten ovan.
+- `test_analysis_observability` täcker tre samtidiga rapportdelar med verklig SDK/in-memory-exporter, separata usagevärden och korrekt parent-span, API→fel→retry→publicering, ritningsusage/ofullständigt svar, okänd kontra noll kostnad och poäng per försök. Övriga befintliga tester täcker avbrott, källkontroll och isolerade exportfel.
+- Lokal API-process var avstängd. `sh bim-data/scripts/start_workspace.sh` startade aktuell kod; `/status` gav `status:ok`, `database:ok`, `worker:ok`. Inga befintliga API-processer behövde stoppas.
+- Ej kört: frontend-/browserprov, separat PostgreSQL-testsuite, live ritnings-/IFC-analys eller representativ U06-utvärdering. Import/indexering och enskilda automatiska HTTP-retries ingår inte i nya spårsteg. `git diff --check` godkänd; 47 lokala länkar/ankare i berörd U17-dokumentation kontrollerade utan fel. Inga dubbla besluts-ID:n.
+
+## D-140 — Gemensam utvärderingsbaslinje
+
+26 oktober 2026. [U06](cross-document-test-plan.md#u06--körbar-gemensam-baslinje-d-140) genomförd med verkliga låsta original i separat SQLite-installation. Ordinarie data och produktionsrouting/parser/sökning ändrades inte av detta arbete.
+
+- **Original:** SHA-256 för IFC/PDF och två PNG-bilder kontrollerade. Direkt IfcOpenShell-läsning gav 254 IfcDoor, 269 IfcSpace, 2A12:s höjd 2,8 m och aggregationsrelation till Second Floor. PDF-sidor 2/3 renderades med installerad PyMuPDF (Poppler saknades) och granskades visuellt före första körningen. [Belägg](../bim-data/evaluation/u06/v1/original-review.json).
+- **Snabbprov:** 6/6 godkända, [råresultat](../bim-data/evaluation/u06/baseline-2026-10-26/smoke.json). Dessa tider avser fortfarande bara lokala funktioner.
+- **Livebaslinje:** 12/12 slutförda, åtta AI-anrop och två verkliga PDF-bildfall efter användarens uttryckliga godkännande. 9/12 helt uppfyllda enligt Codex-granskning; P01/R01 missade originalets höjd/våningsrelation och M01 gav generellt parsersvar. [Svar](../bim-data/evaluation/u06/baseline-2026-10-26/results.json), [motiverad granskning](../bim-data/evaluation/u06/baseline-2026-10-26/review.json), [separata mått](../bim-data/evaluation/u06/baseline-2026-10-26/summary.json).
+- **Mätning:** median 2,17 s, p95 10,65 s för in-process ASGI-tid; 14 298 token över åtta provideranrop. Kostnad okänd, inga gissade priser. Båda bilderna hade `image_sent:true` och enbart visual-citationer. Importtid, serverns first-token och total tid ligger separat.
+- **Skydd/regression:** 63 tester godkända för ny runner, visual chat, structured API, chat tools och observability. Sju befintliga SWIG-varningar. Tester täcker ändrade original/facit, läckagegräns, tomma/dubbla ID, hashbunden granskning, saknade/felaktiga betyg, fall som saknas på båda A/B-sidor, bibehållna misslyckanden, okänd kostnad, A/B med olika studier, överskrivningsskydd, ofullständig SSE och isolerad miljö. [Logg](../bim-data/evaluation/u06/baseline-2026-10-26/tests-final.log).
+- **Identiteter/dokumentation:** samtliga svar kontrollerade mot explicit scope och rätt generation; modell-GUID verifierade i originalet och bildhashar mot frysta filer. [Källaudit och kodarkivkontroll](../bim-data/evaluation/u06/baseline-2026-10-26/source-audit.json). Lokala länkmål och `git diff --check` godkända. Samma A-data på båda sidor prövade jämförelseformatet; detta var inget B-produktprov.
+
+Första försöket i sandlådan fick `Connection error` för åtta AI-fall; fyra deterministiska svar fungerade. Försöket bevaras lokalt i `.runtime/u06-baseline-a`. Automatisk säkerhetsgranskning stoppade därefter nätåtkomst tills användaren uttryckligen godkände mottagare/data/kostnad; den efterföljande körningen lyckades. Ett rent retrieval-prov finns separat i `.runtime/u06-retrieval`, aldrig märkt AI-kvalitetsresultat. En första testloggomdirigering använde fel relativ katalog; rättades och testerna kördes därefter.
+
+Kodarkivets hashkontroll visar att produktens chatt-/parser-/sökfiler är oförändrade efter baslinjen. Parallellt arbete ändrade senare observability:s separata Langfuse-kommandon; baslinjen hade export avstängd och behåller sin exakta kodsnapshot. Runnern fick därefter sammanställningskommando, striktare facit-ID-kontroll och exitkod för misslyckade livefall. Inga nya AI-anrop krävdes för de ändringarna.
+
+**Ej verifierat:** oberoende mänsklig granskning, B-variant/vinst, browserlatens/källklick, separat helrapportjobb, 3D/geometrisk analys, korsdokumentsamband, större holdout eller exakt leverantörskostnad. Full backendsvit/frontend/build/E2E kördes inte för denna CLI-ändring. Sammanställningen ger inga generella kvalitets- eller prestandagarantier.
+
+## D-138 — CPU-skanning
+
+26 oktober 2026. Användaren avgränsade U01 till CPU-/SDK-prestanda och godkände experiment med subagenter. [Ändringen](model-switching.md#cpu-skanning-d-138) är nio rader i `meshStream`; två regressionstester tillkom. Baslinje: Git `2d62e62c63b93958da05d929da481587f4d86956`. Original och modellgenerationer ändras inte.
+
+### Nätfri laddning av verkliga VS-modeller
+
+Isolerad Vite/Chrome, Apple M4/16 GiB, 1512 × 982, ordinarie grafikbackend. Artefakten förhämtas som Blob före tidtagning. Samma ModelLoading, geometri och xeokit i båda varianterna; en fristående viewer ersätter React-publiceringen. Tre alternerade varv, nya contexts; ingen CPU-sampling i A/B-serien. [Separata sampleprofiler](../bim-data/reports/viewer-cpu-profile-summary.json) pekade ut cirka 8,72 s självskanning i Sixty5-baslinjen, medan geometriberedningen bara tog cirka 0,19 s. Dessa profilerade tider ska inte jämföras direkt med A/B-tiderna. [Sixty5:s råprofil](../bim-data/reports/viewer-cpu-baseline-sixty5.cpuprofile) kan öppnas i Chrome DevTools.
+
+| VS-modell | Objekt | Baslinje median (min–max) | Native-skanning median (min–max) | Medianvinst |
+| --- | ---: | ---: | ---: | ---: |
+| DigitalHub | 1 034 | 4,55 s (3,88–5,07) | 2,59 s (2,58–2,60) | 43,2 % |
+| Sixty5 | 22 703 | 25,90 s (22,89–27,07) | 16,33 s (14,75–19,66) | 37,0 % |
+
+Samtliga sex par snabbare; **12/12** loaderprov med förväntat objektantal och fungerande ytträff. [Full A/B-rapport med råvärden och hashkontroller](../bim-data/reports/viewer-cpu-parser-ab.json). Källhashar oförändrade under serien. Samma bounds/vertex-/triangelantal. Heap+backing efter GC i stort oförändrat: cirka 53,4 MB respektive 308,4 MB. Median samplad renderer-RSS-topp: DigitalHub 722,8 → 738,6 MiB, Sixty5 867,6 → 869,7 MiB. Enstaka RSS-toppar varierar; detta är ingen minnesvinst eller full GPU-mätning.
+
+Ingen generell FPS-/responsvinst påstås. Ursprunglig A/B hade oförändrad median frame-p95 för Sixty5 men ett parserprov med 308,2 ms största heartbeatgap. DigitalHubs frame-p95 ökade medan total laddtid minskade. Heartbeat är inte input-to-paint, och den första orbitkontrollen roterade per frame, vilket försvagar dess FPS-jämförelse. Kompletterande klick-/batchprov redovisas separat. Tiderna ovan är loaderns nätfria bygge, inte hela appens första öppning.
+
+### SDK-screening
+
+[Separat matris](../bim-data/reports/viewer-cpu-matrix.json): ett varv per variant och modell, **8/8** kontrollfall godkända. Sixty5: 250k-batch 22,63 s/57 lager; 125k 22,50 s/105 lager; 62,5k 23,42 s med ännu fler lager. Ingen tydlig ladd-/responsvinst motiverar batchändring. DigitalHub: 3,97 / 3,75 / 4,12 s i samma ordning. Enstaka varv är screening, inte säker rangordning.
+
+Utan kantbygge: Sixty5 15,49 s, `createMesh` cirka 10,94 → 3,64 s och största anrop cirka 100 → 32 ms; DigitalHub 2,25 s. Varianten skickar tomma kantindex och ändrar bilden. **Inte införd**; kanter och batch250k består. En eventuell framtida worker måste bevara SDK:s kantalgoritm/RTC och provas separat. Screeningen använde tidsbaserad orbit med återställd kamera före bild/pick, till skillnad från den första A/B-serien.
+
+### Klick under laddning
+
+[Separat slutserie](../bim-data/reports/viewer-cpu-input.json): tre alternerade par per modell, **12/12 godkända** och 2 894 hanterade CDP-klick på en knapp som byter färg. Samma SDK-batch/kanter. Event Timing grupperas per interactionId; duration under 16 ms saknas och tider kvantiseras. Injektorn försöker var 50 ms men håller högst ett klick väntande; överhoppade tickar redovisas. Detta är observerad, censurerad input-till-paint i harness, **inte appens INP eller alla användarinteraktioners p95**.
+
+| Modell | Hanterade klick före/efter | Observerade interaktioner före/efter | Observerad duration p95 före/efter | Processing delay p95 före/efter |
+| --- | ---: | ---: | ---: | ---: |
+| Sixty5 | 1 513 / 1 042 | 833 / 622 | 40 / 40 ms | 39,9 / 43,4 ms |
+| DigitalHub | 211 / 128 | 133 / 97 | 72 / 72 ms | 74,6 / 71,4 ms |
+
+Största observerade eventduration var 288 → 216 ms respektive 88 → 80 ms. Kortare laddning ger färre klickförsök; måtten bevisar ingen generell responsförbättring. Jämförbar tidsbaserad orbit: median av tre p95-värden 21,4 → 20,4 ms för Sixty5 och 17,2 → 17,2 ms för DigitalHub. Baslinje-/kandidatbilder med återställd kamera granskades visuellt. Laddtider med klick är ett eget försök; procentvinsterna ovan kommer från serien utan inputinjektion.
+
+En [tidigare inputserie](../bim-data/reports/viewer-cpu-input-interrupted.json) avbröts efter cirka tre timmars värdtidssteg/misstänkt vila; den används inte som slutresultat. Ny stabil serie kördes med processbunden `caffeinate` och jämförelse av vägg-/monotontid; största klockskillnad 1,22 ms. Detta ändrar inga permanenta systeminställningar.
+
+### Korrekthet och appregression
+
+- Parserkandidaten fick 320 adversarial kontroller och 203 oberoende jämförelsefall utan fel. Full SHA-256-paritet över alla avkodade objekt, inklusive metadata/positions/index, godkänd för DigitalHub och Sixty5. Det permanenta [paritetsprovet](../bim-data/experiments/viewer-cpu/parity.mjs) återkördes på slutlig appkod; [rapporten](../bim-data/reports/viewer-cpu-parity.json) binder exakta käll-/artefakthashar. 1 034 respektive 22 703 objekt, totalt 5 342 298 vertex, identiska med originalparsern.
+- `npm run typecheck`, **15 filer/79 enhetstester** och `npm run build` godkända. Byggvarningar om `use client` och stora chunks består. Loggar: `/private/tmp/bim-cpu-typecheck.log`, `/private/tmp/bim-cpu-unit.log`, `/private/tmp/bim-cpu-build.log`.
+- Isolerad Vite 5187: `viewer-loading.spec.ts`, `model-priority.spec.ts` och `viewer-usability.spec.ts`: **9/9 godkända på 1,8 minuter**. Avbrott under inläsning/CPU-arbete, generationsbyte, cache/prioritet utan ny fetch, 30 s expiry, grafikåterstart, filter, bounds, kamera/snitt, objektlista, helskärm och planklick ingår. Logg `/private/tmp/bim-cpu-e2e.log`; artefakter `/private/tmp/bim-cpu-e2e`. Första serverstarten blockerades av sandlådans loopbackbegränsning; godkänd eskalering startade testservern.
+- Slutligt [app-prov med verkliga modeller](../bim-data/reports/viewer-cpu-app.json): befintligt D-122-script mot skrivskyddad API 8023, **18/18 mätta faser godkända**, inga pageerrors eller skrivförsök och oförändrade JS-/CSS-hashar. En VS-hämtning per projekt trots av/på/prioritering; tre cachepåslag 78–84 ms för DigitalHub och 142–193 ms för Sixty5. Sixty5 nådde **51 497 objekt i tre discipliner**, ventilation över cachebudgeten kastades ut och omförsök avbröts korrekt. Största 50 ms-heartbeatgap **146,8 ms**. Heap+backing mellan första/tredje cacheåtergång ökade cirka 0,22 respektive 0,11 MB. Detta är funktions-/stabilitetsprov, inte ny rättvis A/B av appens totala laddtid. [DigitalHub-bild](../bim-data/reports/viewer-cpu-app-digital_hub.png) och [Sixty5-bild](../bim-data/reports/viewer-cpu-app-sixty5.png) visuellt granskade. Testprofilens chatt-GET gav känt 500-fel när återhämtning försökte skriva till read-only-DB; inget livechatt-/AI-godkännande. Egna testservrar, browsers och processbunden caffeinate avslutade; ordinarie server/original/driftdata bevarade.
+- Ett tidigt mikrotest visade snabbare tripletloop men långsammare direkt indexloop. Geometriberedningen är en liten del av totalen; ingen sådan appändring gjordes. Ett tidigt parsertest jämförde `-0` med JSON:s serialiserade `0`; fixturen rättades. DigitalHubs första profileringsprov missade rören med för gles pick-grid och rapporterar därför underkänt kontrollfall; tätare grid passerade efteråt. Inget produktionsfel dolt genom omproven.
+
+Slutlig dokumentkontroll: **1 159 lokala länkar/ankare**, unik D-138-definition och `git diff --check` godkända. Experimentets genererade Vite-cache rensad och ignorerad; mätunderlag bevarade. Andra samtidiga ändringar i arbetsytan bevarade.
+
+[Återkörning och mätgränser](development.md#cpu-prov-d-138), [beslut](decisions.md#cpu-skanning-vid-modellladdning). Kvar: generellt input-to-paint-/mobil-/GPU-godkännande, godtyckligt stora enskilda objekt och samtliga discipliner. Synkron JSON.parse och SDK:s kant-/meshbygge består.
+
+## D-139 — Chattrouting
+
+26 oktober 2026. U05 verifierad genom riktiga HTTP/SSE-anrop mot isolerad SQLite och SDK-dubblar. Ingen extern AI eller ordinarie databas användes.
+
+- Före fix: geometrikontroll + textfråga med `versionIds: []` gav samma verktygstext två gånger, även i sparat svar. Separata regressionsfall reproducerade att okänd el-/antalfråga slukade efterföljande text-/bildfråga.
+- Slutkontroll: **120 godkända, 7 SWIG/PyMuPDF-varningar**, 20,08 s. Från `bim-main/backend`: `PYTHON_DOTENV_DISABLED=1 WORKSPACE_TEST_DATABASE_URL='' WORKSPACE_S3_BUCKET='' WORKSPACE_TRACE_LANGFUSE=0 rtk proxy .venv/bin/python -m pytest -q tests/test_chat_routing.py tests/test_chat_tools.py tests/test_structured_search.py tests/test_structured_api.py tests/test_visual_chat.py tests/test_issue_chat.py tests/test_search_evidence.py tests/test_chat_recovery.py tests/test_always_on_ai.py`.
+- Nya HTTP-prov täcker dubblering, tomt scope, ursprunglig felstavade elfras, kvalificerad antalfråga, bevarad text-/bildfråga, källnummerfallback, ärendeantal, beständighet och återspelning. Verktygsprov täcker två separata unsupported-delar, partiellt modellindex och bevarad delfråga. Befintliga scope-, generations-, avbrotts- och AI-konfigurationsprov ingår.
+- En oberoende subagent reproducerade tappad delfråga och hittade en följdregression för ärendeantal. Den fick eget rött test, rättades med ärenderouting före antalsdetektion och ingår i den gröna slutkörningen. Under testbygget rättades även ett lokalt testnamnfel och ett felaktigt krav på identiska SSE-chunkgränser; återspelning jämför nu hela sparade svaret och innehållet.
+- 26 lokala länkar/ankare i D-139/U05-texten och unika beslutsdefinitioner kontrollerade. Riktad `git diff --check` godkänd. Whitespacekontroll av hela den redan oversionerade TODO-filen flaggade två befintliga rader utanför U05; de lämnades orörda. Ny testfil och ändrad U05-text har ingen sådan avvikelse. [Beteende](backend.md#chattrouting-d-139), [beslut](decisions.md#bevarade-delfrågor-och-enkla-verktygssvar), [spårning](traceability.md#chattrouting-d-139).
+
+Ej kört: full backendsvit, frontend/browser-E2E, PostgreSQL, externa AI-anrop eller driftomstart. Serverns sammansättning provas; en verklig språkmodells fria återupprepningar eller svarskvalitet är inte bevisade. Högst fyra explicita frågedelar stöds av befintlig router. D-118:s planerare och ny el-/komponenträkning är inte implementerade. API behöver startas om för att använda ny kod.
+
+## D-137 — AI alltid aktiv
+
+26 oktober 2026. `WORKSPACE_AI_MODE`, `cloud_enabled`, lokalt chattläge, lokal rapportordmatchning och ritningens vektorspår som ersättning borttagna. Capabilities saknar `aiMode`; frontend beskriver alltid AI för nya analyser och bevarar historiska metodetiketter. U04 borttagen med övriga todo-ID kvar.
+
+- Backend, `PYTHON_DOTENV_DISABLED=1 .venv/bin/python -m pytest -q tests`: **298 godkända, 1 hoppat över** (native OCR saknade språkdata i denna isolerade miljö), 81,86 s. SDK-dubblar, isolerad SQLite. Ny regression provar utelämnad/äldre/ogiltig lägesflagga, saknad nyckel, återförsök och utebliven lokal ritningsersättning. Rapportproven provar misslyckat jobb utan nyckel eller leverantör, utan publicerade förslag. Befintliga käll-, historik-, avbrotts- och verktygsprov ingår.
+- Första riktade körningen: 114 godkända, fyra gamla förväntningar på lokal presentation/metod föll. Förväntningarna anpassades till AI-vägen före den godkända fullsviten.
+- Frontend: **77 tester godkända**, typkontroll och produktionsbygge godkända. Bygget har varningar om tredjepakets `use client` och stor chunk. Ett omprov startades först från repo-roten och fick ENOENT för package.json; omkört från frontendkatalogen och godkänt.
+- Webbläsare: **21 chattprov godkända** mot tillfällig preview på 8031; **2 rapportprov godkända** mot Vite dev på 8032. Alla API-anrop simulerades. Sandboxen stoppade först server-/Chromestart; proven kördes sedan med tillåten lokal processstart. Första rapportförsöket fick HTTP-fel på startsidan; nästa visade att dess källmodulsmock kräver dev-server, där båda proven passerade. Inga produktändringar gjordes för dessa miljöfel. Tillfälliga servrar stoppade.
+- Dokument: U04-rubrik borttagen, exakt övriga 19 ID bevarade, D-137 definierad en gång. 1 298 lokala länkar/ankare löstes i kontrollen; sex återstående hänvisningar till parallell D-138 var ännu inte färdigskrivna och lämnades orörda. Ett eget ändrat AI-rubrikankare rättades och omkontrollerades. `git diff --check` godkänd.
+
+Ej kört: verkliga externa AI-anrop, full E2E-svit, PostgreSQL, Docker-start eller omstart av ordinarie API/worker. Befintlig privat `.env`, data och parallella laddningsändringar bevaras. Aktivera kodändringen genom omstart av API/worker; frontendbygget är färdigt.
+
+## D-136 — Förundersökning av U01
+
+26 oktober 2026. [U01](TODO_GRANSKNING.md#u01--första-3d-laddningen-och-respons) preciserad efter läsning av LoadWork, ModelLoading, meshStream, meshGeometry, ModelViewport, konvertering, generations-/artefakt-API och appfabrik. Jämförd med D-102/D-122:s dokumenterade prov och gzip-rårapport samt primärkällor för xeokit, IfcOpenShell, workers, gzip och browsermätning.
+
+Dokumentationsändring. **945 lokala länkar/ankare**, unik D-136-definition och `git diff --check` godkända. Inga nya laddtider, inputmått eller optimeringar verifierade. Inga apptester, typecheck, bygge, E2E, stora-modellprov eller driftändringar körda; de krävs först för kommande implementation/mätning. Befintliga ocommittade dokumentändringar bevaras.
+
+## D-135 — Samlad granskningslista
+
+26 oktober 2026. Dokumentationsgranskning av plansammanfattningen, rotens 3D-/funktionsanteckningar och berörda kodkedjor → [U01–U20](TODO_GRANSKNING.md). Inga runtimeändringar eller nya tester skrivna.
+
+- Frontend, `npm test -- src/workspace/tests/viewports/loadWork.test.ts src/workspace/tests/viewports/meshStream.test.ts src/workspace/tests/viewports/meshGeometry.test.ts src/workspace/tests/viewports/storeys.test.ts`: **4 filer, 14 tester godkända**, 529 ms.
+- Backend, `.venv/bin/python -m pytest -q tests/test_chat_tools.py tests/test_report_coverage.py tests/test_model_conversion.py tests/test_evaluate_chat.py`: **23 godkända**, 2,93 s. Sju SWIG-deprecationsvarningar samt motsvarande avslutsvarning. `WORKSPACE_TEST_DATABASE_URL` avlägsnades för körningen; isolerade SQLite-/filfixturer. Traceexport avstängd, inga liveAI-anrop.
+- Statisk granskning visar dubblerad `toolAnswer`-prefixering i workflow-grenen med openai, tom källista och inget valt ärende. **Inte körreproducerat eller rättat**; U05 beskriver nästa prov. AI-lägesbedömning skiljer också mellan capabilities/provider och chatt; U04 anger utredningen.
+- **85 lokala länkar/rubrikankare** i den nya listan och tillagda dokumentavsnitt kontrollerade utan fel; 20 unika U-ID:n och en D-135-definition. Första `git diff --check` flaggade befintligt avslutande blanksteg på 3D-anteckningens sista rad när slutradbrytning tillkom; blanksteget rättat. Slutkontrollen godkänd. Befintliga ändringar i plansammanfattningens index/besluts-/spårningsposter bevaras.
+- Inte kört: full svit, typecheck/bygge, E2E/browser, ny verklig modell-/GPU-mätning, liveAI, LlamaParse, Langfuse-export, Railway/containerdrift eller produktionskonfiguration. Tidigare D-122-mätningar återges med deras ursprungliga begränsningar; de är inte nya resultat.
+
 ## D-133 — Tydligt workerval
 
 25 oktober 2026. [Beslut](decisions.md#tydligt-workerval), [drift](development.md#workerval-d-133), [spårning](traceability.md#workerval-d-133).
@@ -129,7 +374,7 @@ Inte kört i denna strukturändring: full backend-/browsersvit, verklig PDF-/Web
 
 ## D-118 — BIM-frågor och GraphRAG
 
-23 oktober 2026. Förundersökning och byggplan, ingen appändring. Tre subagenter granskade frågerouting, frontend och grafteknik. [Plan, källor och förslag](bim-query-graphrag-plan.md), [beslut](decisions.md#förundersökning-av-bim-frågor-och-graphrag).
+23 oktober 2026. Förundersökning och byggplan, ingen appändring. Tre subagenter granskade frågerouting, frontend och grafteknik. [Plan, källor och förslag](../graphdatabase.md), [beslut](decisions.md#förundersökning-av-bim-frågor-och-graphrag).
 
 - Direkt reproduktion: `hur många delar har alla el sektion totlat` och `Hur många objekt finns i elmodellen?` ger clarification/ingen ToolPlan. Enkla objekt-/dörrfrågor känns igen. Kodgranskning visar att calculation-grenen svarar före AI och därför inte analyserar den bifogade bilden.
 - Verkligt IFC-original öppnat på nytt: Clinic_Electrical.ifc, SHA-256 `70c436de1f1e8a860acfba61b68da1c9243d18dcbbddb98b88b550a642d95d32`; 2 389 IfcProduct och 2 118 IfcElement. Direkt `by_type`-räkning, oberoende av retrieval. [Klasser/proveniens](../bim-data/reports/dental-mep-recovery.json).

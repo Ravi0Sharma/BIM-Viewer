@@ -1,5 +1,231 @@
 # Beslut och öppna vägval
 
+## LlamaIndex för chatt, D-162
+
+- Datum/status: 10 november 2026, implementerat och verifierat enligt [körprotokollet](verification.md#d-162--llamaindex-för-chatt). Källa: användarens begäran att använda LlamaIndex för chattens underlag och minst samma tre subagenter; planerare, byggare och granskare deltog.
+- Val/skäl: riktiga LlamaIndex-retrievers över frysta befintliga index, med en AI-planerare för sökvarianter och validerade strukturerade frågor. Normaliserade kanalscores kombinerar lexikal fältsökning och IFC-graf; ingen embeddingtjänst eller duplicerad AI-extraktion av IFC-relationer. Det löser konkreta begränsningar utan ny databas.
+- Scope: nya chattfrågor använder `focusRef` som ankare inom valda filer och anteckningar. Legacy `objectRef` förblir strikt. Filurval får aldrig vidgas av planeraren. Explicit structuredQuery, kompletta deterministiska beräkningar och ärendelistor använder befintliga verktyg först.
+- Begränsningar: sexkällstaket ersätts i RAG-chatten av högst 80 sammanslagna källor, med undantag för redan numrerade fasta verktygsbevis, och en konfigurerbar källbudget på 16 000 cl100k-tokens. Alla objektfält rankas; utdrag och arbetstid begränsas öppet. Budgeten är inte hela modellens kontextfönster. Ingen garanti att allt relevant underlag hittas.
+- Konsekvenser: `llama-index-core==0.14.25`, extra planneranrop vid vanlig RAG, högst 20 sekunders timeout utan SDK-retries. Planering görs efter att första transaktionen släppts; generationer/anteckningsrevisioner är frysta. Sparade citationer motsvarar skickade källor; avbrott och replay bevaras. Planning usage redovisas separat från slutgenereringens kostnad.
+- Relationer: konkretiserar delar av D-158/D-161 och ersätter äldre sexkälls-/objektbegränsning för nya AI-chattfrågor. Sök utan AI, objektgranskning och PDF-parsning behåller egna kontrakt. Embeddings, LlamaParse, extern grafmotor, korsmodellslänkar och generell fullständighet är inte levererade. [Detaljer och kontrollpunkter](../graphdatabase.md#llamaindex-för-chatt-d-162), [beroenden](dependencies.md#llamaindex-för-chatt-d-162), [krav](traceability.md#llamaindex-för-chatt-d-162).
+
+## IFC-relationsgraf, D-161
+
+- Datum/status: 10 november 2026, implementerat inom nedanstående avgränsning. Källa: användarens begäran att implementera relationsgraf och arbeta med planerare, byggare, granskare och kontrollpunkter; D-154/D-160 ger tidigare underlag.
+- Val/skäl: explicit IFC-extraktion och avgränsad traversal i befintliga generationsmanifest. Återanvänder IfcOpenShell, Python och publiceringskedjan; tvåstegssamband kräver ingen ny databastjänst. Produktindexet förblir schema 1, grafen har eget schema 1. Detta konkretiserar tidigare öppna mappnings-/lagringsval för första leveransen, inte en slutlig motorutvärdering.
+- Identitet: en nod per källentitet; unik GlobalId annars STEP-ID. Dubblett-GUID gör inventeringen ofullständig och får inga tvetydiga produktcitationer. Kanter har riktning, explicit IFC-ursprung och originalrelationens klass/STEP-ID/GlobalId. Version och generation binds i varje frågeresultat och kedjebevis. Olika modeller kopplas inte ihop efter namn/GUID.
+- Frågor: separat grafstart, 1–4 riktade steg, slutklassfilter och count/list. Högst 500 000 nod-/kantposter vid frågeläsning (ingen sådan extraktionsgräns) och 100 000 traverserade kanter per fråga. Gräns eller ofullständighet ger okänt totalantal; citationstaket begränsar bara visade bevis. Detta är skyddsgränser, inga prestandalöften.
+- Chatt: snäv helfrågegrammatik för vald väggs fönster/dörrar; fel startklass avvisas. Okända frågor och saknad graf fortsätter enligt befintlig RAG. Blandade frågor bevarar beräkningar och felorsaker. Grafresultat stöds ännu inte som sparad objektgranskning; svarets granskningsknapp döljs för dessa.
+- Publicering: nya importer får graf. CLI uppgraderar index utan aktuell grafkapabilitet till ny generation, med befintliga checksumme-/racekontroller. Ingen automatisk driftomindexering, migration eller ny dependency.
+- Gränser: PDF, korsmodellslänkar, full materiallagerstruktur, klassifikationer, individuellt egenskapsursprung, AI-kanter, hydraulik och grafvisualisering ingår inte. IFC4-portägande via nesting följer nestedIn; portOf avser explicit IfcRelConnectsPortToElement. [Kontrakt](data-and-api.md#ifc-relationsgraf-d-161), [krav](traceability.md#ifc-relationsgraf-d-161), [körbevis](verification.md#d-161--ifc-relationsgraf).
+
+**D-160 — Kombinerad BIM-graf med begränsat internt brus.** Inriktning vald av användaren 27 oktober 2026; mappning, motor och implementation öppna. [Sol 6.1/Terra 6.1-research och egen avvägning](../graphdatabase.md#kombinerad-bim-graf-research-d-160) innehåller 33 primärkällor och ny inventering av två IFC-original.
+
+**D-159 — Fokusera diskussionen på BIM-grafen; parkera PDF.** Användarvalt fokus 27 oktober 2026. [Källa, motiv och förhållande till D-158](../graphdatabase.md#bim-grafen-först-d-159). Inga implementationsval eller kodändringar.
+
+**D-158 — Objektfrågor över byggnadens underlag, med synliga möjliga samband.** Produktval från användarens tre svar 27 oktober 2026; inte implementerat. Standard är hela byggnadens tillgängliga underlag, med användarstyrd begränsning. Osäkra kopplingar får visas med skäl och osäkerhet. [Motiv, källor och öppna teknikval](../graphdatabase.md#objektfrågan-och-sökområdet-d-158).
+
+**D-157 — Gemensam utforskning före implementationsval.** Arbetsform beslutad av användaren 27 oktober 2026; teknikval öppna. Motivet, källan och kvarvarande frågor finns i [graphdatabase.md](../graphdatabase.md#gemensam-utforskning-d-157). Tidigare byggförslag är diskussionsunderlag.
+
+**D-156 — En samlad grafplan.** Genomfört på användarens begäran; skäl och omfattning finns i [graphdatabase.md](../graphdatabase.md#samlad-fil-d-156).
+
+## Dokumentparsning och grafdatabas i byggplanen
+
+D-155: se [samlad grafplan](../graphdatabase.md#beslut-d-155).
+
+## Gemensam byggnadsgraf
+
+D-154: se [samlad grafplan](../graphdatabase.md#beslut-d-154).
+
+## Ta bort chattens skärmbilder
+
+**D-153 — Ta bort automatisk screenshot från modell- och PDF-chatt.**
+
+- Datum/status: 27 oktober 2026, implementerat; prov redovisas i [verifieringen](verification.md#d-153--chatt-utan-screenshot). Källa: användarens skärmbild och uttryckliga begäran att ta bort screenshot-funktionen och texten ”Modellvy · fryst vid frågan”, samt fråga om serververifierad fullständig modellkontroll.
+- Val/skäl: ta bort chattens capture-callbacks, förhandsbild, uppladdning, bilagereglage och bildrad i meddelanden. Frågan använder fortsatt valt objekt, filrevisioner, serverns IFC-beräkningar och RAG. Skärmbilder ger inte komplett modellunderlag.
+- Beständighet: radera inga gamla meddelanden eller bildblobs. Äldre bildcitationer kan fortfarande öppnas och retry av ett gammalt bildsvar behåller dess referens. Backendens bild-API och utvärderingskontrakt kvarstår för kompatibilitet; nya vanliga klientfrågor tar/skickar ingen bild. Platsbilder för problem och modellplanen är separata funktioner.
+- Relationer/beroenden: App → WorkspaceTabHost → modell-/PDF-visare tappar capturekopplingen till ChatPanel. ChatPanel → streamMessage skickar text och urval direkt. Inga nya paket eller migrationer; befintliga käll-, täcknings- och felkontroller består. Ersätter D-114:s automatiska klientbildflöde, inte dess historiska underlag.
+- Gräns: borttagningen intygar inte fullständig modellkontroll. Vägg–öppning–fönster-relationer och en frågerutt som räknar dem finns inte i nuvarande IFC-index. Föreslagen fortsättning och tydliga verifieringskrav finns i [beteendet](visual-chat.md#chatt-utan-screenshot-d-153); den delen är inte implementerad.
+- Krav: R2.1–R2.3/T02, [spårning](traceability.md#chatt-utan-screenshot-d-153).
+
+## RAG när modellfrågan inte kan beräknas
+
+**D-152 — Skicka obesvarade modellfrågor till källsökning och AI.**
+
+- Datum/status: 26 oktober 2026, implementerat; körstatus i [verifieringen](verification.md#d-152--rag-vid-obesvarad-modellfråga). Källa: användarens skärmbild med ”hur många fönster ha vägen” och krav att ta bort generiska förtydliganden, använda RAG och kunna diskutera BIM/PDF-underlag.
+- Val/skäl: återanvänd fryst PDF-/IFC-/anteckningssökning och befintligt multimodalt AI-anrop när en implicit beräkning saknar värde. Okända delar av blandade frågor följer med till AI; lyckade beräkningar visas en gång. Även tomma sökträffar når AI för ett frågespecifikt svar. Den gamla texten med exempel på enklare frågor tas bort.
+- Kontrakt: exakta beräkningar och explicit structuredQuery består. Sök-API utan AI behåller unsupported; chatten sparar misslyckad implicit beräkning i täckningsdiagnostik och använder mode=openai. Fil-/objekturval, bildgenerationer, källkontroll, avbrott och replay bevaras. Saknad nyckel/providerfel blir felstatus.
+- Grafval: ingen separat databas eller ny dependency i denna ändring. Befintliga IFC-relationer är sökbara data; generell graftraversering och dokument–objektlänkar i D-118 är fortsatt plan. Grafmotor löser inte det konstaterade routingstoppet. Allt originalinnehåll är ännu inte garanterat sökbart.
+- Ersätter: D-139:s stopp för ensam okänd antalfråga samt stopp före AI vid tomma källor. Historiska svar och källskydd vid ogiltiga hänvisningar består. [Flöde](backend.md#rag-vid-obesvarad-modellfråga-d-152), [kontrakt](data-and-api.md#rag-i-chatten-d-152), [spårning](traceability.md#rag-i-chatten-d-152).
+
+## Större metadata för frysta modellvyer
+
+**D-151 — Tillåt 32 MiB bildmetadata och sammanfatta dolda objekt i AI-prompten.**
+
+- Datum/status: 26 oktober 2026, implementerat. Källa: användarens felrapport `Capture metadata exceeds 64 KiB` och önskemål om mycket större gräns.
+- Val/skäl: höj appens metadatagräns från 64 KiB till 32 MiB (512 gånger). Isolering lagrar alla dolda objekts ID:n; stora modeller ryms inte inom det tidigare taket. Samma serialiserade JSON-mått används. Överskridande ger svensk feltext.
+- Konsekvens: exakt metadata bevaras i capture, API, historik och backup. Endast AI-promptens kopia ersätter `hiddenObjectIds` med `hiddenObjectCount` och `hiddenObjectIdsOmitted:true`, så godkända stora vyer inte fyller modellens kontext med dolda ID:n. Kamera, modellgenerationer, valt objekt, våning och snitt består.
+- Gränser/beroenden: PNG-gränsen 6 MiB och pixelgränser består. Större metadata ökar lagring och historiktrafik; ingen storprojektsgaranti eller säkrare geometrisk längdmätning följer. Befintliga Entity/BlobStore/JSON används, inga nya paket eller migrationer.
+- Relationer: [bildkontrakt](visual-chat.md#större-bildmetadata-d-151), [beroenden](dependencies.md#bildmetadata-d-151), [kravspårning](traceability.md#bildmetadata-d-151), [körstatus](verification.md#d-151--större-bildmetadata).
+
+## Dalux-inspiration punkt 3-5
+
+**D-147 — Beständig sändkö för nya problem med bilagor.**
+
+- Datum/status: 26 oktober 2026, implementerat. Källa: användarens begäran om inspo punkt 3–5 och därefter ”kör på implementera det” efter förklaring av kön.
+- Val/skäl: native IndexedDB sparar hela registreringen atomiskt före nätverk. Stabil create-/bilagenyckel och checkpoint per kvittens återanvänder serverns befintliga deduplicering. Fyra synliga tillstånd skiljer lokal lagring, väntan, kvittens och åtgärdsbehov; ett postfel stoppar inte andra poster.
+- Avgränsning: nya registreringar; befintlig direktredigering och revisionskonflikter består. Ingen service worker, offlinevisare eller ny dependency. Lokal lagring är knuten till webbläsarens origin.
+- Ersätter: D-144:s beslut om senare borttagning av offlinekö och U21, efter användarens nya uttryckliga val. Registrering och datorprioritering består.
+- Relationer/verifiering: [flöde och datakontrakt](dalux-improvements.md#sändkö-d-147), [körda prov](verification.md#d-147-d-149--dalux-inspiration).
+
+**D-148 — Frys alla modellgenerationer i en sparad vy och bevara scenen under retry.**
+
+- Datum/status: 26 oktober 2026, implementerat. Källa: inspo punkt 4 och lästa `ModelViewport`, `WorkspaceTabHost`, `core/references`.
+- Val/skäl: `modelGenerations` förhindrar att bakgrundsmodeller från dagens omindexering blandas med gammalt ankare. Sparad version/generation har ingen aktuell-fallback; okänd äldre kontext märks. Backend validerar varje bindning utan att skriva om journalhistorik.
+- Felbeteende: första laddfel beskriver att vy saknas. Misslyckad uppdatering behåller aktiv scen; Försök igen använder samma visare. Grafikfel kräver fortsatt omstart.
+- Relationer/verifiering: [kontrakt och legacygränser](dalux-improvements.md#exakt-sparad-modellvy-d-148), [prov](verification.md#d-147-d-149--dalux-inspiration). Ingen migrering av schema/tabeller eller gissad 2D→3D-transform.
+
+**D-149 — Mät format, återanvändbara geometrier och WebGL-buffertanrop separat.**
+
+- Datum/status: 26 oktober 2026, körd förundersökning på DigitalHub VS och Sixty5 VS. Källa: inspo punkt 5 och befintligt CPU-experiment D-138.
+- Val/skäl: jämför förlustfria typade data och exakt translationsåteranvändning innan transport eller renderer byts. Mät inskickade WebGL-byte och CPU-anropstid, inte antagen GPU-exekvering.
+- Gränser: ett varv per modell; ingen generell hastighetsvinst, nätverkskomprimeringsjämförelse eller produktionsinstansrendering. JSON-formatet består.
+- Relationer/verifiering: [resultat, återkörning och gränser](dalux-improvements.md#format-och-gpu-anrop-d-149), [rå rapport](../bim-data/reports/dalux-format-gpu.json).
+
+## Växla objektisolering
+
+**D-150 — Samma knapp isolerar objektet och visar sedan hela byggnaden.**
+
+- Datum/status: 26 oktober 2026, implementerat. Källa: användarens skärmbild och begäran att nästa tryck ska visa hela byggnaden.
+- Val/skäl: objektkortet byter från **Isolera objekt** till **Visa hela byggnaden** efter isolering. Återvägen använder befintlig `ModelViewport.reset`, så dolda objekt, våningsfilter och snitt rensas. Efter användarens förtydligande ”kameran ska inte restas då” används `reset(false)`: kamerans position, riktning och zoom bevaras. Detta ersätter den första implementationens kamerainpassning; verktygsfältets återställning passar fortsatt in modellen. Objektvalet avslutas enligt befintlig återställning.
+- ID-rättning: objektisoleringen fick först D-147, som samtidigt användes för sändkön. Isoleringens unika ID är nu D-150.
+- Omfattning/beroenden: gäller redan valda/laddade modeller; hämtar inga bortvalda discipliner. Lokalt React-state och befintlig xeokit-visare, inga nya paket eller API:er. Enobjektsmodeller ska också få knappbytet.
+- Relationer: [frontend](frontend.md#objektisolering-d-150), [kravspårning](traceability.md#objektisolering-d-150), [kontroller](verification.md#d-150--objektisolering).
+
+## Återkontroll mellan modellrevisioner
+
+**D-146 — Bevara ärendet och lägg nya kontrollbelägg till samma fyndidentitet.**
+
+- Datum/status: 26 oktober 2026, implementerat; [körstatus](verification.md#d-146--återkontroll-mellan-modellrevisioner). Källa: användarens begäran ”Följ felet genom modellrevisioner” och [inspo punkt 2](../inspo.md#inspirationspunkter).
+- Val/skäl: modellens dokument-ID + båda objektens IFC-ID + kontrollmetod identifierar fyndet oberoende av revision. Portfynd kräver även båda portarnas IFC-ID. Godkänt ursprungsfynd läses från den sparade analysen, inte från redigerbar förslagstext. Källor och mätningar behåller exakta versioner/generationer.
+- Status: `persists`/Kvarstår, `resolved`/Åtgärdat, `reassess`/Behöver ombedömas och `not_checked`/Kunde inte kontrolleras. Åtgärdat kräver uttryckligt genomförd kontroll av samma par utan fynd och samma motor/metod/tolerans/koordinatkontrakt. Bara tom fyndlista räcker aldrig. Ändrade mått, mätpunkter eller klassificering kräver ombedömning; mått jämförs avrundade till sex decimaler i meter.
+- Beständighet: befintlig Job lagrar frysta ärendemål vid köläggning samt `issueRechecks` atomiskt med analysresultatet. Ärendets ID, arbetsstatus, plats och revisionsjournal skrivs inte om. Matchande fynd skapar inga nya förslag/ärenden. Fel/avbrott visas från det beständiga jobbets status; retry är fortsatt ett försök inom samma jobb.
+- Urval/gränser: nya modelljobb följer befintliga accepterade fynd som berör minst en vald modell; utelämnad partner kan inte bli åtgärdad. Ärendekortets kontroll väljer aktuella revisioner av ursprungsfyndets modeller med ursprunglig tolerans. Ny aktuell generation utan motsvarande kontroll gör sammanfattningen inaktuell även om en äldre körning avslutas senare. Äldre portfynd utan port-ID kräver ombedömning. Manuella/PDF-ärenden och automatisk matchning av bytta GUID stöds inte; ingen gissad motsvarighet införs.
+- Relationer/beroenden: [modellanalys](model-analysis.md#återkontroll-mellan-modellrevisioner-d-146), [API/lagring](data-and-api.md#ärendets-återkontroller-d-146), [frontend](frontend.md#ärendets-återkontroll-d-146), [beroenden](dependencies.md#återkontroll-d-146), [kravspårning](traceability.md#återkontroll-d-146). Inga nya paket eller tabeller. Ingen automatisk uppgradering av historiska körningars bevisvärde.
+
+## Gemensamt objekturval för granskning
+
+**D-145 — Dela ett fryst objekturval mellan chatt, tabell och 3D; spara granskningen på servern.**
+
+Efterföljande [granskningsanteckningar](../anteckingar.md#granskningsanteckningar-gemensamt-objekturval), skrivna på användarens begäran, redovisar omfattning, filansvar, testhistorik och kvarstående begränsningar. Ingen ny produktändring genom anteckningarna.
+
+- Datum/status: 26 oktober 2026, implementerat; [körda kontroller och gränser](verification.md#d-145--gemensamt-objekturval). Källa: användarens uttryckliga begäran om gemensamt urval, synliga filter och sparad granskning. Ersätter D-143:s förslagsstatus för denna del.
+- Val/skäl: återanvänd `freeze_scope` och den strukturerade sökningens matchning över hela inventariet. Frågetolkningen är avgränsad och redigerbar; okänd/tvetydig text kräver filterval. Fullständigt medlemskap hålls skilt från chattens källimit och tabellens 100-raderssidor.
+- Beständighet: befintlig `Entity`, kind `object-review`, lagrar frågan, filter, exakta revisioner/generationer, täckning och kompakta resultatrader. Förberedelse skapar en beständig namnlös snapshot; namngivning gör den synlig i Sparade granskningar. Filterändring skapar en ny snapshot och skriver inte över sparat resultat. Namnändring använder befintlig revisionskontroll. Ingen migration eller nytt paket.
+- Gränser: modellobjekt, inte PDF-objekt. Saknat/tomt indexvärde skiljs från osäkert underlag. Semantiska objekt utan geometri finns kvar i tabellen. Markeringsidentitet är version + generation + objekt. Ingen automatisk återkontroll mot nya revisioner, byggnadsdeduplicering eller generell språkförståelse införs. Servern läser hela snapshots vid sidbyte; storprojektskostnad är inte mätt. Namnlösa snapshots städas inte automatiskt.
+- Relationer/krav: [frontendflöde](frontend.md#gemensamt-objekturval-d-145), [API och data](data-and-api.md#objektgranskningar-d-145), [beroenden](dependencies.md#gemensamt-objekturval-d-145), [kravspårning](traceability.md#gemensamt-objekturval-d-145). Registrering och backendens bearbetningskö behålls.
+
+## Registrering på bygget och senare borttagning av offlinekö
+
+**D-144 — Behåll registrering ute på bygget; lägg borttagning av offlinekö i checklistan.**
+
+Historik: ködelen ersätts senare samma dag av D-147 efter uttrycklig ny implementeringsbegäran.
+
+- Datum/status: 26 oktober 2026, användarbeslut dokumenterat; borttagning inte genomförd. Källa: användarens förtydligande att registrering ute på bygget ingår och senare instruktion ”ta bort offlinekö lägga till checklistan att det ska bort gör inte det ännu”.
+- Val/skäl: datorgranskning prioriteras nu utan att ta bort registrering. Offlinekö är inte längre föreslagen kommande funktion; [U21](TODO_GRANSKNING.md#u21--ta-bort-offlinekö-senare) kräver separat inventering och borttagning. Förekomst av en sådan klientkö är inte verifierad genom checklistpunkten.
+- Relationer/verifiering: [inspo.md](../inspo.md#produktinriktning), [spårning](traceability.md#registrering-och-offlinekö-d-144). Inga runtime-, paket- eller API-ändringar för offlinekö; backendens jobbkedja och vanliga nätverksfel/återförsök omfattas inte av borttagningsbeslutet.
+
+## Produktfokus: granskning vid datorn
+
+**D-143 — Prioritera granskning vid datorn i fortsatt produktdiskussion.**
+
+Historiskt inriktningsbeslut. D-144 preciserar registrering/offlinekö; D-145 genomför gemensamt objekturval.
+
+- Datum/status: 26 oktober 2026, användarvald produktinriktning; byggordning och implementation ännu inte beslutade. Källa: användarens svar ”granskning vid datorn” efter genomgång av [inspo.md](../inspo.md).
+- Val/skäl: värdera förbättringar utifrån arbetet att undersöka underlag, granska objekt och följa upp fynd vid datorn. Offlinebaserad registrering på byggplats är därmed inte det primära flödet i denna diskussion.
+- Relationer/beroenden: gemensamt urval mellan chatt, tabell och 3D är nästa diskussionsförslag. Befintlig strukturerad sökning (D-083), modellnavigation (D-101) och revisionsbundna källor är grund; sparade gemensamma urval och återkontroll över modellrevisioner är fortsatt förslag. Inga paket, API:er eller datakontrakt ändras.
+- Krav/verifiering: [spårning](traceability.md#produktfokus-granskning-vid-datorn-d-143). Ingen kravstatus höjs. Endast dokumentationsändring; lokala länkmål och unikt besluts-ID kontrolleras, inga app- eller browserprov körs.
+
+## Sammanhängande Langfuse-spårning
+
+**D-142 — Koppla API, analysförsök och provideranrop till samma spår.**
+
+- Datum/status: 26 oktober 2026, implementerat, regressionstestat och extern leverans verifierad för syntetisk chatt/rapport. Källa: användarens begäran att koppla Langfuse och genomföra U17.
+- Val/skäl: återanvänd `RequestTrace` och befintligt SDK 4.18.0. Spara validerad trace-/span-kontext i jobbpayload; varje workerförsök och parallell rapportdel får egen observation. Detta ger ett gemensamt träd utan delad muterbar generation mellan trådar. Äldre jobb utan kontext får fortfarande eget spår.
+- Kontrakt: chattmeddelandet sparar ursprungligt `traceId`; analys-API ger `X-Trace-Id`/`traceId`, jobbet sparar `result.traceId` och `traceAttempts`. Retry behåller API-spår men skapar nytt försök. Kvalitetsbetyg kan riktas till en särskild observation; inga automatiska sanningsbetyg införs.
+- Mätning: samtliga tre nuvarande provideranropsställen täcks. Responses- och Chat Completions-token normaliseras med exklusiva cachetoken; okänd lokal kostnad är `null`. Chattens SDK-retries ingår i generationens tid men räknas inte som ett känt enda HTTP-försök. Rapport/ritning behåller `max_retries=0`. Ritning stänger sin klient och avvisar uttryckligen ofullständigt providersvar.
+- Drift: befintliga privata nycklar/aktivering bevaras. `verify` läser faktiskt mottagna observationer via Observations v2, med tidsfönster och paginering. Första liveåterläsningen via legacy-API avvisades för projektet; den vägen används inte i slutkoden. Ingen migration eller nytt paket.
+- Relationer/krav: [mätkontrakt och användning](langfuse.md), [beroenden](dependencies.md#langfuse-u17-d-142), [spårning](traceability.md#langfuse-u17-d-142), [körbevis och gränser](verification.md#d-142--langfuse-u17). D-115:s separata workerträd ersätts för nya jobb med giltig kontext. U06:s representativa utvärdering är fortsatt separat arbete.
+
+## Gemensam utvärderingsbaslinje
+
+**D-140 — Lås originalfacit och kör verklig chatt i isolerad installation före nästa ändring.**
+
+- Datum/status: 26 oktober 2026, implementerat och kört; U06 klar som avgränsad utvecklingsbaslinje. Källa: användarens begäran att genomföra U06 samt uttryckligt godkännande av åtta AI-anrop med IFC/PDF-utdrag och två PDF-bilder till OpenAI.
+- Val/skäl: behåll sex syntetiska snabbprov och komplettera med tolv låsta frågor över antal, egenskap, relation, rapport, bild och saknat underlag. Återanvänd Dental/OVK-original och tidigare granskade belägg; direkt IFC-kontroll och visuell PDF-granskning fryser facit separat. Duplex-holdout förblir oanvänd.
+- Kontrakt: ny SQLite-installation per körning, endast tillåtna hashkontrollerade original importeras. Egen tom dialog/explicit scope per fall; inga facit, poäng eller kommentarer indexeras. Kodarkiv, original-/bildhashar, indexgenerationer, faktisk svarspayload och trace sparas utan att skriva över tidigare resultat. Ingen produktionsrouting, parser eller sökmotor ändras av U06.
+- Bedömning: korrekthet, källstöd, fullständighet, tid och kostnad hålls separata. Bedömningsfiler kräver resultatets hash och belägg per fall; automatisk sammanställning ersätter aldrig facit. Codex har granskat första körningen, inte en oberoende människa. Okända priser förblir null; in-process ASGI-tid är inte browserlatens. Inga nya beroenden.
+- Relationer/krav: [testupplägg och resultat](cross-document-test-plan.md#u06--körbar-gemensam-baslinje-d-140), [drift](development.md#gemensam-utvärderingsbaslinje-d-140), [beroenden](dependencies.md#gemensam-utvärderingsbaslinje-d-140), [spårning](traceability.md#gemensam-utvärderingsbaslinje-d-140), [verifiering](verification.md#d-140--gemensam-utvärderingsbaslinje). Kompletterar D-114/D-115/D-135; ersätter inget produktkrav eller det större korsdokumentprovet.
+- Gräns: A beskriver arkiverad aktuell kod efter D-137/D-139. Ingen B-variant eller förbättringsvinst är uppmätt. Rumshöjd, rums–våningsrelation och personkapacitetsförklaring är synliga brister att pröva vid kommande ändring.
+
+## Bevarade delfrågor och enkla verktygssvar
+
+**D-139 — Rätta U05 inom befintlig deterministisk routing.**
+
+- Datum/status: 26 oktober 2026, implementerat och isolerat regressionstestat. Källa: användarens begäran att fixa U05, med subagenter vid behov.
+- Val/skäl: ta bort dubblerad `toolAnswer` i källskyddet. Behandla varje explicit okänd antalfråga som ett eget `unsupported`-resultat i blandade frågor, så att den inte slukar efterföljande text-/bildfrågor. Ensam antalfråga behåller sitt befintliga `calculation`-kontrakt. Detta rättar två körreproducerade fel utan ny språkmodellplanerare.
+- Svar: visa kvarvarande fråga vid saknat källstöd; skicka endast kvarvarande frågetext till AI, även med bild. Verktygsresultaten finns kvar som kontext, med instruktion att inte upprepa dem, och fogas till svaret en gång av servern. `partial`/`unsupported`, explicit urval och frysta generationer bevaras.
+- Gräns: dagens uppdelning känner igen högst fyra explicita delar. D-118:s validerade AI-planerare bedöms separat och förblir plan; ingen generell språkförståelse eller ny el-/komponentdefinition införs. Ingen migration eller nytt paket.
+- Relationer/krav: [aktuellt chattbeteende](backend.md#chattrouting-d-139), [beroendekedja](dependencies.md#chattrouting-d-139), [kravspårning](traceability.md#chattrouting-d-139), [körbevis och gränser](verification.md#d-139--chattrouting). Befintliga parallella ändringar bevaras.
+
+## CPU-skanning vid modellladdning
+
+**D-138 — Hoppa över numeriska JSON-partier i begränsade native-sökningar.**
+
+- Datum/status: 26 oktober 2026, avgränsad CPU-optimering. Källa: användaren avgränsade U01 till CPU-/SDK-prestanda och godkände experiment samt subagenter.
+- Val/skäl: profilering av verklig DigitalHub/Sixty5 VS utan nätverk pekar ut objektströmmens teckenvisa skanning som en stor kostnad. `meshStream` söker nu efter nästa klammer/citattecken i högst 8 192 tecken åt gången utanför strängar; strikt `JSON.parse` och befintlig sträng-/escape-/nestningslogik består. Checkpoints mellan sökblock bevarar avbrott/prioritet. Nio produktionsrader; inga nya beroenden.
+- Avgränsning: geometri, kanter, SDK-batchstorlek, aktivt urval, atomisk publicering och filformat behålls. Worker och geometriinstanser skjuts upp eftersom den mindre parserändringen angriper uppmätt CPU-arbete. Ett enskilt objekts `JSON.parse` och SDK-anrop kan fortfarande blockera.
+- Relationer/krav: [laddkedja](dependencies.md#cpu-skanning-d-138), [spårning](traceability.md#cpu-skanning-d-138), [aktuellt beteende](model-switching.md#cpu-skanning-d-138). D-136:s transport-/manifestkandidater är bakgrund, inte del av denna leverans.
+- Verifiering: [råprov, slutkontroller och kvarstående gränser](verification.md#d-138--cpu-skanning). Nätfri loaderharness ska inte beskrivas som full app-/input-to-paint-mätning.
+
+## AI alltid aktiv
+
+**D-137 — Ta bort AI-lägesval och lokala analysersättningar.**
+
+- Datum/status: 26 oktober 2026, implementerat; körstatus i [verifieringen](verification.md#d-137--ai-alltid-aktiv). Källa: användarens begäran att ta bort U04 och låta AI/chatten alltid vara på eftersom nyckeln ska finnas.
+- Val/skäl: ta bort `WORKSPACE_AI_MODE` och `cloud_enabled`. Vanlig chatt använder OpenAI; rapportgranskning använder strukturerad AI och ritning-till-modell bildanalys. Ingen tyst ersättning med lokal ordmatchning eller PDF-vektorspår. Saknad/tom nyckel ger ett tydligt fel vid leverantörsanrop. Start kräver inte nyckel, så underlagsvisning och konfigurationsfelsökning förblir tillgängliga.
+- Kontrakt: capabilities tar bort `aiMode`; `reportAnalysis` anger alltid `openai-structured-review`, inte leverantörens hälsa. Frontend har inget AI-lägesval. Beräkningar, ärendelistor, kompletta verktygssvar och källskydd vid tomma/ogiltiga hänvisningar behålls. Sparat `message.mode` beskriver svarets proveniens, inte ett konfigurerbart läge. Historiska lokala svar/förslag/kvitton förblir läsbara.
+- Relationer/beroenden: `.env`/processmiljö → befintlig OpenAI-klient → chatt/SSE eller worker → validering → beständig publicering. Mall, Docker och Compose tar bort lägesflaggan; privat `.env` bevaras och en gammal flagga ignoreras. Ingen migration eller ny dependency. [Konfiguration](development.md#ai-alltid-aktiv-d-137), [beroenden](dependencies.md#ai-alltid-aktiv-d-137), [kravspårning](traceability.md#ai-alltid-aktiv-d-137).
+- Ersätter: D-069:s krav på både läge och nyckel, tidigare lokal rapportfallback och lokal ritningsersättning. U04 tas bort från todo-listan; övriga ID behålls. Verifiering använder SDK-dubblar för isolerade offlineprov; detta är ingen produktfallback eller verifiering av extern leverantör.
+
+## Avgränsad förundersökning för U01
+
+**D-136 — Välj minsta laddningsändring efter separat mätning av manifest, transport och CPU/SDK.**
+
+- Datum/status: 26 oktober 2026, dokumenterad förundersökning och föreslagen försöksordning; U01 öppen. Källa: användarens begäran att förbättra U01 snabbt och säkert samt bedöma inklistrade Google-råd.
+- Val/skäl: [U01](TODO_GRANSKNING.md#u01--första-3d-laddningen-och-respons) preciseras med kodbelagda kandidater, cachefall, fas-/inputmätning och föreslagen A/B-grind. Befintlig xeokit/mesh-strömning ska räknas som nuläge. D-102:s gzip-/manifestresultat motiverar undersökning, inte ett löfte om laddvinst.
+- Relationer/konsekvens: [manifest → artefakt → CPU/SDK → publicering](dependencies.md#första-laddningen-d-136). Stegvis publicering, worker, nytt format och förenkling är större separata vägval. Inga paket, runtimekontrakt, original eller generationer ändras.
+- Krav/verifiering: [spårning](traceability.md#första-laddningen-d-136), [faktiska kontroller och ej körda prov](verification.md#d-136--förundersökning-av-u01). Föreslagna 20/10-procentsgränser är försöksmål att fastställa före A/B, inte verifierad produkt-SLA. D-102/D-122:s körbevis och gränser består.
+
+## Samlad granskningslista
+
+**D-135 — Samla nuläge och öppna undersökningar före nya produktändringar.**
+
+- Datum/status: 26 oktober 2026, dokumenterad förundersökning; U01–U20 öppna. Källa: användarens begäran att förstå bygget, läsa plansammanfattningen och granska 3D-/funktionsanteckningarna till en todo-lista.
+- Val/skäl: [en lista i docs](TODO_GRANSKNING.md) ger varje punkt kodbelagt eller dokumenterat nuläge, nästa undersökning, möjlig åtgärd och klart-kriterium. Råanteckningarna och originalplanen bevaras. Historiska mätningar hålls skilda från nya prov; dokumentationsönskemål om AI, tidsgränser, LlamaParse, graf och Railway blir inte automatiskt implementationsbeslut.
+- Relationer/beroenden: plansammanfattning + två rotanteckningar + berörd kod → U01–U20 → kommande facit/prov → separat beslut om ändring. [Beroendekedjor](dependencies.md#samlad-granskningslista-d-135). Inga runtimekontrakt eller data ändras.
+- Krav/verifiering: befintliga R1–R6/RAG1–RAG4 berörs enligt [spårningen](traceability.md#samlad-granskningslista-d-135), utan höjd kravstatus. Statisk granskning och 14 frontend-/23 backendtester; [omfattning och ej körda prov](verification.md#d-135--samlad-granskningslista). Dubblerad toolAnswer-kod är ett granskningsfynd, inte rättad eller körreproducerad här.
+- Öppet: genomför prioriterade undersökningar med representativa underlag. Prioriteterna är föreslagen arbetsordning, inte tidsestimat. Ersätter inget tidigare produktbeslut.
+
+## Separat sammanfattning av implementationsplanen
+
+**D-134 — Sammanfatta hela planen i en separat rotfil med en subagent.**
+
+- Datum/status: 26 oktober 2026, dokumentationsleverans; flytt till `docs` uppskjuten. Källa: användarens uttryckliga begäran om subagent, sammanfattning i en annan Markdownfil och möjlig flytt senare.
+- Val/skäl: [sammanfattningen](IMPLEMENTATION_PLAN_SUMMARY.md) ger en kortare läsväg genom hela [originalplanen](../IMPLEMENTATION_PLAN.md), som bevaras oförändrad. Planens rekommendationer och historiska statusnoteringar ska inte bli nya påståenden om dagens verifierade app.
+- Relationer/beroenden: originalplan → sammanfattning → aktuell [kravspårning](traceability.md) och [verifiering](verification.md). [Dokumentationsindex](README.md) länkar sammanfattningen. Ingen kod, datamodell eller runtimeberoende ändras.
+- Krav/verifiering: dokumentationsuppdrag, inga nya produktkrav eller höjda kravstatusar. Täckning mot hela planen, länkar/rubrikankare och oförändrad originalplan kontrollerade. Flytt och interna länkar uppdaterade 26 oktober 2026; `git diff --check` godkänd. Apptester inte körda eftersom endast dokumentation ändrats. [Spårning](traceability.md#plansammanfattning-d-134).
+
 ## Tydligt workerval
 
 **D-133 — Validera workerval före API-start och namnge det booleska startvillkoret.**
@@ -148,7 +374,7 @@
 - Fynd/skäl: strikt frågegrammatik ger `unsupported` före AI-grenen; den sparade bilden analyseras inte där. Workspace använder lokal PDF/OCR och IFC-index; LlamaParse användes i den äldre appen. Langfuse tillför mätning, inte språkförståelse. Befintligt IFC-index har redan relationer och deterministisk räkning.
 - Rekommendation: P0 facit → P1 validerad frågeplan/disciplin/komponentdefinition → P2 revisionsbunden relationssökning → P3 dokumentkopplingar och valfri parseradapter → P4 jämförande verifiering. Ingen separat grafdatabas, ny GPU-stack eller omindexering ingår i förundersökningen. GraphRAG kompletterar källhämtningen; exakta beräkningar använder hela det deklarerade IFC-urvalet.
 - Definition: originalet Dental El har 2 118 IfcElement och 2 389 IfcProduct, inklusive rum och rumsliga poster. Föreslagen komponentdefinition och begränsningar måste visas; varken talet eller grafen verifierar fysiska elinstallationer.
-- Relationer/krav: R2.1–R2.3/P3/R4.2/RAG1/RAG4/T02/T03/T11/T17. [Byggplan och källor](bim-query-graphrag-plan.md), [beroenden](dependencies.md#föreslagen-frågeplan-och-bim-graf-d-118), [spårning](traceability.md#bim-frågor-och-graphrag-d-118), [faktiska kontroller](verification.md#d-118--bim-frågor-och-graphrag). Kompletterar D-083/D-114/D-115; ersätter inget aktuellt runtimekontrakt.
+- Relationer/krav: R2.1–R2.3/P3/R4.2/RAG1/RAG4/T02/T03/T11/T17. [Byggplan och källor](../graphdatabase.md), [beroenden](dependencies.md#föreslagen-frågeplan-och-bim-graf-d-118), [spårning](traceability.md#bim-frågor-och-graphrag-d-118), [faktiska kontroller](verification.md#d-118--bim-frågor-och-graphrag). Kompletterar D-083/D-114/D-115; ersätter inget aktuellt runtimekontrakt.
 
 ## En env-mall och automatisk Langfuse-prissättning
 
@@ -635,7 +861,7 @@ D-061–D-063 bevarar planeringsbesluten. B0/B1 är därefter implementerade enl
 - Källa: användaren lade API-nyckel men fick fortsatt ”Lokala källutdrag — inget AI-genererat svar”, även vid fråga om rören. Läsande kontroll före ändringen visade `capabilities.aiMode=sources`; [startscriptet](../bim-data/scripts/start_workspace.sh) exporterade uttryckligen `sources`.
 - Val/skäl: ta bort scriptets AI-export och behåll befintlig dotenv-prioritet: processmiljö → `bim-main/.env` → backendens standard `sources`. Lokal `.env` får uttryckligt `WORKSPACE_AI_MODE=openai` för användarens AI-chatt; befintlig nyckel bevaras. Nyckel ensam ska inte aktivera externa anrop för andra profiler.
 - Konsekvens/beroenden: API/worker måste startas om efter ändrad konfiguration. Explicit `WORKSPACE_AI_MODE=sources` i processmiljön fungerar fortsatt. Inga nya paket, databas-/API-scheman eller retrievaländringar. Chatten får textfråga/källutdrag, ingen modellvy, skärmbild eller geometri; rörfel/kollisioner blir inte automatiskt analyserade.
-- Kod/krav: [start_workspace.sh](../bim-data/scripts/start_workspace.sh), befintlig `main.load_dotenv/stream_message`, `worker.main` och lokal konfiguration; R2.1/T02/T11. [Konfiguration](development.md#konfiguration), [beroenden](dependencies.md#sökning-och-ai-lägen).
+- Kod/krav: [start_workspace.sh](../bim-data/scripts/start_workspace.sh), befintlig `main.load_dotenv/stream_message`, `worker.main` och lokal konfiguration; R2.1/T02/T11. [Konfiguration](development.md#konfiguration), [beroenden](dependencies.md#sökning-och-ai).
 - Ersätter: endast D-060:s hårdkodade lokala `sources`-val. Generiskt standardläge och D-044:s uttryckliga AI-aktivering består. Kvalitet, visuell modellförståelse, full IFC-semantik och A/B återstår.
 
 **D-070 — Svenska rörfrågor ska hitta rörtyper utan pronomenbrus.**

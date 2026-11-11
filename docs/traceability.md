@@ -1,5 +1,122 @@
 # Kravspårbarhet
 
+## LlamaIndex för chatt, D-162
+
+RAG1/R2.1–R2.3/T02/T11/T17: `retrieval.planner/context` → `chat.context/workflow` → sparade citationer och frontendens `focusRef`. Bredare retrieval inom uttryckligt scope, alla objektfält som rankningsunderlag, tydliga budget-/täckningsgränser och verifierade beräkningsplaner. Befintliga PDF/OCR-/anteckningskällor ingår; inga nya dokument–objektkanter påstås.
+
+`test_retrieval_planner.py`, `test_context_retrieval.py`, `test_context_chat.py`, historiska replay-/bild-/ärendeprov och browserns chat-context verifierar kontraktet. Tre riktiga syntetiska planneranrop och Dental-originalet ger avgränsade kvalitetsbelägg; [resultat och ej körda kontroller](verification.md#d-162--llamaindex-för-chatt). Full semantisk/vektorbaserad sökning, hela frågekorpusets precision och garanti att allt relevant underlag hämtas är fortsatt overifierade.
+
+## IFC-relationsgraf, D-161
+
+RAG1/R2.1–R2.3 får konkret stöd för källbundna IFC-relationsvägar och distinkta slutobjekt. `models.graph` → `retrieval.graph`/structured → search/chat bevarar seed, version/generation och originalrelationer. Snäv vägg–öppning–fönster/dörr-grammatik använder valt objekt. Graf saknas eller är ofullständig ⇒ okänt totalantal, aldrig verifierad nolla.
+
+Verifieras genom `test_model_graph.py`, `test_graph_api.py`, `test_graph_search.py`, CLI-/chattregression och direkt originalfacit. [Körstatus](verification.md#d-161--ifc-relationsgraf). D-158:s byggnadsvida dokument-/ärendekopplingar, fysisk identitet mellan discipliner, PDF, bred naturlig språkförståelse och full IFC-mappning är fortsatt plan; ingen generell höjning av deras leveransstatus.
+
+**D-160:** användarens kombinerade grafmål → [föreslagen IFC-mappning, källkrav och öppna val](../graphdatabase.md#kombinerad-bim-graf-research-d-160). Originalinventeringen belägger relationsfamiljer i Dental ARC/HVAC, ingen grafimplementation. R2.1–R2.3/RAG1–RAG4 behåller leveransstatus.
+
+**D-159:** användarens fokusändring → [BIM-objekt, relationer, graf och frågekontext](../graphdatabase.md#bim-grafen-först-d-159). PDF-spåret är parkerat; R2.1–R2.3/RAG1–RAG4 får ingen ändrad leveransstatus.
+
+## Objektfrågan över byggnaden, D-158
+
+Användarens val av objektscenario, automatiskt byggnadsomfång och synliga möjliga samband → [D-158:s produktbeteende, kodgap och provunderlag](../graphdatabase.md#objektfrågan-och-sökområdet-d-158). Preciserar R2.1–R2.3/RAG1–RAG4. Manuell begränsning och skäl/osäkerhet ska ingå i framtida verifiering; ingen implementation eller höjd kravstatus genom detta val.
+
+## Gemensam grafutforskning, D-157
+
+Användarens krav på delaktighet i implementationsval → [öppna frågor och researchunderlag](../graphdatabase.md#gemensam-utforskning-d-157) → senare gemensamma val. R2.1–R2.3/RAG1–RAG4 behåller aktuell status; denna läsgranskning godkänner ingen ny funktion.
+
+## Dokumentparsning och grafdatabas, D-155
+
+D-155: se [samlad grafplan](../graphdatabase.md#kravspårning-d-155).
+
+## Byggnadsgraf, D-154
+
+D-154: se [samlad grafplan](../graphdatabase.md#kravspårning-d-154).
+
+## Chatt utan screenshot, D-153
+
+Användarens borttagningskrav → App/ChatPanel/WorkspaceTabHost/ModelViewport/PdfViewport → chat-context.spec.ts samt uppdaterade scope-/retry- och modellprioritetsprov. R2.1–R2.3/T02 preciseras: nya modell-/PDF-frågor och deras retry skickar inga screenshots; fil-/objekturval bevaras. Historiska bildreferenser består. Ingen höjd kravstatus för fullständig modellkontroll eller väggens fönsterantal; [fortsatt arbete](visual-chat.md#serververifierat-antal-och-fullständig-modellkontroll), [körstatus](verification.md#d-153--chatt-utan-screenshot).
+
+## RAG i chatten, D-152
+
+Användarens skärmbild/krav → chat/tools.py, retrieval/search.py och chat/workflow.py → tests/test_chat_routing.py samt befintliga verktygs-/sök-/bild-/källprov. Preciserar R2.1–R2.3/RAG1–RAG4: okänd antalfråga når AI med bild eller PDF/IFC-utdrag, tomma träffar stoppas inte, explicita scope och gamla generationer bevaras. Modellens svarskvalitet, full IFC/PDF-täckning och generell graftraversering godkänns inte genom stubbar. [Beslut](decisions.md#rag-när-modellfrågan-inte-kan-beräknas), [körstatus](verification.md#d-152--rag-vid-obesvarad-modellfråga).
+
+## Bildmetadata, D-151
+
+Användarens storleksfel → `chat/visual_context.py` och `chat/workflow.py` → `tests/test_visual_chat.py`: 100 000 dolda ID:n accepteras och återläses exakt, prompten innehåller antal i stället för ID-lista och metadata över 32 MiB avvisas. Preciserar visuell chatt inom R2.1–R2.3/T02; ingen höjd status för geometrisk mätning eller AI-svarskvalitet. [Beslut](decisions.md#större-metadata-för-frysta-modellvyer), [körstatus](verification.md#d-151--större-bildmetadata).
+
+## Dalux-inspiration, D-147–D-149
+
+- R3.2–R3.4, registrering/plats/bilagor: användarens nya köbeslut → `IssueEditor`/`issueOutbox`/`IssueOutbox` → befintlig serverdeduplicering. Native IndexedDB, tappad create-/upload-kvittens, postfel och fullt lagringsutrymme provas i `issue-outbox.spec.ts` och `issueOutbox.test.ts`. Ingen generell offline- eller mobilcertifiering.
+- R3.4/R4.1:s beständig plats/källidentitet: `core/schemas`/`references` → `modelViewSources`/`WorkspaceTabHost` → `ModelViewport`. `test_saved_view_generations.py`, `modelViewSources.test.ts` och `viewer-loading.spec.ts` provar frysta generationer och bibehållen vy vid retry.
+- Punkt 5 är mätarbete, inte höjd kravstatus för stora modeller: `viewer-cpu/format-audit.mjs`, WebGL-instrumentering och [rå rapport](../bim-data/reports/dalux-format-gpu.json). [Körstatus och gränser](verification.md#d-147-d-149--dalux-inspiration), [beslut](decisions.md#dalux-inspiration-punkt-3-5).
+
+## Objektisolering, D-150
+
+Användarens uttryckliga knappkrav → `ModelViewport` → `viewer-usability.spec.ts`: isolera, byt knapptext, återställ synlighet/våningsfilter/snitt, bevara kamerans position/riktning/zoom och tillåt ny isolering. Två riktade browserfall täcker en respektive två objekt samt befintlig **Visa dolda objekt**. Preciserar modellnavigationens T06/T18 utan att höja andra kravstatusar. [Körresultat](verification.md#d-150--objektisolering), [beslut](decisions.md#växla-objektisolering).
+
+## Återkontroll, D-146
+
+Användarens uttryckliga krav samt inspo punkt 2 → `models/finding_identity.py`/`models/analysis.py` → `jobs/queue.py`/`analysis/model_jobs.py` → `issues/rechecks.py` → ärende-API, `IssueRechecks` och `chat/workflow.py`. Befintliga R3.2/R3.4/R4.1/R6.1:s ärende-/källhistorik och R2.1–R2.3:s frågor berörs. Fyra kontrollstatusar, bestående ärende, frysta belägg, försiktig negativ slutsats och gammal generations sena publicering provas i `test_issue_rechecks.py`; faktisk IFC-kontroll i `test_model_analysis.py`. [Körda prov och gränser](verification.md#d-146--återkontroll-mellan-modellrevisioner), [beslut](decisions.md#återkontroll-mellan-modellrevisioner). Ingen generell statusökning för R5:s revisionsdiff, automatisk geometrisk projekteringsbedömning eller manuella/PDF-ärenden.
+
+## Gemensamt objekturval, D-145
+
+[Granskningsunderlag](../anteckingar.md#granskningsanteckningar-gemensamt-objekturval) samlar filkarta, utförda kontroller och en separat ogjord manuell checklista. Anteckningsleveransen ändrar inga krav- eller verifieringsstatusar.
+
+Användarens implementeringsbegäran → `ChatPanel`/`ObjectReviewPanel` → `api/reviews.py`/`retrieval/reviews.py`/`structured.execute` → `WorkspaceTabHost`/`ModelViewport`. Berör R2.1–R2.3:s chatt-/källspårning och R1.2–R1.3:s modellurval; tillför uttryckligt användarkrav på gemensam objektmängd och sparad granskning. Ingen höjd status för automatisk revisionsjämförelse eller PDF-räkning i R5. [Verifiering](verification.md#d-145--gemensamt-objekturval) skiljer API-prov, mockade browserflöden med riktig WebGL och ej körda verkliga storprojekt. [Beslut](decisions.md#gemensamt-objekturval-för-granskning).
+
+## Registrering och offlinekö, D-144
+
+Historik, ersatt av D-147 ovan. R3.2–R3.4:s registrering/plats/bilagor består. [U21](TODO_GRANSKNING.md#u21--ta-bort-offlinekö-senare) dokumenterar senare borttagning av offlinekö; inget runtimearbete eller kravstatusbyte genom checklistan. [Beslut](decisions.md#registrering-på-bygget-och-senare-borttagning-av-offlinekö).
+
+## Produktfokus: granskning vid datorn, D-143
+
+Historik: D-144 preciserar registrering/offlinekö och D-145 genomför objekturvalet. Stycket nedan beskriver det ursprungliga inriktningsbeslutet.
+
+Användarens val av primärt arbetsflöde → [inriktning i inspo.md](../inspo.md#produktinriktning) → [D-143](decisions.md#produktfokus-granskning-vid-datorn). Detta styr fortsatt prioriteringsdiskussion, inte ett nytt implementerat krav. Föreslaget gemensamt urval berör befintlig strukturerad sökning, modellnavigation och källidentitet; omfattning och acceptans återstår att besluta. Samtliga befintliga krav- och verifieringsstatusar består. Dokumentlänkar och besluts-ID kontrolleras; apptester körs inte för denna dokumentationsändring.
+
+## Langfuse U17, D-142
+
+U17 samt R2.1–R2.5/RAG1–RAG4:s mätstöd → `core/observability.py`, `api/jobs.py`, `chat/workflow.py`, `analysis/tracing.py`, `analysis/report.py`, `analysis/drawing.py` och `analysis/model_jobs.py`. Chatt/analys kan följas till providersteg och sparat resultat; token/cache/kostnad och granskade betyg knyts till rätt spår/försök. `test_analysis_observability.py` provar samtidighet, API→jobb, fel/retry, ritningstoken, okänd kostnad och poängidentitet. [Faktiskt liveprov](verification.md#d-142--langfuse-u17) bekräftar mottagning och katalogkostnad för syntetisk chatt/rapport. Detta höjer inte generell svarskvalitet eller U06:s facitstatus. [Drift och begränsningar](langfuse.md).
+
+## Gemensam utvärderingsbaslinje, D-140
+
+U06 → [tolv låsta frågor och originalfacit](cross-document-test-plan.md#u06--körbar-gemensam-baslinje-d-140) → [kör- och jämförelse-CLI](../bim-main/backend/workspace/cli/evaluate_baseline.py) → [faktiska svar och separata bedömningar](../bim-data/evaluation/u06/baseline-2026-10-26/summary.json). R2.1–R2.3/R4.2/RAG1–RAG4 samt T02/T03/T11/T17 berörs. Rapportfrågorna berör källtolkning men verifierar inte R2.4:s separata rapportanalysjobb. Inga kravstatusar höjs; P01/R01/M01 visar kvarstående luckor. [Tester och ej körda prov](verification.md#d-140--gemensam-utvärderingsbaslinje), [beslut](decisions.md#gemensam-utvärderingsbaslinje). B-jämförelse, oberoende mänsklig granskning, större holdout och browserlatens återstår.
+
+## Chattrouting, D-139
+
+U05:s krav på tydliga delfrågor, ett verktygssvar och inga säkra antal från ofullständigt stöd → `chat.tools`/`chat.workflow` → R2.1–R2.3/RAG1–RAG4 och T02/T03/T11/T17. [Regressionsproven](../bim-main/backend/tests/test_chat_routing.py) täcker tomt urval, okända antal, kvarvarande text/bild, källskydd, sparat svar och återspelning; [verktygsproven](../bim-main/backend/tests/test_chat_tools.py) täcker separata antal och partiellt index. Godkänt inom befintlig uppdelning i högst fyra explicita delar; ingen höjd status för generell elfrågetolkning eller AI-kvalitet. [Beteende](backend.md#chattrouting-d-139), [faktiska körresultat](verification.md#d-139--chattrouting).
+
+## CPU-skanning, D-138
+
+Användarens CPU-avgränsning av U01 → `meshStream` med begränsad native-sökning → befintlig geometri/SDK/publicering. R1.2–R1.4/R3.1/R3.2/R3.4 och T05/T06/T07 berörs enligt U01:s tidigare koppling. [Verifieringen](verification.md#d-138--cpu-skanning) skiljer nätfri faktisk loaderprestanda, parserparitet och appregression från omätt direkt input-to-paint och full första öppning. Ingen generell prestanda-/GPU-garanti följer. [Beslut](decisions.md#cpu-skanning-vid-modellladdning).
+
+## AI alltid aktiv, D-137
+
+Användarens önskemål om alltid aktiv chatt/AI och borttagen U04 → `chat.workflow`, `analysis.provider/report/drawing/jobs/coverage`, capabilities och frontend → R2.1–R2.5/RAG4, T03/T13/T14. Vanlig chatt och nya analysjobb använder AI; saknad nyckel och leverantörsfel blir tydliga fel utan lokal analysersättning. Källskydd, deterministiska verktyg och historiska metoder bevaras. Inga nya krav eller högre kvalitetsanspråk. [Beslut](decisions.md#ai-alltid-aktiv), [körda prov och gränser](verification.md#d-137--ai-alltid-aktiv).
+
+## Första laddningen, D-136
+
+Användarens önskemål om snabb och säker förbättring → [U01:s kandidater, mätprotokoll och acceptans](TODO_GRANSKNING.md#u01--första-3d-laddningen-och-respons) → R1.2–R1.4/R3.1/R3.2/R3.4 och T05/T06/T07 enligt D-135:s koppling. Kodgranskning och historiska mått ger en försöksordning; ingen kravstatus höjs. U01 och genomförande/A/B återstår. [Beslut](decisions.md#avgränsad-förundersökning-för-u01), [kontroller](verification.md#d-136--förundersökning-av-u01).
+
+## Samlad granskningslista, D-135
+
+Användarens granskningsuppdrag → [U01–U20 med nuläge och acceptans](TODO_GRANSKNING.md). Detta är undersökningsarbete; befintliga kravstatusar består.
+
+| Undersökningar | Berörda krav och prov |
+| --- | --- |
+| U01–U03, U13–U14: laddning, minne, geometri, konvertering och analys | R1.2–R1.4/R3.1/R3.2/R3.4; T05/T06/T07/T18. U03:s PDF-del även R5/T08. |
+| U05–U06, U09–U11, U17 samt genomförd D-137: AI-kontrakt, routing, facit, sökning, verktyg, scope och mätning | R2.1–R2.3/R4.2/RAG1–RAG4; T02/T03/T11/T17. |
+| U07, U12, U15: rapport, PDF-extraktion och ritningsförslag | R2.4/R2.5/RAG4; T13/T14/T17 och bevarat R5/T08-koordinatkontrakt. |
+| U08, U16, U18: kö, processer, drift, import och restore | W1/W4/W5; T01/T11/T12. |
+| U19: modellplan, våningskoppling och jämförelse | R1.3/R3.1/R3.4/R4.3/R6.1–R6.3; T07/T09/T18/T19. |
+| U20: dokumentens nuläge/historik | Dokumentationskvalitet, inget nytt produktkrav. |
+
+[D-135](decisions.md#samlad-granskningslista), [relationer](dependencies.md#samlad-granskningslista-d-135) och [faktiska kontroller](verification.md#d-135--samlad-granskningslista) skiljer granskning från implementation. 37 riktade godkända tester ersätter inte verkliga prestanda-, kvalitets- eller driftprov.
+
+## Plansammanfattning, D-134
+
+Användarens begäran om en subagent som sammanfattar hela planen → [sammanfattningen](IMPLEMENTATION_PLAN_SUMMARY.md), med [originalplanen](../IMPLEMENTATION_PLAN.md) som källa. Leveranser, teknikval, ansvar, data/identiteter, jobb/API, sökning/AI, etapper, kostnader, migration och acceptansfall återges som planinnehåll. Planens statusnoteringar hålls skilda från aktuell verifiering. Ingen produktfunktion eller kravstatus ändras. Filen flyttades från repo-roten till `docs` på användarens begäran 26 oktober 2026. [Beslut och dokumentrelationer](decisions.md#separat-sammanfattning-av-implementationsplanen).
+
 ## Workerval, D-133
 
 Användarens önskemål om tydligare `if`/konfiguration → `app/main.py` validerar `WORKSPACE_RUN_WORKER` före databasinitiering och använder booleska `run_worker`. Befintlig drift/jobbsäkerhet preciseras utan nytt produktkrav eller höjd funktionsstatus. [Regressionsprov](../bim-main/backend/tests/test_worker_recovery.py) täcker felvärden utan databasåtkomst, `0`/saknat värde och inbyggd workers livscykel. [Drift](development.md#workerval-d-133), [beroenden](dependencies.md#workerval-d-133), [beslut](decisions.md#tydligt-workerval), [faktisk körstatus](verification.md#d-133--tydligt-workerval).
@@ -62,7 +179,7 @@ Historiska K1–K4-/D-001–D-004-belägg beskriver borttagen äldre appkod. Gam
 
 ## BIM-frågor och GraphRAG, D-118
 
-R2.1–R2.3/P3/R4.2/RAG1/RAG4 samt T02/T03/T11/T17 får en [konkret byggplan P0–P4](bim-query-graphrag-plan.md): självständigt IFC-facit, validerad språkplan, disciplin-/komponenturval, relationssökning och dokumentkopplingar. Nuvarande kodväg är structured_search/search/chat_tools/main samt frontendens visualContext; planerade ändringar är inte införda. Befintliga funktionsstatusar höjs inte.
+R2.1–R2.3/P3/R4.2/RAG1/RAG4 samt T02/T03/T11/T17 får en [konkret byggplan P0–P4](../graphdatabase.md): självständigt IFC-facit, validerad språkplan, disciplin-/komponenturval, relationssökning och dokumentkopplingar. Nuvarande kodväg är structured_search/search/chat_tools/main samt frontendens visualContext; planerade ändringar är inte införda. Befintliga funktionsstatusar höjs inte.
 
 Originalfrasens stopp och skillnaden mellan 2 118 IfcElement och 2 389 IfcProduct är verifierade. Föreslagna acceptansfall omfattar vardagssvenska/stavfel, exakt revision, tomt urval, flera discipliner, äldre objektval, blandad bildfråga och avkortad graf. [Beslut](decisions.md#förundersökning-av-bim-frågor-och-graphrag), [faktiska kontroller och återstående prov](verification.md#d-118--bim-frågor-och-graphrag).
 
