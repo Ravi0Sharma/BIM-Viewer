@@ -19,6 +19,7 @@ export type ModelLocation = {
   kind: 'model'; modelVersionId: string; objectId?: string; point: [number, number, number]
   indexGenerationId?: string
   camera?: Camera; visibleModelVersionIds?: string[]
+  modelGenerations?: Record<string, string>
   filters?: { levelId?: string; hiddenObjectIds?: string[]; sectionPlanes?: { pos: number[]; dir: number[] }[]; projection?: string }
 }
 export type IssueLocation = DrawingLocation | ModelLocation
@@ -44,7 +45,6 @@ export type VisualCaptureInput = {
 export type VisualContext = Omit<VisualCaptureInput, 'imageDataUrl'> & {
   id: string; image: { sha256: string; mimeType: string; width: number; height: number; byteSize: number; url: string }
 }
-export type VisualCapture = () => VisualCaptureInput | Promise<VisualCaptureInput>
 export type VisualSource = { kind: 'visual'; visualContextId: string; title?: string; revision?: string; excerpt?: string; index?: number }
 export type EvidenceSource = DocumentSource | ModelSource | EntitySource | VisualSource
 export type Source = EvidenceSource
@@ -70,7 +70,19 @@ export type Issue = {
   id: string; title: string; description: string; status: 'open' | 'in_progress' | 'resolved'
   location: IssueLocation | null; sources: Source[]; attachments: Attachment[]; entityRevision: number
   analysisLocation?: ModelLocation | null
+  recheck?: IssueRecheck | null
   createdAt?: string
+}
+export type RecheckStatus = 'persists' | 'resolved' | 'reassess' | 'not_checked'
+export type RecheckEvidence = {
+  jobId: string; createdAt: string; jobStatus: string; status: RecheckStatus; label: string; reason: string
+  baseline?: boolean; sources: ModelSource[]
+  findings: { distanceMetres?: number; classification?: string }[]
+  sourceSnapshots: { versionId: string; generationId: string }[]
+}
+export type IssueRecheck = {
+  status: RecheckStatus; label: string; reason: string; canRecheck: boolean; history: RecheckEvidence[]
+  currentVersions: { versionId: string; generationId: string }[]
 }
 export const issueLocation = (issue: Issue): IssueLocation | null => issue.location ?? issue.analysisLocation ?? null
 export type ModelVersion = {
@@ -81,10 +93,15 @@ export type ModelVersion = {
 export type Model = { id: string; name?: string; title: string; discipline: string; levelId?: string | null; versions: ModelVersion[]; currentVersionId?: string | null }
 export type Conversation = { id: string; title: string; createdAt?: string; updatedAt?: string }
 export type SearchScope = {
+  focusRef?: ObjectRef | null
+  structuredQuery?: import('./reviewTypes').ReviewQuery & { graph?: unknown }
   versionIds: string[]; generations?: unknown; objectRef?: ObjectRef | null; includeNotes?: boolean; noteScope?: string
   files?: { versionId: string; title: string; revision: string; kind: string }[]
 }
 export type SearchCoverage = {
+  retrievalEngine?: string; contextTokens?: number; contextBudgetTokens?: number; droppedByBudget?: number
+  planner?: { status?: string; reason?: string; unresolved?: string[] }
+  calculationFallback?: { scope?: SearchScope }
   queryKind?: string; issueCount?: number; returnedCount?: number; resultLimit?: number; truncated?: boolean; limitation?: string
   files?: { versionId: string; kind: string; status: string; limitation?: string; pagesWithoutText?: number[]; ocrPages?: number[]; ocrGaps?: { page: number; status: string; reason?: string }[] }[]
   noteCount?: number; noteContent?: string; attachmentContent?: string
@@ -93,9 +110,10 @@ export type Message = {
   id: string; role: 'user' | 'assistant'; content: string; status: string
   citations: ChatSource[]; createdAt?: string; requestId?: string; mode?: string
   searchScope?: SearchScope; searchCoverage?: SearchCoverage; incompleteReason?: string
+  toolResults?: { kind?: string; coverage?: SearchCoverage }[]
   visualContext?: VisualContext | null
   issueContext?: { id?: string; title?: string; entityRevision?: number } | null
-  retryInput?: { message: string; versionIds?: string[]; issueId?: string; visualContextId?: string; objectRef?: ObjectRef; includeNotes?: boolean; noteScope?: 'auto' | 'linked' | 'project'; structuredQuery?: Record<string, unknown> }
+  retryInput?: { message: string; versionIds?: string[]; issueId?: string; visualContextId?: string; objectRef?: ObjectRef; focusRef?: ObjectRef; includeNotes?: boolean; noteScope?: 'auto' | 'linked' | 'project'; structuredQuery?: Record<string, unknown> }
 }
 export type Job = { id: string; type: string; status: string; step?: string; error?: string | null; result?: unknown; attempts?: number }
 export type Proposal = {

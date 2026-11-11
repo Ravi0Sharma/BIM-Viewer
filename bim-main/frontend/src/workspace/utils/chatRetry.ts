@@ -13,6 +13,6 @@ export function chatRetryInput(message: Message, messages: Message[]): Message['
   const question = message.requestId && messages.find(row => row.role === 'user' && row.requestId === message.requestId)
   // Older empty scopes cannot distinguish all-project notes from explicit [].
   if (!question || !scope?.versionIds.length || message.mode === 'calculation') return null
-  return { message: question.content, visualContextId: message.visualContext?.id ?? question.visualContext?.id, versionIds: [...scope.versionIds], objectRef: scope.objectRef ?? undefined,
+  return { message: question.content, visualContextId: message.visualContext?.id ?? question.visualContext?.id, versionIds: [...scope.versionIds], objectRef: scope.objectRef ?? undefined, focusRef: scope.focusRef ?? undefined,
     includeNotes: scope.includeNotes, noteScope: scope.noteScope === 'project' ? 'project' : 'linked', issueId: message.issueContext?.id }
 }

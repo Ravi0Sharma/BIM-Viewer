@@ -18,7 +18,9 @@ export function ModelAnalysisResults({ jobs, models, onSource }: { jobs: Job[]; 
     <h3>Modellanalyser</h3>
     {analyses.map(job => {
       const report = (job.result as { analysis?: Analysis } | undefined)?.analysis
+      const rechecks = (job.result as { issueRechecks?: { issueId: string; title: string; label: string; reason: string }[] } | undefined)?.issueRechecks ?? []
       return <article className="proposal-card" key={job.id}>
+        {job.status === 'succeeded' && rechecks.length > 0 && <div><h4>Återkontroll av befintliga ärenden</h4><ul>{rechecks.map(item => <li key={item.issueId}><strong>{item.title} · {item.label}</strong><p>{item.reason}</p></li>)}</ul><p>Beläggen finns i ärendets kontrollhistorik.</p></div>}
         {!report ? <p>{job.status === 'failed' ? `Analysen misslyckades: ${job.error ?? 'Okänt fel'}` : job.status === 'cancelled' ? 'Analysen avbröts.' : 'Analys pågår. Uppdatera för resultat.'}</p> : <>
           <p><strong>{report.summary.clashCount} geometriska överlappningar · {report.summary.surfaceContactCount} osäkra ytträffar · {report.summary.pipeCount} rörobjekt · {report.summary.portGapCount} portavvikelser</strong></p>
           <p>{report.coverage.analyzedProducts} av {report.coverage.eligibleProducts} valbara objekt analyserade. {report.coverage.complete ? 'Geometrin för urvalet kunde analyseras.' : 'Ofullständig täckning.'} {report.summary.truncated && `Fyndlistan är avkortad till ${report.summary.returnedFindings} förslag.`} Inga fynd innebär inte att byggnaden är felfri.</p>

@@ -1,4 +1,11 @@
-import type { ObjectRef, VisualCaptureInput } from '../types'
+import type { Message, ObjectRef } from '../types'
+
+export function hasGraphResult(message: Pick<Message, 'searchScope' | 'searchCoverage' | 'toolResults'>): boolean {
+  return Boolean(message.searchScope?.structuredQuery?.graph
+    || message.searchCoverage?.calculationFallback?.scope?.structuredQuery?.graph
+    || message.searchCoverage?.queryKind === 'graph'
+    || message.toolResults?.some(result => result.coverage?.queryKind === 'graph'))
+}
 
 // Recognized complete inventory clauses can cover a whole model even in a mixed question.
 // Explicit local references and remaining count qualifiers keep the object filter.
@@ -10,14 +17,7 @@ export function objectRefForQuestion(question: string, objectRef?: ObjectRef): O
   const count = new RegExp(`^(?:hur många |räkna (?:alla )?|antal (?:av )?)${noun}${suffix}$`)
   const sum = new RegExp(`^(?:summera |vad är summan av )[\\w]+(?:\\.[\\w]+)+ för (?:alla )?${noun}${suffix}$`)
   const clauses = text.split(/\s+(?:och|samt)\s+/)
+  const wallRelation = /^(?:hur många (?:fönster|dörrar) (?:har|finns (?:i|på))|(?:räkna|antal) (?:fönster|dörrar) (?:i|på)) (?:den |den här |den valda |valda )?väggen[?.!]*$/
+  if (clauses.some(clause => wallRelation.test(clause))) return objectRef
   return clauses.some(clause => count.test(clause) || sum.test(clause)) ? undefined : objectRef
-}
-
-/** Pixels cannot be narrowed by filtering their metadata after capture. */
-export function assertVisualScope(capture: VisualCaptureInput, versionIds?: string[], objectRef?: ObjectRef) {
-  const rendered = capture.kind === 'drawing' ? [capture.drawing?.versionId] : capture.models.map(model => model.versionId)
-  if (!rendered.length || rendered.some(id => !id)) throw new Error('Bilden saknar ett identifierat underlag. Öppna vyn igen.')
-  if (versionIds && rendered.some(id => !versionIds.includes(id!))) throw new Error('Vyn visar filer utanför frågans urval. Anpassa filurvalet eller ta bort bilden innan du skickar.')
-  if (capture.kind === 'model' && capture.models.some(model => !model.indexGenerationId)) throw new Error('Modellens generation är okänd. Öppna modellen igen innan du skickar bilden.')
-  if (objectRef && capture.kind === 'model' && capture.models.some(model => model.versionId !== objectRef.versionId)) throw new Error('Objektfrågan avser en modell men bilden visar flera. Dölj övriga modeller eller ta bort bilden från frågan.')
 }
