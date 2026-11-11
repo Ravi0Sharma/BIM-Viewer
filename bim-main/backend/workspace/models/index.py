@@ -217,6 +217,7 @@ def _predefined_rows(definition: Any, project_units: dict) -> tuple[list[dict], 
 def build_ifc_index(model: Any) -> dict:
     """Extract all IfcProducts, including products with no usable geometry."""
     import ifcopenshell.util.element as elements
+    from workspace.models.graph import build_ifc_graph
 
     projects = model.by_type("IfcProject")
     assignment = projects[0].UnitsInContext if projects else None
@@ -316,4 +317,4 @@ def build_ifc_index(model: Any) -> dict:
             warnings.append(f"{identity}: level: {str(exc)[:200]}")
     return {"schemaVersion": 1, "coverage": "ifc-products", "inventoryComplete": inventory_complete,
             "propertyCoverage": "supported-ifc-properties",
-            "warnings": warnings, "objects": objects}
+            "warnings": warnings, "objects": objects, "graph": build_ifc_graph(model)}

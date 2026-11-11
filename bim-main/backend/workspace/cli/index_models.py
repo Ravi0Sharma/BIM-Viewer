@@ -23,6 +23,7 @@ from workspace.core.db import Version
 from workspace.core.db import uid
 from workspace.models.generations import freeze_current_model_generation
 from workspace.models.generations import model_generation
+from workspace.models.graph import current_graph
 
 
 def _state(session, version):
@@ -32,10 +33,13 @@ def _state(session, version):
     if version.index_status in ('queued', 'running') or active and active.status in ('queued', 'running'):
         return 'busy'
     _, manifest = model_generation(session, version)
-    if manifest.get('semanticIndex'):
-        return 'already-indexed'
     if not version.filename.lower().endswith('.ifc') or manifest.get('demo') or manifest.get('provisional'):
         return 'not-ifc'
+    index = manifest.get('semanticIndex')
+    if (isinstance(index, dict) and index.get('schemaVersion') == 1
+            and index.get('coverage') == 'ifc-products' and isinstance(index.get('objects'), list)
+            and current_graph(index.get('graph'))):
+        return 'already-indexed'
     return 'eligible'
 
 
@@ -65,7 +69,8 @@ def index_version(database, version_id):
     store.path(manifest['artifactPath'], manifest['artifactSha256'])
     index = _extract(source)
     if (not isinstance(index, dict) or index.get('schemaVersion') != 1
-            or index.get('coverage') != 'ifc-products' or not isinstance(index.get('objects'), list)):
+            or index.get('coverage') != 'ifc-products' or not isinstance(index.get('objects'), list)
+            or not current_graph(index.get('graph'))):
         raise ValueError('IFC extractor returned an invalid semantic index')
     generation_id = uid()
     manifest = {**manifest, 'semanticIndex': index, 'indexGenerationId': generation_id,
@@ -83,6 +88,7 @@ def index_version(database, version_id):
         freeze_current_model_generation(session, version)
         session.add(Generation(id=generation_id, version_id=version_id, status='ready',
             config={'parser': 'ifc-semantics-v1', 'retrieval': 'structured-ifc-v1',
+                    'graph': 'ifc-relations-v1',
                     'sourceGenerationId': baseline[0], 'manifest': deepcopy(manifest)}))
         session.flush()
         version.generation_id, version.manifest, version.index_status = generation_id, manifest, 'ready'
