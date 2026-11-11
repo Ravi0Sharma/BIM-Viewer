@@ -25,8 +25,15 @@ except ImportError:
 @pytest.fixture
 def client(tmp_path, monkeypatch):
     import openai
+    from workspace.retrieval import planner
     from helpers import FakeOpenAI
     monkeypatch.setattr(openai, 'OpenAI', FakeOpenAI)
+    # HTTP fixtures exercise the real retrievers without making planning calls.
+    # Planner-specific tests use explicit SDK doubles; integration tests can
+    # replace this plan to exercise expansion and structured tools.
+    monkeypatch.setattr(planner, 'plan_context', lambda frozen, question, **kwargs: {
+        'queries': [question], 'structuredQueries': [], 'unresolved': [],
+        'status': 'test-double', 'providerCalls': 0})
     monkeypatch.setenv('WORKSPACE_S3_BUCKET', '')
     monkeypatch.setenv('WORKSPACE_ENABLE_DEV_ENDPOINTS', '1')
     monkeypatch.setenv('WORKSPACE_RUN_WORKER', '0')

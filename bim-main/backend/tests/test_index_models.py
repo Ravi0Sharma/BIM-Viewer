@@ -10,6 +10,7 @@ from workspace.core.db import SchemaVersion
 from workspace.core.db import Version
 from workspace.cli.index_models import index_models
 from workspace.models.generations import model_generation
+from workspace.models.graph import RELATION_KINDS
 from workspace.jobs.runner import process_next
 from test_model_generations import database, converter, current, reindex, upload
 
@@ -24,7 +25,9 @@ def semantic_extractor(monkeypatch, before_return=None):
             before_return()
         return {'schemaVersion': 1, 'coverage': 'ifc-products',
                 'objects': [{'id': 'same-guid', 'type': 'IfcWall'},
-                            {'id': 'no-mesh', 'type': 'IfcDoor'}], 'warnings': []}
+                            {'id': 'no-mesh', 'type': 'IfcDoor'}], 'warnings': [],
+                'graph': {'schemaVersion': 1, 'nodes': [], 'edges': [],
+                          'coverage': {kind: {'status': 'complete'} for kind in RELATION_KINDS}}}
 
     monkeypatch.setattr('workspace.cli.index_models._extract', extract)
     return calls
@@ -164,3 +167,24 @@ def test_requires_schema_two_without_implicit_migration(database):
         index_models(database, apply=True)
     with database.transaction() as session:
         assert set(session.scalars(select(SchemaVersion.version))) == {1}
+
+
+def test_semantic_index_without_graph_is_upgraded_without_changing_old_generation(database, monkeypatch):
+    converter(monkeypatch)
+    _, version_id, _ = upload(database)
+    assert process_next(database)
+    original_id, manifest = current(database, version_id)
+    manifest['semanticIndex'] = {'schemaVersion': 1, 'coverage': 'ifc-products', 'objects': []}
+    with database.transaction() as session:
+        session.get(Version, version_id).manifest = deepcopy(manifest)
+        generation = session.get(Generation, original_id)
+        generation.config = {**generation.config, 'manifest': deepcopy(manifest)}
+    calls = semantic_extractor(monkeypatch)
+    assert index_models(database, version_ids=[version_id])['versions'][0]['status'] == 'eligible'
+    assert not calls
+    assert index_models(database, version_ids=[version_id], apply=True)['versions'][0]['status'] == 'indexed'
+    with database.transaction() as session:
+        assert session.get(Generation, original_id).config['manifest'] == manifest
+    assert current(database, version_id)[0] != original_id
+    assert index_models(database, version_ids=[version_id], apply=True)['versions'][0]['status'] == 'already-indexed'
+    assert len(calls) == 1

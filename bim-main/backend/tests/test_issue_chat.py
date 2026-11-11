@@ -224,17 +224,17 @@ def test_stream_evidence_metadata_is_frozen_and_replayed(client):
     assert stream_event(replay.text, 'done')['message'] == saved
 
 
-def test_selected_issue_updates_coverage_after_source_limit(client):
+def test_selected_issue_is_pinned_without_reinstating_the_old_six_source_limit(client):
     _, version = stored_model(client)
     for index in range(6):
         create_issue(client, version, f'coverage-{index}', f'Unikträff {index}')
     selected = create_issue(client, version, 'selected-coverage', 'Särskilt valt problem')
     answer, _ = ask(client, 'Unikträff', versionIds=[version], issueId=selected['id'])
     assert answer['citations'][0]['entityId'] == selected['id']
-    assert len(answer['citations']) == 6
-    assert answer['searchCoverage']['returnedCount'] == 6
-    assert answer['searchCoverage']['resultLimit'] == 6
-    assert answer['searchCoverage']['truncated'] is True
+    assert len(answer['citations']) == 7
+    assert answer['searchCoverage']['returnedCount'] == 7
+    assert answer['searchCoverage']['resultLimit'] == 80
+    assert answer['searchCoverage']['truncated'] is False
     empty, _ = ask(client, 'Unikträff', versionIds=[], issueId=selected['id'])
     assert empty['searchCoverage']['returnedCount'] == 1
     assert empty['searchCoverage']['truncated'] is False

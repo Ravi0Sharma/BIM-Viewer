@@ -146,7 +146,7 @@ def test_new_query_field_keeps_previous_message_hash_replay(client):
     with client.app.state.database.transaction() as session:
         assistant = next(row for row in entity_store.entities(session, kind='message', parent_id=endpoint.split('/')[-2]) if row.data['role'] == 'assistant')
         # Reconstruct the actual older schema, before query and visual fields.
-        previous = MessageInput(**body).model_dump(exclude={'structuredQuery', 'visualContextId'})
+        previous = MessageInput(**body).model_dump(exclude={'focusRef', 'structuredQuery', 'visualContextId'})
         assistant.request_hash = hashlib.sha256(json.dumps(previous, sort_keys=True).encode()).hexdigest()
     assert client.post(endpoint + '/stream', json=body).status_code == 200
     assert client.post(endpoint + '/stream', json={**body, 'structuredQuery': {}}).status_code == 409
