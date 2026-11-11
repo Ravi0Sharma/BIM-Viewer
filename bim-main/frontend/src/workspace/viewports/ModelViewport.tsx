@@ -14,8 +14,9 @@ import { LoadWork } from './loadWork'
 import { storeyKey, decodeStoreys, encodeStoreys } from './storeys'
 import { ModelObjectBrowser, ObjectProperties } from './ModelObjectBrowser'
 import { ModelNotes } from './ModelNotes'
-import { issueStatusLabel, requestId, type VisualCaptureInput } from '../types'
+import { issueStatusLabel } from '../types'
 import '../styles/viewports.css'
+import { reviewMemberSet, reviewObjectKey } from '../utils/reviewSelection'
 
 const escape = (value: string) => value.replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]!)
 function validBounds(bounds: number[]) { return bounds.length === 6 && bounds.every(Number.isFinite) && bounds[3] >= bounds[0] }
@@ -38,10 +39,15 @@ export function ModelViewport(props: ModelViewportProps) {
   const [engine, setEngine] = useState<Viewer | null>(null)
   const [recovery, setRecovery] = useState(0)
   const [generation, setGeneration] = useState(0)
+  const reviewMembers = useMemo(() => reviewMemberSet(props.reviewOverlay?.members ?? []), [props.reviewOverlay])
+  const [reviewRendered, setReviewRendered] = useState(0)
+  const [reviewVisible, setReviewVisible] = useState(0)
   const [loading, setLoading] = useState(false)
   const cancelLoading = useRef<(() => void) | null>(null)
   const publicationWork = useRef<LoadWork | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [loadAttempt, setLoadAttempt] = useState(0)
+  const [loadFailed, setLoadFailed] = useState(false)
   const [selected, setSelected] = useState<{ entityId: string; object: ModelObject; versionId: string; point: Point3 } | null>(null)
   const selectedRef = useRef(selected); selectedRef.current = selected
   const [walkMode, setWalkMode] = useState<'orbit' | 'placing' | 'walking'>('orbit')
@@ -68,9 +74,11 @@ export function ModelViewport(props: ModelViewportProps) {
   const [noteDiscipline, setNoteDiscipline] = useState('')
   const [noteStatus, setNoteStatus] = useState('')
   const [hidden, setHidden] = useState<Set<string>>(new Set())
+  const [isolatedObjectId, setIsolatedObjectId] = useState<string | null>(null)
   const [localLevel, setLocalLevel] = useState('')
   const [hasFocus, setHasFocus] = useState(false)
   const [objectCount, setObjectCount] = useState(0)
+  const selectedIsIsolated = !!selected && isolatedObjectId === selected.entityId && !hidden.has(selected.entityId) && hidden.size === objectCount - 1
   const [compactStage, setCompactStage] = useState(false)
   const ground = useRef<ReturnType<typeof groundIndex> | null>(null)
   const followGround = useCallback((from: ReturnType<typeof cameraPose>, target: ReturnType<typeof cameraPose>) => ground.current ? moveOnGround(from, target, ground.current) : from, [])
@@ -81,24 +89,6 @@ export function ModelViewport(props: ModelViewportProps) {
   // Explicit, generation-bound selection; never infer shared storeys from elevation.
   const chosenLevels: string[] = localLevel.startsWith('levels:') ? decodeStoreys(localLevel) : localLevel ? levels.filter(level => level.id === localLevel && level.versionId === props.restoreLocation?.modelVersionId).map(level => level.key) : []
   const activeLevel = localLevel
-  useEffect(() => {
-    if (!engine || loading || !loaded.current.size || props.active === false) { props.onVisualCaptureReady?.(null); return }
-    const capture = (): VisualCaptureInput => {
-      if (callbacks.current.active === false || cancelLoading.current || !canvas.current?.isConnected || !canvas.current.getClientRects().length || (engine.scene as Viewer['scene'] & { destroyed: boolean }).destroyed) throw new Error('Modellvyn är inte redo. Vänta tills laddningen är klar.')
-      const models = [...loaded.current].map(([versionId, entry]) => ({ versionId, indexGenerationId: sourceGeneration(entry) ?? '' }))
-      if (!models.length || models.some(model => !model.indexGenerationId)) throw new Error('Modellens generation är okänd. Öppna modellen igen.')
-      if (!['perspective', 'ortho'].includes(engine.camera.projection)) throw new Error('Den här kameraprojektionen kan inte bifogas.')
-      const camera = { eye: Array.from(engine.camera.eye), look: Array.from(engine.camera.look), up: Array.from(engine.camera.up), projection: engine.camera.projection === 'ortho' ? 'orthographic' as const : 'perspective' as const, fov: engine.camera.perspective.fov, scale: engine.camera.ortho.scale }
-      const filters = { levelId: activeLevel, hiddenObjectIds: [...entityLookup.current.keys()].filter(id => !engine.scene.objects[id]?.visible), sectionPlanes: section.current?.active ? [{ pos: Array.from(section.current.pos), dir: Array.from(section.current.dir) }] : [], annotationsInImage: false }
-      const selectedObject = selectedRef.current ? { versionId: selectedRef.current.versionId, objectId: selectedRef.current.object.id, indexGenerationId: sourceGeneration(loaded.current.get(selectedRef.current.versionId)) } : undefined
-      const ratio = Math.min(1, 1536 / Math.max(canvas.current.clientWidth, canvas.current.clientHeight, 1)); const width = Math.max(1, Math.round(canvas.current.clientWidth * ratio)); const height = Math.max(1, Math.round(canvas.current.clientHeight * ratio))
-      const imageDataUrl = engine.getSnapshot({ format: 'png', width, height })
-      if (JSON.stringify([camera.eye, camera.look, camera.up]) !== JSON.stringify([Array.from(engine.camera.eye), Array.from(engine.camera.look), Array.from(engine.camera.up)])) throw new Error('Kameran ändrades medan bilden togs. Försök igen.')
-      return { kind: 'model', captureId: requestId(), capturedAt: new Date().toISOString(), imageDataUrl, models, camera, filters, selectedObject }
-    }
-    props.onVisualCaptureReady?.(capture)
-    return () => props.onVisualCaptureReady?.(null)
-  }, [engine, loading, generation, props.active, props.onVisualCaptureReady, activeLevel, hidden, clip, clipAxis, clipRatio])
   const chooseLevels = (keys: string[]) => {
     setLocalLevel(encodeStoreys(keys))
     if (keys.length || chosenLevels.length) { try { for (const key of new Set([...keys, ...chosenLevels])) localStorage.setItem(`bim.storeys:${key}`, encodeStoreys(keys.includes(key) ? keys : [key])) } catch { /* optional local preferences */ } }
@@ -180,7 +170,7 @@ export function ModelViewport(props: ModelViewportProps) {
     const cancel = () => { cancelled = true; publication.abort(); store.cancelPending() }
     cancelLoading.current = cancel
     store.select(props.models, props.active !== false)
-    setLoading(true); setError(null)
+    setLoading(true); setError(null); setLoadFailed(false)
     const load = async () => {
       try {
         const next = new Map<string, LoadedModel>()
@@ -239,7 +229,10 @@ export function ModelViewport(props: ModelViewportProps) {
           engine.cameraFlight.jumpTo({ aabb: bounds, fit: true })
         }
       } catch (cause) {
-        if (!cancelled) { store.cancelPending(); setError(`Kunde inte läsa modellvyn. ${(cause as Error).message} Föregående fungerande vy behålls.`) }
+        if (!cancelled) {
+          store.cancelPending(); setLoadFailed(true)
+          setError(`${loaded.current.size ? 'Uppdateringen misslyckades. Föregående fungerande vy behålls.' : 'Första laddningen misslyckades. Ingen modellvy är tillgänglig.'} ${(cause as Error).message}`)
+        }
       } finally {
         if (publicationWork.current === work) publicationWork.current = null
         if (cancelLoading.current === cancel) cancelLoading.current = null
@@ -249,7 +242,7 @@ export function ModelViewport(props: ModelViewportProps) {
     void load()
     // Selection changes cancel publication, but the latest spare load can continue.
     return () => { cancelled = true; publication.abort(); if (publicationWork.current === work) publicationWork.current = null }
-  }, [engine, sourceKey])
+  }, [engine, sourceKey, loadAttempt])
 
   useEffect(() => {
     if (!engine) return
@@ -258,6 +251,32 @@ export function ModelViewport(props: ModelViewportProps) {
       if (entity) entity.visible = !hidden.has(id) && (!object.levelId || matchesLevel(versionId, object.levelId))
     }
   }, [engine, generation, hidden, activeLevel])
+  useEffect(() => {
+    if (!props.reviewOverlay) return
+    leaveWalk.current()
+    engine?.scene.setObjectsSelected(engine.scene.selectedObjectIds, false)
+    setSelected(null)
+    setHidden(new Set()); setLocalLevel(''); setClip(false)
+  }, [engine, props.reviewOverlay?.id])
+  useEffect(() => {
+    if (!engine) return
+    let rendered = 0, visible = 0
+    for (const [id, { object, versionId }] of entityLookup.current) {
+      const entity = engine.scene.objects[id]
+      if (!entity) continue
+      const member = reviewMembers.has(reviewObjectKey({ versionId, objectId: object.id, indexGenerationId: sourceGeneration(loaded.current.get(versionId)) }))
+      entity.highlighted = member
+      if (member) { rendered++; if (entity.visible) visible++ }
+    }
+    setReviewRendered(rendered); setReviewVisible(visible)
+  }, [engine, generation, reviewMembers, hidden, activeLevel])
+  useEffect(() => {
+    const ref = props.reviewFocus
+    if (!engine || loading || !ref || !props.reviewOverlay || !reviewMembers.has(reviewObjectKey(ref))) return
+    if (sourceGeneration(loaded.current.get(ref.versionId)) !== ref.indexGenerationId) return
+    const match = [...entityLookup.current].find(([, item]) => item.versionId === ref.versionId && item.object.id === ref.objectId)
+    if (match) focusObject(match[0])
+  }, [engine, generation, loading, props.reviewFocus, reviewMembers])
   useEffect(() => {
     if (!engine) return
     releaseSdkKeys(engine)
@@ -317,6 +336,7 @@ export function ModelViewport(props: ModelViewportProps) {
     if (location.indexGenerationId && sourceGeneration(loaded.current.get(location.modelVersionId)) !== location.indexGenerationId) return
     const required = location.visibleModelVersionIds ?? [location.modelVersionId]
     if (required.some(id => !loaded.current.has(id))) { setError('Den sparade vyn kräver andra modellrevisioner. Visa dessa för att återställa platsen.'); return }
+    if (Object.entries(location.modelGenerations ?? {}).some(([id, generationId]) => sourceGeneration(loaded.current.get(id)) !== generationId)) return
     appliedRestore.current = location
     leaveWalk.current()
     if (location.camera) { engine.camera.eye = [...location.camera.eye]; engine.camera.look = [...location.camera.look]; engine.camera.up = [...location.camera.up] }
@@ -391,7 +411,7 @@ export function ModelViewport(props: ModelViewportProps) {
     setSelected({ entityId, object: info.object, versionId: info.versionId, point })
     const location = { kind: 'model' as const, modelVersionId: info.versionId, objectId: info.object.id, indexGenerationId: sourceGeneration(loaded.current.get(info.versionId)), point,
       camera: { eye: Array.from(engine.camera.eye), look: Array.from(engine.camera.look), up: Array.from(engine.camera.up) },
-      visibleModelVersionIds: [...loaded.current.keys()], filters: { levelId: activeLevel || '', hiddenObjectIds: [...hidden],
+      visibleModelVersionIds: [...loaded.current.keys()], modelGenerations: Object.fromEntries([...loaded.current].flatMap(([id, entry]) => { const generationId = sourceGeneration(entry); return generationId ? [[id, generationId]] : [] })), filters: { levelId: activeLevel || '', hiddenObjectIds: [...hidden],
         sectionPlanes: section.current?.active ? [{ pos: Array.from(section.current.pos), dir: Array.from(section.current.dir) }] : [], projection: engine.camera.projection } }
     let capture: File | undefined
     try {
@@ -406,12 +426,14 @@ export function ModelViewport(props: ModelViewportProps) {
     } catch { setError('Platsen är vald, men platsbilden kunde inte skapas. Välj platsen igen för att försöka på nytt.') }
     callbacks.current.onLocationSelected?.(location, capture)
   }
-  function reset() {
+  function reset(fitCamera = true) {
     if (!engine) return
     leaveWalk.current()
+    setIsolatedObjectId(null)
     setHidden(new Set()); setClip(false); setSelected(null); setLocalLevel(''); setOverviewMap(false); callbacks.current.onObjectSelected?.(null)
     engine.scene.setObjectsSelected(engine.scene.selectedObjectIds, false)
-    if (objectCount) engine.cameraFlight.jumpTo({ aabb: activeModelBounds(loaded.current), fit: true })
+    if (fitCamera && objectCount) engine.cameraFlight.jumpTo({ aabb: activeModelBounds(loaded.current), fit: true })
+    else engine.cameraFlight.cancel()
   }
   function focusObject(entityId: string) {
     if (!engine) return
@@ -522,10 +544,10 @@ export function ModelViewport(props: ModelViewportProps) {
     beginPlacement(); setWalkCandidate(candidate); setConfirmedFloor(false); setOverviewMap(false)
   }
   return <section ref={viewport} className={`wb-viewport wb-model wb-walk-${walkMode}${compactStage ? ' wb-walk-compact' : ''}`} aria-label="3D-modell">
-    <div className="wb-viewport-toolbar wb-model-tools" role="toolbar" aria-label="Modellverktyg"><button onClick={reset} title="Visa hela modellen"><Home size={15} />Visa hela modellen</button><button title="Anteckningar" aria-label="Anteckningar" aria-pressed={showNotes} className={showNotes ? 'active' : ''} onClick={() => setShowNotes(value => !value)}><MessageSquareText size={15} />Anteckningar</button><button title="Gå i modellen" aria-pressed={walkMode !== 'orbit'} className={walkMode !== 'orbit' ? 'active' : ''} disabled={!objectCount || loading} onClick={() => walkMode === 'orbit' ? beginPlacement() : exitWalk(true)}><UserRound size={15} />Gå i modellen</button><button title="Snitt" aria-pressed={clip} className={clip ? 'active' : ''} onClick={() => setClip(value => !value)}><Scissors size={15} />Snitt</button><button title="Dölj valt objekt" disabled={!selected} onClick={() => { if (selected) { setHidden(previous => new Set(previous).add(selected.entityId)); setSelected(null) } }}><EyeOff size={15} />Dölj</button><button title="Visa dolda objekt" aria-label="Visa dolda objekt" disabled={!hidden.size} onClick={() => setHidden(new Set())}><Eye size={15} /></button><button title="Objekt" className={showObjects ? 'active' : ''} onClick={() => setShowObjects(value => !value)}><Layers3 size={15} />Objekt</button><button title="Modellplan" aria-pressed={overviewMap} disabled={!objectCount || loading} onClick={openPlan}><MapIcon size={15} />Modellplan</button><span className="wb-toolbar-spacer" />{levels.length > 0 && <label className="wb-model-level"><span>Modellens våningsplan</span><select aria-label="Modellens våningsplan" value={chosenLevels[0] || ''} onChange={event => choosePrimary(event.target.value)}><option value="">Alla våningsplan</option>{levels.map(level => <option key={level.key} value={level.key}>{level.name} · {level.modelName}</option>)}</select></label>}<button aria-label={fullscreen ? "Lämna helskärm" : "Helskärm"} title={fullscreen ? "Lämna helskärm" : "Helskärm"} onClick={() => { const action = fullscreen ? document.exitFullscreen() : viewport.current?.requestFullscreen?.(); void action?.catch(() => setError('Helskärm kunde inte öppnas.')) }}><Maximize size={15} />{fullscreen ? 'Lämna helskärm' : ''}</button></div>
+    <div className="wb-viewport-toolbar wb-model-tools" role="toolbar" aria-label="Modellverktyg"><button onClick={() => reset()} title="Visa hela modellen"><Home size={15} />Visa hela modellen</button><button title="Anteckningar" aria-label="Anteckningar" aria-pressed={showNotes} className={showNotes ? 'active' : ''} onClick={() => setShowNotes(value => !value)}><MessageSquareText size={15} />Anteckningar</button><button title="Gå i modellen" aria-pressed={walkMode !== 'orbit'} className={walkMode !== 'orbit' ? 'active' : ''} disabled={!objectCount || loading} onClick={() => walkMode === 'orbit' ? beginPlacement() : exitWalk(true)}><UserRound size={15} />Gå i modellen</button><button title="Snitt" aria-pressed={clip} className={clip ? 'active' : ''} onClick={() => setClip(value => !value)}><Scissors size={15} />Snitt</button><button title="Dölj valt objekt" disabled={!selected} onClick={() => { if (selected) { setHidden(previous => new Set(previous).add(selected.entityId)); setSelected(null) } }}><EyeOff size={15} />Dölj</button><button title="Visa dolda objekt" aria-label="Visa dolda objekt" disabled={!hidden.size} onClick={() => { setHidden(new Set()); setIsolatedObjectId(null) }}><Eye size={15} /></button><button title="Objekt" className={showObjects ? 'active' : ''} onClick={() => setShowObjects(value => !value)}><Layers3 size={15} />Objekt</button><button title="Modellplan" aria-pressed={overviewMap} disabled={!objectCount || loading} onClick={openPlan}><MapIcon size={15} />Modellplan</button><span className="wb-toolbar-spacer" />{levels.length > 0 && <label className="wb-model-level"><span>Modellens våningsplan</span><select aria-label="Modellens våningsplan" value={chosenLevels[0] || ''} onChange={event => choosePrimary(event.target.value)}><option value="">Alla våningsplan</option>{levels.map(level => <option key={level.key} value={level.key}>{level.name} · {level.modelName}</option>)}</select></label>}<button aria-label={fullscreen ? "Lämna helskärm" : "Helskärm"} title={fullscreen ? "Lämna helskärm" : "Helskärm"} onClick={() => { const action = fullscreen ? document.exitFullscreen() : viewport.current?.requestFullscreen?.(); void action?.catch(() => setError('Helskärm kunde inte öppnas.')) }}><Maximize size={15} />{fullscreen ? 'Lämna helskärm' : ''}</button></div>
     {chosenLevels.length > 0 && <details className="wb-level-group"><summary>Våningsurval · {chosenLevels.length} modellplan</summary><p>Välj uttryckligen vilka modellvåningar som hör ihop.</p>{levels.map(level => <label key={level.key}><input type="checkbox" checked={chosenLevels.includes(level.key)} onChange={event => chooseLevels(event.target.checked ? [...chosenLevels, level.key] : chosenLevels.filter(key => key !== level.key))} />{level.name} · {level.modelName}</label>)}</details>}
     {clip && <div className="wb-tool-options"><span>Snittplan</span><select aria-label="Snittaxel" value={clipAxis} onChange={event => setClipAxis(event.target.value as 'x' | 'y' | 'z')}><option value="x">X</option><option value="y">Höjd</option><option value="z">Z</option></select><input aria-label="Snittposition" type="range" min="0" max="1" step=".005" value={clipRatio} onChange={event => setClipRatio(+event.target.value)} /></div>}
-    {error && <div className="wb-viewport-error" role="alert">{error}<button onClick={() => { setEngine(null); setRecovery(value => value + 1) }}><RotateCcw size={13} />Starta om 3D</button></div>}
+    {error && <div className="wb-viewport-error" role="alert">{error}{loadFailed && engine ? <button onClick={() => setLoadAttempt(value => value + 1)}><RotateCcw size={13} />Försök igen</button> : <button onClick={() => { setEngine(null); setRecovery(value => value + 1) }}><RotateCcw size={13} />Starta om 3D</button>}</div>}
     <div className="wb-model-stage" ref={container}>
       {overviewMap && engine && <WalkMap viewer={engine} floorY={walkSite?.point[1] ?? 0} image={planImage} error={mapError} showPosition={false} title="Modellplan · välj startplats" onClose={() => setOverviewMap(false)} onNavigate={navigatePlan} />}
       {walkMode === 'placing' && <div className="wb-walk-placement" role="region" aria-label="Välj startplats">
@@ -559,9 +581,9 @@ export function ModelViewport(props: ModelViewportProps) {
         </div>
       </section>}
       {showObjects && <ModelObjectBrowser items={[...entityLookup.current].map(([entityId, value]) => ({ entityId, ...value.object, globalId: value.object.globalId ?? value.object.id }))} onFocus={focusObject} />}
-      {selected && <aside className="wb-model-selection"><span className="wb-eyebrow">VALT OBJEKT</span><strong>{selected.object.name}</strong><span>{selected.object.type}</span><code>{selected.object.globalId ?? selected.object.id}</code><ObjectProperties properties={selected.object.properties} /><button onClick={() => setHidden(new Set([...entityLookup.current.keys()].filter(id => id !== selected.entityId)))}>Isolera objekt</button><small>Klickad plats sparas när du registrerar ett problem.</small></aside>}
+      {selected && <aside className="wb-model-selection"><span className="wb-eyebrow">VALT OBJEKT</span><strong>{selected.object.name}</strong><span>{selected.object.type}</span><code>{selected.object.globalId ?? selected.object.id}</code><ObjectProperties properties={selected.object.properties} /><button onClick={() => { if (selectedIsIsolated) reset(false); else { setIsolatedObjectId(selected.entityId); setHidden(new Set([...entityLookup.current.keys()].filter(id => id !== selected.entityId))) } }}>{selectedIsIsolated ? 'Visa hela byggnaden' : 'Isolera objekt'}</button><small>Klickad plats sparas när du registrerar ett problem.</small></aside>}
       {walkMode === 'orbit' && <div className="wb-model-navigation"><Move3D size={13} />Dra för att rotera · scrolla för att zooma</div>}
     </div>
-    <footer className="wb-viewport-footer"><span>{loaded.current.size} modeller · {objectCount} objekt · {[...loaded.current.values()].map(entry => `${entry.source.name} (${entry.source.discipline || "Ej angiven"})`).join(", ")}{[...loaded.current.values()].some(entry => entry.manifest.demo) ? ' · Demomodell' : ''}</span><span>{selected ? `${selected.point.map(value => value.toFixed(2)).join(' · ')} m` : 'Välj ett objekt för plats och information'}</span></footer>
+    <footer className="wb-viewport-footer">{props.reviewOverlay && <span role="status">Granskning: {reviewRendered} av {props.reviewOverlay.members.length} objekt kan markeras · {reviewVisible} synliga{clip ? ' · snitt aktivt' : ''}{loading ? ' · modeller laddas' : ''}</span>}<span>{loaded.current.size} modeller · {objectCount} objekt · {[...loaded.current.values()].map(entry => `${entry.source.name} (${entry.source.discipline || "Ej angiven"})`).join(", ")}{[...loaded.current.values()].some(entry => entry.manifest.demo) ? ' · Demomodell' : ''}</span><span>{selected ? `${selected.point.map(value => value.toFixed(2)).join(' · ')} m` : 'Välj ett objekt för plats och information'}</span></footer>
   </section>
 }

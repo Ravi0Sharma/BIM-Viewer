@@ -1,4 +1,3 @@
-import type { VisualCapture } from '../types'
 export type Point2 = [number, number]
 export type Point3 = [number, number, number]
 export type CameraState = { eye: number[]; look: number[]; up: number[] }
@@ -8,6 +7,7 @@ export type ModelLocation = {
   kind: 'model'; modelVersionId: string; objectId?: string; point: Point3
   indexGenerationId?: string
   camera?: CameraState; visibleModelVersionIds?: string[]
+  modelGenerations?: Record<string, string>
   filters?: { levelId?: string; hiddenObjectIds?: string[]; sectionPlanes?: { pos: number[]; dir: number[] }[]; projection?: string }
 }
 export type ModelViewTarget = Omit<ModelLocation, 'point'> & { point?: Point3 }
@@ -24,7 +24,6 @@ export type DrawingIssue = { id: string; title: string; page: number; point: Poi
 export type PdfPageMetadata = { page: number; width?: number; height?: number; rotation?: number; userUnit?: number; pdfToPage?: number[] }
 export type ModelIssue = { id: string; title: string; description?: string; status?: 'open' | 'in_progress' | 'resolved'; location: { modelVersionId: string; point: Point3; objectId?: string; indexGenerationId?: string } }
 export type PdfViewportProps = {
-  indexGenerationId?: string; onVisualCaptureReady?: (capture: VisualCapture | null) => void
   versionId: string; fileUrl: string; title?: string; initialPage?: number; focusPoint?: Point2
   highlight?: string; requestId?: string
   pageMetadata?: PdfPageMetadata[]
@@ -65,7 +64,8 @@ export type ModelManifest = {
 }
 export type ModelSource = { id: string; name: string; discipline?: string; manifestUrl?: string; artifactUrl?: string; manifest?: ModelManifest }
 export type ModelViewportProps = {
-  onVisualCaptureReady?: (capture: VisualCapture | null) => void
+  reviewOverlay?: import('../reviewTypes').ReviewOverlay | null
+  reviewFocus?: import('../reviewTypes').ReviewRow | null
   active?: boolean
   totalModelCount?: number
   models: ModelSource[]; issues?: ModelIssue[]; selectedIssueId?: string | null; levelId?: string | null

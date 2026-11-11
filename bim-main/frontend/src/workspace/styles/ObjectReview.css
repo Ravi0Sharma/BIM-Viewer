@@ -1,0 +1,18 @@
+.object-review { flex: 0 1 48%; min-height: 180px; max-height: 52vh; overflow: auto; border-top: 1px solid #d5dce0; background: #fff; padding: 14px 18px; font-size: 12px; }
+.object-review header, .object-review nav, .review-save { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+.object-review header strong { margin-right: auto; }
+.object-review input, .object-review select { min-width: 0; padding: 6px; border: 1px solid #cdd6dc; border-radius: 4px; background: #fff; }
+.object-review button:disabled { opacity: .5; }
+.review-filter-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.review-filter-grid label { display: flex; flex-direction: column; gap: 4px; }
+.object-review small { display: block; color: #59666f; overflow-wrap: anywhere; }
+.review-property { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.review-property input { flex: 1; }
+.review-filters fieldset { border: 0; padding: 8px 0; margin: 0; }
+.review-table-wrap { overflow-x: auto; }
+.object-review table { width: 100%; border-collapse: collapse; text-align: left; margin: 10px 0; }
+.object-review th, .object-review td { border-bottom: 1px solid #e4e8eb; padding: 7px; vertical-align: top; }
+.object-review tbody tr:hover { background: #f3f7f9; }
+.object-review summary { cursor: pointer; padding: 4px 0; }
+.object-review code { overflow-wrap: anywhere; }
+@media (max-width: 720px) { .review-filter-grid { grid-template-columns: 1fr; } }

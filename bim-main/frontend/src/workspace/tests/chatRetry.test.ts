@@ -28,4 +28,13 @@ describe('chat retry scope', () => {
     expect(chatRetryInput({ ...answer, mode: 'calculation', searchScope: { versionIds: ['a'] } }, [question])).toBeNull()
     expect(chatRetryInput({ ...answer, status: 'completed', retryInput: { message: 'done' } }, [])).toBeNull()
   })
+  it('retains focus and the wider file scope without turning focus into a strict object filter', () => {
+    const focusRef = { versionId: 'model', objectId: 'wall', indexGenerationId: 'generation' }
+    const message = { ...answer, searchScope: { versionIds: ['model', 'pdf'], focusRef, includeNotes: true, noteScope: 'project' } }
+    const retry = chatRetryInput(message, [question])
+    expect(retry?.focusRef).toEqual(focusRef)
+    expect(retry?.versionIds).toEqual(['model', 'pdf'])
+    expect(retry?.objectRef).toBeUndefined()
+    expect(chatRetryInput({ ...message, retryInput: { message: 'Fråga', focusRef } }, [])?.focusRef).toEqual(focusRef)
+  })
 })

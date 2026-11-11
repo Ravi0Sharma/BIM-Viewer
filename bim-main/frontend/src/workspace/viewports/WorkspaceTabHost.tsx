@@ -1,15 +1,18 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import * as api from '../api'
-import type { Issue, IssueLocation, Model, ModelViewTarget, ObjectSelection, VisualCapture, WorkspaceDocument, WorkspaceTab } from '../types'
-import { issueLocation, modelVersion } from '../types'
+import type { Issue, IssueLocation, Model, ModelViewTarget, ObjectSelection, WorkspaceDocument, WorkspaceTab } from '../types'
+import { issueLocation } from '../types'
+import { modelViewSources } from '../utils/modelViewSources'
 import { CompareViewport } from './CompareViewport'
 import { ModelViewport } from './ModelViewport'
 import { PdfViewport } from './PdfViewport'
-import type { AnnotationDraft, Calibration, DrawingAnnotation, Measurement, ModelManifest, PdfPageMetadata, RevisionAlignment } from './types'
+import type { AnnotationDraft, Calibration, DrawingAnnotation, Measurement, PdfPageMetadata, RevisionAlignment } from './types'
+
+import type { ReviewOverlay, ReviewRow } from '../reviewTypes'
 
 type Props = {
+  reviewOverlay?: ReviewOverlay | null; reviewFocus?: ReviewRow | null
   active?: boolean
-  onVisualCaptureReady?: (capture: VisualCapture | null) => void
   totalModelCount?: number
   tab: WorkspaceTab; documents: WorkspaceDocument[]; models: Model[]; issues: Issue[]; selectedIssueId: string | null
   visibleModelIds: string[]; levelId: string; restoreLocation: ModelViewTarget | null
@@ -33,13 +36,10 @@ async function getPages(versionId: string, signal: AbortSignal): Promise<PdfPage
 export function WorkspaceTabHost(props: Props) {
   if (props.tab.kind === 'document') return <DocumentHost {...props} tab={props.tab} />
   if (props.tab.kind === 'compare') return <CompareHost {...props} tab={props.tab} />
-  const savedVersions = props.restoreLocation ? [props.restoreLocation.modelVersionId, ...(props.restoreLocation.visibleModelVersionIds ?? [])] : []
-  const generationId = props.restoreLocation?.indexGenerationId
-  return <ModelViewport active={props.active} onVisualCaptureReady={props.onVisualCaptureReady} totalModelCount={props.totalModelCount ?? props.models.length} models={props.models.filter(model => props.visibleModelIds.includes(model.id)).flatMap(model => {
-    const version = model.versions.find(item => savedVersions.includes(item.id)) ?? modelVersion(model)
-    const pinned = (version?.id === props.restoreLocation?.modelVersionId ? generationId : undefined) ?? version?.indexGenerationId ?? undefined
-    return version?.status === 'ready' ? [{ id: version.id, name: model.name || model.title || 'Modell', discipline: model.discipline, manifestUrl: api.modelManifestUrl(version.id, pinned), artifactUrl: pinned ? api.modelArtifactUrl(version.id, pinned) : undefined, manifest: pinned ? undefined : version.manifest as ModelManifest | undefined }] : []
-  })} levelId={props.levelId} onClearLevelFilter={props.onClearLevelFilter} onLoadedVersionsChange={props.onLoadedVersionsChange} onObjectSelected={props.onObjectSelected} restoreLocation={props.restoreLocation} selectedIssueId={props.selectedIssueId} issues={props.issues.flatMap(issue => { const location = issueLocation(issue); return location?.kind === 'model' ? [{ id: issue.id, title: issue.title, description: issue.description, status: issue.status, location }] : [] })} onLocationSelected={props.onPickLocation} onIssueSelect={props.onSelectIssue} />
+  const selection = modelViewSources(props.models.filter(model => props.visibleModelIds.includes(model.id)), props.restoreLocation)
+  const sources = props.reviewOverlay ? props.reviewOverlay.models.map(model => ({ id: model.versionId, name: model.title, manifestUrl: api.modelManifestUrl(model.versionId, model.indexGenerationId), artifactUrl: api.modelArtifactUrl(model.versionId, model.indexGenerationId) })) : selection.sources
+  const restore = props.restoreLocation && selection.warning && sources.length ? { ...props.restoreLocation, visibleModelVersionIds: sources.map(source => source.id) } : props.restoreLocation
+  return <>{!props.reviewOverlay && selection.warning && <div className="wb-viewport-host-error" role="alert">{selection.warning}</div>}<ModelViewport active={props.active} totalModelCount={props.totalModelCount ?? props.models.length} reviewOverlay={props.reviewOverlay} reviewFocus={props.reviewFocus} models={sources} levelId={props.levelId} onClearLevelFilter={props.onClearLevelFilter} onLoadedVersionsChange={props.onLoadedVersionsChange} onObjectSelected={props.onObjectSelected} restoreLocation={restore} selectedIssueId={props.selectedIssueId} issues={props.issues.flatMap(issue => { const location = issueLocation(issue); return location?.kind === 'model' ? [{ id: issue.id, title: issue.title, description: issue.description, status: issue.status, location }] : [] })} onLocationSelected={props.onPickLocation} onIssueSelect={props.onSelectIssue} /></>
 }
 
 function DocumentHost(props: Props & { tab: Extract<WorkspaceTab, { kind: 'document' }> }) {
@@ -76,7 +76,7 @@ function DocumentHost(props: Props & { tab: Extract<WorkspaceTab, { kind: 'docum
   }, [tab.versionId])
   const deleteAnnotation = useCallback(async (id: string) => { await api.deleteAnnotation(id, revisions.current.get(id) ?? 1); revisions.current.delete(id) }, [])
   if (!metadata.length) return <div className="wb-viewport-message" role={version?.status === 'failed' ? 'alert' : undefined}>{version?.status === 'failed' ? 'Dokumentet kunde inte bearbetas. Öppna Jobb för felinformation eller välj en tidigare färdig revision.' : error || 'Förbereder dokumentets sidor…'}</div>
-  return <>{error && <div className="wb-viewport-host-error" role="alert">{error}</div>}<PdfViewport indexGenerationId={version?.indexGenerationId ?? undefined} onVisualCaptureReady={props.active === false ? undefined : props.onVisualCaptureReady} key={tab.versionId} versionId={tab.versionId} fileUrl={api.documentFileUrl(tab.versionId)} title={version ? `${document?.title} · ${version.revision}` : tab.title} initialPage={page} requestId={tab.requestId} highlight={tab.highlight} focusPoint={tab.point} pageMetadata={metadata} annotations={annotations} calibrations={calibrations} measurements={measurements} selectedIssueId={props.selectedIssueId}
+  return <>{error && <div className="wb-viewport-host-error" role="alert">{error}</div>}<PdfViewport key={tab.versionId} versionId={tab.versionId} fileUrl={api.documentFileUrl(tab.versionId)} title={version ? `${document?.title} · ${version.revision}` : tab.title} initialPage={page} requestId={tab.requestId} highlight={tab.highlight} focusPoint={tab.point} pageMetadata={metadata} annotations={annotations} calibrations={calibrations} measurements={measurements} selectedIssueId={props.selectedIssueId}
     issues={props.issues.flatMap(issue => issue.location?.kind === 'drawing' && issue.location.versionId === tab.versionId ? [{ id: issue.id, title: issue.title, page: issue.location.page, point: issue.location.point }] : [])}
     onPageChange={props.onPageChange} onLocationSelected={props.onPickLocation} onIssueSelect={props.onSelectIssue} onDirtyChange={props.onDirtyChange} onSaveAnnotation={saveAnnotation} onDeleteAnnotation={deleteAnnotation}
     onSaveCalibration={draft => { const { page, ...body } = draft; return api.saveCalibration<Calibration>(tab.versionId, page, body) }}

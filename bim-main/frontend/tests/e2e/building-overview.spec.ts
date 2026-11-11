@@ -46,7 +46,7 @@ async function openFixture(page: Page) {
   await page.route('**/api/v1/**', async route => {
     const request = route.request(); const path = new URL(request.url()).pathname
     const responses: Record<string, unknown> = {
-      '/api/v1/capabilities': { aiMode: 'sources', drawingToModel: false, reportAnalysis: 'sources', devEndpoints: false },
+      '/api/v1/capabilities': { drawingToModel: false, reportAnalysis: 'sources', devEndpoints: false },
       '/api/v1/buildings': [{ ...workspace.building, levels }],
       '/api/v1/buildings/overview-building/workspace': workspace,
     }

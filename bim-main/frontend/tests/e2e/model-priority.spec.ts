@@ -13,7 +13,7 @@ test('a deselected partial model continues quietly, promotes on demand and reuse
   await page.goto('/priority-harness')
   await page.evaluate(async ({ architecture, floor }) => {
     const h = await import('/tests/e2e/walkHarness.tsx')
-    const state = { reads: 0, priorities: [] as string[], versions: [] as string[], capture: null as null | (() => { models: { versionId: string }[] }), stream: null as ReadableStreamDefaultController<Uint8Array> | null }
+    const state = { reads: 0, priorities: [] as string[], versions: [] as string[], stream: null as ReadableStreamDefaultController<Uint8Array> | null }
     Object.assign(window, { __priority: state })
     const scheduler = (window as any).scheduler
     Object.defineProperty(window, 'scheduler', { configurable: true, value: { postTask: (run: () => void, options: any) => {
@@ -31,7 +31,7 @@ test('a deselected partial model continues quietly, promotes on demand and reuse
       }
       return fetch(input, init)
     }
-    h.render({ models: [architecture], onLoadedVersionsChange: ids => { state.versions = ids }, onVisualCaptureReady: capture => { state.capture = capture as any } })
+    h.render({ models: [architecture], onLoadedVersionsChange: ids => { state.versions = ids } })
   }, { architecture, floor })
   const render = (models: typeof architecture[]) => page.evaluate(async models => (await import('/tests/e2e/walkHarness.tsx')).render({ models }), models)
   const ready = () => expect(page.locator('.wb-model-loading')).toHaveCount(0)
@@ -49,7 +49,7 @@ test('a deselected partial model continues quietly, promotes on demand and reuse
   }, floor)
   await expect.poll(() => page.evaluate(() => window.__priority.priorities.includes('background'))).toBe(true)
   expect(await active()).toEqual(['A'])
-  expect(await page.evaluate(() => window.__priority.capture!().models.map(model => model.versionId))).toEqual(['A'])
+
   await page.getByRole('button', { name: 'Visa hela modellen', exact: true }).click()
   expect(await page.evaluate(async () => Array.from((await import('/tests/e2e/walkHarness.tsx')).viewer.camera.eye))).toEqual(camera)
   await page.evaluate(() => { window.__priority.priorities = [] })
@@ -62,7 +62,7 @@ test('a deselected partial model continues quietly, promotes on demand and reuse
   await expect.poll(active).toEqual(['A', 'VS']); await ready()
   expect(await page.evaluate(() => window.__priority.reads)).toBe(1)
   expect(await page.evaluate(() => window.__priority.priorities.includes('user-visible'))).toBe(true)
-  expect(await page.evaluate(() => window.__priority.capture!().models.map(model => model.versionId))).toEqual(['A', 'VS'])
+
   const objectIds = await page.evaluate(async () => Object.keys((await import('/tests/e2e/walkHarness.tsx')).viewer.scene.models['model:VS:priority-g1'].objects))
   expect(objectIds).toHaveLength(2049)
   for (let cycle = 0; cycle < 3; cycle++) {
@@ -71,7 +71,7 @@ test('a deselected partial model continues quietly, promotes on demand and reuse
       const h = await import('/tests/e2e/walkHarness.tsx'); const model = h.viewer.scene.models['model:VS:priority-g1']
       return { hidden: model.culled && !model.visible && !model.pickable && !model.collidable, bounds: Array.from(h.viewer.scene.aabb) }
     })).toEqual({ hidden: true, bounds: [0,0,0,4,0,4] })
-    expect(await page.evaluate(() => window.__priority.capture!().models.map(model => model.versionId))).toEqual(['A'])
+
     await render([architecture, plumbing]); await expect.poll(active).toEqual(['A', 'VS']); await ready()
     expect(await page.evaluate(() => window.__priority.reads)).toBe(1)
     expect(await page.evaluate(async () => Object.keys((await import('/tests/e2e/walkHarness.tsx')).viewer.scene.models['model:VS:priority-g1'].objects))).toEqual(objectIds)
@@ -107,6 +107,6 @@ test('keeps one spare model and releases it after the bounded retention period',
 
 declare global {
   interface Window {
-    __priority: { reads: number; priorities: string[]; versions: string[]; capture: null | (() => { models: { versionId: string }[] }); stream: ReadableStreamDefaultController<Uint8Array> | null }
+    __priority: { reads: number; priorities: string[]; versions: string[]; stream: ReadableStreamDefaultController<Uint8Array> | null }
   }
 }

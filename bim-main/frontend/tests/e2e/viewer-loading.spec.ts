@@ -5,6 +5,34 @@ const manifest = { format: 'mesh-json', indexGenerationId: 'loading-g1', objects
 const original = { id: 'original', name: 'Arkitektur', manifest, artifactUrl: '/loading-original' }
 const replacement = { id: 'replacement', name: 'Ventilation', manifest, artifactUrl: '/loading-replacement' }
 
+test('first-load and update errors differ; retry keeps the working scene until commit', async ({ page }) => {
+  let failOriginal = true, failReplacement = true
+  await page.route('**/loading-harness', route => route.fulfill({ contentType: 'text/html', body: '<html><body></body></html>' }))
+  await page.route('**/loading-original', route => failOriginal ? route.fulfill({ status: 503 }) : route.fulfill({ json: manifest }))
+  await page.route('**/loading-replacement', route => failReplacement ? route.fulfill({ status: 503 }) : route.fulfill({ json: manifest }))
+  await page.goto('/loading-harness')
+  await page.evaluate(async model => (await import('/tests/e2e/walkHarness.tsx')).render({ models: [model] }), original)
+  await expect(page.getByRole('alert')).toContainText('Första laddningen misslyckades. Ingen modellvy är tillgänglig.')
+  await expect(page.getByRole('alert')).not.toContainText('Föregående')
+  failOriginal = false
+  await page.getByRole('button', { name: 'Försök igen', exact: true }).click()
+  await expect(page.locator('.wb-viewport-footer')).toContainText('Arkitektur')
+  await page.evaluate(async model => (await import('/tests/e2e/walkHarness.tsx')).render({ models: [model] }), replacement)
+  await expect(page.getByRole('alert')).toContainText('Uppdateringen misslyckades. Föregående fungerande vy behålls.')
+  const oldVisible = () => page.evaluate(async () => {
+    const scene = (await import('/tests/e2e/walkHarness.tsx')).viewer.scene
+    return !!scene.models['model:original:loading-g1'] && !scene.models['model:original:loading-g1'].culled
+  })
+  expect(await oldVisible()).toBe(true)
+  await page.getByRole('button', { name: 'Försök igen', exact: true }).click()
+  await expect(page.getByRole('alert')).toContainText('Uppdateringen misslyckades')
+  expect(await oldVisible()).toBe(true)
+  failReplacement = false
+  await page.getByRole('button', { name: 'Försök igen', exact: true }).click()
+  await expect(page.locator('.wb-viewport-footer')).toContainText('Ventilation')
+  await expect(page.getByRole('alert')).toHaveCount(0)
+})
+
 test('partial loads cancel, reuse their generation and release each scene exactly once across restart', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))

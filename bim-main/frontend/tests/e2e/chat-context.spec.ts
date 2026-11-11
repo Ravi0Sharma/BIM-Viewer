@@ -20,7 +20,7 @@ function modelArtifact(versionId: string) {
 
 // Every API request is intercepted. These tests never create or change live project data.
 async function workspaceFixture(page: Page, options: { modelOnly?: boolean; modelCitation?: boolean; invalidCitation?: boolean; savedMessages?: Record<string, unknown>[]; withoutModel?: boolean; otherConversation?: boolean; visual?: boolean; visualFailure?: boolean } = {}) {
-  const sent: { versionIds: string[]; requestId: string; message: string; noteScope: string; includeNotes: boolean; visualContextId?: string; objectRef?: unknown }[] = []
+  const sent: { versionIds: string[]; requestId: string; message: string; noteScope: string; includeNotes: boolean; visualContextId?: string; objectRef?: unknown; focusRef?: unknown }[] = []
   const captures: Record<string, any>[] = []; const visualContexts = new Map<string, any>()
   const requested: string[] = []; const unexpected: string[] = []; const errors: string[] = []
   const building = { id: ids.building, name: 'Kontextprov' }
@@ -51,7 +51,7 @@ async function workspaceFixture(page: Page, options: { modelOnly?: boolean; mode
     const path = new URL(route.request().url()).pathname.replace('/api/v1', '')
     requested.push(path)
     if (path === '/buildings') return route.fulfill({ json: [building] })
-    if (path === '/capabilities') return route.fulfill({ json: { aiMode: 'sources', drawingToModel: false, reportAnalysis: 'sources', devEndpoints: false } })
+    if (path === '/capabilities') return route.fulfill({ json: { drawingToModel: false, reportAnalysis: 'sources', devEndpoints: false } })
     if (path === `/buildings/${ids.building}/workspace`) return route.fulfill({ json: workspace })
     if (path === `/conversations/${ids.conversation}/messages`) return route.fulfill({ json: messages })
     if (options.otherConversation && path === '/conversations/other-conversation/messages') return route.fulfill({ json: [] })
@@ -163,8 +163,6 @@ async function chooseScope(page: Page, mode: string, close = true) {
   return picker
 }
 async function sendText(page: Page) {
-  const remove = page.getByRole('button', { name: 'Ta bort bilden från frågan', exact: true })
-  if (await remove.isVisible()) await remove.click()
   await page.getByRole('button', { name: 'Skicka meddelande', exact: true }).click()
 }
 async function send(page: Page, text: string) {
@@ -481,7 +479,7 @@ test('översiktschatt behåller samtal, skrivfält och fryst revision vid filtre
   expect(state.unexpected).toEqual([]); expect(state.errors).toEqual([])
 })
 
-async function sendWithImage(page: Page, text: string) {
+async function sendQuestion(page: Page, text: string) {
   await page.getByLabel('Meddelande', { exact: true }).fill(text)
   await page.getByRole('button', { name: 'Skicka meddelande', exact: true }).click()
   await expect(page.getByRole('button', { name: 'Stoppa svar', exact: true })).toHaveCount(0)
@@ -492,109 +490,48 @@ async function moveModelCamera(page: Page) {
   await page.mouse.down(); await page.mouse.move(box.x + box.width * .8, box.y + box.height * .72, { steps: 12 }); await page.mouse.up()
 }
 
-test('visual model messages freeze fresh pixels, camera and generations; replay opens the same image', async ({ page }) => {
-  const state = await workspaceFixture(page, { visual: true })
-  await expect(page.getByAltText('Förhandsbild av aktuell vy')).toBeVisible()
-  await sendWithImage(page, 'Vad ser du här?')
-  await expect.poll(() => state.captures.length).toBe(1)
-  expect(state.captures[0].models).toEqual([{ versionId: ids.currentModel, indexGenerationId: `generation-${ids.currentModel}` }])
-  expect(state.captures[0].camera.projection).toBe('perspective')
-  expect(state.captures[0].filters.annotationsInImage).toBe(false)
-  expect(state.sent[0].visualContextId).toBe('visual-1')
-  const frozenPixels = state.visualContexts.get('visual-1').context.image.sha256
-  await page.screenshot({ path: '/private/tmp/bim-visual-chat-desktop.png', fullPage: true })
-  await page.setViewportSize({ width: 390, height: 844 })
-  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy()
-  await page.locator('.chat-messages').evaluate(element => { element.scrollTop = element.scrollHeight })
-  await page.screenshot({ path: '/private/tmp/bim-visual-chat-mobile.png', fullPage: true })
-  await page.setViewportSize({ width: 1512, height: 982 })
-  await moveModelCamera(page)
-  await sendWithImage(page, 'Vad syns från denna vinkel?')
-  await expect.poll(() => state.captures.length).toBe(2)
-  expect(state.captures[1].camera.eye).not.toEqual(state.captures[0].camera.eye)
-  expect(state.visualContexts.get('visual-2').context.image.sha256).not.toBe(frozenPixels)
-  await page.reload()
-  await expect(page.getByAltText('Fryst bild från frågan')).toHaveCount(2)
-  await page.getByRole('button', { name: 'Öppna bild från frågan', exact: true }).first().click()
-  await expect(page.locator('.visual-evidence img')).toHaveAttribute('src', '/api/v1/visual-context/visual-1/image')
-  await page.locator('.visual-evidence summary').click()
-  await expect(page.locator('.visual-evidence')).toContainText(frozenPixels)
-  await page.screenshot({ path: '/private/tmp/bim-visual-chat-history.png', fullPage: true })
-  expect(state.unexpected).toEqual([]); expect(state.errors).toEqual([])
-})
-
-test('visual capture refuses extra model pixels outside manually selected files', async ({ page }) => {
-  const state = await workspaceFixture(page, { visual: true })
-  await page.getByRole('checkbox', { name: 'Visa Ventilation i samordnad vy', exact: true }).check()
-  await expect(page.locator('.wb-model .wb-viewport-footer')).toContainText('2 modeller · 2 objekt')
-  await chooseScope(page, 'Allt projektinnehåll')
-  await removeChip(page, 'Ventilation · V1').click()
-  await sendWithImage(page, 'Vad ser du i vyn?')
-  await expect(page.getByRole('alert')).toContainText('Vyn visar filer utanför frågans urval')
-  expect(state.captures).toHaveLength(0); expect(state.sent).toHaveLength(0)
-  await expect(page.getByLabel('Meddelande', { exact: true })).toHaveValue('Vad ser du i vyn?')
-  await sendText(page)
-  await expect.poll(() => state.sent.length).toBe(1)
-  expect(state.sent[0].visualContextId).toBeUndefined()
-  expect(state.unexpected).toEqual([]); expect(state.errors).toEqual([])
-})
-
-test('PDF capture freezes exact revision, current physical page, rotation and full-page crop', async ({ page }) => {
-  const state = await workspaceFixture(page, { visual: true })
-  await openDrawing(page, ids.a)
-  await page.getByRole('button', { name: 'Rotera sidan', exact: true }).click()
-  await expect(page.getByAltText('Förhandsbild av aktuell vy')).toBeVisible()
-  await sendWithImage(page, 'Tolka symbolerna på denna ritning.')
-  await expect.poll(() => state.captures.length).toBe(1)
-  expect(state.captures[0]).toMatchObject({ kind: 'drawing', models: [], drawing: { versionId: ids.a, page: 1, rotation: 90, crop: [0, 0, 600, 800] }, filters: { fullPage: true, annotationsInImage: false } })
-  const context = state.visualContexts.get('visual-1').context
-  expect(context.image.width).toBeGreaterThan(context.image.height)
-  expect(context.image.byteSize).toBeGreaterThan(1000)
-  await page.getByRole('button', { name: 'Öppna bild från frågan', exact: true }).click()
-  await expect(page.locator('.visual-evidence')).toContainText('sida 1 · 90° · hela sidan')
-  expect(state.unexpected).toEqual([]); expect(state.errors).toEqual([])
-})
-
-test('hidden overview sends no old viewport image and image can be removed explicitly', async ({ page }) => {
-  const state = await workspaceFixture(page, { visual: true })
-  await page.getByRole('button', { name: 'Byggnadsöversikt', exact: true }).click()
-  await expect(page.getByLabel('Bildkontext', { exact: true })).toHaveCount(0)
-  await sendWithImage(page, 'Sammanfatta projektets underlag.')
-  expect(state.sent[0].visualContextId).toBeUndefined(); expect(state.captures).toHaveLength(0)
-  await page.getByRole('button', { name: 'Arbetsyta', exact: true }).click()
-  await page.getByRole('button', { name: 'Ta bort bilden från frågan', exact: true }).click()
-  await sendWithImage(page, 'Räkna modellens väggar.')
-  expect(state.sent[1].visualContextId).toBeUndefined(); expect(state.captures).toHaveLength(0)
-  expect(state.unexpected).toEqual([]); expect(state.errors).toEqual([])
-})
-
-test('retry after camera movement preserves frozen image reference and original artifact', async ({ page }) => {
+test('model and PDF questions send no screenshots, including retry and overview', async ({ page }) => {
   const state = await workspaceFixture(page, { visual: true, visualFailure: true })
-  await sendWithImage(page, 'Vad visar bilden?')
+  await expect(page.getByLabel('Bildkontext', { exact: true })).toHaveCount(0)
+  await expect(page.getByAltText('Förhandsbild av aktuell vy')).toHaveCount(0)
+  await sendQuestion(page, 'Hur många fönster finns?')
   await expect(page.getByRole('button', { name: 'Försök igen', exact: true })).toBeVisible()
   await moveModelCamera(page)
   await page.getByRole('button', { name: 'Försök igen', exact: true }).click()
   await expect.poll(() => state.sent.length).toBe(2)
-  expect(state.captures).toHaveLength(1)
-  expect(state.sent[0].visualContextId).toBe('visual-1')
-  expect(state.sent[1].visualContextId).toBe('visual-1')
   expect(state.sent[1].requestId).not.toBe(state.sent[0].requestId)
+  await openDrawing(page, ids.a)
+  await page.getByRole('button', { name: 'Rotera sidan', exact: true }).click()
+  await sendQuestion(page, 'Sammanfatta ritningens underlag.')
+  expect(state.sent[2].versionIds).toEqual([ids.a])
+  await page.getByRole('button', { name: 'Byggnadsöversikt', exact: true }).click()
+  await sendQuestion(page, 'Sammanfatta projektets underlag.')
+  await page.reload()
+  await expect(page.locator('.user-message')).toHaveCount(4)
+  await expect(page.locator('.user-message img')).toHaveCount(0)
+  await expect(page.locator('.chat-panel')).not.toContainText('fryst vid frågan')
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy()
+  await expect(page.getByLabel('Bildkontext', { exact: true })).toHaveCount(0)
+  expect(state.captures).toHaveLength(0)
+  expect(state.sent.every(body => body.visualContextId === undefined)).toBe(true)
   expect(state.unexpected).toEqual([]); expect(state.errors).toEqual([])
 })
 
-test('visual local issue question keeps selected object; supported whole-model count clears it', async ({ page }) => {
+test('local issue question keeps selected object; supported whole-model count clears it', async ({ page }) => {
   const state = await workspaceFixture(page, { visual: true })
   await page.getByRole('button', { name: 'Objekt', exact: true }).click()
   await page.locator('.wb-model-objects button').filter({ hasText: 'Aktuell vägg' }).click()
   await expect(page.getByRole('button', { name: 'Ta bort objekt från sökurval', exact: true })).toBeVisible()
-  await sendWithImage(page, 'Vilka rapporterade problem finns för detta objekt?')
-  expect(state.sent[0].objectRef).toEqual({ versionId: ids.currentModel, objectId: 'current-wall', indexGenerationId: `generation-${ids.currentModel}` })
-  expect(state.captures[0].selectedObject).toEqual(state.sent[0].objectRef)
-  await sendWithImage(page, 'Hur många fönster finns?')
+  await sendQuestion(page, 'Vilka rapporterade problem finns för detta objekt?')
+  expect(state.sent[0].focusRef).toEqual({ versionId: ids.currentModel, objectId: 'current-wall', indexGenerationId: `generation-${ids.currentModel}` })
+  expect(state.sent[0].objectRef).toBeUndefined()
+  await sendQuestion(page, 'Hur många fönster finns?')
   expect(state.sent[1].objectRef).toBeUndefined()
-  expect(state.captures[1].selectedObject).toEqual(state.sent[0].objectRef)
-  await sendWithImage(page, 'Hur många rör finns och ser du problem med rören?')
+  expect(state.sent[1].focusRef).toBeUndefined()
+  await sendQuestion(page, 'Hur många rör finns och ser du problem med rören?')
   expect(state.sent[2].objectRef).toBeUndefined()
-  expect(state.captures[2].selectedObject).toEqual(state.sent[0].objectRef)
+  expect(state.sent[2].focusRef).toBeUndefined()
+  expect(state.captures).toHaveLength(0)
   expect(state.unexpected).toEqual([]); expect(state.errors).toEqual([])
 })

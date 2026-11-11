@@ -172,3 +172,44 @@ test('model plan keyboard selection rejects empty space and starts walking only 
   expect(await page.evaluate(async () => { const h = await import('/tests/e2e/walkHarness.tsx'); return [h.picked.length, h.selected.length] })).toEqual([0, 0])
   expect(errors).toEqual([])
 })
+
+for (const objects of [[floor, wall], [floor]]) {
+  test(`isolation toggles back to the whole building with ${objects.length} objects`, async ({ page }) => {
+    const errors = await harness(page, objects)
+    await page.getByRole('button', { name: 'Objekt', exact: true }).click()
+    const selectFloor = () => page.locator('.wb-object-results button').filter({ hasText: 'Entrégolv' }).click()
+    const visibleCount = () => page.evaluate(async () => Object.values((await import('/tests/e2e/walkHarness.tsx')).viewer.scene.objects).filter(object => object.visible).length)
+    await selectFloor()
+    const isolate = page.getByRole('button', { name: 'Isolera objekt', exact: true })
+    await isolate.click()
+    const restore = page.getByRole('button', { name: 'Visa hela byggnaden', exact: true })
+    await expect(restore).toBeVisible()
+    await expect.poll(visibleCount).toBe(1)
+    // Selecting the same object again must keep the return action.
+    await selectFloor()
+    await expect(restore).toBeVisible()
+    await page.getByRole('combobox', { name: 'Modellens våningsplan', exact: true }).selectOption({ label: 'Entréplan · Arkitektur' })
+    await page.getByRole('button', { name: 'Snitt', exact: true }).click()
+    await page.evaluate(async () => {
+      const { viewer } = await import('/tests/e2e/walkHarness.tsx')
+      viewer.cameraFlight.cancel()
+      viewer.camera.eye = [8, 4, 3]; viewer.camera.look = [1, 1, 0]; viewer.camera.up = [0, 1, 0]
+      viewer.camera.projection = 'ortho'; viewer.camera.ortho.scale = 7
+    })
+    const beforeRestore = await camera(page)
+    await restore.click()
+    await expect.poll(visibleCount).toBe(objects.length)
+    expect(await camera(page)).toEqual(beforeRestore)
+    await expect(page.getByRole('combobox', { name: 'Modellens våningsplan', exact: true })).toHaveValue('')
+    await expect(page.getByRole('button', { name: 'Snitt', exact: true })).toHaveAttribute('aria-pressed', 'false')
+    await selectFloor()
+    await expect(isolate).toBeVisible()
+    if (objects.length > 1) {
+      await isolate.click()
+      await page.getByRole('button', { name: 'Visa dolda objekt', exact: true }).click()
+      await expect(isolate).toBeVisible()
+      await expect.poll(visibleCount).toBe(objects.length)
+    }
+    expect(errors).toEqual([])
+  })
+}

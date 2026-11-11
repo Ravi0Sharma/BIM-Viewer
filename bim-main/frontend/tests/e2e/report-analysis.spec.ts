@@ -35,7 +35,7 @@ test('äldre rapportgranskning visar sparad begränsad täckning och öppnar rä
       await route.fulfill({ status: 202, json: job }); return
     }
     const responses: Record<string, unknown> = {
-      '/api/v1/capabilities': { aiMode: 'openai', reportAnalysis: 'openai-structured-review', modelAnalysis: true, devEndpoints: false },
+      '/api/v1/capabilities': { reportAnalysis: 'openai-structured-review', modelAnalysis: true, devEndpoints: false },
       '/api/v1/buildings': [workspace.building], '/api/v1/buildings/report-coverage/workspace': workspace,
       '/api/v1/buildings/report-coverage/proposals': [], '/api/v1/buildings/report-coverage/jobs': workspace.jobs,
     }
@@ -117,7 +117,7 @@ test('lång rapport visar delstatus, fel utan helhetsresultat och full täckning
     }
     if (path === '/api/v1/buildings/long-coverage/workspace') workspaceReads++
     const responses: Record<string, unknown> = {
-      '/api/v1/capabilities': { aiMode: 'openai', reportAnalysis: 'openai-structured-review', devEndpoints: false },
+      '/api/v1/capabilities': { reportAnalysis: 'openai-structured-review', devEndpoints: false },
       '/api/v1/buildings': [workspace.building], '/api/v1/buildings/long-coverage/workspace': workspace,
       '/api/v1/buildings/long-coverage/proposals': [], '/api/v1/buildings/long-coverage/jobs': workspace.jobs,
     }

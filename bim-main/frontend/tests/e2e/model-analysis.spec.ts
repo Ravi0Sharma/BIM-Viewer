@@ -21,7 +21,7 @@ test('modellanalys väljer IFC, visar täckning och öppnar exakt fyndkälla', a
       await route.fulfill({ status: 202, json: job }); return
     }
     const responses: Record<string, unknown> = {
-      '/api/v1/capabilities': { aiMode: 'sources', modelAnalysis: true, drawingToModel: true, devEndpoints: false },
+      '/api/v1/capabilities': { modelAnalysis: true, drawingToModel: true, devEndpoints: false },
       '/api/v1/buildings': [workspace.building], '/api/v1/buildings/analysis-building/workspace': workspace,
       '/api/v1/buildings/analysis-building/proposals': [],
       '/api/v1/buildings/analysis-building/jobs': workspace.jobs,
@@ -83,7 +83,7 @@ for (const legacy of [false, true]) test(`godkänt IFC-fynd öppnar rätt objekt
       await route.fulfill({ json: { ...proposal, status: 'accepted', issueId: issue.id } }); return
     }
     const responses: Record<string, unknown> = {
-      '/api/v1/capabilities': { aiMode: 'sources', modelAnalysis: true, devEndpoints: false },
+      '/api/v1/capabilities': { modelAnalysis: true, devEndpoints: false },
       '/api/v1/buildings': [workspace.building], '/api/v1/buildings/placement/workspace': workspace,
       '/api/v1/buildings/placement/proposals': [proposal], '/api/v1/issues/finding': issue,
     }
@@ -110,7 +110,10 @@ for (const legacy of [false, true]) test(`godkänt IFC-fynd öppnar rätt objekt
   }).toBe(true)
   await page.waitForTimeout(700) // Let the camera flight finish before visual inspection.
   await expect(page.locator('.wb-model')).toContainText('Rätt rör')
-  expect(modelRequests).toContain('/api/v1/model-versions/pipes-a/manifest?generationId=pipes-old')
+  expect(modelRequests.some(path => {
+    const url = new URL(path, 'http://localhost')
+    return url.pathname === '/api/v1/model-versions/pipes-a/manifest' && url.searchParams.get('generationId') === 'pipes-old'
+  })).toBe(true)
   expect(modelRequests.some(path => path.includes('pipes-new'))).toBe(false)
   await page.screenshot({ path: `/private/tmp/bim-analysis-placement-${legacy ? 'legacy' : 'new'}.png` })
   expect(errors).toEqual([])

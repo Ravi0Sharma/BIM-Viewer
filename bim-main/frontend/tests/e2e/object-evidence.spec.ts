@@ -32,7 +32,7 @@ async function fixture(page: Page, legacy = false, generationReplay = false, wit
   await page.route('**/api/v1/**', async route => {
     const url = new URL(route.request().url()); const path = url.pathname.replace('/api/v1', ''); urls.push(path + url.search)
     if (path === '/buildings') return route.fulfill({ json: [workspace.building] })
-    if (path === '/capabilities') return route.fulfill({ json: { aiMode: 'sources', devEndpoints: false } })
+    if (path === '/capabilities') return route.fulfill({ json: { devEndpoints: false } })
     if (path === `/buildings/${ids.building}/workspace`) return route.fulfill({ json: workspace })
     if (path === `/conversations/${ids.conversation}/messages`) return route.fulfill({ json: messages })
     if (path === '/conversations/note-chat-other/messages') return route.fulfill({ json: [] })
@@ -49,6 +49,7 @@ async function fixture(page: Page, legacy = false, generationReplay = false, wit
       return route.fulfill({ json: issue })
     }
     if (path === `/issues/${ids.issue}`) return route.fulfill({ json: issue })
+    if (path === '/issues/created-note' && created.length) return route.fulfill({ json: { ...created.at(-1), id: 'created-note', entityRevision: 1, attachments: [] } })
     if (path === `/buildings/${ids.building}/issues` && route.request().method() === 'POST') { const body = route.request().postDataJSON(); created.push(body); return route.fulfill({ json: { ...body, id: 'created-note', entityRevision: 1, attachments: [] } }) }
     if (/^\/model-versions\/[^/]+\/(manifest|artifact)$/.test(path)) return route.fulfill({ json: generationReplay && !url.searchParams.has('generationId') ? { ...model, indexGenerationId: 'mesh-g2', objects: [{ ...model.objects[0], name: 'Pump ny G2' }] } : model })
     unexpected.push(`${route.request().method()} ${path}`); return route.fulfill({ status: 404, json: { detail: 'Oväntat API-anrop i isolerat källprov' } })
@@ -64,6 +65,19 @@ async function selectObject(page: Page) {
   await page.locator('.wb-model-objects button').filter({ hasText: 'Pump P-12' }).click()
   await expect(page.getByRole('button', { name: 'Ta bort objekt från sökurval', exact: true })).toBeVisible()
 }
+
+test('a persisted sent receipt cannot supersede workspace initialization on reload', async ({ page }) => {
+  await fixture(page)
+  await page.evaluate(async ({ building, issueId }) => {
+    const { putOutbox } = await import('/src/workspace/utils/issueOutbox.ts')
+    const draft = { createRequestId: 'receipt-key', title: 'Kvitterat', description: '', status: 'open' as const, location: null, sources: [] }
+    await putOutbox({ id: 'receipt-key', buildingId: building, draft, state: 'sent', createdAt: 1, files: [], issue: { ...draft, id: issueId, entityRevision: 1, attachments: [] } })
+  }, { building: ids.building, issueId: ids.issue })
+  await page.reload()
+  await expect(page.locator('.workspace-loading')).toHaveCount(0)
+  await expect(page.locator('.wb-viewport-footer')).toContainText('1 modeller · 1 objekt')
+  await expect(page.locator('.issue-outbox')).toContainText('Skickat')
+})
 
 test('objektval söker anteckning; gammalt svar öppnar samma revision efter redigering och reload', async ({ page }) => {
   const state = await fixture(page)
@@ -177,7 +191,7 @@ test('samma IFC-version återöppnar G1 efter G2 och ny geometrisk plats behåll
   await openChatSources(page)
   await page.locator('.chat-panel .source-card').click()
   await expect(page.locator('.wb-model-selection')).toContainText('Pump P-12')
-  expect(state.urls).toContain(`/model-versions/${ids.version}/manifest?generationId=${ids.generation}`)
+  expect(state.urls.some(value => { const url = new URL(value, 'http://fixture'); return url.pathname === `/model-versions/${ids.version}/manifest` && url.searchParams.get('generationId') === ids.generation })).toBe(true)
   expect(state.urls).toContain(`/model-versions/${ids.version}/artifact?generationId=${ids.generation}`)
   const canvas = page.locator('.wb-model-canvas'); const bounds = (await canvas.boundingBox())!
   await canvas.click({ position: { x: bounds.width / 2 + 30, y: bounds.height / 2 + 20 } })

@@ -6,7 +6,6 @@ import { distance, measure, pageMatrix, toPagePoint, toScreenPoint, viewportFor 
 import type { PDFPageProxy } from './pdf'
 import type { Calibration, DrawingAnnotation, Measurement, PdfViewportProps, Point2 } from './types'
 import '../styles/viewports.css'
-import { requestId, type VisualCaptureInput } from '../types'
 
 type Tool = 'select' | 'pan' | 'rectangle' | 'freehand' | 'comment' | 'count' | 'erase' | 'calibrate' | 'length' | 'area' | 'perimeter'
 type History = { annotation: DrawingAnnotation; action: 'add' | 'delete' }
@@ -43,24 +42,6 @@ export function PdfViewport(props: PdfViewportProps) {
   const running = useRef<Promise<boolean> | null>(null)
   const mounted = useRef(true)
   const viewport = useMemo(() => pdfPage ? viewportFor(pdfPage, zoom, rotation) : null, [pdfPage, zoom, rotation])
-  const captureState = useRef({ pdfPage, page, rotation }); captureState.current = { pdfPage, page, rotation }
-  useEffect(() => {
-    if (!pdfPage || pdfPage.pageNumber !== page) { props.onVisualCaptureReady?.(null); return }
-    const state = captureState.current
-    props.onVisualCaptureReady?.(async (): Promise<VisualCaptureInput> => {
-      if (!mounted.current || captureState.current.pdfPage !== pdfPage || captureState.current.page !== page || captureState.current.rotation !== rotation || !pageElement.current?.getClientRects().length) throw new Error('PDF-vyn har ändrats. Försök igen från den aktuella sidan.')
-      const unitViewport = viewportFor(pdfPage, 1, rotation)
-      const raster = viewportFor(pdfPage, Math.min(2, 2048 / Math.max(unitViewport.width, unitViewport.height)), rotation)
-      const canvas = document.createElement('canvas'); canvas.width = Math.ceil(raster.width); canvas.height = Math.ceil(raster.height)
-      const context = canvas.getContext('2d'); if (!context) throw new Error('Kunde inte skapa sidbilden.')
-      await pdfPage.render({ canvasContext: context, viewport: raster, background: '#ffffff' }).promise
-      if (!mounted.current || captureState.current.pdfPage !== state.pdfPage || captureState.current.page !== state.page || captureState.current.rotation !== state.rotation || !pageElement.current?.getClientRects().length) throw new Error('PDF-sidan ändrades medan bilden togs. Försök igen.')
-      const metadata = props.pageMetadata?.find(item => item.page === page)
-      const unrotated = pdfPage.getViewport({ scale: pdfPage.userUnit || 1, rotation: 0 })
-      return { kind: 'drawing', captureId: requestId(), capturedAt: new Date().toISOString(), imageDataUrl: canvas.toDataURL('image/png'), models: [], filters: { fullPage: true, annotationsInImage: false }, drawing: { versionId, indexGenerationId: props.indexGenerationId, page, rotation: (pdfPage.rotate + rotation) % 360, crop: [0, 0, metadata?.width ?? unrotated.width, metadata?.height ?? unrotated.height] } }
-    })
-    return () => props.onVisualCaptureReady?.(null)
-  }, [pdfPage, page, rotation, versionId, props.indexGenerationId, props.onVisualCaptureReady, props.pageMetadata])
   const matrix = useMemo(() => pdfPage ? pageMatrix(pdfPage, props.pageMetadata?.find(item => item.page === page)) : null, [pdfPage, props.pageMetadata, page])
   const calibration = calibrations.filter(item => item.page === page).at(-1)
   const screen = (point: Point2) => viewport && matrix ? toScreenPoint(viewport, matrix, point) : point

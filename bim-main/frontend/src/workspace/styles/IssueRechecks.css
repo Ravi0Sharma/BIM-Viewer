@@ -1,0 +1,7 @@
+.issue-rechecks { font-size: 11px; line-height: 1.5; overflow-wrap: anywhere; }
+.issue-rechecks h3 { font-size: 12px; margin: 0 0 6px; }
+.issue-rechecks p { margin: 6px 0; }
+.issue-rechecks ol { padding-left: 17px; }
+.issue-rechecks li { margin: 10px 0; }
+.issue-rechecks summary { cursor: pointer; }
+.issue-rechecks .button { max-width: 100%; white-space: normal; }
