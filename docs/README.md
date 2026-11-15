@@ -1,5 +1,7 @@
 # Projektdokumentation
 
+[Snabbväg för objektfrågor och anteckningar, D-164](backend.md#snabbväg-för-objektfrågor-och-anteckningar-d-164): delad svensk/engelsk ordlista, antal och listor per namngiven våning utan AI, våningsfördelning, anteckningar med kopplat objekt som alltid kommer med vid anteckningsfrågor. Jämförelse med BIM-Assistant i [beslutet](decisions.md#snabbväg-för-objektfrågor-och-anteckningar-d-164). [Körbevis och gränser](verification.md#d-164--snabbväg-för-objektfrågor-och-anteckningar).
+
 [LlamaIndex för chatt, D-162](../graphdatabase.md#llamaindex-för-chatt-d-162): AI-planering, fryst text-/objekt-/grafretrieval och objektfokus inom valda underlag. Sexkällstaket ersatt av synlig källbudget; ingen generell fullständighetsgaranti. [Körbevis](verification.md#d-162--llamaindex-för-chatt).
 
 [Implementerad IFC-relationsgraf, D-161](../graphdatabase.md#ifc-relationsgraf-d-161): källbundna kanter, generationslåsta flerstegsfrågor och väggens fönster/dörrar i chatten. Befintliga modeller behöver ny indexgeneration. [Kontroller](verification.md#d-161--ifc-relationsgraf).
@@ -14,7 +16,7 @@
 
 [RAG vid obesvarad modellfråga, D-152](backend.md#rag-vid-obesvarad-modellfråga-d-152): okända antalfrågor går vidare till PDF/IFC-sökning och AI med eventuell bild. Standardsvaret med enklare frågeexempel är borttaget. [Körstatus och gränser](verification.md#d-152--rag-vid-obesvarad-modellfråga).
 
-[Sändkö, sparade modellgenerationer och formatprov, D-147–D-149](dalux-improvements.md): fyra sändstatusar för nya problem, exakt generationskarta och retry med bevarad vy. DigitalHub/Sixty5 har mätts separat; ingen produktionsvinst påstås. [Körstatus](verification.md#d-147-d-149--dalux-inspiration).
+[Sändkö, sparade modellgenerationer och formatprov, D-147–D-149](dalux-improvements.md): bakgrundskö för nya problem (dold i UI, [D-163](decisions.md#dold-sändkö-d-163)), exakt generationskarta och retry med bevarad vy. DigitalHub/Sixty5 har mätts separat; ingen produktionsvinst påstås. [Körstatus](verification.md#d-147-d-149--dalux-inspiration).
 
 [Följ ärenden mellan modellrevisioner, D-146](model-analysis.md#återkontroll-mellan-modellrevisioner-d-146): fyra kontrollstatusar, bestående ärende, frysta belägg per körning och frågan ”Är problemet löst?”. Åtgärdat kräver uttryckligt parkontrollbevis. [API/lagring](data-and-api.md#ärendets-återkontroller-d-146), [körda prov](verification.md#d-146--återkontroll-mellan-modellrevisioner).
 
