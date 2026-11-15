@@ -120,3 +120,14 @@ def test_edit_and_object_scope_stay_frozen_and_do_not_rewrite_saved_review(clien
                       query={'properties': [{'path': PATH, 'operator': 'exists'}]})
     assert changed['count'] == 0 and changed['id'] != review['id']
     assert client.get(ROOT + '/' + review['id']).json()['count'] == 1
+
+
+def test_storey_name_binds_to_the_only_model_holding_matching_objects(client):
+    _, first, generation = doors(client, count=2)
+    _, other = stored_model(client, level_count=3)  # has its own "Plan 2", but no doors
+    review = prepare(client, [first, other], question='Visa dörrar på plan 2')
+    assert not review['clarification'] and review['count'] == 6
+    assert review['query']['modelLevels'] == [{'versionId': first, 'indexGenerationId': generation, 'levelId': 'level-2'}]
+    assert 'levelName' not in review['query']
+    unknown = prepare(client, [first], question='Visa dörrar på plan 9')
+    assert unknown['clarification'] and unknown['count'] == 0 and 'levelName' not in unknown['query']

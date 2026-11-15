@@ -8,7 +8,7 @@ from workspace.core import entities
 from workspace.core.db import Entity, Version, Document
 from workspace.models.index import semantic_index
 from workspace.retrieval.scope import chat_scope, freeze_scope
-from workspace.retrieval.structured import _TYPES, execute, infer_query
+from workspace.retrieval.structured import _TYPES, execute, infer_query, resolve_level
 
 
 def catalog(frozen):
@@ -53,12 +53,7 @@ def infer_review(question, options):
         if '.' not in path:
             clarification = 'Ange egenskapens fullständiga sökväg, exempelvis Pset_DoorCommon.FireRating.'
     if floor:
-        candidates = [level for level in options['levels'] if re.sub(
-            r'^(?:plan|våning)\s*', '', level['name'].casefold()).strip() == floor.casefold()]
-        if len(candidates) != 1:
-            clarification = 'Våningen är okänd eller finns i flera modeller. Välj exakta modellvåningar nedan.'
-        else:
-            query['modelLevels'] = [{key: candidates[0][key] for key in ('versionId', 'indexGenerationId', 'levelId')}]
+        query['levelName'] = floor  # bound to exact model levels by prepare
     return query, clarification
 
 
@@ -77,6 +72,14 @@ def prepare(session, building_id, body):
     options = catalog(frozen)
     query, clarification = (body.query.model_dump(exclude_none=True), None) if body.query is not None else infer_review(body.question, options)
     query.pop('aggregate', None)
+    if 'levelName' in query:
+        # Same storey binding as chat, so a reviewed answer shows the counted objects.
+        resolved = resolve_level(frozen, query)
+        query.pop('levelName')
+        if resolved.get('clarification'):
+            clarification = 'Våningen är okänd eller finns i flera modeller. Välj exakta modellvåningar nedan.'
+        else:
+            query = resolved
     if 'modelLevels' in query:
         available = {(row['versionId'], row['indexGenerationId'], row['levelId']) for row in options['levels']}
         if any((row['versionId'], row['indexGenerationId'], row['levelId']) not in available for row in query['modelLevels']):

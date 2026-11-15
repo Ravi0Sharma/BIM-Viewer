@@ -57,7 +57,18 @@ def calculation_answer(result):
                  f"Ogiltig eller okänd enhet/värde: {calculation['incompatibleCount']}. Tvetydig egenskap: {calculation['ambiguousCount']}.")
     if calculation.get('reason'):
         text += '\n' + calculation['reason']
+    levels = calculation.get('byLevel') or []
+    if value and levels:
+        several = len({row['versionId'] for row in levels}) > 1
+        text += '\n\nPer våningsplan' + (' och modellrevision' if several else '') + ': ' + ' · '.join(
+            (plain(row['title']) + ' – ' if several else '')
+            + f"{plain(row['level'] or 'Utan våningskoppling')}: {row['count']}" for row in levels[:20])
+        text += f' · +{len(levels) - 20} till.' if len(levels) > 20 else '.'
     if result['results']:
-        text += '\n\nExempel på matchande objekt:\n' + '\n'.join(
-            f"- {plain(source['title'])} · {plain(source.get('objectId'))} [{source['index']}]" for source in result['results'])
+        shown, matched = len(result['results']), calculation['matchedCount']
+        text += '\n\n' + (f'Matchande objekt (visar {shown} av {matched}):' if shown < matched else 'Matchande objekt:') + '\n' + '\n'.join(
+            '- ' + (f"{plain(source['objectName'])} ({plain(source.get('objectType') or 'okänd IFC-typ')}, "
+                    f"{plain(source.get('levelName') or 'utan våningskoppling')}) · {plain(source['title'])}"
+                    if source.get('objectName') else f"{plain(source['title'])} · {plain(source.get('objectId'))}")
+            + f" [{source['index']}]" for source in result['results'])
     return text

@@ -70,12 +70,14 @@ def stream_message(conversation_id: str, body: S.MessageInput, db):
                     from workspace.issues.rechecks import issue_recheck
                     issue_context['recheck'] = issue_recheck(session, issue)
                 from workspace.chat.tools import search_with_tools
+                from workspace.retrieval.structured import list_request
                 with trace.span('retrieval'), trace.span('tool'):
                     search_result = search_with_tools(session, building_id, selected_version_ids, body.message,
                         object_ref=object_ref, generation_map=generation_map,
                         focus_ref=focus_ref, frozen_out=frozen_snapshot,
                         request_key=key, trace_id=trace.trace_id, trace_context=trace.context,
-                        include_notes=body.includeNotes, note_scope=body.noteScope, limit=50 if issue_request(body.message) else 6,
+                        include_notes=body.includeNotes, note_scope=body.noteScope,
+                        limit=50 if issue_request(body.message) or list_request(body.message) else 6,
                         structured_query=body.structuredQuery.model_dump(exclude_none=True) if body.structuredQuery is not None else None)
                 scope, citations = search_result['scope']['versionIds'], search_result['results']
                 if body.issueId and search_result['coverage'].get('queryKind') != 'issues' and 'calculation' not in search_result and not search_result.get('toolAnswer'):

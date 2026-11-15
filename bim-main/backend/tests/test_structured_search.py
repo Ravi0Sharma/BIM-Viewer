@@ -6,7 +6,9 @@ import pytest
 from fastapi import HTTPException
 
 from workspace.retrieval.structured import execute
+from workspace.retrieval.answers import calculation_answer
 from workspace.retrieval.structured import infer_query
+from workspace.retrieval.structured import list_request
 from workspace.retrieval.structured import semantic_model_results
 
 
@@ -231,7 +233,7 @@ def test_infer_count_consumes_complete_supported_question(question, types):
     assert infer_query(question) == {'objectTypes': types, 'aggregate': {'operation': 'count'}}
 
 
-@pytest.mark.parametrize('question', ['Hur många dörrar på plan 2?', 'Hur många dörrar är inte öppna?',
+@pytest.mark.parametrize('question', ['Hur många dörrar på andra våningen?', 'Hur många dörrar är inte öppna?',
     'Hur många dörrar och fönster finns?', 'Räkna dörrar större än 2 m',
     'Vad är den totala rörlängden?', 'Summera längden för rören'])
 def test_infer_unknown_qualifiers_require_clarification_instead_of_wrong_totals(question):
@@ -253,3 +255,90 @@ def test_swedish_nouns_count_ifc_subtypes_but_explicit_ifc_type_stays_exact():
     source = frozen(file([obj('base'), obj('subtype', kind='IfcDoorStandardCase')]))
     assert execute(source, infer_query('Hur många dörrar finns?'))['calculation']['value'] == 2
     assert execute(source, infer_query('Hur många IfcDoor finns?'))['calculation']['value'] == 1
+
+
+DOORS = ['IfcDoor', 'IfcDoorStandardCase']
+
+
+def storeys(objects, version='v1', names=('Plan 1', 'Plan 02')):
+    """Model whose storeys level-1, level-2 ... carry the given names, listed top storey first."""
+    item = file(objects, version=version, generation='g-' + version)
+    item['manifest']['levels'] = [{'id': f'level-{number + 1}', 'name': name, 'elevation': number * 3}
+                                  for number, name in reversed(list(enumerate(names)))]
+    return item
+
+
+@pytest.mark.parametrize('question,types', [
+    ('How many doors are there?', DOORS), ('Count all windows', ['IfcWindow', 'IfcWindowStandardCase']),
+    ('Lista alla dörrar', DOORS), ('Vilka dörrar finns?', DOORS), ('Visa dörrarna i valda modeller', DOORS),
+    ('Hur många pelare finns?', ['IfcColumn', 'IfcColumnStandardCase']),
+    ('Hur många ventilationskanaler finns det?', ['IfcDuctSegment', 'IfcDuctFitting']),
+    ('Vilka trappor finns?', ['IfcStair']), ('Show all slabs', ['IfcSlab', 'IfcSlabStandardCase', 'IfcSlabElementedCase'])])
+def test_infer_english_lists_and_wider_vocabulary_are_the_same_full_scope_count(question, types):
+    assert infer_query(question) == {'objectTypes': types, 'aggregate': {'operation': 'count'}}
+
+
+def test_list_phrase_is_recognised_without_changing_other_questions():
+    assert list_request('Lista alla dörrar') and list_request('vilka fönster finns på plan 2?')
+    assert not list_request('Hur många dörrar finns?')
+    # A qualifier the grammar cannot apply is never dropped to produce a wider list.
+    assert infer_query('Vilka dörrar har brandklass EI60?') is None
+    assert infer_query('Vilka problem finns?') is None
+
+
+@pytest.mark.parametrize('question', ['Hur många dörrar finns på plan 2?', 'Lista dörrar på våning 2',
+                                      'How many doors are on level 2?', 'Vilka dörrar finns på plan 02?'])
+def test_named_storey_is_bound_to_the_exact_model_level(question):
+    query = infer_query(question)
+    assert query['levelName'] in ('2', '02') and 'levelId' not in query
+    model = storeys([obj('low', level='level-1'), obj('a', level='level-2'), obj('b', level='level-2'),
+                     obj('wall', kind='IfcWall', level='level-2')])
+    result = execute(frozen(model), query)
+    assert result['calculation']['value'] == 2 and result['calculation']['status'] == 'complete'
+    assert result['scope']['structuredQuery']['modelLevels'] == [
+        {'versionId': 'v1', 'indexGenerationId': 'g-v1', 'levelId': 'level-2'}]
+    assert {row['objectId'] for row in result['results']} == {'a', 'b'}
+
+
+def test_storey_name_shared_by_models_is_never_merged():
+    query = infer_query('Hur många dörrar finns på plan 2?')
+    architecture = storeys([obj('door', level='level-2')])
+    pipes = storeys([obj('pipe', kind='IfcPipeSegment', level='level-2')], version='v2')
+    # Only one model holds doors on its own "Plan 2": the other storey cannot change the count.
+    result = execute(frozen(architecture, pipes), query)
+    assert result['calculation']['value'] == 1
+    assert [row['versionId'] for row in result['scope']['structuredQuery']['modelLevels']] == ['v1']
+    # Doors on both models' "Plan 2" would add two storeys by name alone.
+    both = execute(frozen(architecture, storeys([obj('other', level='level-2')], version='v2')), query)
+    assert both['calculation']['value'] is None and both['calculation']['status'] == 'unsupported'
+    assert both['results'] == []
+
+
+def test_unknown_storey_is_unsupported_and_empty_storey_is_a_real_zero():
+    model = storeys([obj('door', level='level-1')])
+    unknown = execute(frozen(model), infer_query('Hur många dörrar finns på plan 7?'))
+    assert unknown['calculation']['value'] is None and unknown['calculation']['status'] == 'unsupported'
+    empty = execute(frozen(model), infer_query('Hur många dörrar finns på plan 2?'))
+    assert empty['calculation']['value'] == 0 and empty['calculation']['status'] == 'complete'
+    # Another discipline's "Level 2" says nothing about doors on a differently named storey.
+    architecture = storeys([obj('door', level='level-2')], names=('First Floor', 'Second Floor'))
+    pipes = storeys([obj('pipe', kind='IfcPipeSegment', level='level-2')], version='v2', names=('Level 1', 'Level 2'))
+    mismatch = execute(frozen(architecture, pipes), infer_query('Hur många dörrar finns på plan 2?'))
+    assert mismatch['calculation']['value'] is None and mismatch['calculation']['status'] == 'unsupported'
+
+
+def test_count_answer_shows_storey_breakdown_and_named_objects():
+    doors = [obj('d1', level='level-1'), obj('d2', level='level-2'), obj('d3', level='level-2'), obj('loose', level=None)]
+    doors[0]['name'] = 'Ytterdörr [A]'
+    result = execute(frozen(storeys(doors)), infer_query('Lista alla dörrar'), limit=2)
+    assert [(row['level'], row['count']) for row in result['calculation']['byLevel']] == [
+        ('Plan 1', 1), ('Plan 02', 2), (None, 1)]
+    assert result['results'][0]['objectName'] == 'Ytterdörr [A]' and result['results'][0]['levelName'] == 'Plan 1'
+    answer = calculation_answer(result)
+    assert 'Antal objekt: 4 st.' in answer
+    assert 'Per våningsplan: Plan 1: 1 · Plan 02: 2 · Utan våningskoppling: 1.' in answer
+    assert 'Matchande objekt (visar 2 av 4):' in answer
+    # Object names are data: Markdown in a name cannot become a citation link.
+    assert r'- Ytterdörr \[A\] (IfcDoor, Plan 1) · Test model [1]' in answer
+    two = execute(frozen(storeys(doors[:1]), storeys(doors[1:3], version='v2')), infer_query('Hur många dörrar finns?'))
+    assert 'Per våningsplan och modellrevision: Test model – Plan 1: 1 · Test model – Plan 02: 2.' in calculation_answer(two)

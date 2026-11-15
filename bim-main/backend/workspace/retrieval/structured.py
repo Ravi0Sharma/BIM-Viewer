@@ -9,19 +9,30 @@ from workspace.models import bounds as model_bounds
 from workspace.models.index import semantic_index
 from workspace.retrieval import lexical
 
-_TYPES = {
-    'dörr': ['IfcDoor', 'IfcDoorStandardCase'], 'dörrar': ['IfcDoor', 'IfcDoorStandardCase'],
-    'dörrarna': ['IfcDoor', 'IfcDoorStandardCase'],
-    'fönster': ['IfcWindow', 'IfcWindowStandardCase'], 'fönstren': ['IfcWindow', 'IfcWindowStandardCase'],
-    'rum': ['IfcSpace'], 'rummen': ['IfcSpace'],
-    'vägg': ['IfcWall', 'IfcWallStandardCase', 'IfcWallElementedCase'],
-    'väggar': ['IfcWall', 'IfcWallStandardCase', 'IfcWallElementedCase'],
-    'väggarna': ['IfcWall', 'IfcWallStandardCase', 'IfcWallElementedCase'],
-    'rör': ['IfcPipeSegment', 'IfcPipeFitting'],
-    'rören': ['IfcPipeSegment', 'IfcPipeFitting'],
-    'rörledningar': ['IfcPipeSegment', 'IfcPipeFitting'],
-    'objekt': [], 'objekten': [],
-}
+# One Swedish/English noun table feeds counts, lists, reviews and lexical type expansion.
+# Generic IFC flow types are deliberately absent: they are not automatically pipes or ducts.
+VOCABULARY = (
+    (('IfcDoor', 'IfcDoorStandardCase'), 'dörr dörren dörrar dörrarna door doors'),
+    (('IfcWindow', 'IfcWindowStandardCase'), 'fönster fönstret fönstren fönsterna window windows'),
+    (('IfcSpace',), 'rum rummet rummen utrymme utrymmet utrymmen room rooms space spaces'),
+    (('IfcWall', 'IfcWallStandardCase', 'IfcWallElementedCase'), 'vägg väggen väggar väggarna wall walls'),
+    (('IfcPipeSegment', 'IfcPipeFitting'),
+     'rör röret rören rörledning rörledningen rörledningar rörledningarna pipe pipes'),
+    (('IfcDuctSegment', 'IfcDuctFitting'),
+     'kanal kanalen kanaler kanalerna ventilationskanal ventilationskanaler duct ducts'),
+    (('IfcSlab', 'IfcSlabStandardCase', 'IfcSlabElementedCase'), 'bjälklag bjälklaget bjälklagen slab slabs'),
+    (('IfcColumn', 'IfcColumnStandardCase'), 'pelare pelaren pelarna column columns'),
+    (('IfcBeam', 'IfcBeamStandardCase'), 'balk balken balkar balkarna beam beams'),
+    (('IfcStair',), 'trappa trappan trappor trapporna stair stairs'),
+    (('IfcRoof',), 'tak taket taken roof roofs'),
+    (('IfcRailing',), 'räcke räcket räcken räckena railing railings'),
+    (('IfcFurnishingElement', 'IfcFurniture'), 'möbel möbeln möbler möblerna furniture'),
+    ((), 'objekt objektet objekten object objects'),
+)
+_TYPES = {word: list(kinds) for kinds, words in VOCABULARY for word in words.split()}
+_COUNT = r'(?:hur många |räkna (?:alla )?|antal (?:av )?|how many |count (?:all )?|number of )'
+_LIST = r'(?:(?:lista|visa|vilka|list|show|which) (?:alla |all )?)'
+_LEVEL_WORD = r'(?:plan|våningsplan|våningen|våning|level|floor|storey)'
 # Explicit filter units convert to the same canonical units as the IFC index.
 _UNITS = {
     '1': ('1', 1), 'st': ('1', 1),
@@ -110,10 +121,69 @@ def _matches(obj, query):
                for condition in query.get('relations', []))
 
 
+def level_names(item):
+    return {level['id']: level.get('name') or level['id']
+            for level in (item.get('manifest') or {}).get('levels', []) or []}
+
+
+def _level_key(name):
+    text = re.sub('^' + _LEVEL_WORD + r'\s*', '', str(name).casefold().strip()).strip()
+    return str(int(text)) if text.isdigit() else text  # "Plan 02" is storey "2"
+
+
+def resolve_level(frozen, query):
+    """Bind a storey name to exact model levels. A name never merges storeys:
+    several models may share it only while one of them holds the matching objects."""
+    wanted = _level_key(query['levelName'])
+    rest = {key: value for key, value in query.items() if key != 'levelName'}
+    named, used, elsewhere = [], [], False
+    for item in frozen['files']:
+        if item['document'].kind != 'model':
+            continue
+        ids = {identity for identity, name in level_names(item).items() if _level_key(name) == wanted}
+        objects = semantic_index(item.get('manifest') or {})['objects']
+        if not ids:
+            # E.g. doors on "Second Floor" while only another discipline has a "Level 2".
+            elsewhere = elsewhere or any(_matches(obj, rest) for obj in objects)
+            continue
+        levels = [{'versionId': item['version'].id, 'indexGenerationId': item['generationId'], 'levelId': identity}
+                  for identity in sorted(ids)]
+        named.extend(levels)
+        if any(obj.get('levelId') in ids and _matches(obj, rest) for obj in objects):
+            used.append(levels)
+    if not named:
+        return {'clarification': 'Våningsplanet finns inte med det namnet i valda modeller.'}
+    if len(used) > 1 or any(len(levels) > 1 for levels in used):
+        return {'clarification': 'Våningsnamnet finns i flera modeller eller våningsplan med matchande objekt. '
+                                 'Välj modell eller exakt våningsplan.'}
+    if not used and elsewhere:
+        return {'clarification': 'Modellen med de efterfrågade objekten har inget våningsplan med det namnet.'}
+    # Every model holding such objects has the named storey without them: a real zero.
+    return {**rest, 'modelLevels': used[0] if used else named}
+
+
+def _by_level(matched):
+    """Storey breakdown of a full-scope count, kept per model revision, lowest storey first."""
+    rows, order = {}, {}
+    for item, obj in matched:
+        key = (item['version'].id, item['generationId'], obj.get('levelId'))
+        if key not in rows:
+            level = next((row for row in (item.get('manifest') or {}).get('levels', []) or []
+                          if row['id'] == key[2]), None)
+            elevation = (level or {}).get('elevation')
+            order[key] = (item['document'].title, key[0], key[1] or '', level is None,
+                          elevation if _number(elevation) else 0, str(key[2]))
+            rows[key] = {'versionId': key[0], 'indexGenerationId': key[1], 'levelId': key[2],
+                         'title': item['document'].title,
+                         'level': (level.get('name') or level['id']) if level else key[2], 'count': 0}
+        rows[key]['count'] += 1
+    return [rows[key] for key in sorted(rows, key=order.get)]
+
+
 def _source(item, obj, excerpt=None, geometry_by_id=None, query=None):
     version, document = item['version'], item['document']
     manifest = item.get('manifest') or {}
-    levels = {level['id']: level.get('name') or level['id'] for level in manifest.get('levels', []) or []}
+    levels = level_names(item)
     if geometry_by_id is None:
         geometry_by_id = {row['id']: row for row in manifest.get('objects', [])}
     geometry = geometry_by_id.get(obj['id'])
@@ -214,6 +284,8 @@ def execute(frozen, query, limit=6, *, matches_out=None):
     if query.get('graph'):
         from workspace.retrieval.graph import execute as execute_graph
         return execute_graph(frozen, query, limit, matches_out=matches_out)
+    if 'levelName' in query:
+        query = resolve_level(frozen, query)
     scope = deepcopy(frozen['scope'])
     scope['structuredQuery'] = deepcopy(query)
     for condition in query.get('properties', []):
@@ -281,8 +353,11 @@ def execute(frozen, query, limit=6, *, matches_out=None):
                 'resultLimit': limit, 'truncated': len(matched) > max(limit, 0),
                 'identity': 'version-generation-object',
                 'limitation': 'Varje objekt räknas per vald filversion och indexgeneration; inget deduplicerat byggnadsantal.'}
-    result = {'scope': scope, 'results': [dict(_source(item, obj, query=query), index=number + 1)
-                                         for number, (item, obj) in enumerate(matched[:max(limit, 0)])],
+    # Names let a deterministic answer list objects readably; identity stays in the citation.
+    result = {'scope': scope, 'results': [dict(_source(item, obj, query=query), index=number + 1,
+                                               objectName=obj.get('name') or obj['id'], objectType=obj.get('type'),
+                                               levelName=level_names(item).get(obj.get('levelId')))
+                                          for number, (item, obj) in enumerate(matched[:max(limit, 0)])],
               'coverage': coverage}
     aggregate = query.get('aggregate')
     if not aggregate:
@@ -328,8 +403,15 @@ def execute(frozen, query, limit=6, *, matches_out=None):
             calculation['reason'] = 'Egenskapen har olika dimensioner/enheter. Ingen summa beräknades.'
     elif operation != 'count':
         raise ValueError('Unsupported aggregate operation')
+    else:
+        calculation['byLevel'] = _by_level(matched)
     result['calculation'] = calculation
     return result
+
+
+def list_request(question):
+    """A listing phrase earns more citations; it never changes the selection."""
+    return bool(re.match(_LIST, question.casefold().strip()))
 
 
 def infer_query(question, reference=None):
@@ -339,13 +421,17 @@ def infer_query(question, reference=None):
     if graph_query:
         return graph_query
     text = re.sub(r'\s+', ' ', question.casefold().strip().rstrip('?.!')).strip()
-    suffix = r'(?: finns(?: det)?| finns det i valt underlag| i valt underlag| i valda modeller)?'
-    count = re.fullmatch(r'(?:hur många |räkna (?:alla )?|antal (?:av )?)([\wåäö]+)' + suffix, text)
+    exists, selected = r'(?: finns(?: det)?| are there| are)?', r'(?: i valt underlag| i valda modeller)?'
+    suffix = exists + selected
+    # A list is the same full-scope selection as a count; only the citation limit differs.
+    count = re.fullmatch('(?:' + _COUNT + '|' + _LIST + r')([\wåäö]+)' + exists
+                         + r'(?: (?:på|i|on|at) ' + _LEVEL_WORD + r' ([\wåäö.-]+))?' + selected, text)
     if count:
-        noun = count.group(1)
+        noun, level = count.groups()
         kinds = _TYPES.get(noun)
         if kinds is not None or re.fullmatch(r'ifc[a-z0-9_]+', noun):
-            return {'objectTypes': kinds if kinds is not None else [noun], 'aggregate': {'operation': 'count'}}
+            return {'objectTypes': kinds if kinds is not None else [noun], 'aggregate': {'operation': 'count'},
+                    **({'levelName': level} if level else {})}
     total = re.fullmatch(r'(?:summera |vad är summan av )([\w]+(?:\.[\w]+)+) för (?:alla )?([\wåäö]+)' + suffix, text)
     if total:
         path, noun = total.groups()

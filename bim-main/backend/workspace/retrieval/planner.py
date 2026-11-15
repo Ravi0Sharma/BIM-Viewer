@@ -14,6 +14,7 @@ from pydantic import Field, ValidationError
 
 from workspace.core.schemas import Input, StructuredQuery
 from workspace.models.index import semantic_index
+from workspace.retrieval.structured import level_names
 
 
 CATALOG_CHARS = 18000
@@ -58,7 +59,10 @@ def _catalog(frozen, question):
             classes = sorted({obj['type'] for obj in objects} | {node['type'] for node in nodes})
             product_types = sorted({obj['type'] for obj in objects})
             levels = sorted({obj['levelId'] for obj in objects if obj.get('levelId')})
-            row['objectTypes'], row['levels'] = classes[:150], levels[:80]
+            # Storey IDs are GUIDs; without the name a question's "plan 2" cannot be planned.
+            names = level_names(item)
+            row['objectTypes'] = classes[:150]
+            row['levels'] = [{'id': level, 'name': str(names.get(level, level))[:200]} for level in levels[:80]]
             row['productTypes'] = product_types[:150]
             row['relationKinds'] = sorted(graph.get('coverage', {}))
             row['starts'] = []
@@ -127,7 +131,7 @@ def _invalid_query(query, allowed):
         requested.append(aggregate_path)
     if any(value not in paths for value in requested):
         return 'property-outside-catalog'
-    if query.get('levelId') and query['levelId'] not in {value for row in rows for value in row.get('levels', [])}:
+    if query.get('levelId') and query['levelId'] not in {value['id'] for row in rows for value in row.get('levels', [])}:
         return 'level-outside-catalog'
     for condition in query.get('relations', []):
         if not any(all(relation.get(key) == value for key, value in condition.items())
@@ -158,6 +162,8 @@ def plan_context(frozen, question, *, history=(), trace=None):
         'Preserve all qualifiers and negations. Never broaden an ambiguous count to a whole-model count. '
         'Use structuredQueries only when the entire requested selection can be expressed exactly. '
         'Use exact objectTypes, property paths, level IDs and relation filters from the catalog. '
+        'Levels list id and name. A storey named in the question maps to the level id with that name in a model '
+        'whose productTypes hold the requested type; several such models need one query each, never one merged storey. '
         'Graph startRef must be copied from a catalog starts entry; preserve version and generation. '
         'No generated SQL, Cypher, code, new scopes or invented references. '
         'Graph edges follow declared direction: voids wall→opening, fills opening→filling; '

@@ -179,3 +179,13 @@ def test_planner_usage_is_sent_to_supplied_trace(monkeypatch, frozen):
     usage = []
     planner.plan_context(frozen, 'Fråga', trace=SimpleNamespace(record_usage=usage.append))
     assert usage[0].total_tokens == 40
+
+
+def test_storey_names_reach_planner_so_a_named_storey_maps_to_its_exact_id(monkeypatch, frozen):
+    frozen['files'][0]['manifest']['levels'] = [{'id': 'level-1', 'name': 'Plan 2', 'elevation': 3}]
+    query = {'objectTypes': ['IfcWall'], 'levelId': 'level-1', 'aggregate': {'operation': 'count'}}
+    calls = provider(monkeypatch, {'queries': [], 'structuredQueries': [query], 'unresolved': []})
+    result = planner.plan_context(frozen, 'Hur många väggar med brandklass finns på plan 2?')
+    payload = json.loads(calls[0]['messages'][1]['content'])
+    assert payload['catalog'][0]['levels'] == [{'id': 'level-1', 'name': 'Plan 2'}]
+    assert [row['levelId'] for row in result['structuredQueries']] == ['level-1'] and not result['rejected']
