@@ -24,6 +24,11 @@
 *.pem
 *.key
 
+# Markdown-filer (utom README)
+*.md
+!README.md
+!**/README.md
+
 # Privata materialunderlag
 /BIM_materialguide.html
 /Materialregister.xlsx
