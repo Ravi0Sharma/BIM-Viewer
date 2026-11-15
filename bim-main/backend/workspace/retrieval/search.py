@@ -3,8 +3,8 @@ import re
 
 from workspace.models.index import semantic_index
 from workspace.retrieval import lexical, scope as scope_store
-from workspace.retrieval.notes import contextual_note_scope, issue_request, issue_statuses, local_object_request, note_source
-from workspace.retrieval.structured import execute, infer_query, semantic_model_results
+from workspace.retrieval.notes import contextual_note_scope, issue_request, issue_statuses, local_object_request, note_source, object_line
+from workspace.retrieval.structured import VOCABULARY, execute, infer_query, semantic_model_results
 
 
 def retrieve(session, building_id, version_ids, question, limit=6, **options):
@@ -15,17 +15,12 @@ _QUESTION_WORDS = frozenset({
     'att', 'av', 'de', 'den', 'det', 'du', 'en', 'ett', 'för', 'har', 'hur',
     'jag', 'kan', 'med', 'och', 'om', 'på', 'ser', 'som', 'till', 'vad',
     'var', 'vilka', 'är', 'finns', 'många',
+    'how', 'many', 'what', 'which', 'the', 'are', 'there', 'and', 'with', 'of',
 })
-_PIPE_WORDS = frozenset({
-    'rör', 'röret', 'rören', 'rörledning', 'rörledningen', 'rörledningar',
-    'rörledningarna',
-})
-_BUILDING_WORDS = {
-    'ifcdoor': {'dörr', 'dörren', 'dörrar', 'dörrarna'},
-    'ifcwindow': {'fönster', 'fönstret', 'fönstren', 'fönsterna'},
-    'ifcspace': {'rum', 'rummet', 'rummen'},
-    'ifcwall': {'vägg', 'väggen', 'väggar', 'väggarna'},
-}
+# Any form of a building noun also finds its other forms and the IFC classes,
+# so Swedish questions reach non-Swedish models and inflected note text.
+_EXPANSIONS = {word: frozenset(words.split()) | {kind.casefold() for kind in kinds}
+               for kinds, words in VOCABULARY if kinds for word in words.split()}
 
 
 def _query_terms(question):
@@ -33,14 +28,7 @@ def _query_terms(question):
     # An explicitly capitalized property token differs from the pronoun "du".
     if 'DU' in re.findall(r'[\wÅÄÖåäö-]{2,}', question):
         terms.add('du')
-    # Swedish pipe questions must also find IFC types in non-Swedish models.
-    if terms.intersection(_PIPE_WORDS):
-        terms.update({'rör', 'ifcpipesegment', 'ifcpipefitting'})
-    for ifc_type, words in _BUILDING_WORDS.items():
-        if terms.intersection(words):
-            terms.add(ifc_type)
-            if ifc_type == 'ifcwall':
-                terms.add('ifcwallstandardcase')
+    terms.update(*(_EXPANSIONS[word] for word in terms.intersection(_EXPANSIONS)))
     return terms
 
 
@@ -130,7 +118,8 @@ def rank_passages(frozen, question, limit=6, *, failed_calculation=None):
             snapshot = note['snapshot']
             title = snapshot.get('title') or 'PDF-kommentar'
             text = '\n'.join(filter(None, [title, snapshot.get('description'), snapshot.get('text'),
-                'Status: ' + {'open': 'Öppet', 'in_progress': 'Pågår', 'resolved': 'Åtgärdat'}.get(snapshot.get('status'), '')]))
+                'Status: ' + {'open': 'Öppet', 'in_progress': 'Pågår', 'resolved': 'Åtgärdat'}.get(snapshot.get('status'), ''),
+                object_line(note)]))
             score = lexical.lexical_score(text, terms) + (1 if object_ref else 0)
             if score:
                 results.append((score, {'kind': 'entityRevision', 'buildingId': scope['buildingId'],

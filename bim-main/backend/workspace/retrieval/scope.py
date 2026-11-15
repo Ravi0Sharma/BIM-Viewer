@@ -19,6 +19,7 @@ from workspace.core.db import EntityRevision
 from workspace.models.generations import model_generation
 from workspace.models.index import semantic_index
 from workspace.retrieval.notes import note_source
+from workspace.retrieval.structured import level_names
 
 
 def chat_scope(session, building_id, version_ids):
@@ -121,7 +122,7 @@ def freeze_scope(session, building_id, version_ids, object_ref=None, include_not
         generations.append({'versionId': version_id, 'indexGenerationId': generation_id})
     # Join the current head and its preserved revision in one statement. Do not
     # reread mutable Entity.data while ranking, and never resurrect a deleted head.
-    notes = []
+    notes, indexed = [], {}
     if not explicit_empty and (include_notes or object_ref):
         query = select(EntityRevision).join(Entity, (Entity.id == EntityRevision.entity_id)
             & (Entity.entity_revision == EntityRevision.entity_revision)).where(
@@ -137,10 +138,28 @@ def freeze_scope(session, building_id, version_ids, object_ref=None, include_not
             note = {'entityId': revision.entity_id, 'entityRevision': revision.entity_revision,
                     'entityKind': revision.kind, 'snapshot': snapshot}
             location = snapshot.get('location') or {}
-            place_version = session.get(Version, location.get('modelVersionId') or location.get('versionId')) if location else None
+            place_id = location.get('modelVersionId') or location.get('versionId') or snapshot.get('versionId')
+            place_version = session.get(Version, place_id) if place_id else None
             place_document = session.get(Document, place_version.document_id) if place_version else None
             place_files = [{'version': place_version, 'document': place_document}] if place_document and place_document.building_id == building_id else []
             note['locationLabel'] = note_source(note, place_files)['locationLabel']
+            # Join the anchored object's indexed facts from the frozen model revision,
+            # so records can be found and discussed by object type and storey.
+            anchors = [(location.get('modelVersionId'), location.get('objectId'))] + [
+                (source.get('versionId'), source.get('objectId')) for source in snapshot.get('sources', [])
+                if source.get('kind') == 'model']
+            anchor_version, anchor_object = next((pair for pair in anchors if all(pair)), (None, None))
+            model = next((item for item in files if item['manifest'] is not None
+                          and item['version'].id == anchor_version), None)
+            if model:
+                if anchor_version not in indexed:
+                    rows = indexed[anchor_version] = {}
+                    for obj in semantic_index(model['manifest'])['objects']:
+                        rows[obj['id']] = None if obj['id'] in rows else obj  # ambiguous identity gets no label
+                linked = indexed[anchor_version].get(anchor_object)
+                if linked:
+                    note['object'] = {'name': linked.get('name') or linked['id'], 'type': linked.get('type'),
+                                      'level': level_names(model).get(linked.get('levelId'))}
             notes.append(note)
     return {'scope': {'buildingId': building_id, 'versionIds': selected, 'generations': generations,
                       'files': [{'versionId': item['version'].id, 'title': item['document'].title,

@@ -10,13 +10,28 @@ def issue_request(question):
     return bool(topic and listing and (reported or re.search(r'\bärenden\b', text)))
 
 
+def note_topic(question):
+    """The question concerns saved user records, whatever words those records use."""
+    return bool(re.search(r'\b(?:problem\w*|ärende\w*|anteckning\w*|kommentar\w*|notering\w*|anmärkning\w*'
+                          r'|issues?|notes?|comments?)\b', question.casefold()))
+
+
+def object_line(note):
+    """Indexed facts of the object a record is anchored to, joined when the scope was frozen."""
+    linked = note.get('object')
+    if not linked:
+        return ''
+    return (f"Kopplat objekt: {linked['name']} ({linked['type'] or 'okänd IFC-typ'}), "
+            f"våningsplan {linked['level'] or 'okänt'}")
+
+
 def contextual_note_scope(question, object_ref=None):
-    """General issue lists cover the building; local references keep file scope."""
+    """General questions about saved records cover the building; local references keep file scope."""
     local = re.search(
         r'\b(?:här|denna|detta|denne|aktuell(?:a|t)?|aktiv(?:a|t)?|vald(?:a)?|valt|markerad(?:e)?|markerat)\b'
         r'|\b(?:i|på|från|för)\s+(?:(?:den|det|de)\s+)?(?:ritning\w*|rapport\w*|underlag\w*|modell\w*|objekt\w*|filen|fliken)\b',
         question.lower())
-    return 'project' if issue_request(question) and not object_ref and not local else 'linked'
+    return 'project' if note_topic(question) and not object_ref and not local else 'linked'
 
 
 def local_object_request(question):
@@ -55,9 +70,14 @@ def note_source(note, files=()):
             place += ' · sida ' + str(location['page'])
         if location.get('objectId'):
             place += ' · objekt ' + location['objectId']
+    elif version_id:
+        # A PDF annotation stores its revision and page directly, without a location.
+        place = 'Dokument · ' + (owner['document'].title + ' · rev ' + owner['version'].revision if owner else str(version_id))
+        if snapshot.get('page'):
+            place += ' · sida ' + str(snapshot['page'])
     place = note.get('locationLabel', place)
     text = '\n'.join(filter(None, [title, snapshot.get('description'), snapshot.get('text'),
-                                  'Status: ' + status, 'Plats: ' + place]))
+                                  'Status: ' + status, 'Plats: ' + place, object_line(note)]))
     return {'kind': 'entityRevision', **{k: note[k] for k in ('entityId', 'entityRevision', 'entityKind')},
             'title': title, 'revision': str(note['entityRevision']), 'excerpt': text[:1800],
             'provenance': 'user-record', 'statusLabel': status, 'locationLabel': place,

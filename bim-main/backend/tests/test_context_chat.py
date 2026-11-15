@@ -267,3 +267,48 @@ def test_explicit_local_issue_question_does_not_list_every_issue_in_focused_mode
                            focusRef={'versionId': version, 'objectId': 'wall-a',
                                      'indexGenerationId': _generation(client, version)})
     assert {source['entityId'] for source in general['citations']} == {issue['id'] for issue in issues}
+
+
+def test_question_about_notes_sends_every_scoped_record_with_object_facts_and_annotation_page(client, monkeypatch):
+    _, version = stored_model(client)
+    issue = client.post('/api/v1/buildings/demo-building/issues', json={
+        **issue_payload(key='discuss'), 'title': 'Går trögt',
+        'location': {'kind': 'model', 'modelVersionId': version, 'objectId': 'wall-a', 'point': [2, 1, -1]}})
+    assert issue.status_code == 201, issue.text
+    report = upload(client)
+    work(client)
+    note = client.post(f"/api/v1/document-versions/{report['versionId']}/pages/1/annotations", json={
+        'type': 'comment', 'geometry': {'points': [[20, 20]]}, 'text': 'Fuktfläck'})
+    assert note.status_code == 201, note.text
+    plan_stub(monkeypatch, queries=['Sammanfatta anteckningarna'])
+    received, _ = mock_provider(monkeypatch, 'Två anteckningar är sparade.')
+    saved, _ = post_chat(client, conversation(client), versionIds=[version, report['versionId']],
+                         message='Sammanfatta anteckningarna', noteScope='auto')
+    # Neither record shares a word with the question; both lead the evidence.
+    assert {source.get('entityId') for source in saved['citations'][:2]} == {issue.json()['id'], note.json()['id']}
+    assert saved['searchScope']['noteScope'] == 'project'
+    prompt = received[0]['messages'][0]['content']
+    assert 'Kopplat objekt: Brandvägg (IfcWall), våningsplan Plan 0' in prompt
+    assert 'Fuktfläck' in prompt and 'Plats: Dokument · Rapport · rev ' in prompt and ' · sida 1' in prompt
+    assert 'Ej placerat' not in prompt
+
+
+def test_storey_list_is_answered_without_ai_with_breakdown_names_and_more_citations(client, monkeypatch):
+    version, _ = fire_model(client)
+
+    def forbidden(*args, **kwargs):
+        pytest.fail('A storey list is deterministic and must not invoke the context planner')
+
+    monkeypatch.setattr('workspace.retrieval.planner.plan_context', forbidden)
+    received, _ = mock_provider(monkeypatch, 'Must not be generated')
+    saved, _ = post_chat(client, conversation(client), message='Lista alla dörrar på plan 0', versionIds=[version])
+    assert saved['mode'] == 'calculation' and saved['calculation']['value'] == 12 and not received
+    assert 'Per våningsplan: Plan 0: 12.' in saved['content']
+    assert '- Door 0 (IfcDoor, Plan 0) · Arkitektur [1]' in saved['content']
+    # A list shows every match up to the record-list limit; a count keeps six examples.
+    assert len(saved['citations']) == 12
+    counted, _ = post_chat(client, conversation(client), message='How many doors are there?', versionIds=[version])
+    assert counted['calculation']['value'] == 12 and len(counted['citations']) == 6
+    assert 'Matchande objekt (visar 6 av 12):' in counted['content']
+    empty, _ = post_chat(client, conversation(client), message='Hur många dörrar finns på plan 1?', versionIds=[version])
+    assert empty['calculation']['value'] == 0 and not received

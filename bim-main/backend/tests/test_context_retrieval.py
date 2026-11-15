@@ -192,3 +192,36 @@ assert retrieve_context({'scope': {}, 'files': [], 'notes': []}, 'test')['result
 """
     result = subprocess.run([sys.executable, '-c', script], capture_output=True, text=True, timeout=30)
     assert result.returncode == 0, result.stderr
+
+
+def record(identity, title, linked=None):
+    return {'entityId': identity, 'entityRevision': 1, 'entityKind': 'issue',
+            'snapshot': {'title': title, 'status': 'open',
+                         'location': {'kind': 'model', 'modelVersionId': 'v1', 'objectId': identity}},
+            **({'object': linked} if linked else {})}
+
+
+def test_question_about_saved_records_ranks_them_first_without_shared_words():
+    data = frozen(file([obj(f'door-{number:02}') for number in range(30)]))
+    data['scope']['includeNotes'] = True
+    data['notes'] = [record('crack', 'Spricka i karm'),
+                     record('stiff', 'Går trögt', {'name': 'Ytterdörr', 'type': 'IfcDoor', 'level': 'Plan 2'})]
+    result = context.retrieve_context(data, 'Vilka problem gäller dörrarna?', source_limit=10)
+    # The record anchored to a door matches the question's object type; the other
+    # record shares no word with the question and is still part of the discussion.
+    assert [row.get('entityId') for row in result['results'][:2]] == ['stiff', 'crack']
+    assert 'Kopplat objekt: Ytterdörr (IfcDoor), våningsplan Plan 2' in result['results'][0]['excerpt']
+    assert sum('objectId' in row for row in result['results']) == 8  # other evidence fills the rest
+    # Without a record word only real matches enter, and nothing is promoted.
+    plain = context.retrieve_context(data, 'Brandklass för dörrarna', source_limit=40)
+    assert [row['entityId'] for row in plain['results'] if row.get('entityId')] == ['stiff']
+    assert plain['results'][0].get('entityId') is None
+
+
+def test_object_evidence_names_the_storey_and_keeps_its_exact_id():
+    item = file([obj('door', level='level-2'), obj('loose', level='level-9')])
+    item['manifest']['levels'] = [{'id': 'level-2', 'name': 'Plan 2'}]
+    result = context.retrieve_context(frozen(item), 'IfcDoor')
+    excerpts = {row['objectId']: row['excerpt'] for row in result['results'] if row.get('objectId')}
+    assert 'Våningsplan: Plan 2 (level-2)' in excerpts['door']
+    assert 'Våningsplan: level-9' in excerpts['loose']

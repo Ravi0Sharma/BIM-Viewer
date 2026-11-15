@@ -20,9 +20,9 @@ import tiktoken
 
 from workspace.models.index import semantic_index
 from workspace.retrieval.lexical import lexical_score
-from workspace.retrieval.notes import note_source
+from workspace.retrieval.notes import note_source, note_topic, object_line
 from workspace.retrieval.scope import _about_object, note_versions
-from workspace.retrieval.structured import _source, _summary
+from workspace.retrieval.structured import _source, _summary, level_names
 
 
 CANDIDATE_LIMIT = 240
@@ -97,6 +97,8 @@ class _Collection:
         self.file_coverage = []
         self.strict = frozen['scope'].get('objectRef')
         self.focus = frozen['scope'].get('focusRef') or self.strict
+        self.note_topic = bool(queries) and note_topic(queries[0])
+        self.levels = {}
 
     def score(self, text):
         return [lexical_score(text, terms) for terms in self.terms]
@@ -132,7 +134,10 @@ class _Collection:
             self.sources = {key: value for key, value in self.sources.items() if key in retained}
 
     def object_text(self, obj, *, compact=False):
-        heading = f"Objekt: {obj.get('name') or obj['id']}\nIFC-typ: {obj.get('type', '')}\nObjekt-ID: {obj['id']}\nVånings-ID: {obj.get('levelId') or 'okänt'}"
+        level = obj.get('levelId')
+        # The storey name is what questions and answers use; the ID keeps it exact.
+        storey = f"{self.levels[level]} ({level})" if level in self.levels else level or 'okänt'
+        heading = f"Objekt: {obj.get('name') or obj['id']}\nIFC-typ: {obj.get('type', '')}\nObjekt-ID: {obj['id']}\nVåningsplan: {storey}"
         lines = []
         for prop in obj.get('properties', []):
             line = f"{prop.get('path')}: {prop.get('value')} {prop.get('unit') or ''}".rstrip()
@@ -164,6 +169,7 @@ class _Collection:
             'graphFamilies': deepcopy(graph.get('coverage', {})),
             'limitation': 'Indexerade objekt och deklarerade relationer; ingen verifierad fysisk fullständighet.'})
         geometry = {row['id']: row for row in (item.get('manifest') or {}).get('objects', [])}
+        self.levels = level_names(item)
         counts = Counter(obj['id'] for obj in index['objects'])
         products = {obj['id']: obj for obj in index['objects'] if counts[obj['id']] == 1}
         seeds, graph_collected = [], False
@@ -301,9 +307,12 @@ class _Collection:
                 if not self.scanned(text):
                     break
                 source = note_source(note, self.frozen['files'])
-                source['excerpt'] = text + '\nPlats: ' + source['locationLabel']
+                linked = object_line(note)
+                source['excerpt'] = '\n'.join(filter(None, [text, 'Plats: ' + source['locationLabel'], linked]))
                 boost = 8 if self.focus and _about_object(snapshot, self.focus) else 0
-                self.add('text', source, [score + boost for score in self.score(text)])
+                # A question about saved records needs them even without shared words.
+                boost += 1 if self.note_topic else 0
+                self.add('text', source, [score + boost for score in self.score(text + '\n' + linked)])
 
 
 def _fit_source(source, allowance):
@@ -354,6 +363,12 @@ def retrieve_context(frozen, question, *, queries=None, token_budget=16000, sour
                 # equal-text objects on the same storey outrank a direct path.
                 fused[identity] += weight * (result.score or 0) / maximum
                 nodes[identity] = result.node
+    if collection.note_topic:
+        # Saved records are the subject of the question: rank them ahead of
+        # single-channel object and text hits, which then fill the remaining budget.
+        for identity, node in nodes.items():
+            if node.metadata['source'].get('kind') == 'entityRevision':
+                fused[identity] += 1
     results, used, dropped_by_budget = [], 0, 0
     for identity in sorted(fused, key=lambda identity: (-fused[identity], identity)):
         if len(results) >= source_limit:

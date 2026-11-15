@@ -4,6 +4,7 @@ import json
 import pytest
 
 from helpers import stored_model, issue_payload
+from workspace.core.db import Version
 
 
 def create_issue(client, version, key, title):
@@ -275,3 +276,30 @@ def test_provider_finish_is_distinct_from_completed_transport(client, monkeypatc
     assert closed
     assert 'ingen bild av den öppna 3D-vyn' in prompts[0]
     assert 'begränsat sökurval' in prompts[0]
+
+
+def test_records_are_found_by_the_type_of_their_anchored_object(client):
+    document, version = stored_model(client)
+    placed = create_issue(client, version, 'joined', 'Går trögt')
+    with client.app.state.database.transaction() as session:
+        generation = session.get(Version, version).generation_id
+    cited = client.post('/api/v1/buildings/demo-building/issues', json={
+        **issue_payload(key='cited'), 'title': 'Saknar plats',
+        'sources': [{'kind': 'model', 'documentId': document, 'versionId': version,
+                     'indexGenerationId': generation, 'objectId': 'window-a'}]})
+    assert cited.status_code == 201, cited.text
+
+    def records(question):
+        result = client.post('/api/v1/buildings/demo-building/search', json={
+            'question': question, 'versionIds': [version], 'noteScope': 'auto', 'limit': 20}).json()
+        # A general question about saved records covers the building, like a reported-issue list.
+        assert result['scope']['noteScope'] == 'project'
+        return {row['entityId']: row['excerpt'] for row in result['results'] if row.get('kind') == 'entityRevision'}
+
+    walls = records('Vilka anteckningar gäller väggar?')
+    assert set(walls) == {placed['id']}
+    assert 'Kopplat objekt: Brandvägg (IfcWall), våningsplan Plan 0' in walls[placed['id']]
+    # Without a model location the first cited model object is the anchor.
+    windows = records('Vilka anteckningar gäller fönster?')
+    assert set(windows) == {cited.json()['id']}
+    assert 'Kopplat objekt: Fönster (IfcWindow), våningsplan Plan 1' in windows[cited.json()['id']]
