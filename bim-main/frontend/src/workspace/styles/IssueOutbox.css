@@ -1,6 +1,0 @@
-.issue-outbox { max-height: 180px; overflow: auto; padding: 8px 20px; background: #f5f1e8; border-bottom: 1px solid #d7d2c7; font-size: 12px; }
-.issue-outbox summary { cursor: pointer; font-weight: 600; }
-.issue-outbox ul { padding-left: 18px; margin: 6px 0; }
-.issue-outbox li { margin: 6px 0; }
-.issue-outbox p { margin: 4px 0; }
-.issue-outbox button { margin-left: 10px; }
