@@ -20,7 +20,7 @@ import tiktoken
 
 from workspace.models.index import semantic_index
 from workspace.retrieval.lexical import lexical_score
-from workspace.retrieval.notes import note_source, note_topic, object_line
+from workspace.retrieval.notes import graph_note, note_source, note_topic, object_line, object_notes, prioritize_records
 from workspace.retrieval.scope import _about_object, note_versions
 from workspace.retrieval.structured import _source, _summary, level_names
 
@@ -30,7 +30,7 @@ MAX_SCAN_RECORDS = 500_000
 MAX_SCAN_CHARS = 16_000_000
 MAX_GRAPH_EDGES = 100_000
 MAX_SOURCE_TOKENS = 2400
-GRAPH_DEPTH = 2
+GRAPH_DEPTH = 6
 GRAPH_SEEDS = 8
 
 
@@ -98,6 +98,7 @@ class _Collection:
         self.strict = frozen['scope'].get('objectRef')
         self.focus = frozen['scope'].get('focusRef') or self.strict
         self.note_topic = bool(queries) and note_topic(queries[0])
+        self.records_first = bool(queries) and prioritize_records(queries[0])
         self.levels = {}
 
     def score(self, text):
@@ -237,6 +238,8 @@ class _Collection:
             # A shared storey/system can connect hundreds of unrelated objects.
             # Prefer specific paths (e.g. an opening) before broad hub paths.
             edges.sort(key=lambda row: (len(adjacency[row[0]]), row[1]['kind'], row[0]))
+        links = object_notes(self.frozen, item) if self.focus else {}
+        counts = Counter(node.get('objectId') for node in node_rows) if links else {}
         for _, start, focused in starts[:GRAPH_SEEDS]:
             queue, seen = deque([(start, [], 0)]), {start}
             while queue:
@@ -259,6 +262,16 @@ class _Collection:
                         'startNodeId': start, 'endNodeId': identity, 'focusAnchor': focused, 'edges': deepcopy(path)}
                 source['graphNodeId'] = identity
                 self.add('graph', source, [(score + (12 if focused else 2)) / (1 + path_cost) for score in self.score(text)])
+                if focused and links and obj and counts[obj['id']] == 1:
+                    for note in links.get(obj['id'], []):
+                        if not self.scanned(''):
+                            return
+                        record = graph_note(self.frozen, item, note, start, node, path)
+                        record['graphPath']['focusAnchor'] = True
+                        route = ' → '.join(labels) if path else 'valt objekt'
+                        record['excerpt'] = f"Anteckning via {route} på {node.get('name') or identity}.\n" + record['excerpt']
+                        self.add('graph', record, [(score + 8) / (1 + path_cost)
+                                                   for score in self.score(record['excerpt'])])
                 if len(path) == GRAPH_DEPTH:
                     if any(target not in seen for target, _, _ in adjacency[identity]):
                         self.diagnostics['graphDepthReached'] = True
@@ -276,6 +289,8 @@ class _Collection:
     def collect(self):
         notes = [note for note in self.frozen['notes'] if not self.strict or _about_object(note['snapshot'], self.strict)]
         linked = set().union(*(note_versions(note['snapshot']) for note in notes)) if notes else set()
+        if self.records_first:
+            self.collect_notes(notes)
         ordered_files = sorted(self.frozen['files'], key=lambda item: not _reference_matches(self.focus, item))
         for item in ordered_files:
             if item['document'].kind == 'model':
@@ -300,6 +315,10 @@ class _Collection:
                     'revision': item['version'].revision, 'excerpt': chunk['content'],
                     'textSource': pages.get(chunk['page'], {}).get('textSource', 'native')}
                 self.add('text', source, self.score(chunk['content']))
+        if not self.records_first:
+            self.collect_notes(notes)
+
+    def collect_notes(self, notes):
         if self.frozen['scope'].get('includeNotes'):
             for note in notes:
                 snapshot = note['snapshot']
@@ -307,12 +326,12 @@ class _Collection:
                 if not self.scanned(text):
                     break
                 source = note_source(note, self.frozen['files'])
-                linked = object_line(note)
-                source['excerpt'] = '\n'.join(filter(None, [text, 'Plats: ' + source['locationLabel'], linked]))
+                object_label = object_line(note)
+                source['excerpt'] = '\n'.join(filter(None, [text, 'Plats: ' + source['locationLabel'], object_label]))
                 boost = 8 if self.focus and _about_object(snapshot, self.focus) else 0
                 # A question about saved records needs them even without shared words.
                 boost += 1 if self.note_topic else 0
-                self.add('text', source, [score + boost for score in self.score(text + '\n' + linked)])
+                self.add('text', source, [score + boost for score in self.score(text + '\n' + object_label)])
 
 
 def _fit_source(source, allowance):
@@ -363,14 +382,12 @@ def retrieve_context(frozen, question, *, queries=None, token_budget=16000, sour
                 # equal-text objects on the same storey outrank a direct path.
                 fused[identity] += weight * (result.score or 0) / maximum
                 nodes[identity] = result.node
-    if collection.note_topic:
-        # Saved records are the subject of the question: rank them ahead of
-        # single-channel object and text hits, which then fill the remaining budget.
-        for identity, node in nodes.items():
-            if node.metadata['source'].get('kind') == 'entityRevision':
-                fused[identity] += 1
+    def ranking(identity):
+        record = nodes[identity].metadata['source'].get('kind') == 'entityRevision'
+        return (collection.records_first and not record, -fused[identity], identity)
+
     results, used, dropped_by_budget = [], 0, 0
-    for identity in sorted(fused, key=lambda identity: (-fused[identity], identity)):
+    for identity in sorted(fused, key=ranking):
         if len(results) >= source_limit:
             break
         source = {**nodes[identity].metadata['source'], 'index': len(results) + 1}

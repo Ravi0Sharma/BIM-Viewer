@@ -40,6 +40,28 @@ def current(session, building_id, version_id, page):
                                                 Entity.request_key == f'{version_id}:{page}'))
 
 
+def confirmed_pages(session, building_id, files):
+    """Freeze only confirmed heads for physical pages in this exact selection."""
+    pages = {(item['document'].id, item['version'].id, page['page'])
+             for item in files if item['document'].kind != 'model' and item['version'].status == 'ready'
+             for page in item['pages']}
+    if not pages:
+        return []
+    registered = {level.get('id') for level in entity_store.required(session, Building, building_id).levels
+                  if isinstance(level, dict) and level.get('id')}
+    result = []
+    for row in session.scalars(select(Entity).where(Entity.building_id == building_id,
+                                                   Entity.kind == 'planPage').order_by(Entity.id)):
+        data = row.data
+        levels = [key for key in data.get('levelIds', []) if key in registered]
+        if (levels and data.get('confirmed') is True and data.get('buildingId') == building_id
+                and (row.parent_id, data['versionId'], data['page']) in pages
+                and data['documentId'] == row.parent_id):
+            result.append({'entityId': row.id, 'entityRevision': row.entity_revision, 'levelIds': levels,
+                           'documentId': row.parent_id, 'versionId': data['versionId'], 'page': data['page']})
+    return result
+
+
 def save(session, building_id, document_id, version_id, page, body):
     building = target(session, building_id, document_id, version_id, page, writing=True)
     registered = {level.get('id') for level in building.levels if isinstance(level, dict)}

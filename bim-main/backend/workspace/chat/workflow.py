@@ -70,14 +70,17 @@ def stream_message(conversation_id: str, body: S.MessageInput, db):
                     from workspace.issues.rechecks import issue_recheck
                     issue_context['recheck'] = issue_recheck(session, issue)
                 from workspace.chat.tools import search_with_tools
+                from workspace.retrieval.explore import infer_exploration
                 from workspace.retrieval.structured import list_request
+                is_exploration = (isinstance(body.structuredQuery, S.ExploreQuery) if body.structuredQuery
+                                  else bool(infer_exploration(body.message)))
                 with trace.span('retrieval'), trace.span('tool'):
                     search_result = search_with_tools(session, building_id, selected_version_ids, body.message,
                         object_ref=object_ref, generation_map=generation_map,
                         focus_ref=focus_ref, frozen_out=frozen_snapshot,
                         request_key=key, trace_id=trace.trace_id, trace_context=trace.context,
                         include_notes=body.includeNotes, note_scope=body.noteScope,
-                        limit=50 if issue_request(body.message) or list_request(body.message) else 6,
+                        limit=50 if is_exploration or issue_request(body.message) or list_request(body.message) else 6,
                         structured_query=body.structuredQuery.model_dump(exclude_none=True) if body.structuredQuery is not None else None)
                 scope, citations = search_result['scope']['versionIds'], search_result['results']
                 if body.issueId and search_result['coverage'].get('queryKind') != 'issues' and 'calculation' not in search_result and not search_result.get('toolAnswer'):
@@ -119,6 +122,13 @@ def stream_message(conversation_id: str, body: S.MessageInput, db):
                 user = Entity(kind='message', building_id=building_id, parent_id=conversation_id,
                               data={'role': 'user', 'content': body.message, 'status': 'completed', 'citations': [], 'requestId': body.requestId,
                                     **({'visualContext': visual} if visual else {})})
+                mode = 'openai'
+                if search_result['coverage'].get('graphMode'):
+                    mode = 'graph'
+                elif 'calculation' in search_result:
+                    mode = 'calculation'
+                elif search_result['coverage'].get('queryKind') in ('issues', 'issue-recheck'):
+                    mode = 'records'
                 assistant = Entity(kind='message', building_id=building_id, parent_id=conversation_id, request_key=key, request_hash=digest,
                     data={'role': 'assistant', 'content': '', 'status': 'streaming', 'citations': citations, 'requestId': body.requestId,
                           'streamLeaseUntil': stream_lease_until(), 'traceId': trace.trace_id,
@@ -129,7 +139,7 @@ def stream_message(conversation_id: str, body: S.MessageInput, db):
                           'calculation': search_result.get('calculation'),
                           **({'toolResults': search_result['toolResults']} if search_result.get('toolResults') else {}),
                           **({'visualContext': visual} if visual else {}),
-                          'mode': 'calculation' if 'calculation' in search_result else 'records' if search_result['coverage'].get('queryKind') in ('issues', 'issue-recheck') else 'openai'})
+                          'mode': mode})
                 session.add(user)
                 session.flush()
                 session.add(assistant)

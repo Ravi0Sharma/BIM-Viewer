@@ -7,6 +7,7 @@ from fastapi import HTTPException
 
 from workspace.models.index import semantic_index
 
+MISSING_CONNECTIONS = 'Jag kan inte se hur objekten är kopplade i den valda modellen.'
 MAX_GRAPH_RECORDS = 500_000
 MAX_TRAVERSAL_EDGES = 100_000
 
@@ -54,9 +55,9 @@ def execute(frozen, query, limit=6, *, matches_out=None):
     family_coverage = graph.get('coverage', {})
     work, capped = 0, False
     if graph.get('schemaVersion') != 1:
-        reason = 'Relationsgraf saknas för denna generation. Indexera IFC-originalet till en ny generation.'
+        reason = MISSING_CONNECTIONS
     elif len(graph.get('nodes', [])) + len(graph.get('edges', [])) > MAX_GRAPH_RECORDS:
-        reason, capped = 'Grafen överskrider frågans arbetsgräns.', True
+        reason, capped = 'Jag kunde inte kontrollera alla kopplingar i den här modellen.', True
     else:
         node_rows = graph.get('nodes', [])
         nodes = {node['id']: node for node in node_rows}
@@ -100,9 +101,9 @@ def execute(frozen, query, limit=6, *, matches_out=None):
                 paths = {}  # Intermediate nodes are not valid endpoints.
                 break
         if capped:
-            complete, reason = False, 'Grafvandringen nådde arbetsgränsen; totalantal är okänt.'
+            complete, reason = False, 'Jag kunde bara kontrollera en del av kopplingarna.'
         elif not complete:
-            reason = 'Grafens identiteter eller efterfrågade relationsfamiljer är ofullständiga; totalantal är okänt.'
+            reason = 'Modellen saknar några uppgifter som behövs för att kontrollera kopplingarna.'
     types = {kind.casefold() for kind in query.get('objectTypes', [])}
     endpoints = sorted(identity for identity in paths if not types or nodes[identity]['type'].casefold() in types)
     products = {obj['id']: obj for obj in index['objects']}
@@ -133,7 +134,7 @@ def execute(frozen, query, limit=6, *, matches_out=None):
                 'matchedCount': len(endpoints), 'returnedCount': len(sources), 'resultLimit': limit,
                 'truncated': len(endpoints) > len(sources), 'workLimitReached': capped,
                 'traversedEdges': work, 'identity': 'version-generation-node', 'paths': evidence,
-                'limitation': reason or 'Explicit exporterade IFC-relationer; ingen garanti om fysisk fullständighet eller försörjning.'}
+                'limitation': reason or 'Resultatet bygger på kopplingarna i den valda modellen.'}
     result = {'scope': scope, 'results': sources, 'coverage': coverage}
     if query.get('aggregate'):
         result['calculation'] = {'operation': 'count', 'value': len(endpoints) if complete else None,

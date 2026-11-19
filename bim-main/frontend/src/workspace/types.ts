@@ -99,6 +99,7 @@ export type SearchScope = {
   files?: { versionId: string; title: string; revision: string; kind: string }[]
 }
 export type SearchCoverage = {
+  graphMode?: string; comparedIssueCount?: number
   retrievalEngine?: string; contextTokens?: number; contextBudgetTokens?: number; droppedByBudget?: number
   planner?: { status?: string; reason?: string; unresolved?: string[] }
   calculationFallback?: { scope?: SearchScope }

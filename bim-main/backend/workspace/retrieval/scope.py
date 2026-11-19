@@ -4,9 +4,9 @@ from types import SimpleNamespace
 
 from fastapi import HTTPException
 from sqlalchemy import select
+from sqlalchemy.orm import defer
 
 from workspace.core import entities as entity_store
-from workspace.core import references as source_refs
 from workspace.core.db import Building
 from workspace.core.db import Chunk
 from workspace.core.db import Document
@@ -22,21 +22,23 @@ from workspace.retrieval.notes import note_source
 from workspace.retrieval.structured import level_names
 
 
-def chat_scope(session, building_id, version_ids):
-    """Resolve exact ready revisions across documents and models for one request."""
+def _selected_versions(session, building_id, version_ids):
+    """Validate metadata together, without decoding the duplicate current manifest."""
+    query = (select(Version, Document).join(Document, Document.id == Version.document_id)
+             .options(defer(Version.manifest)).where(Document.building_id == building_id, Document.archived == 0))
     if version_ids is None:
-        documents = session.scalars(select(Document).where(Document.building_id == building_id, Document.archived == 0).order_by(Document.id)).all()
-        version_ids = [doc.current_version_id for doc in documents if doc.current_version_id
-                       and (version := session.get(Version, doc.current_version_id)) is not None
-                       and version.status == 'ready' and version.generation_id
-                       and (generation := session.get(Generation, version.generation_id)) is not None
-                       and generation.version_id == version.id and generation.status == 'ready']
-    result = list(dict.fromkeys(version_ids))
-    for version_id in result:
-        version = source_refs.scoped_version(session, version_id, building_id)
-        if entity_store.required(session, Document, version.document_id).archived:
-            raise HTTPException(404, 'Version not found in active building content')
-    return result
+        return session.execute(query.join(Generation, Generation.id == Version.generation_id).where(
+            Document.current_version_id == Version.id, Version.status == 'ready',
+            Generation.version_id == Version.id, Generation.status == 'ready').order_by(Document.id)).all()
+    ids = list(dict.fromkeys(version_ids))
+    selected = {v.id: (v, doc) for v, doc in session.execute(query.where(Version.id.in_(ids)))}
+    if len(selected) != len(ids):
+        raise HTTPException(404, 'Version not found in active building content')
+    return [selected[key] for key in ids]
+
+
+def chat_scope(session, building_id, version_ids):
+    return [version.id for version, _ in _selected_versions(session, building_id, version_ids)]
 
 
 def note_versions(snapshot):
@@ -62,25 +64,25 @@ def freeze_scope(session, building_id, version_ids, object_ref=None, include_not
     """Read current heads once; subsequent ranking uses only these immutable copies."""
     entity_store.required(session, Building, building_id)
     explicit_empty = version_ids == []
-    selected = chat_scope(session, building_id, version_ids)
+    versions = _selected_versions(session, building_id, version_ids)
+    selected = [version.id for version, _ in versions]
     if focus_ref and object_ref:
         raise HTTPException(422, 'Choose object focus or strict object scope')
     if focus_ref:
         if focus_ref['versionId'] not in selected:
             raise HTTPException(422, 'Focused object must belong to the explicit version scope')
-        source_refs.scoped_version(session, focus_ref['versionId'], building_id, model=True)
         pinned = focus_ref.get('indexGenerationId')
         if pinned and (generation_map or {}).get(focus_ref['versionId'], pinned) != pinned:
             raise HTTPException(422, 'Object focus conflicts with frozen generation')
     if object_ref and object_ref['versionId'] not in selected:
         raise HTTPException(422, 'Selected object must belong to the explicit version scope')
-    if object_ref:
-        source_refs.scoped_version(session, object_ref['versionId'], building_id, model=True)
+    reference = focus_ref or object_ref
     files = []
     generations = []
-    for version_id in selected:
-        version = entity_store.required(session, Version, version_id)
-        document = entity_store.required(session, Document, version.document_id)
+    for version, document in versions:
+        version_id = version.id
+        if reference and reference['versionId'] == version_id and document.kind != 'model':
+            raise HTTPException(422, 'Incorrect version kind')
         if object_ref and document.kind == 'model' and version_id != object_ref['versionId']:
             continue
         manifest, generation_id = None, (generation_map or {}).get(version_id, version.generation_id)
@@ -88,7 +90,7 @@ def freeze_scope(session, building_id, version_ids, object_ref=None, include_not
             requested_generation = (generation_map or {}).get(version_id) or (object_ref.get('indexGenerationId') if object_ref else None)
             if focus_ref and version_id == focus_ref['versionId']:
                 requested_generation = focus_ref.get('indexGenerationId') or requested_generation
-            generation, manifest = model_generation(session, version, requested_generation)
+            generation, manifest = model_generation(session, version, requested_generation, read_only=True)
             generation_id = generation.id
             if object_ref and not any(obj['id'] == object_ref['objectId'] for obj in semantic_index(manifest)['objects']):
                 raise HTTPException(404, 'Object not found in model generation')
@@ -139,7 +141,7 @@ def freeze_scope(session, building_id, version_ids, object_ref=None, include_not
                     'entityKind': revision.kind, 'snapshot': snapshot}
             location = snapshot.get('location') or {}
             place_id = location.get('modelVersionId') or location.get('versionId') or snapshot.get('versionId')
-            place_version = session.get(Version, place_id) if place_id else None
+            place_version = session.get(Version, place_id, options=[defer(Version.manifest)]) if place_id else None
             place_document = session.get(Document, place_version.document_id) if place_version else None
             place_files = [{'version': place_version, 'document': place_document}] if place_document and place_document.building_id == building_id else []
             note['locationLabel'] = note_source(note, place_files)['locationLabel']

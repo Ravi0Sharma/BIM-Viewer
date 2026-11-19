@@ -38,7 +38,7 @@ def _state(session, version):
     index = manifest.get('semanticIndex')
     if (isinstance(index, dict) and index.get('schemaVersion') == 1
             and index.get('coverage') == 'ifc-products' and isinstance(index.get('objects'), list)
-            and current_graph(index.get('graph'))):
+            and index.get('materialVersion') == 1 and current_graph(index.get('graph'))):
         return 'already-indexed'
     return 'eligible'
 
@@ -70,7 +70,7 @@ def index_version(database, version_id):
     index = _extract(source)
     if (not isinstance(index, dict) or index.get('schemaVersion') != 1
             or index.get('coverage') != 'ifc-products' or not isinstance(index.get('objects'), list)
-            or not current_graph(index.get('graph'))):
+            or index.get('materialVersion') != 1 or not current_graph(index.get('graph'))):
         raise ValueError('IFC extractor returned an invalid semantic index')
     generation_id = uid()
     manifest = {**manifest, 'semanticIndex': index, 'indexGenerationId': generation_id,

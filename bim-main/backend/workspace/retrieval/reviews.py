@@ -31,6 +31,8 @@ def catalog(frozen):
 def infer_review(question, options):
     """Small complete grammar. Unsupported words require explicit filter editing."""
     simple = infer_query(question)
+    if simple and simple.get('material'):
+        return {}, 'Materialmängder visas i chatten eller via Sök. Granskningsfiltren saknar materialskikt.'
     if simple and not simple.get('clarification'):
         return {key: value for key, value in simple.items() if key != 'aggregate'}, None
     text = re.sub(r'\s+', ' ', question.strip().rstrip('?.!'))

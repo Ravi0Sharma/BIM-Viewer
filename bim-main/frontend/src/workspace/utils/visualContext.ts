@@ -19,5 +19,16 @@ export function objectRefForQuestion(question: string, objectRef?: ObjectRef): O
   const clauses = text.split(/\s+(?:och|samt)\s+/)
   const wallRelation = /^(?:hur många (?:fönster|dörrar) (?:har|finns (?:i|på))|(?:räkna|antal) (?:fönster|dörrar) (?:i|på)) (?:den |den här |den valda |valda )?väggen[?.!]*$/
   if (clauses.some(clause => wallRelation.test(clause))) return objectRef
+  // Material totals cover the selection unless they end with a local reference ("i väggen").
+  const material = /^(?:(?:hur många|antal) gipsskivor|(?:hur (?:mycket|mkt)|hur många (?:m2|m²|kvm|kvadratmeter|m3|m³|kubikmeter|kubik)|summera|(?:vilka|visa|lista) [\wåäö]+ (?:som )?(?:innehåller|med|har))\b.*\b(?:gips\w*|betong))\b/
+  if (material.test(text) && !/ (?:i|på|för) (?:\S+ )?(?:objektet|objekt|väggen|vägg|bjälklaget)$/.test(text)) return undefined
   return clauses.some(clause => count.test(clause) || sum.test(clause)) ? undefined : objectRef
+}
+
+// Network searches use the object as a starting point. Ordinary Search keeps its strict filter.
+export function searchAnchor(question: string, objectRef?: ObjectRef) {
+  const network = /^(?:(?:vilka|visa|lista|hitta) )?(?:alla )?(?:anteckningar|notes)(?: finns)? (?:längs|i|på|för) (?:hela )?(?:rörsystemet|nätet|rörnätet|anslutna objekt|kopplade objekt|relaterade objekt|grafen)[?.!]*$/i
+  const impact = /^(?:vad (?:kan )?påverkas om (?:röret|objektet|(?:detta|det här) (?:rör|objekt)) går sönder(?:[?.!] *vilka problem och ritningar hör dit)?|vilka problem och ritningar hör (?:dit|till (?:röret|objektet)))[?.!]*$/i
+  const text = question.trim().replace(/\s+/g, ' ')
+  return network.test(text) || impact.test(text) ? { focusRef: objectRef } : { objectRef }
 }

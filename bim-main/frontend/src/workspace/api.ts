@@ -32,9 +32,6 @@ export const savePlanPage = (buildingId: string, documentId: string, versionId: 
 export const removePlanPage = (buildingId: string, documentId: string, versionId: string, page: number, entityRevision: number) => request<PlanPageLink>(`${planPagePath(buildingId, documentId, versionId, page)}?entityRevision=${entityRevision}`, { method: 'DELETE' })
 export const createBuilding = (name: string) => request<Building>('/buildings', json('POST', { name }))
 export const seedDemo = (id: string) => request<unknown>(`/buildings/${id}/demo-seed`, json('POST', {}))
-export const processJobs = () => request<unknown>('/jobs/process-pending', json('POST', {}))
-export const retryJob = (id: string) => request<Job>(`/jobs/${id}/retry`, json('POST', {}))
-export const cancelJob = (id: string) => request<Job>(`/jobs/${id}/cancel`, json('POST', {}))
 export const getJobs = (id: string) => request<Job[]>(`/buildings/${id}/jobs`)
 export const getJob = (id: string, signal?: AbortSignal) => request<Job>(`/jobs/${id}`, { signal })
 export const documentFileUrl = (id: string) => `${ROOT}/document-versions/${id}/file`
@@ -67,9 +64,10 @@ export const recheckIssue = (id: string) => request<Job>(`/issues/${id}/rechecks
 export const getEntityRevision = (buildingId: string, entityId: string, revision: number, signal?: AbortSignal) => request<EntityRevision>(`/buildings/${buildingId}/entities/${entityId}/revisions/${revision}`, { signal })
 export type SearchResult = {
   scope: SearchScope; results: ChatSource[]; coverage?: SearchCoverage
+  toolAnswer?: string
   calculationAnswer?: string
 }
-export const search = (buildingId: string, body: { question: string; versionIds?: string[]; objectRef?: ObjectRef; includeNotes: boolean; noteScope: 'auto' | 'linked' | 'project'; limit?: number }, signal?: AbortSignal) => request<SearchResult>(`/buildings/${buildingId}/search`, { ...json('POST', body), signal })
+export const search = (buildingId: string, body: { question: string; versionIds?: string[]; objectRef?: ObjectRef; focusRef?: ObjectRef; includeNotes: boolean; noteScope: 'auto' | 'linked' | 'project'; limit?: number }, signal?: AbortSignal) => request<SearchResult>(`/buildings/${buildingId}/search`, { ...json('POST', body), signal })
 export async function uploadAttachment(issueId: string, file: File, requestId?: string, signal?: AbortSignal) {
   const form = new FormData(); form.append('file', file); if (requestId) form.append('requestId', requestId)
   return request<Attachment>(`/issues/${issueId}/attachments`, { method: 'POST', body: form, signal })

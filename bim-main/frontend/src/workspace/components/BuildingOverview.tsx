@@ -14,7 +14,6 @@ type Props = {
   onModel: (model: Model, versionId: string, generationId?: string) => void
   onUpload: (kind?: 'model' | 'drawing' | 'document', levelId?: string) => void
   onBack: () => void
-  onJobs: () => void
 }
 type FileItem = { kind: 'model'; file: Model } | { kind: 'drawing' | 'document'; file: WorkspaceDocument }
 
@@ -59,7 +58,6 @@ export function BuildingOverview(props: Props) {
           <ChevronDown size={16} aria-hidden="true" />
         </div>
         {workspace.levels.length > 0 && <ul>{workspace.levels.map(level => <li key={level.id}><button aria-pressed={levelId === level.id} onClick={() => setLevelId(levelId === level.id ? '' : level.id)}><Layers size={13} /><span>{level.name}</span><span className="building-overview-level-count">{[...workspace.documents, ...workspace.models].filter(file => matchesContentLevel(file, level.id)).length}</span></button></li>)}</ul>}
-        <button className="building-overview-jobs" onClick={props.onJobs}>Visa byggnadens jobb<ArrowUpRight size={14} /></button>
       </aside>
       <div className="building-overview-content"><div className="building-overview-toolbar"><label className="building-overview-search"><Search size={17} /><input aria-label="Sök i byggnadens filer" placeholder="Sök filnamn eller underlag…" value={query} onChange={event => setQuery(event.target.value)} /></label><div className="building-overview-result" role="status">{filtered ? `${shown} av ${total} filer` : `${total} registrerade filer`}</div>{filtered && <button className="text-button" onClick={clearFilters}>Rensa filter</button>}</div>
         <div className="building-overview-groups">{groupData.map(group => <section key={group.key} className={`building-overview-group building-overview-group-${group.key}`} aria-label={group.title}><header><h2><group.icon size={18} />{group.title}<span>{filtered ? `${group.files.length}/${group.total}` : group.total}</span></h2><button className="building-overview-add" aria-label={group.add} onClick={() => props.onUpload(group.key, uploadLevel)}><Plus size={15} /><span>{group.add}</span></button></header>{group.files.length ? <div className="building-overview-file-list">{group.files.map(item => <OverviewFile key={`${workspace.building.id}:${item.kind}:${item.file.id}`} item={item} workspace={workspace} query={query} onDocument={props.onDocument} onModel={props.onModel} editDisabled={editorDirty || editorBusy} onEdit={setEditingId} />)}</div> : <div className="building-overview-empty"><group.icon size={24} strokeWidth={1.3} /><p>{group.total ? 'Inga filer matchar urvalet.' : group.empty}</p>{group.total ? <button className="text-button" onClick={clearFilters}>Rensa filter</button> : <button className="text-button" onClick={() => props.onUpload(group.key, uploadLevel)}>{group.add}<ArrowUpRight size={13} /></button>}</div>}</section>)}</div>

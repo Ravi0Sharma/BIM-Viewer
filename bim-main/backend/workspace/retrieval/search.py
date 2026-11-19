@@ -3,7 +3,7 @@ import re
 
 from workspace.models.index import semantic_index
 from workspace.retrieval import lexical, scope as scope_store
-from workspace.retrieval.notes import contextual_note_scope, issue_request, issue_statuses, local_object_request, note_source, object_line
+from workspace.retrieval.notes import contextual_note_scope, issue_overview, issue_request, issue_statuses, local_object_request, note_source, object_line
 from workspace.retrieval.structured import VOCABULARY, execute, infer_query, semantic_model_results
 
 
@@ -66,7 +66,7 @@ def rank_frozen(frozen, question, limit=6, structured_query=None, *, calculation
     failed_calculation = None
     if inferred is not None:
         result = _structured_result(frozen, inferred, limit)
-        if not calculation_fallback or result['calculation']['value'] is not None:
+        if not calculation_fallback or inferred.get('material') or result['calculation']['value'] is not None:
             return result
         failed_calculation = result['calculation']
     return rank_passages(frozen, question, limit, failed_calculation=failed_calculation)
@@ -87,7 +87,7 @@ def rank_passages(frozen, question, limit=6, *, failed_calculation=None):
             index = semantic_index(item['manifest'])
             coverage.append({'versionId': version.id, 'kind': 'model', 'status': index['coverage'],
                              'indexStatus': version.index_status,
-                             'limitation': ('Endast konverterad modellmetadata; indexera IFC-originalet för full produktinventering.'
+                             'limitation': ('Sökningen omfattar bara de objekt som finns i modellvyn.'
                                             if index['coverage'] == 'manifest-only' else 'IFC-produkter och stödda egenskaper/relationer; ingen geometrisk felanalys.')})
             continue
         coverage.append({'versionId': version.id, 'kind': document.kind,
@@ -154,4 +154,18 @@ def search(session, building_id, version_ids, question, limit=6, object_ref=None
                                       **({'focus_ref': focus_ref} if focus_ref else {}))
     if frozen_out is not None:
         frozen_out.append(frozen)
-    return rank_frozen(frozen, question, limit, structured_query, calculation_fallback=calculation_fallback)
+    from workspace.retrieval.explore import explore, infer_exploration
+    plan = structured_query.get('graph', {}) if structured_query is not None else infer_exploration(question)
+    if plan.get('mode') == 'impact':
+        from workspace.documents.plan_pages import confirmed_pages
+        frozen['scope']['planPages'] = confirmed_pages(session, building_id, frozen['files'])
+    if plan.get('mode'):
+        return explore(frozen, plan, limit)
+    result = rank_frozen(frozen, question, limit, structured_query, calculation_fallback=calculation_fallback)
+    if result['coverage'].get('queryKind') == 'issues' and issue_overview(question) == 'causes':
+        from workspace.retrieval.issue_details import add_issue_details
+        from workspace.retrieval.answers import issue_answer
+        result['coverage']['explainIssues'] = True
+        add_issue_details(session, frozen, result)
+        result['toolAnswer'] = issue_answer(result)
+    return result

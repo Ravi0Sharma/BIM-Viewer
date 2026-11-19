@@ -96,7 +96,7 @@ def freeze_current_model_generation(session, version):
         generation.config = {**generation.config, 'manifest': deepcopy(version.manifest)}
 
 
-def model_generation(session, version, generation_id=None, *, viewer=False, viewer_cache=None):
+def model_generation(session, version, generation_id=None, *, viewer=False, viewer_cache=None, read_only=False):
     """Return (generation, manifest); callers validate the version's building scope."""
     document = session.get(Document, version.document_id)
     if not document or document.kind != 'model':
@@ -132,7 +132,10 @@ def model_generation(session, version, generation_id=None, *, viewer=False, view
     omitted = {'semanticIndex'} if viewer else set()
     if viewer and manifest.get('format') == 'mesh-json':
         omitted.add('objects')
-    result = deepcopy({key: value for key, value in manifest.items() if key not in omitted})
+    result = {key: value for key, value in manifest.items() if key not in omitted}
+    # Retrieval only reads nested data from the pinned, immutable generation.
+    if not read_only:
+        result = deepcopy(result)
     if 'objects' in omitted:
         result['objects'] = []
     result['indexGenerationId'] = generation.id

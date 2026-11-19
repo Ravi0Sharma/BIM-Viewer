@@ -124,7 +124,7 @@ class GraphStep(Input):
 
 class GraphQuery(Input):
     startRef: GraphStart
-    steps: list[GraphStep] = Field(min_length=1, max_length=4)
+    steps: list[GraphStep] = Field(min_length=1, max_length=12)
 
 
 class StructuredQuery(Input):
@@ -143,14 +143,32 @@ class StructuredQuery(Input):
         return self
 
 
+class GraphExplore(Input):
+    startRef: GraphStart
+    mode: Literal['paths', 'notes', 'networkNotes', 'connections', 'impact']
+    targetId: str | None = Field(default=None, min_length=1, max_length=300)
+    maxDepth: int | None = Field(default=None, ge=1, le=24)
+
+    @model_validator(mode='after')
+    def require_target(self):
+        if (self.mode == 'paths') != (self.targetId is not None):
+            raise ValueError('Only paths requires a targetId')
+        return self
+
+
+class ExploreQuery(Input):
+    graph: GraphExplore
+
+
 class SearchInput(Input):
+    focusRef: ObjectRef | None = None
     question: str = Field(min_length=1, max_length=30000)
     versionIds: list[str] | None = None
     objectRef: ObjectRef | None = None
     includeNotes: bool = True
     noteScope: Literal['auto', 'linked', 'project'] = 'linked'
     limit: int = Field(default=6, ge=1, le=50)
-    structuredQuery: StructuredQuery | None = None
+    structuredQuery: StructuredQuery | ExploreQuery | None = None
 
 
 class Camera(Input):
@@ -273,7 +291,7 @@ class MessageInput(Input):
     focusRef: ObjectRef | None = None
     includeNotes: bool = True
     noteScope: Literal['auto', 'linked', 'project'] = 'linked'
-    structuredQuery: StructuredQuery | None = None
+    structuredQuery: StructuredQuery | ExploreQuery | None = None
     visualContextId: str | None = Field(default=None, min_length=1, max_length=100)
 
     @model_validator(mode='after')

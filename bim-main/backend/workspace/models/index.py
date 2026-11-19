@@ -218,11 +218,14 @@ def build_ifc_index(model: Any) -> dict:
     """Extract all IfcProducts, including products with no usable geometry."""
     import ifcopenshell.util.element as elements
     from workspace.models.graph import build_ifc_graph
+    from workspace.models.materials import material_quantities
 
     projects = model.by_type("IfcProject")
     assignment = projects[0].UnitsInContext if projects else None
     project_units = {unit.UnitType: unit for unit in (assignment.Units if assignment else [])
                      if getattr(unit, "UnitType", None)}
+    length = _si_conversion(project_units.get("LENGTHUNIT"))
+    length_scale = length[0] if length and length[1] == "m" else None
     objects, warnings, identities = [], [], set()
     inventory_complete = True
     for product in model.by_type("IfcProduct"):
@@ -286,6 +289,12 @@ def build_ifc_index(model: Any) -> dict:
             if (value := getattr(product, attribute, None)) is not None:
                 properties.append(_with_unit(_row(f"IFC.{attribute}", value), project_units.get("LENGTHUNIT")))
         obj["properties"] = properties
+        if product.is_a("IfcElement") and not product.is_a("IfcFeatureElement"):
+            try:
+                obj["materialQuantities"] = material_quantities(product, properties, length_scale)
+            except Exception as exc:
+                obj["materialQuantities"] = {"status": "unknown", "layers": []}
+                warnings.append(f"{identity}: material quantities: {str(exc)[:200]}")
 
         def relation(kind: str, target: Any) -> None:
             if target is None:
@@ -315,6 +324,6 @@ def build_ifc_index(model: Any) -> dict:
                     relation("containedIn", level)
         except Exception as exc:
             warnings.append(f"{identity}: level: {str(exc)[:200]}")
-    return {"schemaVersion": 1, "coverage": "ifc-products", "inventoryComplete": inventory_complete,
+    return {"schemaVersion": 1, "materialVersion": 1, "coverage": "ifc-products", "inventoryComplete": inventory_complete,
             "propertyCoverage": "supported-ifc-properties",
             "warnings": warnings, "objects": objects, "graph": build_ifc_graph(model)}

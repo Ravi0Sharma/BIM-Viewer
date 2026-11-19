@@ -281,6 +281,9 @@ def semantic_model_results(item, terms, limit, object_id=None):
 
 def execute(frozen, query, limit=6, *, matches_out=None):
     """All matches are evaluated before the independent citation limit is applied."""
+    if query.get('material'):
+        from workspace.retrieval.materials import execute as execute_material
+        return execute_material(frozen, query, limit)
     if query.get('graph'):
         from workspace.retrieval.graph import execute as execute_graph
         return execute_graph(frozen, query, limit, matches_out=matches_out)
@@ -421,6 +424,10 @@ def infer_query(question, reference=None):
     if graph_query:
         return graph_query
     text = re.sub(r'\s+', ' ', question.casefold().strip().rstrip('?.!')).strip()
+    from workspace.retrieval.materials import infer as infer_material
+    material = infer_material(text)
+    if material:
+        return material
     exists, selected = r'(?: finns(?: det)?| are there| are)?', r'(?: i valt underlag| i valda modeller)?'
     suffix = exists + selected
     # A list is the same full-scope selection as a count; only the citation limit differs.

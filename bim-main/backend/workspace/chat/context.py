@@ -7,6 +7,7 @@ import os
 from fastapi import HTTPException
 
 from workspace.core.schemas import StructuredQuery
+from workspace.retrieval.notes import prioritize_records
 from workspace.retrieval.structured import execute
 
 
@@ -101,7 +102,10 @@ def enrich_context(frozen, result, question, *, history=(), trace=None, issue_co
         coverage['plannedCalculations'] = calculations
     merged = [{**source, 'index': index + 1} for index, source in enumerate(retained)]
     seen = {source_key(source) for source in retained}
-    for source in calculated + context['results']:
+    candidates = calculated + context['results']
+    if prioritize_records(question):
+        candidates.sort(key=lambda source: source.get('kind') != 'entityRevision')
+    for source in candidates:
         key = source_key(source)
         if key not in seen:
             seen.add(key)

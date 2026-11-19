@@ -134,8 +134,11 @@ def search_with_tools(session, building_id, version_ids, question, limit=6, obje
         calculations.append(execute(frozen, query, limit) if call.kind == 'ifc-query' else None)
     # Unanswered clauses join retrieval and the provider question. Keep failed
     # tool diagnostics, but never emit their canned clarification as an answer.
-    remaining = [call.question for call, calculation in zip(plan.calls, calculations)
-                 if calculation is not None and calculation['calculation']['value'] is None]
+    def needs_retrieval(calculation):
+        return (calculation is not None and calculation['calculation']['value'] is None
+                and calculation['coverage'].get('queryKind') != 'material')
+
+    remaining = [call.question for call, calculation in zip(plan.calls, calculations) if needs_retrieval(calculation)]
     if plan.remainder:
         remaining.append(plan.remainder)
     remaining_question = '? '.join(remaining)
@@ -146,7 +149,7 @@ def search_with_tools(session, building_id, version_ids, question, limit=6, obje
     for call, calculation in zip(plan.calls, calculations):
         if call.kind == 'ifc-query':
             tools.append({'kind': call.kind, 'calculation': calculation['calculation'], 'coverage': calculation['coverage']})
-            if calculation['calculation']['value'] is None:
+            if needs_retrieval(calculation):
                 continue
             offset = len(result['results'])
             calculation['results'] = [{**source, 'index': offset + index + 1}
@@ -182,7 +185,7 @@ def search_with_tools(session, building_id, version_ids, question, limit=6, obje
     failures = [{'question': call.question, 'calculation': calculation['calculation'],
                  'coverage': calculation['coverage']}
                 for call, calculation in zip(plan.calls, calculations)
-                if calculation is not None and calculation['calculation']['value'] is None]
+                if needs_retrieval(calculation)]
     if failures:
         result['coverage']['unansweredCalculations'] = failures
     return result

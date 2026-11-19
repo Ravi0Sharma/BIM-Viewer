@@ -1,6 +1,5 @@
 import type { Model, WorkspaceDocument } from '../types'
 
-export type ChatScope = 'active' | 'open' | 'all' | 'manual'
 export type ChatContextItem = {
   id: string; ownerId: string; title: string; revision: string; kind: 'document' | 'model'
   ready: boolean; status: string; current: boolean
@@ -27,15 +26,12 @@ export function chatContextItems(documents: WorkspaceDocument[], models: Model[]
   ]
 }
 
-export function resolveChatScope(mode: ChatScope, items: ChatContextItem[], activeIds: string[], openIds: string[], manualIds: string[]): string[] {
-  if (mode === 'all') return items.filter(item => item.ready && item.current).map(item => item.id)
-  const ids = mode === 'active' ? activeIds : mode === 'open' ? openIds : manualIds
-  const ready = new Set(items.filter(item => item.ready).map(item => item.id))
-  return [...new Set(ids)].filter(id => ready.has(id))
+// The chat always searches the building's current ready revisions.
+export function projectChatScope(items: ChatContextItem[]): string[] {
+  return items.filter(item => item.ready && item.current).map(item => item.id)
 }
 
-export function chatContextStatus(item: ChatContextItem): string {
-  if (item.ready) return item.kind === 'model' ? 'Tillgänglig' : 'Indexerat'
-  if (['failed', 'error'].includes(item.status)) return 'Misslyckades'
-  return item.status === 'uploaded' ? 'Väntar' : 'Bearbetas'
+// D-172: reload reopens the last chosen conversation; otherwise the newest (the API lists oldest first).
+export function startConversationId(conversations: { id: string }[], savedId: string | null) {
+  return conversations.find(conversation => conversation.id === savedId)?.id ?? conversations.at(-1)?.id ?? null
 }

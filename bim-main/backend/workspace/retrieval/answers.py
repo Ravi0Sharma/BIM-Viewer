@@ -7,6 +7,37 @@ def plain(value):
     return re.sub(r'([\\`*_{}\[\]()<>#!|])', r'\\\1', str(value or '')).replace('\n', ' ')
 
 
+def _issue_explanation(result, label):
+    coverage, sources = result['coverage'], result['results']
+    count = coverage['issueCount']
+    where = 'på valt objekt' if label == 'valt objekt' else 'i ' + label
+    amount = 'ett rapporterat problem' if count == 1 else f'{count} rapporterade problem'
+    heading = f'Jag hittade {amount} {where}.'
+    if count > len(sources):
+        heading += " Här visas det första." if len(sources) == 1 else f" Här visas de första {len(sources)}."
+    lines = [heading]
+    for source in sources:
+        name = plain(source.get('summaryTitle') or source['title'])
+        status = plain(source.get('statusLabel'))
+        detail = source.get('observation')
+        if not detail and source.get('reportedDetail'):
+            description = source['reportedDetail']
+            detail = 'I ärendet står det ”' + plain(description) + '”.'
+        lines.append(f"- **{name}**" + (f" · {status}" if status else '')
+                     + f" [{source['index']}] " + (detail or 'Ingen orsak anges.'))
+    for path in coverage.get('issuePaths', []):
+        first, second = path['issues']
+        relation = 'anslutna objekt' if path['edges'] else 'samma objekt'
+        lines.append(f'Ärendena [{first}] och [{second}] gäller {relation} i modellen.')
+    if coverage.get('issuePathsLimited'):
+        lines.append('Bara en del av kopplingarna mellan ärendena visas.')
+    if any(s.get('observation') for s in sources):
+        lines.append('Modellkontrollen visar avvikelserna. Grundorsaken behöver bekräftas på plats eller mot ritningarna.')
+    elif any(s.get('reportedDetail') for s in sources):
+        lines.append('Uppgifterna kommer från de sparade ärendena. Angivna orsaker behöver bekräftas.')
+    return '\n\n'.join(lines)
+
+
 def issue_answer(result):
     scope, coverage = result['scope'], result['coverage']
     if not scope['includeNotes']:
@@ -17,6 +48,8 @@ def issue_answer(result):
     count = coverage['issueCount']
     if not count:
         return f'Inga rapporterade problem{status_label} hittades i urvalet. Detta säger inget om andra urval.'
+    if coverage.get('explainIssues'):
+        return _issue_explanation(result, label)
     text = f'Rapporterade problem i {label}{status_label}: {count}. Användaruppgifter, inte verifierade fysiska fel.'
     if len(result['results']) < count:
         text += f" Visar de första {len(result['results'])}. Avgränsa urvalet för att se fler."
@@ -31,9 +64,14 @@ def calculation_answer(result):
     status, value = calculation['status'], calculation['value']
     if status in ('empty-scope', 'no-models'):
         return 'Ingen modell finns i valt underlag. Välj en modell för att räkna objekt eller summera egenskaper.'
+    if result['coverage'].get('queryKind') == 'graph' and value is None:
+        return calculation['reason']
     if calculation['operation'] == 'unsupported':
         return calculation['reason']
     operation = calculation['operation']
+    if operation == 'material':
+        from workspace.retrieval.materials import answer
+        return answer(result)
     subject = 'Antal objekt' if operation == 'count' else 'Summa för ' + plain(calculation['propertyPath'])
     number = format(value, '.12g').replace('.', ',') if value is not None else None
     if value is None:
