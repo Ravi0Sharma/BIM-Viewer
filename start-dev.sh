@@ -15,7 +15,7 @@ trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
-sh "$ROOT_DIR/bim-data/scripts/start_workspace.sh" &
+sh "$ROOT_DIR/start_workspace.sh" &
 BACKEND_PID=$!
 
 cd "$ROOT_DIR/bim-main/frontend"

@@ -1,6 +1,6 @@
 #!/bin/sh
 set -eu
-BIM_PROJECT_ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
+BIM_PROJECT_ROOT=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 cd "$BIM_PROJECT_ROOT/bim-main/backend"
 export DATABASE_URL='postgresql+psycopg://rs@127.0.0.1:55432/bim_workspace'
 export PERSIST_DIR="$BIM_PROJECT_ROOT/bim-main/.runtime/app"

@@ -37,8 +37,14 @@
 dist/
 node_modules/
 
-# Utvecklingsdata: original, cache och stora bearbetningar hålls lokalt.
-/bim-data/raw/
-/bim-data/processed/ifc/
-/bim-data/processed/pdf/
-/bim-data/.cache/
+# Main innehåller bara appen, D-179/D-180: data, tester, utvärdering och docs hålls lokalt.
+/docs/*
+!/docs/images/
+/bim-data/
+/bim-main/backend/tests/
+/bim-main/frontend/tests/
+/bim-main/frontend/src/workspace/tests/
+/bim-main/frontend/playwright.config.ts
+/bim-main/frontend/vitest.config.ts
+/bim-main/backend/workspace/cli/evaluate_baseline.py
+/bim-main/backend/workspace/cli/evaluate_chat.py
