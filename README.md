@@ -1,16 +1,48 @@
-# BIM arbetsyta · Byggblick
+# Byggblick
 
-GitHub: [Ravi0Sharma/Byggblick](https://github.com/Ravi0Sharma/Byggblick). Frontend, backend och datakitets kod ingår. [Git-omfattning och importhistorik](docs/development.md#git-och-importhistorik).
+Byggblick puts IFC models, drawings, reports and issues in one workspace. Ask questions in chat and every answer links back to the model object or file revision it came from.
 
-Körbar arbetsyta med dokument och 3D i mitten, bibliotek till vänster och chatt till höger. PDF/IFC får oföränderliga revisioner. Problem, bilagor, kamera, källor, ritmarkeringar, mått, revisionsjämförelser och granskningsförslag sparas på servern.
+The example questions below are translated. Without AI, chat matches them in Swedish only.
 
-Aktiv appkod: `bim-main/frontend/src/main.tsx` och `workspace`, samt `bim-main/backend/workspace`. Standardläget fungerar lokalt utan AI-nyckel och visar uttryckligen källutdrag. OpenAI aktiveras separat. Modell från ritning är ett kalibrerat schematiskt genomförbarhetsprov med korrigerbara segment. [Repoinventeringen](docs/repo-audit.md) visar startkedja, fristående dataverktyg och historisk kod.
+## How the graph connects the building
 
-- [Starta och verifiera](docs/development.md)
-- [Dokumentationsindex](docs/README.md)
-- [Körda tester och begränsningar](docs/verification.md)
-- [Kravspårning](docs/traceability.md) och [beslut](docs/decisions.md)
-- [Granska 3D-laddningen](GRANSKA_3D_LADDNING.md)
-- [Implementationsplan](IMPLEMENTATION_PLAN.md) och [krav](req.md)
+Each building element is a **node**. Links describe how elements relate to one another. To find the doors in a wall, Byggblick follows the relationships recorded in the IFC model.
 
-API-startpunkt är `workspace.app.main:app`. Äldre databas och original migreras bara med uttryckligt `workspace.cli.legacy_import`; ingen automatisk migration eller extern driftsättning har gjorts. Den äldre appkodens status finns i [raderingsjournalen](docs/repo-audit.md#raderingsjournal-äldre-backend). Representativa kundmodeller, liveAI/S3 och containerdrift kräver fortsatt verifiering. [AGENTS.md](AGENTS.md) beskriver arbetsreglerna.
+**Wall → Opening → Door**
+
+Select an element in 3D and ask about it. Each answer shows the path it followed and says if the search was cut short.
+
+| Question | Answer |
+| --- | --- |
+| *Connected objects* | Everything on the same system |
+| *Notes along the pipe system* | Notes on every connected object |
+| *Paths to B* | All paths to B, shortest first |
+| *Shared issues* | Issues on the same object |
+
+## Material quantities
+
+Walls, slabs and coverings keep their material layers in IFC order. A 10 m² wall with two layers of plasterboard needs **20 m² of board**. A 15 cm concrete core gives **1.5 m³**.
+
+| Question | Answer |
+| --- | --- |
+| *How much plasterboard?* | m² of board |
+| *How much concrete?* | m³ of concrete |
+| *Boards 1200 × 2400, 10 % waste* | Number of boards |
+| *Quantities for selected object* | Every layer of that element |
+
+Waste is added only when you give a percentage. Missing data is never counted as zero. The answer is then marked as an estimate or incomplete.
+
+## UI features
+
+- **Combined 3D view.** Show several IFC models together. Hide, isolate, cut sections and filter by floor.
+- **Selected object.** Read its property sets. Chat picks it up with shortcut questions.
+- **Walk mode.** Walk through the building. A small plan shows where you are.
+- **Issues.** Pin a comment to an object with camera view, sources and attachments.
+- **Drawings.** Mark up PDFs, measure after calibration and compare revisions.
+- **Chat with sources.** Open the cited page or model object from the answer.
+
+| Issue pinned to an object | Selected object and graph questions |
+| --- | --- |
+| [![Issue with pin, saved view and attachments](docs/images/issue-pin.png)](docs/images/issue-pin.png) | [![Column properties and chat shortcuts for connections, quantities, notes and paths](docs/images/selected-object.png)](docs/images/selected-object.png) |
+| **Section and cited answer** | **Walk mode** |
+| [![Section through the model and a chat answer with sources](docs/images/section-chat.png)](docs/images/section-chat.png) | [![Walking inside the model with position plan](docs/images/walk-mode.png)](docs/images/walk-mode.png) |
