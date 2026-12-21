@@ -1,6 +1,6 @@
 # BIM Viewer
 
-BIM Viewer puts IFC models, drawings, reports and issues in one workspace. Ask questions in chat and every answer links back to the model object or file revision it came from.
+BIM Viewer puts IFC models, drawings, reports and issues in one workspace. Open a citation to see the model object, issue revision or PDF page behind an answer.
 
 The example questions below are translated. Without AI, chat matches them in Swedish only.
 
@@ -10,13 +10,14 @@ Each building element is a **node**. Links describe how elements relate to one a
 
 **Wall → Opening → Door**
 
-Select an element in 3D and ask about it. Each answer shows the path it followed and says if the search was cut short.
+Select a pipe in 3D and choose **Påverkan**.
 
 | Question | Answer |
 | --- | --- |
-| *Connected objects* | Everything on the same system |
-| *Notes along the pipe system* | Notes on every connected object |
-| *Paths to B* | All paths to B, shortest first |
+| *Connected objects* | Count and examples of components reachable through modeled connections and ports |
+| *Notes along the pipe system* | Notes with verified links to the selected or connected objects |
+| *What could a pipe failure affect?* | Connected components, flow direction where known, reported issues and related drawings |
+| *Paths to B* | Simple paths, shortest first, within the depth, work and display limits |
 | *Shared issues* | Issues on the same object |
 
 ## Material quantities
@@ -44,5 +45,5 @@ Waste is added only when you give a percentage. Missing data is never counted as
 | Issue pinned to an object | Selected object |
 | --- | --- |
 | [![Issue with pin, saved view and attachments](docs/images/issue-pin.png)](docs/images/issue-pin.png) | [![Column properties and chat shortcuts for connections, quantities, notes and paths](docs/images/selected-object.png)](docs/images/selected-object.png) |
-| **Section and cited answer** | **Walk mode** |
-| [![Section through the model and a chat answer with sources](docs/images/section-chat.png)](docs/images/section-chat.png) | [![Walking inside the model with position plan](docs/images/walk-mode.png)](docs/images/walk-mode.png) |
+| **Section plane** | **Walk mode** |
+| [![Height section through the architecture model](docs/images/section-chat.png)](docs/images/section-chat.png) | [![Walking inside the model with position plan](docs/images/walk-mode.png)](docs/images/walk-mode.png) |
