@@ -1,12 +1,12 @@
-# Byggblick
+# BIM Viewer
 
-Byggblick puts IFC models, drawings, reports and issues in one workspace. Ask questions in chat and every answer links back to the model object or file revision it came from.
+BIM Viewer puts IFC models, drawings, reports and issues in one workspace. Ask questions in chat and every answer links back to the model object or file revision it came from.
 
 The example questions below are translated. Without AI, chat matches them in Swedish only.
 
 ## How the graph connects the building
 
-Each building element is a **node**. Links describe how elements relate to one another. To find the doors in a wall, Byggblick follows the relationships recorded in the IFC model.
+Each building element is a **node**. Links describe how elements relate to one another. To find the doors in a wall, BIM Viewer follows the relationships recorded in the IFC model.
 
 **Wall → Opening → Door**
 
