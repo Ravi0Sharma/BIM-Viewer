@@ -41,7 +41,7 @@ Waste is added only when you give a percentage. Missing data is never counted as
 - **Drawings.** Mark up PDFs, measure after calibration and compare revisions.
 - **Chat with sources.** Open the cited page or model object from the answer.
 
-| Issue pinned to an object | Selected object and graph questions |
+| Issue pinned to an object | Selected object |
 | --- | --- |
 | [![Issue with pin, saved view and attachments](docs/images/issue-pin.png)](docs/images/issue-pin.png) | [![Column properties and chat shortcuts for connections, quantities, notes and paths](docs/images/selected-object.png)](docs/images/selected-object.png) |
 | **Section and cited answer** | **Walk mode** |
