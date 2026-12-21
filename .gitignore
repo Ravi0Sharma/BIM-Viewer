@@ -50,3 +50,5 @@ node_modules/
 /bim-main/backend/workspace/cli/evaluate_chat.py
 /start-dev.sh
 /start_workspace.sh
+/bim-main/frontend/public/licenses/
+/bim-main/railway.toml
