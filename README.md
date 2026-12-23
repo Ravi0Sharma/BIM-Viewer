@@ -2,8 +2,6 @@
 
 BIM Viewer puts IFC models, drawings, reports and issues in one workspace. Open a citation to see the model object, issue revision or PDF page behind an answer.
 
-The example questions below are translated. Without AI, chat matches them in Swedish only.
-
 ## How the graph connects the building
 
 Each building element is a **node**. Links describe how elements relate to one another. To find the doors in a wall, BIM Viewer follows the relationships recorded in the IFC model.
